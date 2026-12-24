@@ -119,6 +119,7 @@ public final class OldItems {
             int separator = id.lastIndexOf(':');
             add(items.get(id.substring(0, separator)), Integer.parseInt(id.substring(separator + 1)), item);
         });
+        items.putAll(GTTrees.byOriginalId());
         return Map.copyOf(items);
     }
 
@@ -132,6 +133,7 @@ public final class OldItems {
         GTWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
+        add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));
         return machines;
