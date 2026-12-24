@@ -11,6 +11,8 @@ import java.util.List;
 public enum MaterialGroup {
     COPPER("AnyCopper", "Copper", "AnnealedCopper"),
     STEEL("AnyIronSteel", "Steel", "MeteoricSteel", "Knightmetal"),
+    IRON_OR_STEEL("AnyIronOrSteel", "Iron", "Enori", "Steel", "PigIron", "WroughtIron", "IronCompressed", "MeteoricIron",
+            "MeteoricSteel", "Knightmetal", "Meteorite", "CastIron"),
     TUNGSTEN("AnyTungsten", "Tungsten", "TungstenSintered"),
     QUARTZ("Quartz", "NetherQuartz", "CertusQuartz", "ChargedCertusQuartz", "QuartzBlack", "Fluix", "SunnyQuartz",
             "LavenderQuartz", "RedQuartz", "BlazeQuartz", "SmokeyQuartz", "ManaQuartz", "ElvenQuartz", "MilkyQuartz",

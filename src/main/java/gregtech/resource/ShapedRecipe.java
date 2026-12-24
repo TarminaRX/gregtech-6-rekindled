@@ -24,17 +24,18 @@ import java.util.Optional;
  * <p>As in the original, small letters in a pattern are tools, which stay in the grid and wear.
  */
 final class ShapedRecipe {
-    private static final Map<Character, String> TOOLS = Map.of(
-            'd', "screwdriver",
-            'f', "file",
-            'g', "hand_drill",
-            'h', "hard_hammer",
-            'k', "knife",
-            's', "saw",
-            'v', "saw_axe",
-            'w', "wrench",
-            'y', "chisel",
-            'z', "bending_cylinder");
+    private static final Map<Character, String> TOOLS = Map.ofEntries(
+            Map.entry('d', "screwdriver"),
+            Map.entry('f', "file"),
+            Map.entry('g', "hand_drill"),
+            Map.entry('h', "hard_hammer"),
+            Map.entry('k', "knife"),
+            Map.entry('r', "soft_hammer"),
+            Map.entry('s', "saw"),
+            Map.entry('v', "saw_axe"),
+            Map.entry('w', "wrench"),
+            Map.entry('y', "chisel"),
+            Map.entry('z', "bending_cylinder"));
 
     private final JsonArray rows = new JsonArray();
     private final JsonObject key = new JsonObject();

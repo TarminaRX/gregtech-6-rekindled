@@ -24,9 +24,20 @@ final class WoodCrafting {
             add(files, "stick", 2, material, tree + "_planks", "s", "X");
             add(files, "ring", 4, material, tree + "_planks", "X ", " k");
             add(files, "stickLong", 2, material, tree + "_log", "sXf");
+            add(files, "gearGtSmall", 1, material, tree + "_planks", "X ", " s");
+            addGear(files, material, tree + "_planks");
             addRollingPin(files, material, tree + "_planks", "file", "  S", " X ", "S f");
             addRollingPin(files, material, tree + "_planks", "knife", "  S", " X ", "S k");
         });
+    }
+
+    private static void addGear(Map<ResourceLocation, String> files, String material, String planks) {
+        MaterialCatalog catalog = MaterialCatalog.get();
+        ResourceLocation gear = GregTech.id(ResourceNames.itemPath(catalog.form("gearGt"), catalog.material(material)));
+        ShapedRecipe.add(files, gear.withSuffix("_from_" + planks), new ShapedRecipe("BXB", "XsX", "BXB")
+                .with('X', ShapedRecipe.item(ResourceLocation.withDefaultNamespace(planks)))
+                .with('B', ShapedRecipe.tag(MaterialItemTags.tagOf(catalog.form("bolt"), material)))
+                .makes(gear, 1));
     }
 
     private static void addRollingPin(Map<ResourceLocation, String> files, String material, String planks, String tool,

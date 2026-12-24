@@ -17,4 +17,13 @@ public interface EnergyReceiver {
      * @return how many packets were used, from 0 to {@code packets}
      */
     long insert(EnergyType type, long packetSize, long packets, boolean simulate);
+
+    /**
+     * Whether this kind of energy is any use here at all, even if there is no room for it at the moment.
+     *
+     * <p>A packet that is far too big is used up by everything that takes its kind, also if it is full or switched off.
+     */
+    default boolean takes(EnergyType type) {
+        return insert(type, Long.MAX_VALUE, 1, true) > 0;
+    }
 }

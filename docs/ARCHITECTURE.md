@@ -23,6 +23,7 @@ src/main/java/gregtech/
     crucible/              Smelting crucibles, molds, basins, and the faucets and crossings between them
     tank/                  Drums and barrels, taps and funnels to use them with, measuring pots
     steam/                 Steam boilers and steam engines. Their two "Process" classes need no game
+    rotation/              Steam turbines, axles, gearboxes, rotation engines, the crank. Three "Process" classes and AxleLoad need no game
   worldgen/                Layers of rock, ores and veins in new chunks
   fluid/                   Fluids and which material they are a state of
   pipe/                    Blocks that connect to each other, and fluid pipes
@@ -72,11 +73,13 @@ New systems get their own package next to these. Add a package when its first re
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
 
-**Connecting is separate from what flows.** `ConnectorBlock` opens and closes sides, keeps them in the block state and works out shapes. It knows nothing about fluids, so wires, item pipes and axles can extend it. A cover will be asked in `ConnectorBlock.connect` and `disconnect`, and in `FluidPipeBlockEntity.letsThrough`.
+**Rotation goes through a whole line at once.** An `AxleBlockEntity` that is turned walks along the line, asks what is at the other end, and then lets every piece check its load on the way back. How an axle turns is part of its block state, so clients need nothing else. To drive a machine, implement `EnergyReceiver` for `EnergyType.ROTATION`. Axles connect to it by themselves, because they ask `EnergyReceiver.takes`. A block that gives rotation has to say so with `RotationPort`.
+
+**Connecting is separate from what flows.** `ConnectorBlock` opens and closes sides, keeps them in the block state and works out shapes. It knows nothing about fluids, so axles extend it, and wires and item pipes can. A cover will be asked in `ConnectorBlock.connect` and `disconnect`, and in `FluidPipeBlockEntity.letsThrough`.
 
 **All fluid pipes tick together.** `FluidPipeTicker` runs them before the rest of the level and in two turns, like the squares of a chessboard, because the original does and the speed of a pipeline depends on it. `PipeFlow` has the arithmetic. Pipes remember their neighbours in capability caches and create no objects while fluid moves between them; `PipePerformanceTest` watches over that.
 
-**Pipes draw themselves.** `PipeModel` puts the arms of a pipe together at runtime, so the files only contain one model for each size and texture set.
+**Pipes, axles and gearboxes draw themselves.** `BoxModel` puts faces together at runtime. `PipeModel` uses it for the arms of a pipe, so the files only contain one model for each size and texture set.
 
 **Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability. `FluidContainers` fills and empties whatever a hand can hold, also milk and potions, which are not fluids in vanilla.
 
@@ -95,6 +98,8 @@ New systems get their own package next to these. Add a package when its first re
 | `gt.stone.basalt` with damage 0, 1 and 2 | `gregtech:stone/basalt`, `gregtech:cobblestone/basalt`, `gregtech:mossy_cobblestone/basalt` |
 | `gt.block.rockores` | `gregtech:rock_ore/<material>` |
 | `TileEntityBase09Connector`, `TileEntityBase10ConnectorRendered` | `ConnectorBlock` |
+| `TileEntityBase10EnergyConverter`, `TE_Behavior_Energy_Converter` | `ConverterProcess` |
+| `MultiTileEntityGearBox`, `MultiTileEntityAxle` | `GearboxProcess`, `AxleBlockEntity` and `AxleLoad` |
 | `MultiTileEntityPipeFluid`, `FluidTankGT` | `FluidPipeBlock` and `FluidPipeBlockEntity`, `PipeTank` |
 | `WorldgenObject`, `StoneLayer` | `OreGenerator`, `StoneLayerGenerator` |
 | `MultiTileEntitySmeltery`, `MultiTileEntityMold` | `CrucibleBlock` and `CrucibleProcess`, `MoldBlock` and `MoldProcess` |

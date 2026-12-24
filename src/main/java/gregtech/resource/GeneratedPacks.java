@@ -42,6 +42,7 @@ public final class GeneratedPacks {
                 TankAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
+                RotationAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);
@@ -56,6 +57,7 @@ public final class GeneratedPacks {
                 TankData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 PipeData.addTo(files);
+                RotationData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }
