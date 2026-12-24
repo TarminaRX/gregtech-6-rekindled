@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Reads the data exported from the original mod. The build copies it from the project's {@code reference} folder. */
-final class ReferenceDataLoader {
+public final class ReferenceDataLoader {
     private static final String FOLDER = "/gregtech/reference/";
     private static final Gson GSON = new Gson();
 
@@ -26,7 +26,8 @@ final class ReferenceDataLoader {
                 read("names.json", new TypeToken<Map<String, Map<String, String>>>() {}));
     }
 
-    private static <T> T read(String fileName, TypeToken<T> type) {
+    /** Reads one file of the {@code reference} folder. The build only ships those listed in build.gradle. */
+    public static <T> T read(String fileName, TypeToken<T> type) {
         try (InputStream stream = ReferenceDataLoader.class.getResourceAsStream(FOLDER + fileName)) {
             if (stream == null) throw new IllegalStateException("Missing reference data: " + FOLDER + fileName);
             Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8);

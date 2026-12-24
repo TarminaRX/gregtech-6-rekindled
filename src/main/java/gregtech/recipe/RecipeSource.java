@@ -19,4 +19,13 @@ public interface RecipeSource {
      * @return the recipe that these inputs are enough for
      */
     Optional<MachineRecipe> find(Level level, List<ItemStack> inputs);
+
+    /**
+     * Whether an item is part of any recipe, which decides if automation may insert it.
+     *
+     * <p>The default only suits recipes with a single input. Sources with more inputs have to override it.
+     */
+    default boolean accepts(Level level, ItemStack input) {
+        return find(level, List.of(input)).isPresent();
+    }
 }

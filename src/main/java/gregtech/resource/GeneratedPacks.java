@@ -31,10 +31,15 @@ public final class GeneratedPacks {
             case SERVER_DATA -> merge(MaterialItemTags.create(), ToolData.create(), AnvilData.create());
         };
         switch (type) {
-            case CLIENT_RESOURCES -> OreAssets.addTo(files);
+            case CLIENT_RESOURCES -> {
+                OreAssets.addTo(files);
+                MachineAssets.addTo(files);
+            }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);
                 OreLootTables.addTo(files);
+                MachineData.addTo(files);
+                SmeltingRecipes.addTo(files);
             }
         }
         event.addRepositorySource(packs -> packs.accept(createPack(type, files)));

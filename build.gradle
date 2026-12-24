@@ -67,7 +67,7 @@ neoForge.ideSyncTask generateModMetadata
 tasks.named('processResources') {
     // The data exported from the original mod is the single source of truth, so it ships as is.
     from('reference') {
-        include 'materials.json', 'prefixes.json', 'names.json'
+        include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json'
         into 'gregtech/reference'
     }
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }

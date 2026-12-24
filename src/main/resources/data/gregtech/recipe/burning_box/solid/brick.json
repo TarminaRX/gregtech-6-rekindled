@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BBB",
+    "BFB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "F": [
+      {
+        "item": "minecraft:flint_and_steel"
+      },
+      {
+        "item": "minecraft:fire_charge"
+      }
+    ]
+  },
+  "result": {
+    "id": "gregtech:burning_box/solid/brick",
+    "count": 1
+  }
+}

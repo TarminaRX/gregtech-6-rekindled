@@ -17,6 +17,16 @@ public enum EnergyType {
         this.unit = unit;
     }
 
+    /** Whether a machine can use packets below its minimum size. Heat simply adds up; other energy is wasted. */
+    public boolean addsUpFromSmallPackets() {
+        return this == HEAT;
+    }
+
+    /** Whether machines only finish at the end of a stroke, when a push is followed by a pull. */
+    public boolean alternates() {
+        return this == PISTON;
+    }
+
     /** The abbreviation shown to players. */
     public String unit() {
         return unit;
