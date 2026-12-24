@@ -27,6 +27,11 @@ public final class GTDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> ANVIL_DURABILITY =
             registerNumber("anvil_durability");
 
+    /** Which squares of a mold are carved out, see {@link gregtech.machine.melting.MoldShapes}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOLD_SHAPE =
+            COMPONENTS.registerComponentType("mold_shape", builder ->
+                    builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** What a {@link gregtech.item.FluidDisplayItem} shows. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> DISPLAYED_FLUID =
             COMPONENTS.registerComponentType("displayed_fluid", builder ->

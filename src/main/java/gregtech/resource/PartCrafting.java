@@ -18,6 +18,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -39,6 +40,10 @@ final class PartCrafting {
     private static final Predicate<Material> TOOL_HEAD = TOOL.and(SOLID);
     /** The materials that are good enough for more than flint tools. */
     private static final Predicate<Material> ADVANCED = material -> material.toolTypes() >= 2;
+
+    /** Nothing sticks to a rolling pin of these. */
+    private static final Set<String> SMOOTH = Set.of("Syrmorite", "Gold", "Aluminium", "Chromium", "StainlessSteel",
+            "Netherite", "NetherizedDiamond", "Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
 
     /**
      * What a recipe makes of any material.
@@ -106,6 +111,8 @@ final class PartCrafting {
             wrench(Map.of('C', "plateGem"), "CfC", " C ", " C "),
             knife(Map.of('P', "plate", 'S', "stick"), "fP", "hS"),
             knife(Map.of('C', "plateGem", 'S', "stick"), "fC", "hS"),
+            new ToolRecipe(GTTools.ROLLING_PIN, "stick", false, List.of("  S", " I ", "S f"),
+                    Map.of('I', "ingot", 'S', "stick"), material -> SMOOTH.contains(material.name())),
             new ToolRecipe(GTTools.HAND_DRILL, "toolHeadArrow", true, List.of("  X", "HYH", "YH "),
                     Map.of('X', "toolHeadArrow", 'Y', "bolt"),
                     TOOL.and(ADVANCED).and(ToolTypes.HARD_HAMMER.allowsHead()).and(material -> material.toolQuality() >= 2)));

@@ -10,6 +10,8 @@ It takes about 25 seconds once the downloads are cached, and needs 3 GB of free 
 
 You need `old_ver/gregtech_1.7.10-6.17.07.jar`. Everything else, including Java 8, is downloaded into `.cache/` and checked against the hashes in `dependencies.txt`. The pinned Java is for Apple Silicon; elsewhere, set `JAVA8_HOME`.
 
+In another worktree of the repository, link `old_ver/gregtech_1.7.10-6.17.07.jar`, `.cache/downloads` and `.cache/jdk` to those of the main one first. The script only reads them.
+
 Do not run it on 1 or 2 April. GregTech renames things on those days, and the exporter stops if it notices.
 
 ## How it works
@@ -30,7 +32,8 @@ No Minecraft server, world or network is started, and no `eula.txt` is involved.
 - Two runs give identical bytes.
 - `worldgen.json` has every world generator with its numbers, and the stone layers. The `lists` of a generator are the lists of the original it is in, such as `GEN_GT` (overworld with stone layers), `GEN_NETHER` or `ORE_END`.
 - `worldgen-samples.json.gz` shows what the original's ore generators make of a few chunks, and `small-ore-drops.json.gz` what small ores drop. For these, `SampleWorld` stands in for a world. They are only for tests.
-- Files about world generation are not counted in `SUMMARY.md`.
+- `alloys.json`, `molds.json` and `item-contents.json` are what crucibles and molds need beyond that: which alloys to look for and in what order, what each carved shape makes, and what items are made of that are not simply a material in some form. The mixtures themselves are the `alloyRecipes` in `materials.json`.
+- Files about world generation and crucibles are not counted in `SUMMARY.md`.
 
 ## Recipes that vary in the original
 

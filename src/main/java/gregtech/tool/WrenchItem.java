@@ -1,10 +1,8 @@
 package gregtech.tool;
 
-import gregtech.registry.GTSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -30,7 +28,7 @@ public final class WrenchItem extends MaterialToolItem {
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
         if (level.isClientSide || context.getPlayer() == null || !(state.getBlock() instanceof Turnable block)) {
-            return InteractionResult.PASS;
+            return super.onItemUseFirst(tool, context);
         }
         Direction target = targetSide(context.getClickedFace(), context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos)));
         if (target.getAxis().isVertical() || !mayFace(block, state, target)) return InteractionResult.PASS;
@@ -39,8 +37,7 @@ public final class WrenchItem extends MaterialToolItem {
         // Pipes and hoppers may use other sides now.
         level.invalidateCapabilities(pos);
         ToolWear.addAndBreak(tool, properties().wear().perUse(), context.getPlayer());
-        float randomPitch = 0.9F + level.random.nextFloat() * 0.2F;
-        level.playSound(null, pos, GTSounds.WRENCH.get(), SoundSource.BLOCKS, 1, randomPitch);
+        playUseSound(level, pos);
         return InteractionResult.SUCCESS;
     }
 
@@ -55,7 +52,7 @@ public final class WrenchItem extends MaterialToolItem {
      *
      * @param hit where the block was clicked, from 0 to 1 in each direction
      */
-    static Direction targetSide(Direction face, Vec3 hit) {
+    public static Direction targetSide(Direction face, Vec3 hit) {
         Axis across = face.getAxis() == Axis.X ? Axis.Z : Axis.X;
         Axis along = face.getAxis() == Axis.Y ? Axis.Z : Axis.Y;
         int acrossEdge = edge(hit.get(across));

@@ -20,13 +20,16 @@
 | Hammer recipes | Partly | Crushing ore is checked by hand. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
-| Smelting | Partly | 745 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 14,947 of 15,214 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes and ovens match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
-| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, chisel and hand drill. Durability matches the export for every exported combination |
+| Smelting | Partly | 777 of 1101 recipes, 15 more are vanilla's own. See below |
+| Crafting | Partly | 14,971 of 15,306 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes and ovens match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, chisel, hand drill and rolling pin. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
-| Energy | Partly | Heat from burning boxes to ovens |
+| Energy | Partly | Heat from burning boxes to ovens and crucibles. Crucibles also take the strokes of engines, but there are no engines yet |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
 | Ovens | Partly | All 4 tiers, items only. See below |
+| Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
+| Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 9 recipes with tools that do not exist yet. See below |
+| Faucets, crossings, basins | Missing | The way to bronze and steel does not need them: a mold next to a crucible is enough |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
 | Pipes, wires, covers | Missing | |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks. Everything else is missing, see below |
@@ -91,18 +94,28 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 249 recipes for the forms above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
+- 317 recipes for the forms above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
 
-Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` works this out, assuming all ores can be found:
+Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` works this out from the ores that generate, with real crucibles and molds:
 
 | Result | What is missing |
 |---|---|
-| 11 burning boxes: all but lead and bismuth | Ingots of bronze, steel, Invar, chromium, titanium, tungsten, tungstensteel, tantalum hafnium carbide, netherite, arsenic copper and arsenic bronze. All need the smelting crucible or later machines |
-| 13 dense burning boxes | Dense copper plates, which need a compressor, extruder, welder or similar. Most also need the ingots above |
-| 4 ovens | Machine casings of steel, Invar, titanium and tungsten carbide, for the same reason |
+| 4 burning boxes: titanium, tungsten, tungstensteel, tantalum hafnium carbide | Metals that need later machines |
+| 13 dense burning boxes | Dense copper plates, which need a compressor, extruder, welder or similar |
+| Ovens of titanium and tungsten carbide | Their metals, for the same reason |
+
+### The way to the first oven
+
+`OreToSteelTest` plays these steps in the world, with a real burning box.
+
+1. **Clay:** a rolling pin (planks, sticks and a knife) and a knife shape clay into a crucible and a mold. A furnace fires them. Stone ones need a hammer and a chisel instead.
+2. **Bronze:** three copper and one tin mix at 1357 K. A ceramic crucible stands 2500 K. A stone one melts at 1375 K, so it leaves just 18 K to spare.
+3. **Invar:** two wrought iron and one nickel mix at 1916 K. An Invar oven needs nothing else, so it is the first one within reach.
+4. **Steel:** wrought iron and air, at 2046 K. **Blocked:** only engines blow in air. That takes a Steam Boiler Tank (`MultiTileEntityBoilerTank`), a Steam Engine (`MultiTileEntityEngineSteam`), and a fluid pipe between them, because a boiler gives steam only upwards and an engine takes it only from behind. Steam and distilled water have to exist as fluids first. The crucible itself is ready for it.
+5. **Steel oven:** possible without an engine only by melting loot. As in the original, a saddle holds two units of steel and chain mail holds one to two. The casing takes eight.
 
 ## Known gaps in anvils
 
@@ -123,6 +136,16 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 
 The brick burning box accepts flint and steel or a fire charge. The original also takes matches, lighters and similar items.
 
+## Known gaps in crucibles and molds
+
+- **Fluids:** filling bottles, buckets and cells from a crucible or emptying them into it, and filling a mold through pipes
+- **Tools:** thermometer (there is no other way to read the temperature), pincers (taking hot pieces out safely), monkey wrench and soft hammer (molds that fill themselves), magnifying glass
+- Cooling with cold energy, and heat from magic
+- Contents are not poured into a crucible from above, because there are no faucets
+- Tools and blocks of other mods, and items newer than 1.7.10, contain nothing that is known. Like unknown items in the original they are **destroyed**. That includes the copper ingots and raw metals of vanilla
+- Protective suits, paint, covers, custom names, damage by explosions to the contents
+- The original's own joke about what is left of its author
+
 ## Known gaps in the fluid display
 
 - Tooltip lines about materials, density, luminosity, viscosity, fuel value and hazards
@@ -130,7 +153,7 @@ The brick burning box accepts flint and steel or a fire charge. The original als
 
 ## Known gaps in smelting
 
-- 341 recipes need items that do not exist yet: shapes of stone, dust blocks, food, ceramics and tools
+- 309 recipes need items that do not exist yet: shapes of stone, dust blocks, food, other ceramics and tools
 - Recipes that vanilla has as well keep vanilla's experience, where the original often gives none
 
 ## Deliberate differences
@@ -158,4 +181,8 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - The steel, black steel, blue steel, red steel and tungsten anvils are named after that material, not after the group of similar ones. Both look and work the same.
 - With the Polymorph mod installed, a button in ovens chooses between recipes that use the same item. Without it, the first recipe wins as before. Polymorph can only show results as items, and recipes with the same main result as one option.
 - Fuel values are those of the current Minecraft version.
+- Temperatures of the surroundings follow the biomes of today, with the height rules of 1.7.10. Its slight random variation high up in the mountains is missing, which is less than one Kelvin.
+- Creatures that are newer than 1.7.10 leave nothing in a crucible. Cats and all kinds of skeletons, zombies, horses and spiders count as the old ones.
+- A shovel takes as much out of a crucible as fits into the inventory. The original takes nothing if not all of it fits.
+- Molds of stone, nether brick and ceramics, and some materials in a mold or crucible, such as iron, gold and water, have GregTech's own texture. The original copies the one of the vanilla block.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

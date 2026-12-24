@@ -11,7 +11,10 @@ import java.util.List;
 public enum MaterialGroup {
     COPPER("AnyCopper", "Copper", "AnnealedCopper"),
     STEEL("AnyIronSteel", "Steel", "MeteoricSteel", "Knightmetal"),
-    TUNGSTEN("AnyTungsten", "Tungsten", "TungstenSintered");
+    TUNGSTEN("AnyTungsten", "Tungsten", "TungstenSintered"),
+    QUARTZ("Quartz", "NetherQuartz", "CertusQuartz", "ChargedCertusQuartz", "QuartzBlack", "Fluix", "SunnyQuartz",
+            "LavenderQuartz", "RedQuartz", "BlazeQuartz", "SmokeyQuartz", "ManaQuartz", "ElvenQuartz", "MilkyQuartz",
+            "VoidQuartz", "Quartzite");
 
     private final String originalName;
     private final List<String> members;

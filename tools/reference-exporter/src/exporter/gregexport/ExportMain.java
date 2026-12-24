@@ -1,5 +1,6 @@
 package gregexport;
 
+import gregexport.crucible.CrucibleExporter;
 import gregexport.data.MachineExporter;
 import gregexport.data.MaterialExporter;
 import gregexport.data.NameExporter;
@@ -31,6 +32,7 @@ public final class ExportMain {
 			RecipeMapExporter.export(output).write(output);
 			MaterialExporter.export(output);
 			SummaryWriter.write(output);
+			CrucibleExporter.export(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
 			WorldgenSamples.export(output);

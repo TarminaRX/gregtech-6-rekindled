@@ -6,6 +6,7 @@ import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * How one kind of tool behaves, no matter what it is made of. {@link ToolTypes} has one for each kind.
@@ -35,13 +37,14 @@ import java.util.function.Predicate;
  * @param recoveryFactor       how much longer than usual a creature is untouchable after a hit
  * @param effects              special effects that a tool either has or not
  * @param rightClicks          what a right click does to blocks
+ * @param useSound             what is heard when it does something to a block
  * @param layers               the pictures it is drawn with, from back to front
  */
 public record ToolProperties(
         Optional<MaterialForm> headForm, long materialAmount, Predicate<Material> allowsHead, TagKey<Block> mineable,
         Wear wear, float attackDamage, float speedMultiplier, List<SpeedRule> speedRules, float durabilityMultiplier,
         float exhaustionPerHit, float recoveryFactor, List<Effect> effects, List<RightClick> rightClicks,
-        List<ToolLayer> layers) {
+        Supplier<SoundEvent> useSound, List<ToolLayer> layers) {
 
     /**
      * @param perBlock      for a block of hardness 1; harder blocks cost more in proportion
@@ -101,6 +104,7 @@ public record ToolProperties(
         private float exhaustionPerHit = 0.3F - VANILLA_EXHAUSTION;
         private float recoveryFactor = 1;
         private List<Effect> effects = List.of();
+        private Supplier<SoundEvent> useSound = () -> SoundEvents.EMPTY;
 
         private Builder(Optional<MaterialForm> headForm, long materialAmount, String mineable) {
             this.headForm = headForm;
@@ -159,10 +163,15 @@ public record ToolProperties(
             return this;
         }
 
+        Builder useSound(Supplier<SoundEvent> sound) {
+            useSound = sound;
+            return this;
+        }
+
         ToolProperties drawnWith(ToolLayer... layers) {
             return new ToolProperties(headForm, materialAmount, allowsHead, mineable, wear, attackDamage, speedMultiplier,
                     List.copyOf(speedRules), durabilityMultiplier, exhaustionPerHit, recoveryFactor, effects,
-                    List.copyOf(rightClicks), List.of(layers));
+                    List.copyOf(rightClicks), useSound, List.of(layers));
         }
     }
 }

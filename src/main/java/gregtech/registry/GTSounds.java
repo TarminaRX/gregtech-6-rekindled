@@ -12,6 +12,7 @@ public final class GTSounds {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, GregTech.MOD_ID);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> WRENCH = register("wrench");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCREWDRIVER = register("screwdriver");
 
     private GTSounds() {}
 

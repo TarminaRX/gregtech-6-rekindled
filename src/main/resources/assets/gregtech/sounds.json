@@ -1,4 +1,10 @@
 {
+  "screwdriver": {
+    "category": "player",
+    "sounds": [
+      "gregtech:screwdriver"
+    ]
+  },
   "wrench": {
     "category": "player",
     "sounds": [

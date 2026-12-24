@@ -1,14 +1,21 @@
 package gregtech;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.server.level.progress.LoggerChunkProgressListener;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.time.Duration;
 
 /** Gives the test server a world. By default it has none, because creating one takes time. */
 public final class TestLevels {
+    private static final Duration LOADING_TIME_LIMIT = Duration.ofSeconds(5);
+
     private TestLevels() {}
 
     /** An overworld without any chunks. All tests share it. */
@@ -16,6 +23,29 @@ public final class TestLevels {
         // Waiting for the server from its own thread would never end.
         if (server.isSameThread()) return getOrCreateOverworld(server);
         return server.submit(() -> getOrCreateOverworld(server)).join();
+    }
+
+    /**
+     * Makes sure that entities at a place can be found. The game loads them in its own ticks, which the test server does
+     * not have. Only for the server thread.
+     */
+    public static void loadEntities(ServerLevel level, BlockPos pos) {
+        ChunkPos chunk = new ChunkPos(pos);
+        if (level.areEntitiesLoaded(chunk.toLong())) return;
+        level.setChunkForced(chunk.x, chunk.z, true);
+        long deadline = System.nanoTime() + LOADING_TIME_LIMIT.toNanos();
+        try {
+            Field manager = ServerLevel.class.getDeclaredField("entityManager");
+            manager.setAccessible(true);
+            while (!level.areEntitiesLoaded(chunk.toLong())) {
+                if (System.nanoTime() > deadline) throw new AssertionError("The entities at " + pos + " do not load");
+                level.getChunkSource().tick(() -> true, false);
+                level.getServer().pollTask();
+                ((PersistentEntitySectionManager<?>) manager.get(level)).tick();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot load entities", e);
+        }
     }
 
     private static ServerLevel getOrCreateOverworld(MinecraftServer server) {

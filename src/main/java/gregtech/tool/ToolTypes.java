@@ -5,6 +5,7 @@ import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
 import gregtech.material.MaterialUnits;
+import gregtech.registry.GTSounds;
 import gregtech.tool.ToolProperties.Effect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
@@ -42,6 +43,7 @@ public final class ToolTypes {
     public static final ToolProperties WRENCH = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "wrench")
             .wear(50, 100, 800, 200, 100).damage(5).exhaustion(0.6F).recovery(2)
             .effects(Effect.BREAKS_GOLEMS, Effect.COLLECTS_DROPS)
+            .useSound(GTSounds.WRENCH)
             .drawnWith(ofPicture(HEAD, "wrench"));
 
     public static final ToolProperties FILE = ToolProperties.withHead("toolHeadFile", "file")
@@ -59,11 +61,13 @@ public final class ToolTypes {
 
     public static final ToolProperties SCREWDRIVER = ToolProperties.withHead("toolHeadScrewdriver", "screwdriver")
             .wear(200, 100, 400, 200, 100).damage(1.5F)
+            .useSound(GTSounds.SCREWDRIVER)
             .drawnWith(ofForm(HEAD, "toolHeadScrewdriver"), ofPicture(HANDLE, "handle_screwdriver"));
 
     public static final ToolProperties CHISEL = ToolProperties.withHead("toolHeadChisel", "chisel")
             .wear(50, 100, 400, 200, 25).damage(1.5F)
             .effects(Effect.COLLECTS_DROPS)
+            .useSound(() -> SoundEvents.STONE_BREAK)
             .drawnWith(ofForm(HEAD, "toolHeadChisel"), ofPicture(HANDLE, "handle_chisel"));
 
     public static final ToolProperties HAND_DRILL = ToolProperties.inOnePiece(
@@ -77,6 +81,11 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS)
             .drawnWith(ofPicture(HEAD, "knife"));
 
+    /** For shaping clay in the crafting grid. It mines nothing. */
+    public static final ToolProperties ROLLING_PIN = ToolProperties.inOnePiece(2 * MaterialUnits.UNIT, "rolling_pin")
+            .wear(50, 50, 50, 200, 100).damage(2)
+            .drawnWith(ofPicture(HEAD, "rolling_pin"));
+
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));
@@ -89,6 +98,7 @@ public final class ToolTypes {
     public static final ToolProperties SHOVEL = ToolProperties.withHead("toolHeadShovel", "shovel")
             .wear(50, 100, 100, 200, 100).damage(1.5F)
             .rightClick(ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, 50)
+            .useSound(() -> SoundEvents.GRAVEL_BREAK)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadShovel"));
 
     public static final ToolProperties AXE = ToolProperties.withHead("toolHeadAxe", "axe")

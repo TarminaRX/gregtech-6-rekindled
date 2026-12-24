@@ -19,6 +19,7 @@ import java.util.Set;
  * @param handleMaterial the material that tool handles for this material are made of
  * @param formula        chemical formula for tooltips, or null
  * @param components     what it is made of, or null for elements and unknown mixtures
+ * @param alloyRecipes   the mixtures that become this material when they are molten
  * @param targets        what each processing step turns it into; use {@link #resultOf} instead of reading this directly
  * @param tags           the original mod's flags, such as {@code PROPERTIES.VALUABLE}
  */
@@ -29,10 +30,14 @@ public record Material(
         double density, long protons, long electrons, long neutrons, long mass,
         int toolTypes, int toolQuality, long toolDurability, float toolSpeed, String handleMaterial,
         float heatDamage, long furnaceBurnTime, int oreMultiplier, int oreProcessingMultiplier,
-        String formula, Composition components, List<String> byproducts,
+        String formula, Composition components, List<Composition> alloyRecipes, List<String> byproducts,
         Map<ProcessingStep, MaterialAmount> targets, Set<String> tags) {
 
+    /** Nine units fill a block of one cubic metre. Rounded like in the original, because temperatures depend on it. */
+    private static final double KILOGRAMS_PER_UNIT_OF_DENSITY_ONE = 111.111111;
+
     public Material {
+        alloyRecipes = alloyRecipes == null ? List.of() : List.copyOf(alloyRecipes);
         byproducts = byproducts == null ? List.of() : List.copyOf(byproducts);
         targets = targets == null ? Map.of() : Map.copyOf(targets);
         tags = tags == null ? Set.of() : Set.copyOf(tags);
@@ -45,6 +50,11 @@ public record Material(
 
     public boolean hasTag(String tag) {
         return tags.contains(tag);
+    }
+
+    /** The weight of an amount in kilograms. */
+    public double weightOf(long amount) {
+        return density * KILOGRAMS_PER_UNIT_OF_DENSITY_ONE * amount / MaterialUnits.UNIT;
     }
 
     /** What one unit of this material becomes. By default it stays itself, except that burning leaves nothing. */

@@ -93,8 +93,8 @@ class CraftingRecipesTest {
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet.
-        assertEquals(249, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        assertEquals(317, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_971, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -137,7 +137,7 @@ class CraftingRecipesTest {
                 compared++;
             }
         }
-        assertEquals(269, compared);
+        assertEquals(326, compared);
     }
 
     private static boolean isCovered(JsonObject recipe) {

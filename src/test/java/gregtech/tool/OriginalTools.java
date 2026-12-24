@@ -21,7 +21,8 @@ public final class OriginalTools {
             Map.entry(0, GTTools.SWORD), Map.entry(2, GTTools.PICKAXE), Map.entry(4, GTTools.SHOVEL),
             Map.entry(6, GTTools.AXE), Map.entry(8, GTTools.HOE), Map.entry(10, GTTools.SAW),
             Map.entry(12, GTTools.HARD_HAMMER), Map.entry(16, GTTools.WRENCH), Map.entry(18, GTTools.FILE),
-            Map.entry(22, GTTools.SCREWDRIVER), Map.entry(34, GTTools.KNIFE), Map.entry(48, GTTools.CHISEL),
+            Map.entry(22, GTTools.SCREWDRIVER), Map.entry(34, GTTools.KNIFE), Map.entry(46, GTTools.ROLLING_PIN),
+            Map.entry(48, GTTools.CHISEL),
             Map.entry(72, GTTools.HAND_DRILL));
     private static final Map<Integer, Material> MATERIALS = MaterialCatalog.get().materials().stream()
             .filter(material -> material.id() > 0)

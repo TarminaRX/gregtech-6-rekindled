@@ -19,6 +19,8 @@ src/main/java/gregtech/
     processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
     basic/                 Machines that turn items into items, such as ovens
     burningbox/            Burning boxes for solid fuel
+    melting/               Temperature, alloys and casting. No Minecraft classes either
+    crucible/              Smelting crucibles and molds
   worldgen/                Layers of rock, ores and veins in new chunks
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
@@ -49,7 +51,11 @@ New systems get their own package next to these. Add a package when its first re
 
 **Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs a `BasicMachineType` with its `RecipeMap`, textures and slot positions.
 
+**Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.
+
 **Tools are declarations.** `ToolTypes` has the numbers, pictures and special effects of every kind of tool, and a block tag in `data/gregtech/tags/block/mineable` says what it mines. `GTTools` registers it; models, tags and the recipe for its head and handle follow. Only tools that do something of their own, such as felling trees, need a class.
+
+**Blocks say what tools do to them.** `Turnable`, `Hammerable` and `ToolTarget` are for blocks that react to a wrench, a hammer or any other tool.
 
 **Crafting recipes are rules as well.** `PartCrafting` lists patterns that hold for every material, with the original's letters: small ones are tools, which stay in the grid and wear. Tests craft everything the export contains.
 
@@ -74,6 +80,7 @@ New systems get their own package next to these. Add a package when its first re
 | `gt.stone.basalt` with damage 0, 1 and 2 | `gregtech:stone/basalt`, `gregtech:cobblestone/basalt`, `gregtech:mossy_cobblestone/basalt` |
 | `gt.block.rockores` | `gregtech:rock_ore/<material>` |
 | `WorldgenObject`, `StoneLayer` | `OreGenerator`, `StoneLayerGenerator` |
+| `MultiTileEntitySmeltery`, `MultiTileEntityMold` | `CrucibleBlock` and `CrucibleProcess`, `MoldBlock` and `MoldProcess` |
 | OreDictionary `plateBronze` | tag `c:plates/bronze` |
 | `ANY.Steel`, `plateAnyIronSteel` | `MaterialGroup.STEEL`, tag `c:plates/any_iron_steel` |
 
