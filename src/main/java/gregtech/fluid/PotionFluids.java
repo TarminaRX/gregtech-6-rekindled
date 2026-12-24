@@ -52,6 +52,8 @@ final class PotionFluids {
             addWithSplash(containers, kind.name + ".long", kind.lasting);
             addWithSplash(containers, kind.name + ".strong", kind.strong);
         }
+        // There is no fluid of its own for the long one.
+        addWithSplash(containers, "jump", Potions.LONG_LEAPING);
     }
 
     private static void addWithSplash(Consumer<FixedContainer> containers, String name, Holder<Potion> potion) {

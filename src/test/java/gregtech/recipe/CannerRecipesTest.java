@@ -89,9 +89,9 @@ class CannerRecipesTest {
             else differences.add(expected + "\n    but was " + actual);
         }
         assertEquals("", String.join("\n", differences.stream().limit(12).toList()), differences.size() + " differ");
-        assertEquals(Map.of("bottles", 404, "food", 117, "lighters and geiger counters", 6, "long leaping", 2, "power cells", 4,
+        assertEquals(Map.of("bottles", 404, "food", 117, "lighters and geiger counters", 6, "power cells", 4,
                 "reactor rods", 25, "spray cans", 498, "storage blocks", 20), missing);
-        assertEquals(2533, same);
+        assertEquals(2535, same);
 
         // The other way round. A machine with every fluid in it shows everything that an item can be used for.
         List<FluidStack> everyFluid = everyFluid(CannerRecipes.CANNER);
@@ -132,11 +132,6 @@ class CannerRecipesTest {
         for (var element : recipe.getAsJsonArray(side)) {
             JsonObject old = element.getAsJsonObject();
             Optional<ItemStack> stack = stackFor(server, old, recipe);
-            // They were the same as short ones in the original, and FluidContainers does not know them.
-            if (stack.filter(potion -> isLongLeaping(potion) && FluidContainers.contentsOf(potion).isEmpty()).isPresent()) {
-                missing.merge("long leaping", 1, Integer::sum);
-                return List.of();
-            }
             if (stack.isEmpty()) {
                 missing.merge(groupOf(old), 1, Integer::sum);
                 return List.of();
@@ -144,10 +139,6 @@ class CannerRecipesTest {
             stacks.add(stack.get());
         }
         return stacks;
-    }
-
-    private static boolean isLongLeaping(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.LONG_LEAPING);
     }
 
     private static Optional<ItemStack> stackFor(MinecraftServer server, JsonObject old, JsonObject recipe) {
@@ -180,8 +171,8 @@ class CannerRecipesTest {
     @Test
     void injector(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(InjectorRecipes.INJECTOR, CannerRecipesTest::groupOf);
-        assertEquals(Map.of("construction foam", 48, "glass", 448, "wood", 66), comparison.missing());
-        assertEquals(76, comparison.assertSame());
+        assertEquals(Map.of("construction foam", 48, "glass", 448, "wood", 64), comparison.missing());
+        assertEquals(78, comparison.assertSame());
         assertNoOtherPairs(InjectorRecipes.INJECTOR, comparison);
     }
 

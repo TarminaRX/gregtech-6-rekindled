@@ -180,13 +180,25 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     /** Contents of the input slots and tanks, including empty ones. */
     public MachineInputs inputs() {
-        List<ItemStack> items = new ArrayList<>();
-        for (int slot = 0; slot < inventory().inputSlots(); slot++) items.add(inventory().getStackInSlot(slot));
-        return new MachineInputs(items, tanks.inputContents());
+        return inputsWith(tanks.inputContents());
     }
 
-    private Optional<MachineRecipe> findRecipe() {
-        MachineInputs inputs = inputs();
+    private MachineInputs inputsWith(List<FluidStack> fluids) {
+        List<ItemStack> items = new ArrayList<>();
+        for (int slot = 0; slot < inventory().inputSlots(); slot++) items.add(inventory().getStackInSlot(slot));
+        return new MachineInputs(items, fluids);
+    }
+
+    /** A recipe, and whether its fluids are in the output tanks. */
+    private record Found(MachineRecipe recipe, boolean fromOutputs) {}
+
+    private Optional<Found> findRecipe() {
+        Optional<Found> found = findRecipe(inputs()).map(recipe -> new Found(recipe, false));
+        if (found.isPresent() || !block.reusesOutputs()) return found;
+        return findRecipe(inputsWith(tanks.outputContents())).map(recipe -> new Found(recipe, true));
+    }
+
+    private Optional<MachineRecipe> findRecipe(MachineInputs inputs) {
         if (inputs.isEmpty()) return Optional.empty();
         // Whatever needs more than the machine can take in would never get done.
         return recipeSelector.select(this, inputs)
@@ -221,13 +233,13 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private boolean startRecipe() {
         pullItems();
         pullFluids();
-        Optional<MachineRecipe> found = findRecipe();
+        Optional<Found> found = findRecipe();
         if (found.isEmpty()) return false;
-        MachineRecipe recipe = found.get();
+        MachineRecipe recipe = found.get().recipe;
 
         int runs = process.runsWithinPower(possibleRuns(recipe), recipe.energyPerTick());
         if (block.needsIgnition() && attentiveTicks == 0 && activity() != MachineActivity.ACTIVE) return false;
-        runs = new RecipeInputs(inventory(), tanks, recipe).consume(runs);
+        runs = new RecipeInputs(inventory(), tanks, recipe, found.get().fromOutputs).consume(runs);
         if (runs == 0) return false;
 
         // Luck is decided now and not at the end, so waiting or reloading cannot change it.
@@ -244,7 +256,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
             pullItems();
             pullFluids();
         }
-        findRecipe().ifPresent(this::possibleRuns);
+        findRecipe().ifPresent(found -> possibleRuns(found.recipe));
     }
 
     /** How often the results of a recipe fit into the output slots and tanks, even if all of its random ones come out. */

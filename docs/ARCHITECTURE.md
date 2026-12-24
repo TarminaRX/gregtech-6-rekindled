@@ -69,6 +69,8 @@ New systems get their own package next to these. Add a package when its first re
 
 **Every recipe is compared both ways.** `RecipeComparison` looks up each exported recipe and then tries every item with every fluid to find what the original does not have.
 
+**Time is energy, too.** Baths, coagulators, autoclaves and generifiers take `EnergyType.TIME`, which nothing gives: `MachineProcess.passTime` adds one unit per tick. `MaterialSwapRecipes` turns a material into another in every form, for polarizers, and `BathSwaps` does the same with a fluid.
+
 **Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.
 
 **Metal is offered, not pushed.** A `MetalSource` (a crucible, or a crossing that leads to one) offers what is molten, and a `MetalTaker` says how much it takes. Molds ask their neighbours, and a faucet hands the offer to the first `MetalReceiver` below.

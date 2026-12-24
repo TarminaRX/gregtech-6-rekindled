@@ -98,6 +98,11 @@ public final class MachineTanks {
         return inputs.stream().map(FluidTank::getFluid).toList();
     }
 
+    /** What is in the output tanks. */
+    List<FluidStack> outputContents() {
+        return outputs.stream().map(FluidTank::getFluid).toList();
+    }
+
     /**
      * Fills one input tank: the one that has the same fluid already, or an empty one.
      *
@@ -111,12 +116,21 @@ public final class MachineTanks {
     }
 
     boolean hasInput(FluidStack fluid) {
-        return inputs.stream().anyMatch(tank -> contains(tank, fluid) && tank.getFluidAmount() >= fluid.getAmount());
+        return hasInput(fluid, false);
     }
 
-    /** Takes a fluid out of the inputs. Only allowed after {@link #hasInput}. */
     void use(FluidStack fluid) {
-        for (FluidTank tank : inputs) {
+        use(fluid, false);
+    }
+
+    /** @param fromOutputs whether to look at the output tanks instead */
+    boolean hasInput(FluidStack fluid, boolean fromOutputs) {
+        return (fromOutputs ? outputs : inputs).stream().anyMatch(tank -> contains(tank, fluid) && tank.getFluidAmount() >= fluid.getAmount());
+    }
+
+    /** Takes a fluid out of the inputs or outputs. Only allowed after {@link #hasInput}. */
+    void use(FluidStack fluid, boolean fromOutputs) {
+        for (FluidTank tank : fromOutputs ? outputs : inputs) {
             if (!contains(tank, fluid) || tank.getFluidAmount() < fluid.getAmount()) continue;
             tank.drain(fluid.getAmount(), FluidAction.EXECUTE);
             return;

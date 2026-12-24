@@ -69,6 +69,11 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
         return definition().parameters().getBoolean("gt.needignite");
     }
 
+    /** Whether it also uses what it has made before, such as water from a drum for buckets. */
+    boolean reusesOutputs() {
+        return definition().parameters().getBoolean("gt.useouttank");
+    }
+
     public SideSettings sides() {
         return sides;
     }

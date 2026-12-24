@@ -9,6 +9,7 @@ import gregtech.machine.melting.CrucibleProcess;
 import gregtech.machine.melting.MoldShapes;
 import gregtech.material.Composition;
 import gregtech.material.Material;
+import gregtech.machine.electric.ConverterKind;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
@@ -150,7 +151,10 @@ class SurvivalRouteTest {
     /** The recipes of machines with so many slots that trying every combination would take too long. Foam is of no use yet. */
     private static final Supplier<Map<String, List<MachineRecipe>>> LISTED_RECIPES = Suppliers.memoize(() -> Map.of(
             "mixer", MixerRecipes.exported().recipes(), "burner_mixer", ExportedRecipes.of("gt.recipe.burnmixer").recipes(),
-            "loom", ExportedRecipes.of("gt.recipe.loom").recipes()));
+            "loom", ExportedRecipes.of("gt.recipe.loom").recipes(), "canning_machine", ExportedRecipes.of("gt.recipe.canner").recipes(),
+            "injector", ExportedRecipes.of("gt.recipe.injector").recipes(), "electrolyzer", ExportedRecipes.of("gt.recipe.electrolyzer").recipes()));
+
+    private static final Supplier<List<MachineRecipe>> LAMINATING = Suppliers.memoize(() -> ExportedRecipes.of("gt.recipe.laminator").recipes());
 
     private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
         @Override
@@ -174,6 +178,8 @@ class SurvivalRouteTest {
     private final Set<Fluid> fluids = new HashSet<>();
     private boolean canBuildEngines = true;
     boolean canSpin;
+    /** Whether machines that need time, electricity or what comes from it are used as well. */
+    boolean canElectrify;
 
     private record Progress(Set<Item> owned, Set<Material> molten, Set<Fluid> fluids) {}
 
@@ -430,6 +436,7 @@ class SurvivalRouteTest {
             before = owned.size() + fluids.size();
             runHeatMachines();
             if (canSpin) runSpinningMachines();
+            if (canElectrify) runElectricMachines();
             craftAndCastEverything(server);
         } while (owned.size() + fluids.size() > before);
     }
@@ -439,6 +446,39 @@ class SurvivalRouteTest {
         fluids.addAll(List.of(GTFluids.get("water"), GTFluids.get("lava")));
         if (canBuildEngines) fluids.addAll(List.of(GTFluids.get("steam"), GTFluids.get("air")));
         runAll(EnergyType.HEAT);
+    }
+
+    /** Those that only take time, and whatever a dynamo can drive, also through magnets, lasers and coolers. */
+    private void runElectricMachines() {
+        runAll(EnergyType.TIME);
+        // It wraps thicker wires in rubber, which takes two things at once.
+        if (!craftedOf(GTMachines.basicMachines("laminator").stream()).isEmpty()) {
+            LAMINATING.get().stream().filter(this::hasIngredientsOf).forEach(this::addResults);
+        }
+        long voltage = strongest(ConverterKind.DYNAMO, rotation());
+        runWith(EnergyType.ELECTRICITY, voltage);
+        runWith(EnergyType.MAGNETISM, strongest(ConverterKind.MAGNET, voltage));
+        runWith(EnergyType.LIGHT, strongest(ConverterKind.LASER, voltage));
+        runWith(EnergyType.COLD, strongest(ConverterKind.COOLER, voltage));
+    }
+
+    /** The biggest packets that a converter within reach gives. Fed with twice of what it is made for, it gives twice as much. */
+    private long strongest(ConverterKind kind, long input) {
+        return GTElectric.converters(kind).stream().filter(converter -> owned.contains(converter.asItem()))
+                .map(converter -> converter.get().definition().parameters()).filter(parameters -> parameters.getLong("gt.input") / 2 <= input)
+                .mapToLong(parameters -> Math.min(input, 2 * parameters.getLong("gt.input")) * parameters.getLong("gt.output") / parameters.getLong("gt.input"))
+                .max().orElse(0);
+    }
+
+    private void runWith(EnergyType energy, long power) {
+        for (DeferredBlock<BasicMachineBlock> machine : GTMachines.basicMachines()) {
+            var settings = machine.get().processSettings();
+            if (settings.energyType() != energy || settings.limits().minimum() > power || !owned.contains(machine.asItem())) continue;
+            List<MachineRecipe> listed = LISTED_RECIPES.get().get(machine.get().type().path());
+            long limit = Math.min(power, settings.limits().maximum());
+            if (listed == null) run(machine.get(), limit);
+            else listed.stream().filter(recipe -> recipe.energyPerTick() <= limit && hasIngredientsOf(recipe)).forEach(this::addResults);
+        }
     }
 
     private void runAll(EnergyType energy) {
@@ -455,7 +495,11 @@ class SurvivalRouteTest {
         List<ItemStack> tools = Stream.concat(GTSelectorTags.all().stream(),
                         GTExtruderShapes.all().values().stream().flatMap(shapes -> shapes.values().stream()))
                 .filter(item -> owned.contains(item.get())).map(DeferredItem::toStack)
-                .filter(tool -> recipes.accepts(null, tool)).toList();
+                .filter(tool -> recipes.accepts(null, tool)).collect(Collectors.toCollection(ArrayList::new));
+        if (machine.processSettings().energyType() == EnergyType.LIGHT) {
+            GTMaterialItems.ofForm(MaterialCatalog.get().form("lens")).stream().filter(lens -> owned.contains(lens.get()))
+                    .map(DeferredItem::toStack).forEach(tools::add);
+        }
         List<List<FluidStack>> tanks = new ArrayList<>(List.of(List.of()));
         List<FluidStack> useful = fluids.stream().map(fluid -> new FluidStack(fluid, 1_000_000)).filter(fluid -> recipes.accepts(null, fluid)).toList();
         useful.forEach(fluid -> tanks.add(List.of(fluid)));
@@ -495,7 +539,7 @@ class SurvivalRouteTest {
     }
 
     /** What ores lead to without the machines that have a test of their own. It takes long, so all tests share the result. */
-    private void startWithFirstMachines(MinecraftServer server) {
+    void startWithFirstMachines(MinecraftServer server) {
         if (afterFirstMachines == null) {
             startWithOres();
             craftAndCastEverything(server);

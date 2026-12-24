@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -206,6 +207,26 @@ class CanningMachinesTest {
             assertEquals(64, setup.machine.process().state().storedEnergy());
             assertEquals(5, site.insert(setup.machine.getBlockPos(), Direction.WEST, EnergyType.ELECTRICITY, 65, 5));
             assertEquals(64, setup.machine.process().state().storedEnergy());
+        });
+    }
+
+    /** What comes out of one container can go straight into the next. */
+    @Test
+    void waterFromADrumFillsBuckets(MinecraftServer server) {
+        ElectricSite.on(server, site -> {
+            BasicMachineBlockEntity machine = place(site, site.center(), "canning_machine/lv");
+            ChestBlockEntity chest = chestFor(site, machine);
+            ItemStack drum = stack("drum/bronze", 1);
+            ItemStack some = FluidContainers.fill(drum, new FluidStack(GTFluids.get("water"), 2500)).orElseThrow().container();
+            machine.inventory().setStackInSlot(0, some);
+            machine.inventory().setStackInSlot(1, new ItemStack(Items.BUCKET, 3));
+            for (int i = 0; i < 300; i++) {
+                site.insert(site.center(), Direction.WEST, EnergyType.ELECTRICITY, 32, 1);
+                site.tick(machine);
+            }
+            assertEquals(1, chest.countItem(drum.getItem()));
+            assertEquals(2, chest.countItem(Items.WATER_BUCKET));
+            assertEquals(1, machine.inventory().getStackInSlot(1).getCount(), "There is not enough for the third");
         });
     }
 }

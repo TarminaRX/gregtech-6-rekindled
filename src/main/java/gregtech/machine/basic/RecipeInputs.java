@@ -6,19 +6,23 @@ import gregtech.recipe.RecipeInput;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
-/** Takes the ingredients of a recipe out of the input slots and tanks. They may be in any order. */
-record RecipeInputs(MachineInventory inventory, MachineTanks tanks, MachineRecipe recipe) {
+/**
+ * Takes the ingredients of a recipe out of the input slots and tanks. They may be in any order.
+ *
+ * @param fromOutputs whether the fluids come out of the output tanks
+ */
+record RecipeInputs(MachineInventory inventory, MachineTanks tanks, MachineRecipe recipe, boolean fromOutputs) {
 
     /** Uses up the ingredients as often as possible, at most {@code runs} times. Returns how often it worked. */
     int consume(int runs) {
         for (int done = 0; done < runs; done++) {
             int[] slots = findSlots();
-            if (slots == null || !recipe.fluidInputs().stream().allMatch(tanks::hasInput)) return done;
+            if (slots == null || !recipe.fluidInputs().stream().allMatch(fluid -> tanks.hasInput(fluid, fromOutputs))) return done;
             for (int i = 0; i < slots.length; i++) {
                 RecipeInput input = recipe.inputs().get(i);
                 if (!input.isKept()) inventory.extractItem(slots[i], input.usedCount(), false);
             }
-            for (FluidStack fluid : recipe.fluidInputs()) tanks.use(fluid);
+            for (FluidStack fluid : recipe.fluidInputs()) tanks.use(fluid, fromOutputs);
         }
         return runs;
     }
