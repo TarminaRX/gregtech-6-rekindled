@@ -7,16 +7,17 @@ import gregtech.machine.crucible.MoldBlockEntity;
 import gregtech.machine.steam.SteamBoilerBlockEntity;
 import gregtech.machine.steam.SteamEngineBlock;
 import gregtech.machine.steam.SteamEngineBlockEntity;
-import gregtech.machine.steam.SteamPipeStandIn;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialUnits;
+import gregtech.pipe.FluidPipeTicker;
 import gregtech.recipe.Crafting;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -74,8 +75,7 @@ class OreToSteelTest {
     }
 
     /**
-     * A second fire heats a boiler, whose steam drives an engine, which blows air into the crucible. All of it is real,
-     * except for the pipe between the boiler and the engine, see {@link SteamPipeStandIn}.
+     * A second fire heats a boiler, whose steam drives an engine, which blows air into the crucible.
      */
     @Test
     void ironAndAirBecomeASteelIngot(MinecraftServer server) {
@@ -210,9 +210,23 @@ class OreToSteelTest {
             BlockPos beside = site.center().above().west();
             engine = site.place(beside, "engine/steam/bronze", SteamEngineBlockEntity.class);
             site.level.setBlockAndUpdate(beside, engine.getBlockState().setValue(SteamEngineBlock.FACING, Direction.EAST));
-            SteamPipeStandIn.place(site.level, beside.west());
             boiler = site.place(beside.west().below(), "boiler/steam/lead", SteamBoilerBlockEntity.class);
+            connectWithPipe(beside.west());
             box = site.place(beside.west().below(2), "burning_box/solid/brick", SolidBurningBoxBlockEntity.class);
+        }
+
+        /** Places a pipe on top of the boiler, which connects those two, and opens it towards the engine with a wrench. */
+        private void connectWithPipe(BlockPos pos) {
+            ItemStack pipe = new ItemStack(BuiltInRegistries.ITEM.get(GregTech.id("fluid_pipe/medium/copper")));
+            ServerPlayer player = TestPlayers.holding(site.level, pipe);
+            pipe.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(pos.below()).add(0, 0.5, 0), Direction.UP, pos.below(), false)));
+            ItemStack wrench = GTTools.WRENCH.get().create(ToolMaterials.of("Bronze", "Bronze"));
+            player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+            wrench.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(pos).add(0.5, 0, 0), Direction.EAST, pos, false)));
+            // The game does this at the start of its next tick, which the test server does not have.
+            site.level.getBlockEntity(pos).onLoad();
         }
 
         void fillWithWater() {
@@ -230,7 +244,9 @@ class OreToSteelTest {
         }
 
         void tick() {
-            site.tick(1, box, boiler, engine);
+            site.tick(1, box, boiler);
+            FluidPipeTicker.tick(site.level);
+            site.tick(1, engine);
         }
 
         int tickUntilRunning() {

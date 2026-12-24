@@ -86,6 +86,11 @@ public final class ToolTypes {
             .wear(50, 50, 50, 200, 100).damage(2)
             .drawnWith(ofPicture(HEAD, "rolling_pin"));
 
+    /** For making pipes in the crafting grid. It mines nothing. */
+    public static final ToolProperties BENDING_CYLINDER = ToolProperties.inOnePiece(6 * MaterialUnits.UNIT, "bending_cylinder")
+            .wear(50, 100, 100, 200, 100).damage(2)
+            .drawnWith(ofPicture(HEAD, "bending_cylinder"));
+
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));

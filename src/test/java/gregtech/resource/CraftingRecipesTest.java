@@ -7,6 +7,7 @@ import gregtech.block.mortar.MortarType;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialGroup;
+import gregtech.pipe.ConnectorItem;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTClayware;
@@ -44,6 +45,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Crafts everything the port has a recipe for with the exported recipes of the original. */
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -53,7 +55,8 @@ class CraftingRecipesTest {
             "stick", "stickLong", "bolt", "screw", "ring", "plateGem",
             "casingMachine", "casingMachineDouble", "casingMachineQuadruple", "casingMachineDense",
             "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadChisel",
-            "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe");
+            "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe",
+            "pipeTiny", "pipeSmall", "pipeMedium", "pipeLarge", "pipeHuge", "pipeQuadruple", "pipeNonuple");
     private static final Map<String, MaterialToolItem> TOOLS = Map.of(
             "craftingToolHardHammer", GTTools.HARD_HAMMER.get(),
             "craftingToolFile", GTTools.FILE.get(),
@@ -63,7 +66,11 @@ class CraftingRecipesTest {
             "craftingToolScrewdriver", GTTools.SCREWDRIVER.get(),
             "craftingToolHandDrill", GTTools.HAND_DRILL.get(),
             "craftingToolKnife", GTTools.KNIFE.get(),
-            "craftingToolRollingPin", GTTools.ROLLING_PIN.get());
+            "craftingToolRollingPin", GTTools.ROLLING_PIN.get(),
+            "craftingToolBendingCylinder", GTTools.BENDING_CYLINDER.get());
+    private static final int BENDING_CYLINDERS = 200;
+    /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
+    private static final int PIPES = 5 * 35 + 2 * 40;
     private static final List<String> TREES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     private static final List<MaterialForm> LONGEST_NAMES_FIRST = MaterialCatalog.get().forms().stream()
             .sorted(Comparator.comparing((MaterialForm form) -> form.name().length()).reversed())
@@ -97,13 +104,30 @@ class CraftingRecipesTest {
         }
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
-        // Mostly wood that does not exist yet.
-        assertEquals(249 + 68, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947 + 24 + 6 + 26 + 28, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        // Mostly wood that does not exist yet. Five wooden pipes are made with a soft hammer.
+        assertEquals(249 + 68 + 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_947 + 24 + 6 + 26 + 28 + BENDING_CYLINDERS + PIPES, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
         generatedFrom(ToolData.create()).forEach((kind, count) -> assertEquals(same.get(kind), count, kind));
+    }
+
+    @Test
+    void bundlesOfPipesComeApart(MinecraftServer server) {
+        List<JsonObject> recipes = ReferenceRecipes.readMatching("crafting.json.gz", recipe ->
+                recipe.get("type").getAsString().equals("shapeless") && recipe.has("output")
+                        && output(recipe.getAsJsonObject("output")).filter(stack -> stack.getItem() instanceof ConnectorItem).isPresent());
+        assertEquals(2 * 40, recipes.size());
+        for (JsonObject recipe : recipes) {
+            ItemStack bundle = materialItem(recipe.getAsJsonArray("inputs").get(0).getAsJsonObject());
+            ItemStack expected = output(recipe.getAsJsonObject("output")).orElseThrow();
+            assertTrue(ItemStack.matches(expected, Crafting.craft(server, 1, 1, bundle)), expected.toString());
+        }
+        // Nothing beyond what the original has.
+        Map<ResourceLocation, String> files = new HashMap<>();
+        PipeData.addTo(files);
+        assertEquals(PIPES + recipes.size(), files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
     }
 
     /** The number of ordinary recipes for each kind of item. Recipes for tools from rocks stand for many each. */

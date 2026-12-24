@@ -3,7 +3,8 @@
 
 Needs the original source in old_ver/upstream.
 Run from anywhere: python3 tools/asset-importer/import_block_textures.py
-It empties its target folder first, so run import_anvil_textures.py and import_crucible_textures.py afterwards.
+It empties its target folder first, so run import_anvil_textures.py, import_crucible_textures.py
+and import_pipe_textures.py afterwards.
 """
 import shutil
 

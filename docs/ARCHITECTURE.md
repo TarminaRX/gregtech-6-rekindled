@@ -24,6 +24,8 @@ src/main/java/gregtech/
     steam/                 Steam boilers and steam engines. Their two "Process" classes need no game
   worldgen/                Layers of rock, ores and veins in new chunks
   fluid/                   Fluids and which material they are a state of
+  pipe/                    Blocks that connect to each other, and fluid pipes
+    flow/                  How much flows where. No Minecraft classes either
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
@@ -67,6 +69,12 @@ New systems get their own package next to these. Add a package when its first re
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
 
+**Connecting is separate from what flows.** `ConnectorBlock` opens and closes sides, keeps them in the block state and works out shapes. It knows nothing about fluids, so wires, item pipes and axles can extend it. A cover will be asked in `ConnectorBlock.connect` and `disconnect`, and in `FluidPipeBlockEntity.letsThrough`.
+
+**All fluid pipes tick together.** `FluidPipeTicker` runs them before the rest of the level and in two turns, like the squares of a chessboard, because the original does and the speed of a pipeline depends on it. `PipeFlow` has the arithmetic. Pipes remember their neighbours in capability caches and create no objects while fluid moves between them; `PipePerformanceTest` watches over that.
+
+**Pipes draw themselves.** `PipeModel` puts the arms of a pipe together at runtime, so the files only contain one model for each size and texture set.
+
 **Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability.
 
 ## Names
@@ -83,6 +91,8 @@ New systems get their own package next to these. Add a package when its first re
 | `gt.meta.ore.small.default` | `gregtech:small_ore/stone/<material>` |
 | `gt.stone.basalt` with damage 0, 1 and 2 | `gregtech:stone/basalt`, `gregtech:cobblestone/basalt`, `gregtech:mossy_cobblestone/basalt` |
 | `gt.block.rockores` | `gregtech:rock_ore/<material>` |
+| `TileEntityBase09Connector`, `TileEntityBase10ConnectorRendered` | `ConnectorBlock` |
+| `MultiTileEntityPipeFluid`, `FluidTankGT` | `FluidPipeBlock` and `FluidPipeBlockEntity`, `PipeTank` |
 | `WorldgenObject`, `StoneLayer` | `OreGenerator`, `StoneLayerGenerator` |
 | `MultiTileEntitySmeltery`, `MultiTileEntityMold` | `CrucibleBlock` and `CrucibleProcess`, `MoldBlock` and `MoldProcess` |
 | OreDictionary `plateBronze` | tag `c:plates/bronze` |

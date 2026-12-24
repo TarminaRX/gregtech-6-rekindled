@@ -114,6 +114,8 @@ final class PartCrafting {
             wrench(Map.of('C', "plateGem"), "CfC", " C ", " C "),
             knife(Map.of('P', "plate", 'S', "stick"), "fP", "hS"),
             knife(Map.of('C', "plateGem", 'S', "stick"), "fC", "hS"),
+            new ToolRecipe(GTTools.BENDING_CYLINDER, "toolHeadWrench", false, List.of("sfh", "III", "III"),
+                    Map.of('I', "ingot"), TOOL.and(ADVANCED)),
             new ToolRecipe(GTTools.HAND_DRILL, "toolHeadArrow", true, List.of("  X", "HYH", "YH "),
                     Map.of('X', "toolHeadArrow", 'Y', "bolt"),
                     TOOL.and(ADVANCED).and(ToolTypes.HARD_HAMMER.allowsHead()).and(material -> material.toolQuality() >= 2)));

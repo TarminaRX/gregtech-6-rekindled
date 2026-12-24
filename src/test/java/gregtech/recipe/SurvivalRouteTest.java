@@ -14,6 +14,7 @@ import gregtech.material.ProcessingStep;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
+import gregtech.registry.GTPipes;
 import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
@@ -246,10 +247,11 @@ class SurvivalRouteTest {
         }
     }
 
-    /** The pipe that connects a boiler to an engine is not part of the port yet, see {@code SteamPipeStandIn}. */
+    /** Takes a boiler, an engine and a pipe between them. */
     private boolean hasAir() {
         return canBuildEngines && GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
-                && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()));
+                && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()))
+                && GTPipes.fluidPipes().anyMatch(pipe -> owned.contains(pipe.asItem()));
     }
 
     private boolean canUse(MaterialAmount part) {

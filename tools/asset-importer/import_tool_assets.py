@@ -14,7 +14,7 @@ SOURCE = UPSTREAM / "src/main/resources/assets"
 TARGET = PROJECT / "src/main/resources/assets/gregtech"
 
 PICTURES = ["WRENCH", "HAND_DRILL", "KNIFE", "HANDLE_FILE", "HANDLE_SAW", "HANDLE_SCREWDRIVER", "HANDLE_CHISEL", "HANDLE_SWORD",
-            "ROLLING_PIN"]
+            "ROLLING_PIN", "BENDING_CYLINDER"]
 SOUNDS = ["wrench", "screwdriver"]
 ITEMS = {"gt.multiitem.randomtools/995": "clay_bowl"}
 

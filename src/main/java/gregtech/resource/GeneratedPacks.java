@@ -40,6 +40,7 @@ public final class GeneratedPacks {
                 CasingAssets.addTo(files);
                 CrucibleAssets.addTo(files);
                 FluidAssets.addTo(files);
+                PipeAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);
@@ -52,6 +53,7 @@ public final class GeneratedPacks {
                 CasingData.addTo(files);
                 CrucibleData.addTo(files);
                 FluidAssets.addTagsTo(files);
+                PipeData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

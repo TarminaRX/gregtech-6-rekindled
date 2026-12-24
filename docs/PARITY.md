@@ -22,8 +22,8 @@
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet. Mortars use it as well |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 15,031 of 15,366 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens, mortars, steam boilers and steam engines match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
-| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, rolling pin, chisel and hand drill. Durability matches the export for every exported combination |
+| Crafting | Partly | 15,486 of 15,826 shaped recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines and fluid pipes match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, rolling pin, chisel, hand drill and bending cylinder. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
 | Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, and the strokes of steam engines to crucibles |
@@ -35,7 +35,8 @@
 | Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 9 recipes with tools that do not exist yet. See below |
 | Faucets, crossings, basins | Missing | The way to bronze and steel does not need them: a mold next to a crucible is enough |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
-| Pipes, wires, covers | Missing | |
+| Fluid pipes | Partly | All 280, with connections, flow, leaks and heat, tested against the original's rules. 335 of 340 recipes match. How they look has not been checked in the game yet. See below |
+| Item pipes, wires, axles, covers | Missing | `ConnectorBlock` is ready for the first three |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks. Everything else is missing, see below |
 | Food, crops, bumblebees, books | Missing | |
 
@@ -98,7 +99,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 317 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
+- 322 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -120,7 +121,7 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 1. **Clay:** a rolling pin (planks, sticks and a knife) and a knife shape clay into a crucible and a mold. A furnace fires them. Stone ones need a hammer and a chisel instead.
 2. **Bronze:** three copper and one tin mix at 1357 K. A ceramic crucible stands 2500 K. A stone one melts at 1375 K, so it leaves just 18 K to spare.
 3. **Invar:** two wrought iron and one nickel mix at 1916 K. An Invar oven needs nothing else, so it is the first one within reach.
-4. **Steam:** a boiler on a second burning box, filled with water. After about four minutes it is half full of steam and gives it off upwards. A pipe leads the steam into the back of a steam engine, whose front touches the crucible. A lead boiler, a bronze engine and brick burning boxes are enough. The pipe is needed because a boiler gives steam only upwards and an engine takes it only from behind. `SteamPipeStandIn` takes its place in the test until there are fluid pipes.
+4. **Steam:** a boiler on a second burning box, filled with water. After about four minutes it is half full of steam and gives it off upwards. A pipe leads the steam into the back of a steam engine, whose front touches the crucible. A lead boiler, a bronze engine and brick burning boxes are enough. The pipe is needed because a boiler gives steam only upwards and an engine takes it only from behind.
 5. **Steel:** wrought iron and the air from the engine, at 2046 K.
 6. **Steel oven:** its casing takes eight steel. Without an engine it is only possible by melting loot. As in the original, a saddle holds two units of steel and chain mail holds one to two.
 
@@ -189,6 +190,17 @@ An engine has no moving parts and no sound while it runs, as in the original. It
 - Protective suits, paint, covers, custom names, damage by explosions to the contents
 - The original's own joke about what is left of its author
 
+## Known gaps in fluid pipes
+
+- **Recipes:** the five single wooden pipes need a soft hammer, and three of them GregTech's planks and beams. Pipes of treated wood, plastic, rubber and carbon only come from machines, except for bundles. All recipes of machines are missing, such as extruding and welding pipes
+- **Tools:** plunger (emptying a pipe), thermometer, and magnifying glass (listing what is in the whole network). The grid that shows where to click with a wrench is not drawn, but the areas work
+- Covers. `FluidPipeBlockEntity.letsThrough` and `ConnectorBlock.connect` are the places for them
+- Paint, construction foam and the ownership that comes with it, and custom names
+- Protective suits against heat, frost, acid and poison
+- Pipes in front of a machine do not block clicks on it
+- An arm does not reach further when the neighbour is smaller than a block, except for other pipes
+- Small bending cylinders. No pipe needs one
+
 ## Known gaps in the fluid display
 
 - Tooltip lines about materials, density, luminosity, viscosity, fuel value and hazards
@@ -233,4 +245,9 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Buckets and other containers of water fill a steam boiler by hand. The original needs a tiny funnel for it, which does not exist yet. A boiler that is full does not take the water, but it does not end up in the world either.
 - Exploding boilers explode at once and not one tick later, from the middle of the block and not from its corner.
 - An engine checks its temperature every 20 ticks of its own, not in the same tick as all other engines.
+- Pipes, like the original's, do not give anything to someone who takes out "any fluid" without naming it. Some pumps of other mods do that.
+- Pipes fill cauldrons with water only, by thirds as in 1.7.10. They do not connect to cauldrons of lava or powder snow.
+- All kinds of skeletons are immune to acid, not only the two of 1.7.10.
+- A magic fluid that eats through a pipe leaves nothing behind. In the original, that is flux if Thaumcraft is installed.
+- Pipes in chunks at the edge of the loaded area stand still, like all machines in current Minecraft.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

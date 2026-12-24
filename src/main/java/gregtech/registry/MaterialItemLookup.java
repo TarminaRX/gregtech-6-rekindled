@@ -62,7 +62,8 @@ public final class MaterialItemLookup {
         Item vanilla = VANILLA_ITEMS.get(new Content(form, material));
         if (vanilla != null) return Optional.of(vanilla);
         return GTMaterialItems.find(form, material).<Item>map(DeferredHolder::get)
-                .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem));
+                .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem))
+                .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem));
     }
 
     /** A stack of a combination, or an empty stack if there is no such item. */

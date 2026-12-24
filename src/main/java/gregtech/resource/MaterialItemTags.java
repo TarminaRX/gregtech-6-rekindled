@@ -59,7 +59,7 @@ public final class MaterialItemTags {
         return files;
     }
 
-    private static void addForm(Map<ResourceLocation, String> files, MaterialForm form,
+    static void addForm(Map<ResourceLocation, String> files, MaterialForm form,
                                 Map<Material, ? extends DeferredHolder<?, ?>> items) {
         JsonArray tagsOfForm = new JsonArray();
         items.forEach((material, item) -> {
