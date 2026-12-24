@@ -48,6 +48,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
@@ -75,6 +76,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Three things are assumed: that every ore that generates can be found, that anvils have all recipes of the original,
  * and that vanilla items can be had one way or another.
  */
+@Timeout(400) // It plays through whole ages, and slower computers need longer.
 @ExtendWith(EphemeralTestServerProvider.class)
 class SurvivalRouteTest {
     private static final Set<String> MACHINES_WITHOUT_ALLOYS =
@@ -165,11 +167,11 @@ class SurvivalRouteTest {
         public void meltDown(long temperature) {}
     };
 
-    private final Set<Item> owned = new HashSet<>();
+    final Set<Item> owned = new HashSet<>();
     private final Set<Material> molten = new HashSet<>();
     private final Set<Fluid> fluids = new HashSet<>();
     private boolean canBuildEngines = true;
-    private boolean canSpin;
+    boolean canSpin;
 
     private record Progress(Set<Item> owned, Set<Material> molten, Set<Fluid> fluids) {}
 
@@ -418,7 +420,7 @@ class SurvivalRouteTest {
         assertTrue(craftedOf(GTWires.wires()).containsAll(Set.of("cable_gt01/tin", "cable_gt02/copper")));
     }
 
-    private void runAndCraftEverything(MinecraftServer server) {
+    void runAndCraftEverything(MinecraftServer server) {
         int before;
         do {
             before = owned.size() + fluids.size();
@@ -500,10 +502,12 @@ class SurvivalRouteTest {
         fluids.addAll(afterFirstMachines.fluids);
     }
 
-    private void startWithOres() {
+    void startWithOres() {
         BuiltInRegistries.ITEM.stream()
                 .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft"))
                 .forEach(owned::add);
+        // An empty tag counts as a barrier, so whoever owns one could craft everything that waits for items.
+        owned.remove(Items.BARRIER);
         Set<String> ores = generatedOres();
         GTMaterialItems.ofForm(MaterialCatalog.get().form("oreRaw")).stream()
                 .filter(raw -> ores.contains(raw.get().material().name())).forEach(raw -> {
@@ -545,7 +549,7 @@ class SurvivalRouteTest {
         } while (owned.size() > before);
     }
 
-    private void craftAndCastEverything(MinecraftServer server) {
+    void craftAndCastEverything(MinecraftServer server) {
         int before;
         do {
             before = owned.size();
