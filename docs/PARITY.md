@@ -18,12 +18,14 @@
 | Fluids | Missing | Only the fluid display item, the icon for recipes that make nothing but fluids |
 | Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
-| Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet |
+| Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
+| Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet. Mortars use it as well |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
-| Smelting | Partly | 745 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 14,947 of 15,214 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes and ovens match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
-| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, chisel and hand drill. Durability matches the export for every exported combination |
+| Smelting | Partly | 746 of 1101 recipes, 15 more are vanilla's own. See below |
+| Crafting | Partly | 14,977 of 15,312 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens and mortars match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, rolling pin, chisel and hand drill. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
+| Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
 | Energy | Partly | Heat from burning boxes to ovens |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
 | Ovens | Partly | All 4 tiers, items only. See below |
@@ -91,7 +93,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 249 recipes for the forms above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
+- 317 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -110,6 +112,28 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 - The recipe viewer symbol on the foot, and opening the recipe viewer by clicking there
 - Reading its durability with a magnifying glass
 - Blackstone, black granite and red granite anvils have no recipe, because their stone blocks are missing. The original had none for blackstone either without other mods
+
+## Known gaps in mortars
+
+These recipes wait for their items. `MortarRecipesTest` counts them:
+
+| Recipes | What is missing |
+|---:|---|
+| 320 | Bumblebees, which give paper |
+| 70 | Food and crops of the original, such as berries, sausages and grain |
+| 55 | Its flowers, leaves, saplings and lily pads |
+| 31 | Its books |
+| 30 | Other small things, nearly all made of paper |
+| 8 | The plant remains or grass that apples, carrots, melon slices, pumpkins, wheat and vanilla leaves and saplings give |
+| 5 | Its clay in the ground |
+| 10 | Bars of meat, fish, tofu, chocolate and soylent green, and its planks |
+
+- The symbol in one corner of the rim that opens the recipe viewer. Clicks there do nothing, as they do for the server in the original
+- Paint
+- The ceramic bowl is an item that cannot be placed. In the original it mixes things, which needs fluids
+- Clay bowls from the original's other five kinds of clay
+
+The original has no recipe that uses a mortar as a tool in a crafting grid. It only has a name for one.
 
 ## Known gaps in burning boxes and ovens
 
@@ -130,7 +154,7 @@ The brick burning box accepts flint and steel or a fire charge. The original als
 
 ## Known gaps in smelting
 
-- 341 recipes need items that do not exist yet: shapes of stone, dust blocks, food, ceramics and tools
+- 340 recipes need items that do not exist yet: shapes of stone, dust blocks, food, ceramics and tools
 - Recipes that vanilla has as well keep vanilla's experience, where the original often gives none
 
 ## Deliberate differences
@@ -152,6 +176,8 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Vanilla copper ingots and raw copper count as copper in crafting recipes, because they share a tag. Anvils do not know them.
 - Machine casings need a pickaxe of their mining level, where the original only asked that of its own tools.
 - Shaped crafting recipes also work mirrored, as always in current Minecraft. The original only allowed that for some.
+- Vanilla items that are newer than 1.7.10, such as mutton, have no recipe in mortars.
+- The clay bowl is in the creative tab of the ceramic bowl, because the tab it belongs to does not exist yet.
 - A tool that breaks while hitting a creature breaks at once, not on the next use.
 - Hammers smash only blocks that 1.7.10 had. Newer ones, such as red sandstone, tinted glass, blue ice and vanilla's andesite, are harvested normally. So are mushroom stems, because one block replaced the brown and the red one, which gave different mushrooms.
 - Attacks have the short cooldown of an empty hand, because current Minecraft has no attacks without one.

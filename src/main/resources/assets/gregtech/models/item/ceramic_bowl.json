@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#sides",
+    "sides": "gregtech:block/machine/mixing_bowl/sides",
+    "insides": "gregtech:block/machine/mixing_bowl/insides",
+    "top": "gregtech:block/machine/mixing_bowl/top",
+    "bottom": "gregtech:block/machine/mixing_bowl/bottom"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [2, 8, 16],
+      "faces": {
+        "west": {"texture": "#sides", "tintindex": 0},
+        "east": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 8, 2],
+      "faces": {
+        "north": {"texture": "#sides", "tintindex": 0},
+        "south": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [14, 0, 0],
+      "to": [16, 8, 16],
+      "faces": {
+        "east": {"texture": "#sides", "tintindex": 0},
+        "west": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [0, 0, 14],
+      "to": [16, 8, 16],
+      "faces": {
+        "south": {"texture": "#sides", "tintindex": 0},
+        "north": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 2, 16],
+      "faces": {
+        "up": {"texture": "#top", "tintindex": 0},
+        "down": {"texture": "#bottom", "tintindex": 0}
+      }
+    }
+  ]
+}

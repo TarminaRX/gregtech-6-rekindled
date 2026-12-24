@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.ResourceNames;
+import gregtech.registry.GTTools;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
@@ -23,7 +24,19 @@ final class WoodCrafting {
             add(files, "stick", 2, material, tree + "_planks", "s", "X");
             add(files, "ring", 4, material, tree + "_planks", "X ", " k");
             add(files, "stickLong", 2, material, tree + "_log", "sXf");
+            addRollingPin(files, material, tree + "_planks", "file", "  S", " X ", "S f");
+            addRollingPin(files, material, tree + "_planks", "knife", "  S", " X ", "S k");
         });
+    }
+
+    private static void addRollingPin(Map<ResourceLocation, String> files, String material, String planks, String tool,
+                                      String... pattern) {
+        ResourceLocation rollingPin = GTTools.ROLLING_PIN.getId();
+        ShapedRecipe.add(files, rollingPin.withSuffix("/" + ResourceNames.toSnakeCase(material) + "_with_" + tool),
+                new ShapedRecipe(pattern)
+                        .with('X', ShapedRecipe.item(ResourceLocation.withDefaultNamespace(planks)))
+                        .with('S', ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form("stick"), "AnyWood")))
+                        .makesTool(rollingPin, material, "Wood"));
     }
 
     private static void add(Map<ResourceLocation, String> files, String formName, int count, String material,

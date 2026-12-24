@@ -3,12 +3,15 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gregtech.block.mortar.MortarType;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialGroup;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
+import gregtech.registry.GTClayware;
 import gregtech.registry.GTMachines;
+import gregtech.registry.GTMortars;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.MaterialToolItem;
@@ -58,7 +61,8 @@ class CraftingRecipesTest {
             "craftingToolWrench", GTTools.WRENCH.get(),
             "craftingToolScrewdriver", GTTools.SCREWDRIVER.get(),
             "craftingToolHandDrill", GTTools.HAND_DRILL.get(),
-            "craftingToolKnife", GTTools.KNIFE.get());
+            "craftingToolKnife", GTTools.KNIFE.get(),
+            "craftingToolRollingPin", GTTools.ROLLING_PIN.get());
     private static final List<String> TREES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     private static final List<MaterialForm> LONGEST_NAMES_FIRST = MaterialCatalog.get().forms().stream()
             .sorted(Comparator.comparing((MaterialForm form) -> form.name().length()).reversed())
@@ -93,8 +97,8 @@ class CraftingRecipesTest {
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet.
-        assertEquals(249, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        assertEquals(249 + 68, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_947 + 24 + 6, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -140,6 +144,23 @@ class CraftingRecipesTest {
         assertEquals(269, compared);
     }
 
+    /** The groups that only matter in one form are files, which could be wrong or out of date. */
+    @Test
+    void mortarsAcceptEveryPestleOfTheOriginal(MinecraftServer server) {
+        Map<String, String> tags = Map.of("ingotAnyIronOrSteel", "ingots/any_iron_or_steel",
+                "gemAnySapphire", "gems/any_sapphire", "gemAnyDiamond", "gems/any_diamond", "gemAnyAmethyst", "gems/any_amethyst");
+        List<JsonObject> entries = ReferenceRecipes.readMatching(
+                "oredict.json.gz", entry -> tags.containsKey(entry.get("name").getAsString()));
+        assertEquals(tags.size(), entries.size());
+        for (JsonObject entry : entries) {
+            Set<Item> expected = materialItems(entry).map(ItemStack::getItem).collect(Collectors.toSet());
+            Set<Item> actual = new HashSet<>();
+            ResourceLocation tag = ResourceLocation.fromNamespaceAndPath("c", tags.get(entry.get("name").getAsString()));
+            BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, tag)).forEach(item -> actual.add(item.value()));
+            assertEquals(expected, actual, tag.toString());
+        }
+    }
+
     private static boolean isCovered(JsonObject recipe) {
         return recipe.get("type").getAsString().equals("shaped") && recipe.has("output")
                 && output(recipe.getAsJsonObject("output")).isPresent();
@@ -153,7 +174,12 @@ class CraftingRecipesTest {
                     ? Optional.of(materialItem(output).copyWithCount(count)).filter(stack -> !stack.isEmpty())
                     : Optional.empty();
         }
+        Optional<Item> clayware = GTClayware.findOriginal(output.get("item").getAsString(), output.get("meta").getAsInt());
+        if (clayware.isPresent()) return clayware.map(ItemStack::new);
         if (output.get("item").getAsString().equals("gregtech:gt.multitileentity")) {
+            for (MortarType type : MortarType.values()) {
+                if (type.definition().id() == output.get("meta").getAsInt()) return Optional.of(GTMortars.get(type).toStack());
+            }
             return GTMachines.all().filter(machine -> machine.get().definition().id() == output.get("meta").getAsInt())
                     .findFirst().map(machine -> machine.toStack());
         }
@@ -185,13 +211,14 @@ class CraftingRecipesTest {
             case "minecraft:log2" -> vanilla(TREES.get(4 + meta) + "_log");
             case "minecraft:brick_block" -> new ItemStack(Items.BRICKS);
             case "minecraft:bone" -> new ItemStack(Items.BONE);
-            default -> ItemStack.EMPTY;
+            default -> GTClayware.findOriginal(input.get("item").getAsString(), meta).map(ItemStack::new).orElse(ItemStack.EMPTY);
         };
     }
 
     private ItemStack ore(String name) {
         MaterialToolItem tool = TOOLS.get(name);
         if (tool != null) return tool.create(ToolMaterials.of("Steel", "Wood"));
+        if (name.equals("itemClay")) return new ItemStack(Items.CLAY_BALL);
         if (name.equals("itemFlint")) return new ItemStack(Items.FLINT);
         if (name.equals("craftingFirestarter")) return new ItemStack(Items.FLINT_AND_STEEL);
         if (groups.containsKey(name)) return groups.get(name);

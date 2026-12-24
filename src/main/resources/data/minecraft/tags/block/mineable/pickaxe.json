@@ -1,6 +1,7 @@
 {
   "values": [
     "#gregtech:anvils/mined_with_pickaxe",
-    "#gregtech:machines/mined_with_pickaxe"
+    "#gregtech:machines/mined_with_pickaxe",
+    "#gregtech:mortars"
   ]
 }

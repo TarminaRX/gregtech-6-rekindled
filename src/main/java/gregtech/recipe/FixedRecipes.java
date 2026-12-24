@@ -40,8 +40,12 @@ public final class FixedRecipes implements RecipeSource {
         }
 
         Builder add(Item input, ItemStack output, long duration) {
+            return add(input, RecipeOutput.certain(output), duration);
+        }
+
+        Builder add(Item input, RecipeOutput output, long duration) {
             MachineRecipe recipe = new MachineRecipe(
-                    List.of(new ItemStack(input)), List.of(output), energyPerTick, duration);
+                    List.of(new ItemStack(input)), List.of(output), List.of(), energyPerTick, duration);
             if (recipes.put(input, recipe) != null) throw new IllegalArgumentException("Two recipes for " + input);
             return this;
         }

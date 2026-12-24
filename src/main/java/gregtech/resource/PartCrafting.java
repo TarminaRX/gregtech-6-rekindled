@@ -18,6 +18,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -101,7 +102,14 @@ final class PartCrafting {
             part("toolHeadHoe", TOOL_HEAD, Map.of('P', "plate", 'I', "ingot"), "PIh", "f  "),
             part("toolHeadHoe", TOOL_HEAD, Map.of('C', "plateGem", 'G', "gem"), "CG ", "f  "));
 
+    /** What rolling pins are made of, apart from planks. */
+    private static final Set<String> SMOOTH = Set.of(
+            "Syrmorite", "Gold", "Aluminium", "Chromium", "StainlessSteel", "Netherite", "NetherizedDiamond",
+            "Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
+
     private static final List<ToolRecipe> TOOLS = List.of(
+            new ToolRecipe(GTTools.ROLLING_PIN, "ingot", false, List.of("  S", " I ", "S f"),
+                    Map.of('S', "stick", 'I', "ingot"), material -> SMOOTH.contains(material.name())),
             wrench(Map.of('P', "plate"), "PhP", " P ", " P "),
             wrench(Map.of('C', "plateGem"), "CfC", " C ", " C "),
             knife(Map.of('P', "plate", 'S', "stick"), "fP", "hS"),

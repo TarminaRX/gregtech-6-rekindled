@@ -56,7 +56,7 @@ class ToolBehaviorTest {
             assertTrue(steel(tool).isCorrectToolForDrops(block.defaultBlockState()), tool.getId().toString());
             assertFalse(steel(tool).isCorrectToolForDrops(Blocks.BEDROCK.defaultBlockState()), tool.getId().toString());
         });
-        assertEquals(GTTools.all().size() - 1, blocks.size()); // Nothing in the original needs a hand drill.
+        assertEquals(GTTools.all().size() - 2, blocks.size()); // Nothing in the original needs a hand drill or rolling pin.
     }
 
     @Test
