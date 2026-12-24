@@ -3,13 +3,19 @@ package gregtech.resource;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import gregtech.GregTech;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -17,6 +23,7 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(EphemeralTestServerProvider.class)
 class ToolAndAnvilAssetsTest {
@@ -46,6 +53,28 @@ class ToolAndAnvilAssetsTest {
                 assertNotNull(files.get(model.withPath(path -> "models/" + path + ".json")), model.toString());
             }
         });
+    }
+
+    @Test
+    void mortarsAndClaywareHaveTheirModelsAndTextures(MinecraftServer server) {
+        Map<ResourceLocation, String> files = new HashMap<>();
+        MortarAssets.addTo(files);
+        assertEquals(2 * 5, files.size());
+        files.values().forEach(content -> assertTrue(content.contains("gregtech:block/mortar")));
+
+        Map<ResourceLocation, String> models = new HashMap<>();
+        for (String model : List.of("block/mortar", "item/clay_bowl", "item/ceramic_bowl")) {
+            models.put(GregTech.id(model), readModel(model));
+        }
+        assertTexturesExist(models);
+    }
+
+    private static String readModel(String name) {
+        try (InputStream stream = ToolAndAnvilAssetsTest.class.getResourceAsStream("/assets/gregtech/models/" + name + ".json")) {
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static void assertTexturesExist(Map<ResourceLocation, String> files) {

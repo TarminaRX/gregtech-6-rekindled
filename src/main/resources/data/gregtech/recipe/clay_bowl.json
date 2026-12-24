@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "k R",
+    "C C",
+    "CCC"
+  ],
+  "key": {
+    "k": {"tag": "gregtech:tools/knife"},
+    "R": {"tag": "gregtech:tools/rolling_pin"},
+    "C": {"item": "minecraft:clay_ball"}
+  },
+  "result": {"id": "gregtech:clay_bowl", "count": 1}
+}

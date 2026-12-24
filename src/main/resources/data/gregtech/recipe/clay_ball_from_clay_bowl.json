@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [{"item": "gregtech:clay_bowl"}],
+  "result": {"id": "minecraft:clay_ball", "count": 5}
+}

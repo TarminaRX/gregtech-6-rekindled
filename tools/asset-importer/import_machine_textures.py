@@ -15,6 +15,9 @@ FOLDERS = {
     "blocks/machines/generators/burning_brick": "block/machine/burning_brick",
     "blocks/machines/generators/burning_solid": "block/machine/burning_solid",
     "blocks/machines/basicmachines/oven": "block/machine/oven",
+    # Their overlays are left out, because those are completely transparent.
+    "blocks/machines/tools/mortar/colored": "block/machine/mortar",
+    "blocks/machines/tools/mixing_bowl/colored": "block/machine/mixing_bowl",
 }
 SCREENS = {"gui/machines/Oven.png": "gui/machine/oven.png"}
 

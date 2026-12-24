@@ -22,6 +22,8 @@ public final class GregTechClient {
         modBus.addListener(AnvilRendering::addRenderer);
         modBus.addListener(AnvilRendering::addBlockTints);
         modBus.addListener(AnvilRendering::addItemTints);
+        modBus.addListener(MortarRendering::addBlockTints);
+        modBus.addListener(MortarRendering::addItemTints);
         modBus.addListener(MachineRendering::addBlockTints);
         modBus.addListener(MachineRendering::addItemTints);
         modBus.addListener(MachineRendering::addScreens);

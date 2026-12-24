@@ -77,6 +77,11 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS)
             .drawnWith(ofPicture(HEAD, "knife"));
 
+    /** It mines nothing. */
+    public static final ToolProperties ROLLING_PIN = ToolProperties.inOnePiece(2 * MaterialUnits.UNIT, "rolling_pin")
+            .wear(50, 50, 50, 200, 100).damage(2)
+            .drawnWith(ofPicture(HEAD, "rolling_pin"));
+
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));

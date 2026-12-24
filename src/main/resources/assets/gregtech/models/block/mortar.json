@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#sides",
+    "sides": "gregtech:block/machine/mortar/sides",
+    "insides": "gregtech:block/machine/mortar/insides",
+    "top": "gregtech:block/machine/mortar/top",
+    "bottom": "gregtech:block/machine/mortar/bottom",
+    "middletop": "gregtech:block/machine/mortar/middletop",
+    "middleside": "gregtech:block/machine/mortar/middleside"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [4, 6, 14],
+      "faces": {
+        "west": {"texture": "#sides", "tintindex": 0},
+        "east": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [2, 0, 2],
+      "to": [14, 6, 4],
+      "faces": {
+        "north": {"texture": "#sides", "tintindex": 0},
+        "south": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [12, 0, 2],
+      "to": [14, 6, 14],
+      "faces": {
+        "east": {"texture": "#sides", "tintindex": 0},
+        "west": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [2, 0, 12],
+      "to": [14, 6, 14],
+      "faces": {
+        "south": {"texture": "#sides", "tintindex": 0},
+        "north": {"texture": "#insides", "tintindex": 0},
+        "up": {"texture": "#top", "tintindex": 0}
+      }
+    },
+    {
+      "from": [2, 0, 2],
+      "to": [14, 1, 14],
+      "faces": {
+        "up": {"texture": "#top", "tintindex": 0},
+        "down": {"texture": "#bottom", "tintindex": 0}
+      }
+    },
+    {
+      "from": [6, 0, 6],
+      "to": [10, 9, 10],
+      "faces": {
+        "up": {"texture": "#middletop", "tintindex": 1},
+        "north": {"texture": "#middleside", "tintindex": 1},
+        "east": {"texture": "#middleside", "tintindex": 1},
+        "south": {"texture": "#middleside", "tintindex": 1},
+        "west": {"texture": "#middleside", "tintindex": 1}
+      }
+    }
+  ]
+}

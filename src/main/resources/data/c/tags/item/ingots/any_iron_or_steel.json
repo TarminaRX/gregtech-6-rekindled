@@ -1,0 +1,14 @@
+{
+  "values": [
+    "gregtech:ingot/cast_iron",
+    "gregtech:ingot/iron_compressed",
+    "gregtech:ingot/knightmetal",
+    "gregtech:ingot/meteoric_iron",
+    "gregtech:ingot/meteoric_steel",
+    "gregtech:ingot/meteorite",
+    "gregtech:ingot/pig_iron",
+    "gregtech:ingot/steel",
+    "gregtech:ingot/wrought_iron",
+    "minecraft:iron_ingot"
+  ]
+}

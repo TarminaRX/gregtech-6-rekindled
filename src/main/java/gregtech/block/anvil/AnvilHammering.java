@@ -6,13 +6,11 @@ import gregtech.material.ProcessingStep;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeMap;
 import gregtech.registry.MaterialItemLookup;
+import gregtech.tool.EffectStrength;
 import gregtech.tool.Hammerable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +36,8 @@ record AnvilHammering(AnvilBlockEntity anvil, Player player) {
 
         useUp(recipe);
         recipe.roll(player.level().random, 1).forEach(output -> anvil.give(player, output));
-        player.causeFoodExhaustion(recipe.totalEnergy() / ENERGY_PER_EXHAUSTION * strength(MobEffects.DIG_SLOWDOWN));
+        player.causeFoodExhaustion(recipe.totalEnergy() / ENERGY_PER_EXHAUSTION
+                * EffectStrength.of(player, MobEffects.DIG_SLOWDOWN));
 
         long effort = effortFor(recipe);
         anvil.setDurability(anvil.durability() - effort);
@@ -64,13 +63,8 @@ record AnvilHammering(AnvilBlockEntity anvil, Player player) {
     /** Mining fatigue makes hammering harder and haste makes it easier. */
     private long effortFor(MachineRecipe recipe) {
         long effort = Math.max(Hammerable.NORMAL_EFFORT, Math.ceilDiv(recipe.totalEnergy(), ENERGY_PER_DURABILITY));
-        return Math.ceilDiv(effort * strength(MobEffects.DIG_SLOWDOWN), strength(MobEffects.DIG_SPEED));
-    }
-
-    /** 1 without the effect, 2 for its first level and so on. */
-    private int strength(Holder<MobEffect> effect) {
-        MobEffectInstance active = player.getEffect(effect);
-        return active == null ? 1 : active.getAmplifier() + 2;
+        return Math.ceilDiv(effort * EffectStrength.of(player, MobEffects.DIG_SLOWDOWN),
+                EffectStrength.of(player, MobEffects.DIG_SPEED));
     }
 
     private void breakAnvil() {
