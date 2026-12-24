@@ -31,6 +31,7 @@ public final class GregTechClient {
         modBus.addListener(CrucibleRendering::useMoldModels);
         modBus.addListener(CrucibleRendering::addBlockTints);
         modBus.addListener(CrucibleRendering::addItemTints);
+        modBus.addListener(FluidRendering::addTextures);
         modBus.addListener(FluidDisplayRendering::useFluidTextures);
         modBus.addListener(FluidDisplayRendering::addTint);
         Integrations.registerClient(modBus);

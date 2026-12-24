@@ -1,5 +1,6 @@
 package gregtech.item;
 
+import gregtech.fluid.FluidDefinition;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTFluids;
 import net.minecraft.ChatFormatting;
@@ -53,8 +54,8 @@ public final class FluidDisplayItem extends Item {
 
         tooltip.add(line("amount", String.format("%,d", fluid.getAmount())).withStyle(ChatFormatting.BLUE));
         tooltip.add(line("temperature", temperature, temperature - ZERO_CELSIUS_IN_KELVIN).withStyle(ChatFormatting.RED));
-        // The original asks for a gas flag, which became "lighter than air".
-        Component state = type.isLighterThanAir()
+        boolean isGas = GTFluids.definitionOf(fluid.getFluid()).map(FluidDefinition::gaseous).orElseGet(type::isLighterThanAir);
+        Component state = isGas
                 ? line("state.gas").withStyle(ChatFormatting.AQUA)
                 : line("state.liquid").withStyle(ChatFormatting.BLUE);
         tooltip.add(line("state", state).withStyle(ChatFormatting.GREEN));

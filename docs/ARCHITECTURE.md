@@ -22,6 +22,7 @@ src/main/java/gregtech/
     melting/               Temperature, alloys and casting. No Minecraft classes either
     crucible/              Smelting crucibles and molds
   worldgen/                Layers of rock, ores and veins in new chunks
+  fluid/                   Fluids and which material they are a state of
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
@@ -64,6 +65,8 @@ New systems get their own package next to these. Add a package when its first re
 **World generation is one feature per dimension.** `OreFeature` runs once in every new chunk, as the last step, and only changes that chunk. It reads all numbers from `worldgen.json` and takes its random numbers from the world seed like the original, so the same seed gives the same layers and veins. The exporter let the original's code fill some chunks in memory, and `OriginalSamplesTest` compares them block by block. `WorldgenResources` hooks the features into the biomes with biome modifiers.
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
+
+**Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability.
 
 ## Names
 

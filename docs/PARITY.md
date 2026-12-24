@@ -15,7 +15,7 @@
 | Rocks | Partly | 15 rocks as stone, cobblestone and mossy cobblestone, and the 9 rocks that are ore. The other 13 shapes are missing, see below |
 | Storage blocks | Missing | Can use the design of the ore blocks |
 | Machine casings | Partly | All 836, as blocks. Material tooltips and the light of glowing materials are missing |
-| Fluids | Missing | Only the fluid display item, the icon for recipes that make nothing but fluids |
+| Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks: buckets, bottles, cells and drinking are missing, and so are the few that can lie in the world |
 | Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |

@@ -6,6 +6,7 @@ import gregexport.data.MaterialExporter;
 import gregexport.data.NameExporter;
 import gregexport.data.OreDictionaryExporter;
 import gregexport.data.PrefixExporter;
+import gregexport.fluids.FluidExporter;
 import gregexport.worldgen.WorldgenExporter;
 import gregexport.worldgen.WorldgenSamples;
 import gregexport.recipes.CraftingExporter;
@@ -33,6 +34,7 @@ public final class ExportMain {
 			MaterialExporter.export(output);
 			SummaryWriter.write(output);
 			CrucibleExporter.export(output);
+			FluidExporter.export(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
 			WorldgenSamples.export(output);
