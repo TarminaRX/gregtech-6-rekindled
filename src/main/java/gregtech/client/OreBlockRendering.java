@@ -1,6 +1,7 @@
 package gregtech.client;
 
-import gregtech.item.OreBlockItem;
+import gregtech.item.MaterialBlockItem;
+import gregtech.registry.GTCasings;
 import gregtech.registry.GTOreBlocks;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Gives ore blocks their look. Only the ore layer of their models asks for a tint. */
+/** Gives ore blocks and machine casings their look. Only one layer of their models asks for a tint. */
 final class OreBlockRendering {
     private OreBlockRendering() {}
 
@@ -40,11 +41,12 @@ final class OreBlockRendering {
     }
 
     private static int tintOf(DeferredBlock<Block> block) {
-        OreBlockItem item = (OreBlockItem) block.asItem();
+        MaterialBlockItem item = (MaterialBlockItem) block.asItem();
         return item.material().colors().opaqueArgb(item.form().matterState());
     }
 
     private static Stream<DeferredBlock<Block>> allBlocks() {
-        return GTOreBlocks.all().values().stream().flatMap(blocks -> blocks.values().stream());
+        return Stream.concat(GTOreBlocks.all().values().stream(), GTCasings.all().values().stream())
+                .flatMap(blocks -> blocks.values().stream());
     }
 }

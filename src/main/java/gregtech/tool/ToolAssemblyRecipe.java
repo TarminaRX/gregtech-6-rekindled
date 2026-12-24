@@ -30,10 +30,13 @@ public final class ToolAssemblyRecipe extends CustomRecipe {
     private static final MaterialForm ROD = MaterialCatalog.get().form("stick");
 
     private final MaterialToolItem tool;
+    private final MaterialForm headForm;
 
     public ToolAssemblyRecipe(MaterialToolItem tool) {
         super(CraftingBookCategory.EQUIPMENT);
         this.tool = tool;
+        this.headForm = tool.properties().headForm()
+                .orElseThrow(() -> new IllegalArgumentException(tool + " is not made from a head"));
     }
 
     @Override
@@ -53,7 +56,7 @@ public final class ToolAssemblyRecipe extends CustomRecipe {
     }
 
     private Optional<ToolMaterials> combine(ItemStack head, ItemStack rod) {
-        Optional<Material> headMaterial = materialOf(head, tool.properties().head()).filter(tool::allowsHead);
+        Optional<Material> headMaterial = materialOf(head, headForm).filter(tool.properties().allowsHead());
         Optional<Material> rodMaterial = materialOf(rod, ROD);
         return headMaterial
                 .filter(material -> rod.is(rodsFor(material)))
@@ -66,8 +69,7 @@ public final class ToolAssemblyRecipe extends CustomRecipe {
 
     /** Every material asks for a certain handle, often a whole group such as "any wood or plastic". */
     private static TagKey<Item> rodsFor(Material head) {
-        Material handle = MaterialCatalog.get().material(head.handleMaterial());
-        return TagKey.create(Registries.ITEM, MaterialItemTags.tagOf(ROD, handle));
+        return TagKey.create(Registries.ITEM, MaterialItemTags.tagOf(ROD, head.handleMaterial()));
     }
 
     @Override

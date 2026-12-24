@@ -4,12 +4,14 @@ import com.mojang.logging.LogUtils;
 import gregtech.block.OreExperience;
 import gregtech.integration.Integrations;
 import gregtech.registry.GTAnvils;
+import gregtech.registry.GTCasings;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTOreBlocks;
+import gregtech.registry.GTSounds;
 import gregtech.registry.GTTools;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
@@ -28,9 +30,11 @@ public final class GregTech {
     public GregTech(IEventBus modBus) {
         GTMaterialItems.register(modBus);
         GTOreBlocks.register(modBus);
+        GTCasings.register(modBus);
         GTCreativeTabs.register(modBus);
         GTDataComponents.register(modBus);
         GTTools.register(modBus);
+        GTSounds.register(modBus);
         GTAnvils.register(modBus);
         GTMachines.register(modBus);
         GTFluids.register(modBus);

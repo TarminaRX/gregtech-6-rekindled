@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:mineable/pickaxe",
+    "#c:glass_blocks",
+    "#c:glass_panes",
+    "#minecraft:ice",
+    "#gregtech:infested",
+    "minecraft:flower_pot"
+  ]
+}

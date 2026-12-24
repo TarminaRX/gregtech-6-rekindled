@@ -1,47 +1,91 @@
 package gregtech.resource;
 
-import gregtech.GregTech;
-import gregtech.material.Material;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
-import gregtech.material.MaterialTags;
 import gregtech.material.ResourceNames;
-import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTTools;
-import gregtech.registry.MaterialItemLookup;
+import gregtech.tool.MaterialToolItem;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
-/** Creates the recipes that shape ingots into hammer heads. */
+/** Creates the recipes that put tools together, and the tags that let recipes use them. */
 public final class ToolData {
-    private static final MaterialForm INGOT = MaterialCatalog.get().form("ingot");
+    private static final MaterialForm ROCK = MaterialCatalog.get().form("rockGt");
+    private static final MaterialForm ROD = MaterialCatalog.get().form("stick");
+
+    /** What primitive tools can have for a handle, with the item that is used for it. */
+    private static final Map<String, JsonObject> PRIMITIVE_HANDLES = Map.of(
+            "AnyWood", ShapedRecipe.tag(MaterialItemTags.tagOf(ROD, "AnyWood")),
+            "PetrifiedWood", ShapedRecipe.tag(MaterialItemTags.tagOf(ROD, "PetrifiedWood")),
+            "AnyPlastic", ShapedRecipe.tag(MaterialItemTags.tagOf(ROD, "AnyPlastic")),
+            "Bone", ShapedRecipe.item(ResourceLocation.withDefaultNamespace("bone")));
+
+    /**
+     * A tool that is made straight from rocks.
+     *
+     * @param rocks     the materials it can be made of, which can be groups
+     * @param fromFlint whether flint works as well
+     */
+    private record PrimitiveTool(DeferredItem<? extends MaterialToolItem> tool, List<String> rocks, boolean fromFlint,
+                                 String... pattern) {}
+
+    private static final List<PrimitiveTool> PRIMITIVE_TOOLS = List.of(
+            new PrimitiveTool(GTTools.HARD_HAMMER, List.of("AnyStone", "PetrifiedWood"), false, "XX ", "XXS", "XX "),
+            new PrimitiveTool(GTTools.HOE, List.of("AnyStone", "PetrifiedWood"), false, "XX", " S"),
+            new PrimitiveTool(GTTools.AXE, List.of("AnyStone", "PetrifiedWood", "Obsidian"), true, "XX", "XS"),
+            new PrimitiveTool(GTTools.SHOVEL, List.of("AnyStone", "PetrifiedWood", "Obsidian"), true, "X", "S"),
+            new PrimitiveTool(GTTools.PICKAXE, List.of("AnyStone", "PetrifiedWood", "Obsidian"), true, "XXX", " S "),
+            new PrimitiveTool(GTTools.KNIFE, List.of("Obsidian"), true, "SX"));
 
     private ToolData() {}
 
     static Map<ResourceLocation, String> create() {
         Map<ResourceLocation, String> files = new HashMap<>();
-        MaterialForm headForm = GTTools.HARD_HAMMER_HEAD;
-        hammerHeadMaterials().forEach(material -> {
-            ResourceLocation head = GTMaterialItems.find(headForm, material).orElseThrow().getId();
-            HammerCrafting.add(files, GregTech.id(ResourceNames.itemPath(headForm, material)), HammerCrafting.shaped(
-                    HammerCrafting.materialItem(INGOT, material), head, "XX ", "XXh", "XX "));
-        });
+        for (DeferredItem<? extends MaterialToolItem> tool : GTTools.all()) {
+            addTag(files, GTTools.usableAs(tool.getId().getPath()).location(), tool);
+            if (tool.get().properties().headForm().isPresent()) ShapedRecipe.add(files, tool.getId(), assembly(tool));
+        }
+        addTag(files, GTTools.usableAs("saw_axe").location(), GTTools.SAW, GTTools.AXE);
+        addTag(files, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"), GTTools.WRENCH);
+
+        PRIMITIVE_TOOLS.forEach(tool -> PRIMITIVE_HANDLES.forEach((handle, rod) -> addPrimitive(files, tool, handle, rod)));
+        PartCrafting.addTo(files);
+        WoodCrafting.addTo(files);
         return files;
     }
 
-    /** The materials whose ingots can be hammered into a hammer head. */
-    static Stream<Material> hammerHeadMaterials() {
-        return GTMaterialItems.all().get(GTTools.HARD_HAMMER_HEAD).keySet().stream()
-                .filter(material -> material.toolTypes() > 0)
-                .filter(material -> Stream.of(MaterialTags.ANTIMATTER, MaterialTags.COATED, MaterialTags.WOOD,
-                        MaterialTags.BOUNCY, MaterialTags.STRETCHY).noneMatch(material::hasTag))
-                .filter(ToolData::hasIngot);
+    private static JsonObject assembly(DeferredItem<?> tool) {
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", GTTools.ASSEMBLY_SERIALIZER.getId().toString());
+        recipe.addProperty("tool", tool.getId().toString());
+        return recipe;
     }
 
-    private static boolean hasIngot(Material material) {
-        return GTMaterialItems.find(INGOT, material).isPresent() || MaterialItemLookup.find(INGOT, material).isPresent();
+    private static void addPrimitive(Map<ResourceLocation, String> files, PrimitiveTool type, String handle, JsonObject rod) {
+        ResourceLocation tool = type.tool.getId();
+        String handlePath = "/" + ResourceNames.toSnakeCase(handle);
+        JsonArray rocks = new JsonArray();
+        type.rocks.forEach(rock -> rocks.add(ShapedRecipe.tag(MaterialItemTags.tagOf(ROCK, rock))));
+        ShapedRecipe.add(files, tool.withSuffix("_from_rocks" + handlePath),
+                new ShapedRecipe(type.pattern).with('S', rod).makesRockTool(tool, handle, rocks));
+        if (!type.fromFlint) return;
+        ShapedRecipe.add(files, tool.withSuffix("_from_flint" + handlePath), new ShapedRecipe(type.pattern)
+                .with('S', rod)
+                .with('X', ShapedRecipe.item(ResourceLocation.withDefaultNamespace("flint")))
+                .makesTool(tool, "Flint", handle));
+    }
+
+    private static void addTag(Map<ResourceLocation, String> files, ResourceLocation tag, DeferredItem<?>... tools) {
+        JsonArray values = new JsonArray();
+        for (DeferredItem<?> tool : tools) values.add(tool.getId().toString());
+        JsonObject content = new JsonObject();
+        content.add("values", values);
+        GeneratedPack.addJson(files, tag.withPrefix("tags/item/"), content);
     }
 }

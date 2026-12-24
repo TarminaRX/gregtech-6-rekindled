@@ -5,9 +5,12 @@ import com.google.gson.JsonObject;
 import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialForm;
+import gregtech.material.MaterialGroup;
 import gregtech.material.ResourceNames;
+import gregtech.registry.GTCasings;
 import gregtech.registry.GTMaterialItems;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,25 +43,42 @@ public final class MaterialItemTags {
                 : GregTech.id(ResourceNames.toSnakeCase(form.name()));
     }
 
-    /** The tag for one material in one form. */
-    public static ResourceLocation tagOf(MaterialForm form, Material material) {
-        return tagOf(form).withSuffix("/" + ResourceNames.toSnakeCase(material.name()));
+    /**
+     * The tag for one material in one form.
+     *
+     * @param material name of the material, or of a group such as {@code AnyCopper}
+     */
+    public static ResourceLocation tagOf(MaterialForm form, String material) {
+        return tagOf(form).withSuffix("/" + ResourceNames.toSnakeCase(material));
     }
 
     static Map<ResourceLocation, String> create() {
         Map<ResourceLocation, String> files = new HashMap<>();
-        GTMaterialItems.all().forEach((form, items) -> {
-            JsonArray tagsOfForm = new JsonArray();
-            items.forEach((material, item) -> {
-                ResourceLocation tag = tagOf(form, material);
-                JsonArray content = new JsonArray();
-                content.add(item.getId().toString());
-                addTag(files, tag, content);
-                tagsOfForm.add("#" + tag);
-            });
-            addTag(files, tagOf(form), tagsOfForm);
-        });
+        GTMaterialItems.all().forEach((form, items) -> addForm(files, form, items));
+        GTCasings.all().forEach((form, casings) -> addForm(files, form, casings));
         return files;
+    }
+
+    private static void addForm(Map<ResourceLocation, String> files, MaterialForm form,
+                                Map<Material, ? extends DeferredHolder<?, ?>> items) {
+        JsonArray tagsOfForm = new JsonArray();
+        items.forEach((material, item) -> {
+            ResourceLocation tag = tagOf(form, material.name());
+            JsonArray content = new JsonArray();
+            content.add(item.getId().toString());
+            addTag(files, tag, content);
+            tagsOfForm.add("#" + tag);
+        });
+        addTag(files, tagOf(form), tagsOfForm);
+        for (MaterialGroup group : MaterialGroup.values()) addGroup(files, form, items, group);
+    }
+
+    private static void addGroup(Map<ResourceLocation, String> files, MaterialForm form, Map<Material, ?> items, MaterialGroup group) {
+        JsonArray members = new JsonArray();
+        group.members().stream()
+                .filter(items::containsKey)
+                .forEach(material -> members.add("#" + tagOf(form, material.name())));
+        if (!members.isEmpty()) addTag(files, tagOf(form, group.originalName()), members);
     }
 
     private static void addTag(Map<ResourceLocation, String> files, ResourceLocation tag, JsonArray values) {

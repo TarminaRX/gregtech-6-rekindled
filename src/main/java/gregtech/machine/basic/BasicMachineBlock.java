@@ -47,6 +47,11 @@ public final class BasicMachineBlock extends MachineBlock {
     }
 
     @Override
+    public boolean canTurn(BlockState state) {
+        return state.getValue(ACTIVITY) != MachineActivity.ACTIVE;
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(ACTIVITY);

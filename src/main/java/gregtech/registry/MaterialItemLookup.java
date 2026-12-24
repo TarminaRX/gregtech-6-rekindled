@@ -1,13 +1,15 @@
 package gregtech.registry;
 
 import gregtech.item.MaterialItem;
-import gregtech.item.OreBlockItem;
+import gregtech.item.MaterialBlockItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -59,7 +61,8 @@ public final class MaterialItemLookup {
     public static Optional<Item> find(MaterialForm form, Material material) {
         Item vanilla = VANILLA_ITEMS.get(new Content(form, material));
         if (vanilla != null) return Optional.of(vanilla);
-        return GTMaterialItems.find(form, material).map(item -> item.get());
+        return GTMaterialItems.find(form, material).<Item>map(DeferredHolder::get)
+                .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem));
     }
 
     /** A stack of a combination, or an empty stack if there is no such item. */
@@ -72,7 +75,7 @@ public final class MaterialItemLookup {
     /** What a stack is made of, or empty if it is not a material item. */
     public static Optional<Content> contentOf(ItemStack stack) {
         if (stack.getItem() instanceof MaterialItem item) return Optional.of(new Content(item.form(), item.material()));
-        if (stack.getItem() instanceof OreBlockItem ore) return Optional.of(new Content(ore.form(), ore.material()));
+        if (stack.getItem() instanceof MaterialBlockItem block) return Optional.of(new Content(block.form(), block.material()));
         return Optional.ofNullable(VANILLA_CONTENTS.get(stack.getItem()));
     }
 

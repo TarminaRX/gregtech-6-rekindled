@@ -1,0 +1,43 @@
+package gregtech.block;
+
+import gregtech.material.Material;
+import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialForm;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+
+import java.util.List;
+
+/**
+ * The hulls that machines are built from. They are blocks, but hardly anyone places them.
+ *
+ * @param formName       the original's name for the form
+ * @param baseHardness   hardness for a material that any tool can mine; each mining level adds as much again
+ * @param baseResistance the same for resistance to explosions
+ */
+public record MachineCasing(String formName, float baseHardness, float baseResistance) {
+    public static final List<MachineCasing> ALL = List.of(
+            new MachineCasing("casingMachine", 1, 3),
+            new MachineCasing("casingMachineDouble", 2, 6),
+            new MachineCasing("casingMachineQuadruple", 4, 12),
+            new MachineCasing("casingMachineDense", 9, 18));
+
+    public MaterialForm form() {
+        return MaterialCatalog.get().form(formName);
+    }
+
+    public Block createBlock(Material material) {
+        int levels = 1 + material.toolQuality();
+        return new Block(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .sound(SoundType.METAL)
+                .strength(baseHardness * levels, baseResistance * levels)
+                .requiresCorrectToolForDrops()
+                .isValidSpawn((state, level, pos, type) -> false)
+                // The original had block entities, which pistons cannot move.
+                .pushReaction(PushReaction.BLOCK));
+    }
+}

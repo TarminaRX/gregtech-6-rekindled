@@ -34,11 +34,13 @@ public final class GeneratedPacks {
             case CLIENT_RESOURCES -> {
                 OreAssets.addTo(files);
                 MachineAssets.addTo(files);
+                CasingAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);
                 OreLootTables.addTo(files);
                 MachineData.addTo(files);
+                CasingData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

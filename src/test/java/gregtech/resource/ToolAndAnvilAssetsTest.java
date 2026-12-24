@@ -9,6 +9,7 @@ import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -23,6 +24,13 @@ class ToolAndAnvilAssetsTest {
     @Test
     void everyToolPartHasItsTextures(MinecraftServer server) {
         assertTexturesExist(ToolAssets.create());
+    }
+
+    @Test
+    void everyCasingHasItsTextures(MinecraftServer server) {
+        Map<ResourceLocation, String> files = new HashMap<>();
+        CasingAssets.addTo(files);
+        assertTexturesExist(files);
     }
 
     @Test

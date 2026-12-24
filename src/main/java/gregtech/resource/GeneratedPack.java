@@ -1,5 +1,6 @@
 package gregtech.resource;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
@@ -81,6 +82,17 @@ final class GeneratedPack implements PackResources {
     /** Collects a JSON file for a pack. */
     static void addJson(Map<ResourceLocation, String> files, ResourceLocation file, JsonObject content) {
         files.put(file.withSuffix(".json"), content.toString());
+    }
+
+    /** Adds entries to a tag that may already be there. */
+    static void addToTag(Map<ResourceLocation, String> files, ResourceLocation file, JsonArray entries) {
+        String existing = files.get(file.withSuffix(".json"));
+        JsonArray values = existing == null ? new JsonArray()
+                : JsonParser.parseString(existing).getAsJsonObject().getAsJsonArray("values");
+        values.addAll(entries);
+        JsonObject content = new JsonObject();
+        content.add("values", values);
+        addJson(files, file, content);
     }
 
     /** Adds names to the English language file, of which the pack can only have one. */

@@ -1,10 +1,6 @@
 {
   "values": [
     "#gregtech:anvils/mined_with_pickaxe",
-    "#gregtech:machine_harvest_level/0",
-    "#gregtech:machine_harvest_level/1",
-    "#gregtech:machine_harvest_level/2",
-    "#gregtech:machine_harvest_level/3",
-    "#gregtech:machine_harvest_level/4"
+    "#gregtech:machines/mined_with_pickaxe"
   ]
 }

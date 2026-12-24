@@ -48,6 +48,10 @@ New systems get their own package next to these, such as `machine` and `worldgen
 
 **Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs a `BasicMachineType` with its `RecipeMap`, textures and slot positions.
 
+**Tools are declarations.** `ToolTypes` has the numbers, pictures and special effects of every kind of tool, and a block tag in `data/gregtech/tags/block/mineable` says what it mines. `GTTools` registers it; models, tags and the recipe for its head and handle follow. Only tools that do something of their own, such as felling trees, need a class.
+
+**Crafting recipes are rules as well.** `PartCrafting` lists patterns that hold for every material, with the original's letters: small ones are tools, which stay in the grid and wear. Tests craft everything the export contains.
+
 **Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`.
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
@@ -64,6 +68,7 @@ New systems get their own package next to these, such as `machine` and `worldgen
 | `gt.meta.ore.normal.default`, `gt.meta.ore.broken.default` | `gregtech:ore/stone/<material>`, `gregtech:broken_ore/stone/<material>` |
 | `gt.meta.plate` with damage 8610 | `gregtech:plate/bronze` |
 | OreDictionary `plateBronze` | tag `c:plates/bronze` |
+| `ANY.Steel`, `plateAnyIronSteel` | `MaterialGroup.STEEL`, tag `c:plates/any_iron_steel` |
 
 Identifiers are the original names in snake_case. They are stored in worlds, so the rule in `ResourceNames` must not change.
 

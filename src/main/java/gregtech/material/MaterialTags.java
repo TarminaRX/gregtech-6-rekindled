@@ -29,6 +29,8 @@ public final class MaterialTags {
     public static final String WOOD = "PROPERTIES.WOOD";
     public static final String BOUNCY = "PROPERTIES.BOUNCY";
     public static final String STRETCHY = "PROPERTIES.STRETCHY";
+    /** Tools of it put what they mine straight into the inventory. */
+    public static final String AUTO_COLLECTING = "PROPERTIES.AUTO_COLLECTING";
     /** Brittle enough to be ground by hand. */
     public static final String GRINDABLE = "PROCESSING.MORTAR_GRINDABLE";
     /** Can be shaped with a hammer. */

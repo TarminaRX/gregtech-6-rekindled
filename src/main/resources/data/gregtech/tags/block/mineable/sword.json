@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:wool",
+    "#minecraft:wool_carpets",
+    "#gregtech:soft_plants",
+    "minecraft:cobweb",
+    "minecraft:cactus",
+    "minecraft:cake",
+    "minecraft:tnt",
+    "minecraft:sponge",
+    "minecraft:wet_sponge"
+  ]
+}

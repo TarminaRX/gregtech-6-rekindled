@@ -1,0 +1,119 @@
+package gregtech.tool;
+
+import gregtech.GregTech;
+import gregtech.material.Material;
+import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialTags;
+import gregtech.material.MaterialUnits;
+import gregtech.tool.ToolProperties.Effect;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.ItemAbilities;
+
+import static gregtech.tool.ToolLayer.Part.HANDLE;
+import static gregtech.tool.ToolLayer.Part.HEAD;
+import static gregtech.tool.ToolLayer.ofForm;
+import static gregtech.tool.ToolLayer.ofPicture;
+
+/**
+ * The numbers of every kind of tool, as in the original.
+ *
+ * <p>What a tool mines is a block tag of the same name in {@code data/gregtech/tags/block/mineable}.
+ */
+public final class ToolTypes {
+    /** Vines, pumpkins and other plants that are no trouble for a blade, but hold up a saw or axe. */
+    static final TagKey<Block> SOFT_PLANTS = tag("soft_plants");
+    /** Trunks, including those of huge mushrooms. */
+    static final TagKey<Block> TREE_TRUNKS = tag("tree_trunks");
+
+    private static final ToolLayer ROD = ofForm(HANDLE, "stick");
+
+    public static final ToolProperties HARD_HAMMER = ToolProperties.withHead("toolHeadHammer", "hard_hammer")
+            .heads(material -> !isSoft(material)) // The original makes soft hammers out of those.
+            .wear(25, 50, 400, 200, 100).damage(5).speed(0.75F).exhaustion(0.6F).recovery(2)
+            .speedOn(state -> state.is(Blocks.SPAWNER), 128)
+            .effects(Effect.BREAKS_GOLEMS)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadHammer"));
+
+    public static final ToolProperties WRENCH = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "wrench")
+            .wear(50, 100, 800, 200, 100).damage(5).exhaustion(0.6F).recovery(2)
+            .effects(Effect.BREAKS_GOLEMS, Effect.COLLECTS_DROPS)
+            .drawnWith(ofPicture(HEAD, "wrench"));
+
+    public static final ToolProperties FILE = ToolProperties.withHead("toolHeadFile", "file")
+            .wear(50, 100, 400, 200, 100).damage(1.5F)
+            .speedOn(state -> state.is(Blocks.IRON_BARS), 3)
+            .drawnWith(ofForm(HEAD, "toolHeadFile"), ofPicture(HANDLE, "handle_file"));
+
+    public static final ToolProperties SAW = ToolProperties.withHead("toolHeadSaw", "saw")
+            .wear(50, 100, 100, 200, 100).damage(1.75F)
+            .speedOn(state -> state.is(BlockTags.LOGS), 0.5F)
+            .speedOn(state -> state.is(SOFT_PLANTS), 0.25F)
+            .speedOn(state -> state.is(BlockTags.MINEABLE_WITH_AXE), 2)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ofPicture(HANDLE, "handle_saw"), ofForm(HEAD, "toolHeadSaw"));
+
+    public static final ToolProperties SCREWDRIVER = ToolProperties.withHead("toolHeadScrewdriver", "screwdriver")
+            .wear(200, 100, 400, 200, 100).damage(1.5F)
+            .drawnWith(ofForm(HEAD, "toolHeadScrewdriver"), ofPicture(HANDLE, "handle_screwdriver"));
+
+    public static final ToolProperties CHISEL = ToolProperties.withHead("toolHeadChisel", "chisel")
+            .wear(50, 100, 400, 200, 25).damage(1.5F)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ofForm(HEAD, "toolHeadChisel"), ofPicture(HANDLE, "handle_chisel"));
+
+    public static final ToolProperties HAND_DRILL = ToolProperties.inOnePiece(
+                    amountOf("toolHeadArrow") + 2 * amountOf("bolt"), "hand_drill")
+            .damage(0.5F).speed(0.5F).durability(0.25F)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ofPicture(HEAD, "hand_drill"));
+
+    public static final ToolProperties KNIFE = ToolProperties.inOnePiece(MaterialUnits.UNIT, "sword")
+            .wear(100, 100, 100, 200, 100).damage(2).speed(0.5F)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ofPicture(HEAD, "knife"));
+
+    public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
+            .wear(200, 100, 100, 100, 100).damage(4)
+            .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));
+
+    public static final ToolProperties PICKAXE = ToolProperties.withHead("toolHeadPickaxe", "pickaxe")
+            .wear(25, 100, 100, 200, 100).damage(3).recovery(2)
+            .effects(Effect.IGNORES_ARMOR)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadPickaxe"));
+
+    public static final ToolProperties SHOVEL = ToolProperties.withHead("toolHeadShovel", "shovel")
+            .wear(50, 100, 100, 200, 100).damage(1.5F)
+            .rightClick(ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, 50)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadShovel"));
+
+    public static final ToolProperties AXE = ToolProperties.withHead("toolHeadAxe", "axe")
+            .wear(50, 1, 100, 200, 100).damage(3)
+            .speedOn(state -> state.is(TREE_TRUNKS), 2)
+            .speedOn(state -> state.is(SOFT_PLANTS) || state.is(BlockTags.LEAVES), 0.25F)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadAxe"));
+
+    public static final ToolProperties HOE = ToolProperties.withHead("toolHeadHoe", "hoe")
+            .wear(50, 100, 100, 200, 100).damage(1.5F).recovery(0.5F)
+            .rightClick(ItemAbilities.HOE_TILL, SoundEvents.HOE_TILL, 100)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadHoe"));
+
+    private ToolTypes() {}
+
+    private static boolean isSoft(Material material) {
+        return material.hasTag(MaterialTags.WOOD) || material.hasTag(MaterialTags.BOUNCY)
+                || material.hasTag(MaterialTags.STRETCHY);
+    }
+
+    private static long amountOf(String form) {
+        return MaterialCatalog.get().form(form).amount();
+    }
+
+    private static TagKey<Block> tag(String name) {
+        return TagKey.create(Registries.BLOCK, GregTech.id(name));
+    }
+}

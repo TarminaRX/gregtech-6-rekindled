@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:mineable/axe",
+    "#minecraft:leaves",
+    "#minecraft:ice",
+    "#minecraft:coral_blocks",
+    "#gregtech:soft_plants",
+    "minecraft:iron_bars",
+    "minecraft:cactus"
+  ]
+}

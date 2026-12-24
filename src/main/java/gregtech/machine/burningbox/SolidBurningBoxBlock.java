@@ -64,6 +64,11 @@ public final class SolidBurningBoxBlock extends MachineBlock {
     }
 
     @Override
+    public boolean canTurn(BlockState state) {
+        return !state.getValue(LIT);
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(LIT);

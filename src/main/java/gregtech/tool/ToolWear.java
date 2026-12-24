@@ -1,7 +1,6 @@
 package gregtech.tool;
 
 import gregtech.material.Material;
-import gregtech.material.MaterialForm;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.MaterialItemLookup;
@@ -33,7 +32,8 @@ public final class ToolWear {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         if (materials == null) return 1;
         // The original goes through a float here, which shows in the durability of Infinity tools.
-        return Math.max(1, (long) (float) (materials.head().toolDurability() * 100));
+        float multiplier = tool.getItem() instanceof MaterialToolItem item ? item.properties().durabilityMultiplier() : 1;
+        return Math.max(1, (long) (materials.head().toolDurability() * 100 * multiplier));
     }
 
     public static long current(ItemStack tool) {
@@ -84,8 +84,7 @@ public final class ToolWear {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         if (materials == null || !(tool.getItem() instanceof MaterialToolItem item)) return ItemStack.EMPTY;
         Material head = materials.head();
-        MaterialForm headForm = item.properties().head();
-        int quarterUnits = (int) (4 * headForm.amount() / MaterialUnits.UNIT);
+        int quarterUnits = (int) (4 * item.properties().materialAmount() / MaterialUnits.UNIT);
         return MaterialItemLookup.stack("scrapGt", head, 1 + random.nextInt(1 + quarterUnits));
     }
 }

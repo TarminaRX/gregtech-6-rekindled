@@ -24,10 +24,12 @@ public final class ToolDrops {
             return;
         }
 
-        List<ItemStack> drops = new ArrayList<>(event.getDrops().stream().map(ItemEntity::getItem).toList());
-        int conversions = item.convertDrops(event.getLevel(), event.getState(), drops);
-        if (conversions > 0) replaceDrops(event, drops);
-        ToolWear.addAndBreak(tool, conversions * item.properties().wearPerConversion(), player);
+        List<ItemStack> before = event.getDrops().stream().map(ItemEntity::getItem).toList();
+        List<ItemStack> drops = new ArrayList<>(before);
+        int conversions = item.convertDrops(event, tool, drops);
+        if (!drops.equals(before)) replaceDrops(event, drops);
+        if (item.collectsDrops(tool)) collect(event.getDrops(), player);
+        ToolWear.addAndBreak(tool, conversions * item.properties().wear().perConversion(), player);
     }
 
     private static void replaceDrops(BlockDropsEvent event, List<ItemStack> drops) {
@@ -39,5 +41,15 @@ public final class ToolDrops {
         ItemEntity drop = new ItemEntity(level, position.x, position.y, position.z, stack);
         drop.setDefaultPickUpDelay();
         return drop;
+    }
+
+    /** Picks up everything there is room for, in a way that other mods notice. The rest drops as usual. */
+    private static void collect(List<ItemEntity> drops, Player player) {
+        drops.forEach(drop -> {
+            drop.setNoPickUpDelay();
+            drop.playerTouch(player);
+            drop.setDefaultPickUpDelay();
+        });
+        drops.removeIf(ItemEntity::isRemoved);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:vine",
+    "minecraft:melon",
+    "minecraft:pumpkin",
+    "minecraft:carved_pumpkin",
+    "minecraft:jack_o_lantern",
+    "minecraft:cocoa",
+    "minecraft:sugar_cane",
+    "minecraft:lily_pad",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "#minecraft:flowers"
+  ]
+}

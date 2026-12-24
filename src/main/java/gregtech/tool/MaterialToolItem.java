@@ -1,13 +1,23 @@
 package gregtech.tool;
 
 import gregtech.block.ToolLevels;
-import gregtech.material.Material;
+import gregtech.material.MaterialTags;
 import gregtech.registry.GTDataComponents;
+import gregtech.tool.ToolProperties.Effect;
+import gregtech.tool.ToolProperties.RightClick;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -17,19 +27,25 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import java.util.List;
 
 /**
  * A tool whose head and handle can be of any material. There is one item for each kind of tool, and
  * {@link ToolMaterials} on the stack say what it is made of.
+ *
+ * <p>{@link ToolProperties} describe most tools completely. Only those that do something of their own need a subclass.
  */
-public abstract class MaterialToolItem extends Item {
+public class MaterialToolItem extends Item {
     /** Fast enough to break anything of no hardness at once, whatever the tool is meant for. */
     private static final float INSTANT_SPEED = 10;
     private static final float SPEED_WITHOUT_MATERIAL = 1;
@@ -38,24 +54,21 @@ public abstract class MaterialToolItem extends Item {
 
     private final ToolProperties properties;
 
-    protected MaterialToolItem(ToolProperties properties) {
+    public MaterialToolItem(ToolProperties properties) {
         super(new Properties().stacksTo(1));
         this.properties = properties;
     }
 
-    /** Whether this is the right tool for the block. All others cannot be broken with it at all. */
-    protected abstract boolean isMineable(BlockState state);
-
-    /** Whether a head of this material works for this tool. A wooden hammer, for example, would be a different tool. */
-    public abstract boolean allowsHead(Material head);
-
     /**
      * Changes what a block that was mined with this tool drops.
      *
+     * @param tool  the tool in its current state, which is newer than the one in the event
      * @param drops the dropped stacks; may be changed
-     * @return how many items the tool worked on, each of which costs durability
+     * @return how much work it was, in units of {@link ToolProperties.Wear#perConversion}
      */
-    protected abstract int convertDrops(Level level, BlockState state, List<ItemStack> drops);
+    protected int convertDrops(BlockDropsEvent event, ItemStack tool, List<ItemStack> drops) {
+        return 0;
+    }
 
     public final ToolProperties properties() {
         return properties;
@@ -72,6 +85,13 @@ public abstract class MaterialToolItem extends Item {
         return materials == null ? 0 : materials.head().toolQuality();
     }
 
+    /** Some materials give every tool this ability. */
+    final boolean collectsDrops(ItemStack tool) {
+        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
+        return properties.has(Effect.COLLECTS_DROPS) || materials != null
+                && (materials.head().hasTag(MaterialTags.AUTO_COLLECTING) || materials.handle().hasTag(MaterialTags.AUTO_COLLECTING));
+    }
+
     private float miningSpeed(ItemStack tool) {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         float materialSpeed = materials == null ? SPEED_WITHOUT_MATERIAL : materials.head().toolSpeed();
@@ -85,10 +105,10 @@ public abstract class MaterialToolItem extends Item {
     @Override
     public float getDestroySpeed(ItemStack tool, BlockState state) {
         if (state.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) == 0) return INSTANT_SPEED;
-        if (!isMineable(state) || miningLevel(tool) < ToolLevels.requiredBy(state)) return 0;
+        if (!state.is(properties.mineable()) || miningLevel(tool) < ToolLevels.requiredBy(state)) return 0;
         // Obsidian is the one block that gets faster to mine with every level.
         int bonus = state.is(Tags.Blocks.OBSIDIANS) ? Math.max(1, miningLevel(tool) - 2) : 1;
-        return miningSpeed(tool) * bonus;
+        return miningSpeed(tool) * bonus * properties.speedFactor(state);
     }
 
     @Override
@@ -100,7 +120,7 @@ public abstract class MaterialToolItem extends Item {
     @Override
     public boolean mineBlock(ItemStack tool, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
         if (!level.isClientSide) {
-            double wear = properties.wearPerBlock() * (double) state.getDestroySpeed(level, pos);
+            double wear = properties.wear().perBlock() * (double) state.getDestroySpeed(level, pos);
             ToolWear.add(tool, (long) Math.ceil(wear), miner);
         }
         return isCorrectToolForDrops(tool, state);
@@ -116,14 +136,46 @@ public abstract class MaterialToolItem extends Item {
     }
 
     @Override
+    public float getAttackDamageBonus(Entity target, float damage, DamageSource source) {
+        boolean golem = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath().contains("golem");
+        return golem && properties.has(Effect.BREAKS_GOLEMS) ? damage : 0;
+    }
+
+    @Override
     public boolean hurtEnemy(ItemStack tool, LivingEntity target, LivingEntity attacker) {
+        target.invulnerableTime = Math.max(1, (int) (target.invulnerableTime * properties.recoveryFactor()));
         if (attacker instanceof Player player) player.causeFoodExhaustion(properties.exhaustionPerHit());
         return true;
     }
 
     @Override
     public void postHurtEnemy(ItemStack tool, LivingEntity target, LivingEntity attacker) {
-        ToolWear.addAndBreak(tool, properties.wearPerHit(), attacker);
+        ToolWear.addAndBreak(tool, properties.wear().perHit(), attacker);
+    }
+
+    @Override
+    public boolean canPerformAction(ItemStack tool, ItemAbility ability) {
+        return properties.rightClicks().stream().anyMatch(click -> click.ability() == ability);
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        if (context.getClickedFace() == Direction.DOWN || !level.getBlockState(pos.above()).isAir()) return InteractionResult.PASS;
+        for (RightClick click : properties.rightClicks()) {
+            BlockState result = level.getBlockState(pos).getToolModifiedState(context, click.ability(), false);
+            if (result == null) continue;
+            level.playSound(context.getPlayer(), pos, click.sound(), SoundSource.BLOCKS, 1, 1);
+            if (!level.isClientSide) {
+                level.setBlock(pos, result, Block.UPDATE_ALL_IMMEDIATE);
+                if (context.getPlayer() != null) {
+                    ToolWear.addAndBreak(context.getItemInHand(), click.wear(), context.getPlayer());
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -133,7 +185,7 @@ public abstract class MaterialToolItem extends Item {
 
     @Override
     public ItemStack getCraftingRemainingItem(ItemStack tool) {
-        return hasCraftingRemainingItem(tool) ? ToolWear.afterCrafting(tool, properties.wearPerCraft()) : ItemStack.EMPTY;
+        return hasCraftingRemainingItem(tool) ? ToolWear.afterCrafting(tool, properties.wear().perCraft()) : ItemStack.EMPTY;
     }
 
     /** Enchantments come from the material in the original, never from a table or book. */
@@ -173,7 +225,10 @@ public abstract class MaterialToolItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+        String description = getDescriptionId() + ".tooltip";
+        if (Language.getInstance().has(description)) {
+            lines.add(Component.translatable(description).withStyle(ChatFormatting.GRAY));
+        }
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         if (materials == null) return;
 
@@ -183,10 +238,12 @@ public abstract class MaterialToolItem extends Item {
         lines.add(line("level", materials.head().displayName(), miningLevel(tool)));
         lines.add(line("melee_damage", attackDamage(tool), (attackDamage(tool) + 1) / 2));
         lines.add(line("mining_speed", miningSpeed(tool)));
-        lines.add(line("crafting_uses", Math.ceilDiv(remaining, properties.wearPerCraft())));
+        lines.add(line("crafting_uses", Math.ceilDiv(remaining, properties.wear().perCraft())));
+        if (collectsDrops(tool)) lines.add(line("collects_drops").withStyle(ChatFormatting.DARK_GRAY));
+        if (properties.has(Effect.IGNORES_ARMOR)) lines.add(line("ignores_armor").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static Component line(String key, Object... values) {
+    private static MutableComponent line(String key, Object... values) {
         return Component.translatable("tooltip.gregtech.tool." + key, values);
     }
 }
