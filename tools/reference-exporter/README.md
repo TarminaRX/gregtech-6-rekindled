@@ -1,0 +1,36 @@
+# Reference exporter
+
+Loads the original GregTech 6.17.07 (Minecraft 1.7.10, Forge 10.13.4.1614) and writes its real in-memory data to `reference/`. The port loads that data and is tested against it.
+
+```sh
+tools/reference-exporter/run.sh
+```
+
+It takes about 25 seconds once the downloads are cached, and needs 3 GB of free memory. To write somewhere else, pass a folder: `run.sh /some/folder`.
+
+You need `old_ver/gregtech_1.7.10-6.17.07.jar`. Everything else, including Java 8, is downloaded into `.cache/` and checked against the hashes in `dependencies.txt`. The pinned Java is for Apple Silicon; elsewhere, set `JAVA8_HOME`.
+
+Do not run it on 1 or 2 April. GregTech renames things on those days, and the exporter stops if it notices.
+
+## How it works
+
+1. `SrgJarBuilder` renames Minecraft's classes to the names Forge uses at run time, giving a jar to compile against.
+2. `ExportTweaker` starts Forge's normal server class loading, with its patches and coremods, but launches `ExportMain` instead of the server.
+3. `GameLoader` registers vanilla content, runs every mod loading phase, and calls GregTech's own first-tick handler once. That handler finishes the recipe data.
+4. The exporters write the files, then the process exits.
+
+No Minecraft server, world or network is started, and no `eula.txt` is involved. Each run starts from an empty folder, so configs are at their defaults.
+
+## What to know about the output
+
+- `reference/SUMMARY.md` has the counts, an explanation of each recipe map, and the known gaps.
+- **`recipes/` holds only what exists after loading.** Many recipes are created during play, when a player first uses an item. Those are in `recipes-on-demand/`, made by running each handler over every material.
+- Amounts are raw, in the original unit (`U` = 648648000 per ingot). NBT is written in the text form modern Minecraft reads, with sorted keys.
+- `materials.json` includes every material that any other file refers to. The export fails if one is missing.
+- Two runs give identical bytes.
+
+## Recipes that vary in the original
+
+When two recipes clash, GregTech keeps whichever it meets first while walking a hash set, and that order changes between launches of the real game. `launch.sh` pins one order so the export is repeatable.
+
+`find-order-dependent.sh` loads the game under three other orders and lists every record that differs in `reference/order-dependent.json`. Run it after `run.sh` if the exporter changes. `inReference` says whether the main export has that record, and `launches` counts how many of the four had it.

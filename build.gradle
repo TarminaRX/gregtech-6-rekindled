@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = "${mod_id}-${minecraft_version}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft_version
+        mappingsVersion = parchment_mappings_version
+    }
+
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+
+    // Lets JUnit tests load the mod and start a Minecraft server.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "net.neoforged:testframework:${neo_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Fills in the ${...} placeholders of neoforge.mods.toml.
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def values = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties values
+    expand values
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.named('processResources') {
+    // The data exported from the original mod is the single source of truth, so it ships as is.
+    from('reference') {
+        include 'materials.json', 'prefixes.json', 'names.json'
+        into 'gregtech/reference'
+    }
+    from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:all,-processing,-classfile,-serial,-this-escape'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // Tests run inside a Minecraft folder, so they cannot find the source code by themselves.
+    systemProperty 'gregtech.projectDir', projectDir.absolutePath
+}
+
+idea.module {
+    downloadSources = true
+    excludeDirs += file('old_ver')
+}

@@ -1,0 +1,54 @@
+# Architecture
+
+## Folders
+
+```text
+reference/                 Data exported from the original mod. The source of truth; never edit by hand.
+tools/
+  reference-exporter/      Runs the original mod's code and writes reference/
+  asset-importer/          Copies the original textures under modern names
+src/main/java/gregtech/
+  GregTech.java            Entry point; only connects the parts
+  material/                Materials, forms and amounts. No Minecraft classes allowed.
+  item/                    Item classes
+  registry/                What gets registered with the game, and lookups for it
+  resource/                Models, names and tags created in memory at startup
+  client/                  Rendering; never loaded on a dedicated server
+src/main/resources/        Textures and other files that ship unchanged
+src/test/java/             Unit tests, in the same packages as the code they test
+```
+
+New systems get their own package next to these, such as `recipe`, `energy`, `machine` and `worldgen`. Add a package when its first real class arrives, not before.
+
+## Ideas behind it
+
+**The original mod is the reference, not our reading of it.** The exporter runs the original code and records what it really produces. The port loads that data directly, so thousands of numbers cannot be mistyped, and tests can compare against it.
+
+**Materials × forms.** A `Material` (bronze) in a `MaterialForm` (plate) is an item. The original calls forms "OreDict prefixes". `MaterialCatalog` knows which combinations exist, and `GTMaterialItems` registers one item for each.
+
+**One item per combination.** The original packed all materials of a form into one item and told them apart by damage value. That no longer exists. Separate items also let tags, recipes and other mods work normally.
+
+**Generated resources stay in memory.** Models, names and tags follow from the catalog, so `resource` creates them at startup instead of filling the repository with files. Any resource pack or data pack can override them.
+
+**Shared models.** All metallic plates use the same model and differ only in tint. `MaterialItemRendering` makes the items share one baked copy.
+
+## Names
+
+| Original | Port |
+|---|---|
+| `OreDictMaterial`, `MT` | `Material`, `MaterialCatalog.material(name)` |
+| `OreDictPrefix`, `OP` | `MaterialForm`, `MaterialCatalog.form(name)` |
+| `OreDictMaterialStack` | `MaterialAmount` |
+| `U`, `UT.Code.units` | `MaterialUnits.UNIT`, `MaterialUnits.convert` |
+| `TextureSet` | texture folder `textures/item/material/<set>` |
+| `gt.meta.plate` with damage 8610 | `gregtech:plate/bronze` |
+| OreDictionary `plateBronze` | tag `c:plates/bronze` |
+
+Identifiers are the original names in snake_case. They are stored in worlds, so the rule in `ResourceNames` must not change.
+
+## Code style
+
+- Full words, no prefixes such as `aStack` or `mName`.
+- Small classes with one job. Comments explain why, not what.
+- Data that belongs together is a record, and immutable.
+- Fail loudly at startup when data is wrong, rather than quietly later.

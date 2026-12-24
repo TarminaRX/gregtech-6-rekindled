@@ -1,0 +1,11 @@
+# file  sha256  url
+zulu8.tar.gz 792935f732653f5c4fd4cdc68e3ade65cb1fa1fda6b6769fc5dd8098b330b298 https://cdn.azul.com/zulu/bin/zulu8.98.0.201-ca-jdk8.0.514-macosx_aarch64.tar.gz
+forge-universal.jar 00d1ca02192c7efb87da95552ebf247021f1e1d642f86d0a03076314def11529 https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar
+minecraft-server.jar c70870f00c4024d829e154f7e5f4e885b02dd87991726a3308d81f513972f3fc https://launcher.mojang.com/v1/objects/952438ac4e01b4d115c5fc38f891710c4941df29/server.jar
+launchwrapper.jar 57f402b626d16cc2705bf2a37add7adbb074f0ca3b3102fa6e23aa303dae682f https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar
+asm-all.jar 09d44e6adddaab9fd89ea3164c439f71c755769fa8d3a940352ab3d2003b98ff https://repo1.maven.org/maven2/org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar
+lzma.jar 0c3085cb93c3ef95d731c274b6f2dd195aa0405fe9328d69cab7f5e899d5e124 https://libraries.minecraft.net/lzma/lzma/0.0.1/lzma-0.0.1.jar
+jopt-simple.jar 64335a48be6b142a7d0c13ec5c82a707857aa58c0234e6eda3eaca0e96eea51b https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/4.5/jopt-simple-4.5.jar
+guava.jar 8c36a80ea613d0b6b8040a17cf837c5bbe3677bc1b06a058a6c174fdb787ebbc https://repo1.maven.org/maven2/com/google/guava/guava/17.0/guava-17.0.jar
+commons-lang3.jar 6b81d10754dadf184d386011486e6509c2cc0c3d33565ced4fb4402b9413d47d https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar
+scala-library.jar 088bcb80f71b6e6a2a31d2fe7288c1fd64f19663ce281b924cdfab3fb105f4f3 https://repo1.maven.org/maven2/org/scala-lang/scala-library/2.11.1/scala-library-2.11.1.jar

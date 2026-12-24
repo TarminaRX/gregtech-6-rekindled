@@ -1,0 +1,38 @@
+package gregtech.material;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+/** Reads the data exported from the original mod. The build copies it from the project's {@code reference} folder. */
+final class ReferenceDataLoader {
+    private static final String FOLDER = "/gregtech/reference/";
+    private static final Gson GSON = new Gson();
+
+    private ReferenceDataLoader() {}
+
+    static MaterialCatalog loadCatalog() {
+        return new MaterialCatalog(
+                read("materials.json", new TypeToken<List<Material>>() {}),
+                read("prefixes.json", new TypeToken<List<MaterialForm>>() {}),
+                read("names.json", new TypeToken<Map<String, Map<String, String>>>() {}));
+    }
+
+    private static <T> T read(String fileName, TypeToken<T> type) {
+        try (InputStream stream = ReferenceDataLoader.class.getResourceAsStream(FOLDER + fileName)) {
+            if (stream == null) throw new IllegalStateException("Missing reference data: " + FOLDER + fileName);
+            Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
+            return GSON.fromJson(reader, type);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read reference data: " + fileName, e);
+        }
+    }
+}

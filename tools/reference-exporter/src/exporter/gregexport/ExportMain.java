@@ -1,0 +1,39 @@
+package gregexport;
+
+import gregexport.data.MachineExporter;
+import gregexport.data.MaterialExporter;
+import gregexport.data.NameExporter;
+import gregexport.data.OreDictionaryExporter;
+import gregexport.data.PrefixExporter;
+import gregexport.recipes.CraftingExporter;
+import gregexport.recipes.RecipeMapExporter;
+import gregexport.recipes.SmeltingExporter;
+
+import java.io.File;
+
+/** Loads the original mod, writes its data to the folder in the system property "gregexport.output", then exits. */
+public final class ExportMain {
+	private ExportMain() {}
+
+	public static void main(String[] arguments) {
+		int exitCode = 1;
+		try {
+			GameLoader.loadEverything();
+			OutputFolder output = new OutputFolder(new File(System.getProperty("gregexport.output")));
+			PrefixExporter.export(output);
+			NameExporter.export(output);
+			OreDictionaryExporter.export(output);
+			MachineExporter.export(output);
+			CraftingExporter.export(output);
+			SmeltingExporter.export(output);
+			RecipeMapExporter.export(output).write(output);
+			MaterialExporter.export(output);
+			SummaryWriter.write(output);
+			exitCode = 0;
+		} catch (Throwable error) {
+			error.printStackTrace();
+		}
+		// Mods leave threads running, so the process has to be ended explicitly.
+		cpw.mods.fml.common.FMLCommonHandler.instance().exitJava(exitCode, true);
+	}
+}

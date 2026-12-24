@@ -1,0 +1,57 @@
+package gregtech.resource;
+
+import gregtech.GregTech;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackCompatibility;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Adds the in-memory packs to the game. They sit at the bottom, so any other pack can override them. */
+public final class GeneratedPacks {
+    private static final Component TITLE = Component.literal("GregTech generated resources");
+
+    private GeneratedPacks() {}
+
+    public static void addPacks(AddPackFindersEvent event) {
+        PackType type = event.getPackType();
+        Map<ResourceLocation, String> files = switch (type) {
+            case CLIENT_RESOURCES -> MaterialAssets.create();
+            case SERVER_DATA -> MaterialItemTags.create();
+        };
+        event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
+    }
+
+    private static Pack createPack(PackType type, Map<ResourceLocation, String> files) {
+        PackLocationInfo location = new PackLocationInfo(
+                GregTech.MOD_ID + "_generated", TITLE, PackSource.BUILT_IN, Optional.empty());
+        Pack.Metadata metadata = new Pack.Metadata(
+                TITLE, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), true);
+        PackSelectionConfig alwaysOnAtBottom = new PackSelectionConfig(true, Pack.Position.BOTTOM, true);
+        return new Pack(location, supplierOf(new GeneratedPack(location, type, files)), metadata, alwaysOnAtBottom);
+    }
+
+    private static Pack.ResourcesSupplier supplierOf(PackResources resources) {
+        return new Pack.ResourcesSupplier() {
+            @Override
+            public PackResources openPrimary(PackLocationInfo location) {
+                return resources;
+            }
+
+            @Override
+            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
+                return resources;
+            }
+        };
+    }
+}
