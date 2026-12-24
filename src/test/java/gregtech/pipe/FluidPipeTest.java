@@ -166,6 +166,7 @@ class FluidPipeTest {
             assertEquals(pig.getMaxHealth(), pig.getHealth());
 
             pipe = site.place(site.center().above(), "medium/wood");
+            pipe.getLevel().random.setSeed(1); // Steam is too hot for wood, so one pipe in a hundred burns up right away.
             fill(pipe, "steam", 100);
             site.tick(1);
             assertEquals(92, pipe.amountIn(0));
