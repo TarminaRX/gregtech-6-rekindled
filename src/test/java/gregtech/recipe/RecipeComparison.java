@@ -1,18 +1,20 @@
 package gregtech.recipe;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import gregtech.block.OreKind;
 import gregtech.registry.GTFluids;
-import gregtech.registry.GTOreBlocks;
-import gregtech.registry.GTRocks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,161 +26,176 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Compares all recipes of a machine with the exported ones: items, how many, whether they are kept, chances, fluids,
- * energy and duration.
+ * Compares the recipes of a machine with the exported ones, in both directions: everything the original does and the port
+ * has items for has to work the same, and nothing else may work at all.
  */
 final class RecipeComparison {
-    /** Contents of the slots and everything that comes out of it, as text, because item stacks cannot be compared. */
-    private record Expected(List<ItemStack> slots, String result) {}
+    private static final int MOST_REPORTED = 12;
+    /** The port knows what these are made of, so that they are not lost. */
+    private static final Set<Item> NEWER_THAN_THE_ORIGINAL = Set.of(
+            Items.AIR, Items.COPPER_INGOT, Items.COPPER_BLOCK, Items.IRON_NUGGET, Items.NETHERITE_INGOT);
+
+    /** Everything about a recipe that matters, as text, so that differences are easy to read. */
+    record Facts(List<String> inputs, List<String> fluidInputs, List<String> outputs, List<String> fluidOutputs,
+                 long energyPerTick, long duration) {
+        static Facts of(MachineRecipe recipe) {
+            return new Facts(
+                    recipe.inputs().stream().map(input -> (input.isKept() ? 0 : input.item().getCount()) + " " + input.item().getItem()).sorted().toList(),
+                    recipe.fluidInputs().stream().map(Facts::text).sorted().toList(),
+                    recipe.outputs().stream().map(output -> text(output.item()) + " " + output.chance()).toList(),
+                    recipe.fluidOutputs().stream().map(Facts::text).toList(), recipe.energyPerTick(), recipe.duration());
+        }
+
+        private static String text(ItemStack stack) {
+            return stack.getCount() + " " + stack.getItem();
+        }
+
+        private static String text(FluidStack fluid) {
+            return fluid.getAmount() + " " + BuiltInRegistries.FLUID.getKey(fluid.getFluid());
+        }
+
+        List<List<String>> ingredients() {
+            return List.of(inputs, fluidInputs);
+        }
+    }
+
+    /** An exported recipe with items of the port, and what to put into the machine for it. */
+    record Expected(Facts facts, MachineInputs inputs) {}
 
     private final RecipeMap map;
-    /** How many recipes of the export match. */
-    int matching;
-    /** The others, by what kind of item is missing. */
-    final Map<String, Integer> missing = new TreeMap<>();
-    /** Everything that the original has a recipe for and the port has an item for. */
-    final Set<Item> knownInputs = new HashSet<>();
+    private final Map<String, Integer> missing = new TreeMap<>();
+    private final Set<Facts> known = new HashSet<>();
+    /** What clashing recipes can be in other launches of the original, by their ingredients. */
+    private final Map<List<List<String>>, Set<Facts>> variants = new HashMap<>();
+    private final List<String> differences = new ArrayList<>();
+    private int compared;
 
     private RecipeComparison(RecipeMap map) {
         this.map = map;
     }
 
-    /** Fails if a recipe is different, although all of its items exist. */
-    static RecipeComparison of(RecipeMap map, List<JsonObject> exported) {
+    /**
+     * Looks for every exported recipe.
+     *
+     * @param groupOf what to call an item that does not exist, by its old name
+     */
+    static RecipeComparison of(RecipeMap map, Function<JsonObject, String> groupOf) {
         RecipeComparison comparison = new RecipeComparison(map);
-        List<String> differences = new ArrayList<>();
-        exported.forEach(recipe -> comparison.compare(recipe, differences));
-        assertEquals("", String.join("\n", differences.stream().limit(20).toList()), differences.size() + " differences");
+        String file = "recipes/" + map.settings().name() + ".json.gz";
+        ReferenceRecipes.stream(ReferenceRecipes.read("order-dependent.json").getAsJsonArray()).map(JsonElement::getAsJsonObject)
+                .filter(entry -> entry.get("file").getAsString().equals(file))
+                .flatMap(entry -> comparison.convert(entry.getAsJsonObject("record")).stream())
+                .forEach(expected -> comparison.variants.computeIfAbsent(expected.facts.ingredients(), key -> new HashSet<>()).add(expected.facts));
+        for (JsonElement recipe : ReferenceRecipes.read(file).getAsJsonObject().getAsJsonArray("recipes")) {
+            comparison.compare(recipe.getAsJsonObject(), groupOf);
+        }
         return comparison;
     }
 
-    /** Everything that works alone in a machine although the original has no recipe for it. */
-    List<Item> unknownInputs() {
-        return BuiltInRegistries.ITEM.stream().filter(item -> !knownInputs.contains(item))
-                .filter(item -> map.find(null, new MachineInputs(List.of(new ItemStack(item, 64)), List.of())).isPresent())
+    void compare(JsonObject recipe, Function<JsonObject, String> groupOf) {
+        List<Expected> expected = convert(recipe);
+        if (expected.isEmpty()) {
+            missing.merge(groupOf.apply(firstMissing(recipe)), 1, Integer::sum);
+            return;
+        }
+        compared++;
+        for (Expected one : expected) {
+            known.add(one.facts);
+            Set<Facts> allowed = variants.getOrDefault(one.facts.ingredients(), Set.of(one.facts));
+            Optional<Facts> actual = map.find(null, one.inputs).map(Facts::of); // No recipe depends on the world.
+            if (actual.isEmpty() || !allowed.contains(actual.get()) && !actual.get().equals(one.facts)) {
+                differences.add(one.facts + "\n    but was " + actual.map(Facts::toString).orElse("nothing"));
+            }
+        }
+    }
+
+    /** One for each item that an old one has become, or none at all if something is missing. */
+    private List<Expected> convert(JsonObject recipe) {
+        List<Integer> chances = ReferenceRecipes.stream(recipe.getAsJsonArray("chances")).map(JsonElement::getAsInt).toList();
+        List<RecipeOutput> outputs = new ArrayList<>();
+        JsonArray oldOutputs = recipe.getAsJsonArray("outputs");
+        for (int i = 0; i < oldOutputs.size(); i++) {
+            if (oldOutputs.get(i).isJsonNull()) continue;
+            Optional<ItemStack> output = OriginalItems.stackFor(oldOutputs.get(i).getAsJsonObject());
+            if (output.isEmpty()) return List.of();
+            outputs.add(new RecipeOutput(output.get(), chances.get(i)));
+        }
+        List<List<RecipeInput>> combinations = List.of(List.of());
+        for (JsonElement old : recipe.getAsJsonArray("inputs")) {
+            int count = old.getAsJsonObject().get("count").getAsInt();
+            List<Item> items = OriginalItems.itemsFor(old.getAsJsonObject());
+            combinations = combinations.stream().flatMap(combination -> items.stream().map(item -> Stream.concat(combination.stream(),
+                    Stream.of(count == 0 ? RecipeInput.kept(new ItemStack(item)) : RecipeInput.used(new ItemStack(item, count)))).toList())).toList();
+        }
+        return combinations.stream().map(inputs -> new MachineRecipe(inputs, outputs, fluids(recipe, "fluidInputs"), fluids(recipe, "fluidOutputs"),
+                        recipe.get("eut").getAsLong(), recipe.get("duration").getAsLong()))
+                .map(converted -> new Expected(Facts.of(converted), new MachineInputs(
+                        converted.inputs().stream().map(RecipeInput::item).toList(), converted.fluidInputs())))
                 .toList();
     }
 
-    private void compare(JsonObject recipe, List<String> differences) {
-        Optional<JsonObject> unknown = Stream.concat(objects(recipe, "inputs"), objects(recipe, "outputs"))
-                .filter(stack -> itemsFor(stack).isEmpty()).findFirst();
-        objects(recipe, "inputs").flatMap(input -> itemsFor(input).stream()).forEach(knownInputs::add);
-        if (unknown.isPresent()) {
-            missing.merge(groupOf(unknown.get()), 1, Integer::sum);
-            // Empty if it is one of the inputs that is unknown.
-            for (List<ItemStack> slots : slots(recipe)) {
-                map.find(null, new MachineInputs(slots, List.of())).ifPresent(found ->
-                        differences.add(recipe + "\n    should wait for its items, but was " + describe(found)));
-            }
-            return;
+    private static List<FluidStack> fluids(JsonObject recipe, String key) {
+        return ReferenceRecipes.stream(recipe.getAsJsonArray(key)).map(JsonElement::getAsJsonObject)
+                .map(fluid -> new FluidStack(GTFluids.get(fluid.get("fluid").getAsString()), fluid.get("amount").getAsInt())).toList();
+    }
+
+    private static JsonObject firstMissing(JsonObject recipe) {
+        return Stream.of("inputs", "outputs").flatMap(side -> ReferenceRecipes.stream(recipe.getAsJsonArray(side)))
+                .filter(stack -> !stack.isJsonNull()).map(JsonElement::getAsJsonObject)
+                .filter(stack -> OriginalItems.itemsFor(stack).isEmpty()).findFirst().orElseThrow();
+    }
+
+    /** Fails if anything was different. Returns how many exported recipes were compared. */
+    int assertSame() {
+        assertEquals("", String.join("\n", differences.stream().limit(MOST_REPORTED).toList()), differences.size() + " of " + compared + " differ");
+        return compared;
+    }
+
+    /** How many recipes wait for their items, by group. */
+    Map<String, Integer> missing() {
+        return missing;
+    }
+
+    /**
+     * Tries everything the machine accepts, alone and together with every fluid it accepts, and fails if that gives a
+     * recipe the original does not have.
+     *
+     * @param together items that are always in the machine as well, such as an extruder shape
+     */
+    void assertNothingElse(ItemStack... together) {
+        List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> !NEWER_THAN_THE_ORIGINAL.contains(item)).toList();
+        List<Fluid> fluids = BuiltInRegistries.FLUID.stream().filter(fluid -> map.accepts(null, new FluidStack(fluid, 1)))
+                .filter(fluid -> GTFluids.definitionOf(fluid).isPresent() && fluid.defaultFluidState().isSource()).toList();
+        Set<String> unknown = new LinkedHashSet<>();
+        for (Item item : items) {
+            List<ItemStack> stacks = Stream.concat(Stream.of(new ItemStack(item, 64)), Stream.of(together)).toList();
+            check(new MachineInputs(stacks, List.of()), unknown);
+            if (!map.accepts(null, new ItemStack(item))) continue;
+            for (Fluid fluid : fluids) check(new MachineInputs(stacks, withPartners(fluid)), unknown);
         }
-        matching++;
-        for (Expected expected : expectations(recipe)) {
-            MachineInputs inputs = new MachineInputs(expected.slots, List.of());
-            String actual = map.find(null, inputs).map(RecipeComparison::describe).orElse("nothing");
-            if (!actual.equals(expected.result)) differences.add(expected.result + "\n    but was " + actual);
-            for (ItemStack input : expected.slots) {
-                if (!map.accepts(null, input.copyWithCount(1))) differences.add("Automation cannot insert " + input);
-            }
+        for (Fluid fluid : fluids) check(new MachineInputs(List.of(), withPartners(fluid)), unknown);
+        assertEquals("", String.join("\n", unknown.stream().limit(MOST_REPORTED).toList()), unknown.size() + " unknown recipes");
+    }
+
+    /** A machine with two input tanks also gets steam or hydrogen, which all of its recipes need. */
+    private List<FluidStack> withPartners(Fluid fluid) {
+        List<FluidStack> fluids = new ArrayList<>(List.of(new FluidStack(fluid, 1_000_000)));
+        if (map.settings().fluidInputSlots() == 2) {
+            for (String partner : List.of("steam", "hydrogen")) if (!GTFluids.get(partner).isSame(fluid)) fluids.add(new FluidStack(GTFluids.get(partner), 1_000_000));
+        }
+        return fluids;
+    }
+
+    private void check(MachineInputs inputs, Set<String> unknown) {
+        for (MachineRecipe recipe : map.findAll(null, inputs)) {
+            Facts facts = Facts.of(recipe);
+            boolean isKnown = known.contains(facts) || variants.getOrDefault(facts.ingredients(), Set.of()).contains(facts);
+            if (!isKnown) unknown.add(facts.toString());
         }
     }
 
-    /** What kind of thing an old item is that the port does not have yet. */
-    private static String groupOf(JsonObject old) {
-        String name = old.get("item").getAsString().replaceAll("^\\w+:gt\\.", "").replaceAll("^(block|meta|multiitem)\\.", "");
-        if (name.equals("multitileentity")) return old.has("prefix") ? "energy crystals" : "explosives";
-        return switch (name.replaceAll("\\..*", "")) {
-            case "stone" -> "other shapes of rocks";
-            case "storage" -> "storage blocks";
-            case "ore" -> "ores in other grounds";
-            case "crystalores" -> "crystal ores";
-            case "flower", "leaves", "sapling" -> "plants";
-            case "diggable", "sands", "grass", "bale" -> "soil and bales";
-            case "food" -> "food, crops and balls of clay";
-            case "plantGtFiber" -> "explosives"; // Any fiber, as their fuse.
-            case "randomtools" -> "small items";
-            default -> name;
-        };
-    }
-
-    /** Slots with one recipe's worth, once for every combination of what the old items became. */
-    private static List<List<ItemStack>> slots(JsonObject recipe) {
-        List<List<ItemStack>> combinations = List.of(List.of());
-        for (JsonObject input : objects(recipe, "inputs").toList()) {
-            combinations = combinations.stream().flatMap(before -> itemsFor(input).stream().map(item ->
-                    Stream.concat(before.stream(), Stream.of(new ItemStack(item, Math.max(1, count(input))))).toList())).toList();
-        }
-        return combinations;
-    }
-
-    private static List<Expected> expectations(JsonObject recipe) {
-        List<Integer> kept = objects(recipe, "inputs").map(RecipeComparison::count).toList();
-        return slots(recipe).stream().map(slots -> {
-            List<String> inputs = new ArrayList<>();
-            for (int i = 0; i < slots.size(); i++) inputs.add(kept.get(i) == 0 ? "kept " + text(slots.get(i)) : text(slots.get(i)));
-            List<String> outputs = new ArrayList<>();
-            for (int i = 0; i < recipe.getAsJsonArray("outputs").size(); i++) {
-                if (recipe.getAsJsonArray("outputs").get(i).isJsonNull()) continue;
-                JsonObject output = recipe.getAsJsonArray("outputs").get(i).getAsJsonObject();
-                outputs.add(text(new ItemStack(itemsFor(output).getFirst(), count(output)))
-                        + "@" + recipe.getAsJsonArray("chances").get(i).getAsInt());
-            }
-            return new Expected(slots, describe(inputs, outputs, fluids(recipe, "fluidInputs"), fluids(recipe, "fluidOutputs"),
-                    recipe.get("eut").getAsLong(), recipe.get("duration").getAsLong()));
-        }).toList();
-    }
-
-    private static String describe(MachineRecipe recipe) {
-        return describe(
-                recipe.inputs().stream().map(input -> (input.isKept() ? "kept " : "") + text(input.item())).toList(),
-                recipe.outputs().stream().map(output -> text(output.item()) + "@" + output.chance()).toList(),
-                recipe.fluidInputs().stream().map(RecipeComparison::text).toList(),
-                recipe.fluidOutputs().stream().map(RecipeComparison::text).toList(), recipe.energyPerTick(), recipe.duration());
-    }
-
-    /** The order of the inputs does not matter, but that of the outputs decides about their slots. */
-    private static String describe(List<String> inputs, List<String> outputs, List<String> fluidInputs,
-                                   List<String> fluidOutputs, long energyPerTick, long duration) {
-        return inputs.stream().sorted().toList() + " + " + fluidInputs + " -> " + outputs + " + " + fluidOutputs
-                + " with " + energyPerTick + " for " + duration;
-    }
-
-    /** All items of today for an old one. Ores were blocks for each ground, and rubble had the same recipes. */
-    private static List<Item> itemsFor(JsonObject old) {
-        String form = old.has("prefix") ? old.get("prefix").getAsString() : "";
-        if (!form.startsWith("ore") || form.equals("oreRaw")) return OriginalItems.itemsFor(old);
-        // The export only names the ore of vanilla where there is one.
-        Stream<Item> vanilla = old.get("item").getAsString().startsWith("minecraft:") ? OriginalItems.itemsFor(old).stream() : Stream.of();
-        String material = old.get("material").getAsString();
-        return Stream.of(vanilla,
-                GTOreBlocks.all().entrySet().stream()
-                        .filter(entry -> entry.getKey().kind() != OreKind.SMALL && entry.getKey().formName().equals(form))
-                        .flatMap(entry -> entry.getValue().entrySet().stream())
-                        .filter(entry -> entry.getKey().name().equals(material)).map(entry -> entry.getValue().asItem()),
-                GTRocks.rockOres().entrySet().stream()
-                        .filter(entry -> form.equals("oreDense") && entry.getKey().material().equals(material))
-                        .map(entry -> entry.getValue().asItem())).flatMap(Function.identity()).toList();
-    }
-
-    /** Without empty places, which the outputs of four recipes have. */
-    private static Stream<JsonObject> objects(JsonObject recipe, String key) {
-        return ReferenceRecipes.stream(recipe.getAsJsonArray(key)).filter(entry -> !entry.isJsonNull()).map(JsonElement::getAsJsonObject);
-    }
-
-    private static List<String> fluids(JsonObject recipe, String key) {
-        return objects(recipe, key).map(fluid -> text(new FluidStack(
-                GTFluids.get(fluid.get("fluid").getAsString()), fluid.get("amount").getAsInt()))).toList();
-    }
-
-    private static int count(JsonObject stack) {
-        return stack.get("count").getAsInt();
-    }
-
-    private static String text(ItemStack stack) {
-        return stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem());
-    }
-
-    private static String text(FluidStack stack) {
-        return stack.getAmount() + " " + BuiltInRegistries.FLUID.getKey(stack.getFluid());
+    /** The last part of an old name, for grouping what is missing. */
+    static String shortName(JsonObject stack) {
+        return stack.get("item").getAsString().replaceAll("^[^:]*:(gt\\.)?", "");
     }
 }

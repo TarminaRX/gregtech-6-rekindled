@@ -21,6 +21,7 @@ import gregtech.registry.GTTanks;
 import gregtech.registry.GTTechnology;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
+import gregtech.registry.OldItems;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.OriginalTools;
 import gregtech.tool.ToolMaterials;
@@ -60,7 +61,7 @@ class CraftingRecipesTest {
     private static final Set<String> FORMS = Set.of(
             "stick", "stickLong", "bolt", "screw", "ring", "plateGem", "gearGt", "gearGtSmall", "rotor",
             "casingMachine", "casingMachineDouble", "casingMachineQuadruple", "casingMachineDense",
-            "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadChisel",
+            "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadBuzzSaw", "toolHeadChisel",
             "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe",
             "pipeTiny", "pipeSmall", "pipeMedium", "pipeLarge", "pipeHuge", "pipeQuadruple", "pipeNonuple");
     private static final Map<String, MaterialToolItem> TOOLS = Map.ofEntries(
@@ -72,6 +73,7 @@ class CraftingRecipesTest {
             Map.entry("craftingToolWrench", GTTools.WRENCH.get()),
             Map.entry("craftingToolScrewdriver", GTTools.SCREWDRIVER.get()),
             Map.entry("craftingToolChisel", GTTools.CHISEL.get()),
+            Map.entry("craftingToolWireCutter", GTTools.WIRE_CUTTER.get()),
             Map.entry("craftingToolHandDrill", GTTools.HAND_DRILL.get()),
             Map.entry("craftingToolKnife", GTTools.KNIFE.get()),
             Map.entry("craftingToolRollingPin", GTTools.ROLLING_PIN.get()),
@@ -79,12 +81,17 @@ class CraftingRecipesTest {
     private static final int BENDING_CYLINDERS = 200;
     /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
     private static final int PIPES = 5 * 35 + 2 * 40;
-    /** Four tiers of all that do not need a wire cutter. */
-    private static final int PUSH_MACHINES = 4 * 4;
-    private static final int MOLDS = 5 + 3;
-    private static final int SELECTOR_TAGS = 25;
+    private static final int PUSH_MACHINES = 5 * 4;
+    /** With the empty one for food, and copper wiring. */
+    private static final int MOLDS = 6 + 3 + 1;
     /** Gears, small gears and rotors. */
     private static final int GEARS_AND_ROTORS = 212 + 318 + 206;
+    private static final int WIRE_CUTTERS = 317;
+    private static final int BUZZSAW_BLADES = 313;
+    /** Extruder shapes for high and low heat, and selector tags. */
+    private static final int FOR_MACHINES = 2 * 32 + 25;
+    /** Eight kinds in four tiers and two with only one. */
+    private static final int HEAT_MACHINES = 8 * 4 + 2;
     private static final int THERMOMETER_ID = 10_000;
     /** Axles, gearboxes and the like by their number in the original. */
     private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
@@ -123,12 +130,11 @@ class CraftingRecipesTest {
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
-        // taps and funnels a small bending cylinder. Sifters, empty food molds and copper wiring take a wire cutter, and
-        // crystal processors lasers. Gears of stone and other wood need their blocks, and four wooden things that turn
-        // need treated planks or a beam.
-        assertEquals(249 + 68 + 5 + 7 + 5 + 5 + 4 + 1 + 1 + 1 + 80 + 54 + 4, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947 + 24 + 6 + 26 + 28 + 342 + BENDING_CYLINDERS + PIPES
-                + PUSH_MACHINES + MOLDS + SELECTOR_TAGS + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        // taps and funnels a small bending cylinder. Distilleries wait for wires, and crystal processors for lasers. Gears of
+        // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
+        assertEquals(247 + 68 + 5 + 7 + 4 + 4 + 4 + 1 + 80 + 54 + 4, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
+                + PUSH_MACHINES + MOLDS + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -164,7 +170,7 @@ class CraftingRecipesTest {
         assertTrue(Crafting.craft(server, 1, 1, tag).is(GTSelectorTags.all().getFirst()));
         Map<ResourceLocation, String> files = new HashMap<>();
         TechnologyData.addTo(files);
-        assertEquals(MOLDS + SELECTOR_TAGS + 1, files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
+        assertEquals(MOLDS, files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
     }
 
     /** The number of ordinary recipes for each kind of item. Recipes for tools from rocks stand for many each. */
@@ -197,13 +203,13 @@ class CraftingRecipesTest {
                 Set<Item> actual = new HashSet<>();
                 BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, MaterialItemTags.tagOf(form.get(), group)))
                         .forEach(item -> actual.add(item.value()));
-                // Vanilla copper, raw iron and iron nuggets did not exist in 1.7.10.
-                actual.removeAll(Set.of(Items.COPPER_INGOT, Items.RAW_COPPER, Items.RAW_IRON, Items.IRON_NUGGET));
+                // These did not exist in 1.7.10.
+                actual.removeAll(Set.of(Items.COPPER_INGOT, Items.RAW_COPPER, Items.IRON_NUGGET, Items.RAW_IRON));
                 assertEquals(expected, actual, name);
                 compared++;
             }
         }
-        assertEquals(428, compared);
+        assertEquals(510, compared);
     }
 
     /** The groups that only matter in one form are files, which could be wrong or out of date. */
@@ -236,10 +242,10 @@ class CraftingRecipesTest {
                     ? Optional.of(materialItem(output).copyWithCount(count)).filter(stack -> !stack.isEmpty())
                     : Optional.empty();
         }
+        Set<Item> stored = OldItems.find(output.get("item").getAsString(), output.get("meta").getAsInt());
+        if (isForMachines(output)) return stored.stream().findFirst().map(ItemStack::new);
         Optional<Item> clayware = GTClayware.findOriginal(output.get("item").getAsString(), output.get("meta").getAsInt());
         if (clayware.isPresent()) return clayware.map(ItemStack::new);
-        Optional<Item> technology = technology(output);
-        if (technology.isPresent()) return technology.map(ItemStack::new);
         if (output.get("item").getAsString().equals("gregtech:gt.multiitem.randomtools")) {
             int id = output.get("meta").getAsInt();
             if (id == THERMOMETER_ID) return Optional.of(GTTools.THERMOMETER.toStack());
@@ -259,15 +265,14 @@ class CraftingRecipesTest {
         return OriginalTools.read(output);
     }
 
-    /** Molds, circuit parts and selector tags. */
-    private static Optional<Item> technology(JsonObject stack) {
-        String item = stack.get("item").getAsString();
-        int meta = stack.get("meta").getAsInt();
-        return GTTechnology.findOriginal(item, meta).or(() -> GTSelectorTags.findOriginal(item, meta));
-    }
-
     private static Optional<ItemStack> turningBlock(int id) {
         return Optional.ofNullable(TURNING_BLOCKS.get(id)).map(DeferredBlock::toStack);
+    }
+
+    /** Extruder shapes, molds, circuit parts and selector tags. */
+    private static boolean isForMachines(JsonObject stack) {
+        String item = stack.get("item").getAsString();
+        return item.equals(OldItems.TECHNOLOGICAL) || item.equals(GTSelectorTags.ORIGINAL_ID);
     }
 
     /** The ingredients as items of the port, or empty if one of them does not exist yet. */
@@ -291,17 +296,15 @@ class CraftingRecipesTest {
         int meta = input.get("meta").getAsInt();
         // "Any" selector tag stands for one with some other number.
         if (input.get("item").getAsString().equals("gregapi:gt.integrated_circuit")) return GTSelectorTags.all().getLast().toStack();
-        Optional<Item> technology = technology(input);
-        if (technology.isPresent()) return new ItemStack(technology.get());
         return switch (input.get("item").getAsString()) {
             case "minecraft:planks" -> vanilla(TREES.get(meta) + "_planks");
             case "minecraft:log" -> vanilla(TREES.get(meta) + "_log");
             case "minecraft:log2" -> vanilla(TREES.get(4 + meta) + "_log");
             case "minecraft:brick_block" -> new ItemStack(Items.BRICKS);
             case "minecraft:bone" -> new ItemStack(Items.BONE);
-            default -> GTClayware.findOriginal(input.get("item").getAsString(), meta).map(ItemStack::new)
-                    .or(() -> input.get("item").getAsString().equals("gregtech:gt.multitileentity") ? turningBlock(meta) : Optional.empty())
-                    .orElse(ItemStack.EMPTY);
+            case OldItems.MACHINES, OldItems.TECHNOLOGICAL, GTSelectorTags.ORIGINAL_ID ->
+                    OldItems.find(input.get("item").getAsString(), meta).stream().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+            default -> GTClayware.findOriginal(input.get("item").getAsString(), meta).map(ItemStack::new).orElse(ItemStack.EMPTY);
         };
     }
 

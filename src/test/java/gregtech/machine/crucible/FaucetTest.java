@@ -316,7 +316,7 @@ class FaucetTest {
      * ones count from the present again.
      */
     private static void pass(TestSite site, int ticks) {
-        site.level.getBlockTicks().tick(site.level.getGameTime() + ticks, 100,
+        site.level.getBlockTicks().tick(site.level.getGameTime() + ticks, Integer.MAX_VALUE, // Other tests leave some behind.
                 (pos, block) -> site.level.getBlockState(pos).tick(site.level, pos, site.level.random));
     }
 

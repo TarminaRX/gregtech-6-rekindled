@@ -31,7 +31,8 @@ public final class CrucibleExporter {
 	/** Stands for any damage value. */
 	private static final int WILDCARD = 32767;
 	/** The original's other items have contents as well, but thousands of them are only decoration. */
-	private static final List<String> ITEMS = Arrays.asList("gregtech:gt.multitileentity", "gregtech:gt.multiitem.randomtools");
+	private static final List<String> ITEMS = Arrays.asList(
+		"gregtech:gt.multitileentity", "gregtech:gt.multiitem.randomtools", "gregtech:gt.multiitem.technological");
 
 	private CrucibleExporter() {}
 

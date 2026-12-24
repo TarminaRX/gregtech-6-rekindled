@@ -13,6 +13,8 @@ public enum MaterialGroup {
     STEEL("AnyIronSteel", "Steel", "MeteoricSteel", "Knightmetal"),
     IRON_OR_STEEL("AnyIronOrSteel", "Iron", "Enori", "Steel", "PigIron", "WroughtIron", "IronCompressed", "MeteoricIron",
             "MeteoricSteel", "Knightmetal", "Meteorite", "CastIron"),
+    DIAMOND("AnyDiamond", "Diamond", "DiamondIndustrial", "ManaDiamond", "ElvenDragonstone", "Gravitite", "Diamantine",
+            "PinkDiamond", "BlueDiamond", "GreenDiamond", "PurpleDiamond", "RedDiamond", "YellowDiamond"),
     TUNGSTEN("AnyTungsten", "Tungsten", "TungstenSintered"),
     QUARTZ("Quartz", "NetherQuartz", "CertusQuartz", "ChargedCertusQuartz", "QuartzBlack", "Fluix", "SunnyQuartz",
             "LavenderQuartz", "RedQuartz", "BlazeQuartz", "SmokeyQuartz", "ManaQuartz", "ElvenQuartz", "MilkyQuartz",

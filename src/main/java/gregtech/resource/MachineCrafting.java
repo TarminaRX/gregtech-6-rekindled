@@ -26,7 +26,8 @@ final class MachineCrafting {
                 .with('C', part("plateDouble", COPPER))
                 .with('B', BRICKS)
                 .makes(oven.getId(), 1)));
-        // Those of sifters are missing: they take a wire cutter.
+        GTMachines.basicMachines("sifter").forEach(sifter -> addSprung(files, sifter, "casingMachineDouble",
+                new ShapedRecipe("NxN", "RMR", "SwS").with('N', part("wireFine", materialOf(sifter))).with('R', part("stick", materialOf(sifter)))));
         GTMachines.basicMachines("crusher").forEach(crusher -> addSprung(files, crusher, "casingMachineDouble",
                 new ShapedRecipe("DMD", "hSw").with('D', part("gem", "AnyDiamond"))));
         GTMachines.basicMachines("squeezer").forEach(squeezer -> addSprung(files, squeezer, "casingMachineDouble",
@@ -35,6 +36,7 @@ final class MachineCrafting {
                 platesAndRod(compressor, "plateQuintuple", "PPR", "wMS")));
         GTMachines.basicMachines("press").forEach(press -> addSprung(files, press, "casingMachine",
                 platesAndRod(press, "plateDouble", "RS", "PM", "Pw")));
+        HeatMachineCrafting.addTo(files);
     }
 
     /** Machines that work with strokes have a spring in their casing. */

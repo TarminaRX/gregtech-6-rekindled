@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import gregtech.GregTech;
 import gregtech.machine.tank.BarrelBlock;
 import gregtech.machine.tank.MeasuringPotBlock;
 import gregtech.material.MaterialCatalog;
@@ -57,6 +58,8 @@ final class TankData {
 
         GTTanks.barrels().stream().filter(barrel -> barrel.get().kind() == BarrelBlock.Kind.DRUM).forEach(barrel -> addDrum(files, barrel));
         GTTanks.measuringPots().forEach(pot -> addMeasuringPot(files, pot));
+        addPlasticFitting(files, "tap/plastic", "  s", "CC ", "xC ");
+        addPlasticFitting(files, "funnel/plastic", " s ", "CxC", " C ");
         CrucibleData.addClayPart(files, GTTanks.CLAY_TAP, "tap/ceramic", "CCR", "kC ");
         CrucibleData.addClayPart(files, GTTanks.CLAY_FUNNEL, "funnel/ceramic", "CRC", "kC ");
         CrucibleData.addClayPart(files, GTTanks.CLAY_MEASURING_POT, "measuring_pot/ceramic", "CkC", "CCR");
@@ -68,6 +71,12 @@ final class TankData {
                 .with('P', part("plateCurved", material))
                 .with('S', part("stickLong", material))
                 .makes(drum.getId(), 1));
+    }
+
+    private static void addPlasticFitting(Map<ResourceLocation, String> files, String path, String... pattern) {
+        ResourceLocation id = GregTech.id(path);
+        if (GTTanks.fittings().noneMatch(fitting -> fitting.getId().equals(id))) throw new IllegalStateException("There is no " + id);
+        ShapedRecipe.add(files, id, new ShapedRecipe(pattern).with('C', part("plateCurved", "Plastic")).makes(id, 1));
     }
 
     private static void addMeasuringPot(Map<ResourceLocation, String> files, DeferredBlock<MeasuringPotBlock> pot) {

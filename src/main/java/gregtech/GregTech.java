@@ -12,6 +12,7 @@ import gregtech.registry.GTClayware;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTDataComponents;
+import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTLoot;
@@ -57,8 +58,9 @@ public final class GregTech {
         GTMortars.register(modBus);
         GTClayware.register(modBus);
         GTTechnology.register(modBus);
-        GTSelectorTags.register(modBus);
         GTMachines.register(modBus);
+        GTExtruderShapes.register(modBus);
+        GTSelectorTags.register(modBus);
         GTCrucibles.register(modBus);
         GTSteamMachines.register(modBus);
         GTFluids.register(modBus);

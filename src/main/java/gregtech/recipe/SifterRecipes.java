@@ -1,7 +1,7 @@
 package gregtech.recipe;
 
 import gregtech.recipe.exported.ExportedRecipes;
-import gregtech.recipe.exported.OldRecipe;
+import gregtech.recipe.exported.ExportedRecipe;
 
 import java.util.List;
 import java.util.Set;
@@ -20,7 +20,7 @@ public final class SifterRecipes {
 
     private SifterRecipes() {}
 
-    private static boolean followsNoRule(OldRecipe recipe) {
+    private static boolean followsNoRule(ExportedRecipe recipe) {
         String form = recipe.inputs().getFirst().prefix();
         if (form == null) return true;
         if (PURIFIED.contains(form)) return SPECIAL_ORES.contains(recipe.inputs().getFirst().material());

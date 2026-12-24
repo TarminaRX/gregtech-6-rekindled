@@ -34,6 +34,7 @@ final class ShapedRecipe {
             Map.entry('s', "saw"),
             Map.entry('v', "saw_axe"),
             Map.entry('w', "wrench"),
+            Map.entry('x', "wire_cutter"),
             Map.entry('y', "chisel"),
             Map.entry('z', "bending_cylinder"));
 
@@ -65,6 +66,13 @@ final class ShapedRecipe {
         result.addProperty("id", item.toString());
         result.addProperty("count", count);
         return create("misc", result);
+    }
+
+    /** Like {@link #makes}, but the pattern does not work mirrored, see {@link gregtech.recipe.ExactShapedRecipe}. */
+    JsonObject makesExactly(ResourceLocation item, int count) {
+        JsonObject recipe = makes(item, count);
+        recipe.addProperty("type", GTTools.EXACT_SHAPED_SERIALIZER.getId().toString());
+        return recipe;
     }
 
     /** Makes a tool in one piece, without assembling it from a head and a handle. */

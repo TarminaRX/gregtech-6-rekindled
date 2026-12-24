@@ -69,6 +69,12 @@ public final class MaterialFluids {
         return fluidAmount == 0 ? FluidStack.EMPTY : new FluidStack(GTFluids.get(state.fluid), fluidAmount);
     }
 
+    /** Whether a material has a fluid in that state. */
+    public static boolean exists(Material material, MatterState matter) {
+        Entry entry = BY_MATERIAL.get(material.name());
+        return entry != null && entry.in(matter) != null;
+    }
+
     /** The other way round: the material that makes an amount of its fluid. */
     public static long materialIn(Material material, MatterState matter, int fluidAmount, Rounding rounding) {
         State state = BY_MATERIAL.get(material.name()).in(matter);

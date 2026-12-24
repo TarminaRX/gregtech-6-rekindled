@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PushMachineRecipesTest {
     @Test
     void compressorsMatchTheOriginal(MinecraftServer server) {
-        RecipeComparison compared = compare(CompressorRecipes.COMPRESSOR, ReferenceRecipes.all("compressor"));
+        PushRecipeComparison compared = compare(CompressorRecipes.COMPRESSOR, ReferenceRecipes.all("compressor"));
         assertEquals(Map.of("storage blocks", 321, "food, crops and balls of clay", 25, "soil and bales", 2, "small items", 1),
                 compared.missing);
         assertEquals(1123, compared.matching);
@@ -40,7 +40,7 @@ class PushMachineRecipesTest {
 
     @Test
     void crushersMatchTheOriginal(MinecraftServer server) {
-        RecipeComparison compared = compare(CrusherRecipes.CRUSHER, ReferenceRecipes.all("crusher"));
+        PushRecipeComparison compared = compare(CrusherRecipes.CRUSHER, ReferenceRecipes.all("crusher"));
         assertEquals(Map.of("ores in other grounds", 2 * 493, "storage blocks", 493, "other shapes of rocks", 227, "energy crystals", 12,
                 "crystal ores", 12, "small items", 3), compared.missing);
         assertEquals(11208, compared.matching);
@@ -48,7 +48,7 @@ class PushMachineRecipesTest {
 
     @Test
     void siftersMatchTheOriginal(MinecraftServer server) {
-        RecipeComparison compared = compare(SifterRecipes.SIFTER, ReferenceRecipes.fixed("sifter"));
+        PushRecipeComparison compared = compare(SifterRecipes.SIFTER, ReferenceRecipes.fixed("sifter"));
         assertEquals(Map.of("ores in other grounds", 617, "soil and bales", 5, "energy crystals", 4,
                 "food, crops and balls of clay", 3), compared.missing);
         assertEquals(2248, compared.matching);
@@ -56,14 +56,14 @@ class PushMachineRecipesTest {
 
     @Test
     void squeezersMatchTheOriginal(MinecraftServer server) {
-        RecipeComparison compared = compare(SqueezerRecipes.SQUEEZER, ReferenceRecipes.fixed("squeezer"));
+        PushRecipeComparison compared = compare(SqueezerRecipes.SQUEEZER, ReferenceRecipes.fixed("squeezer"));
         assertEquals(Map.of("plants", 17, "food, crops and balls of clay", 53), compared.missing);
         assertEquals(5252, compared.matching);
     }
 
     @Test
     void pressesMatchTheOriginal(MinecraftServer server) {
-        RecipeComparison compared = compare(PressRecipes.PRESS, ReferenceRecipes.all("press"));
+        PushRecipeComparison compared = compare(PressRecipes.PRESS, ReferenceRecipes.all("press"));
         assertEquals(Map.of("storage blocks", 77, "explosives", 48, "food, crops and balls of clay", 7), compared.missing);
         assertEquals(8028, compared.matching);
     }
@@ -122,11 +122,11 @@ class PushMachineRecipesTest {
     }
 
     /** Compares both directions for a machine whose recipes have one input, and only the first for a press. */
-    private static RecipeComparison compare(RecipeMap map, List<JsonObject> exported) {
+    private static PushRecipeComparison compare(RecipeMap map, List<JsonObject> exported) {
         assertEquals(List.of(), ReferenceRecipes.stream(ReferenceRecipes.read("order-dependent.json").getAsJsonArray())
                 .map(entry -> entry.getAsJsonObject().getAsJsonObject("record"))
                 .filter(record -> exported.contains(record) && !record.toString().contains("gt.multiitem.food")).toList());
-        RecipeComparison comparison = RecipeComparison.of(map, exported);
+        PushRecipeComparison comparison = PushRecipeComparison.of(map, exported);
         assertEquals(List.of(), comparison.unknownInputs());
         return comparison;
     }

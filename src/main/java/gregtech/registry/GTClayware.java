@@ -46,6 +46,11 @@ public final class GTClayware {
         return Optional.ofNullable(BY_ORIGINAL_ID.get(item + ":" + damage)).map(DeferredItem::get);
     }
 
+    /** All of them, by their name and damage value in the original. */
+    static Map<String, DeferredItem<Item>> byOriginalId() {
+        return BY_ORIGINAL_ID;
+    }
+
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (!event.getTabKey().location().equals(GregTech.id("misc_tool_blocks"))) return;
         event.accept(CLAY_BOWL);

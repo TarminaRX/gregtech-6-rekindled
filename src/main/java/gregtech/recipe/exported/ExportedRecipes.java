@@ -1,181 +1,175 @@
 package gregtech.recipe.exported;
 
-import com.google.common.base.Suppliers;
 import com.google.gson.reflect.TypeToken;
 import gregtech.GregTech;
+import gregtech.material.MaterialCatalog;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.recipe.FluidRecipeSource;
+import gregtech.recipe.IndexedRecipes;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeInput;
+import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeOutput;
-import gregtech.recipe.exported.OldRecipe.OldFluid;
-import gregtech.recipe.exported.OldRecipe.OldStack;
 import gregtech.registry.GTFluids;
+import gregtech.registry.MaterialItemLookup;
+import gregtech.registry.OldItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 /**
- * The recipes that the original adds one by one, read from {@code reference/recipes}. It is meant for lists that follow
- * no rule; everything else should be a rule, because those also cover what is added later.
+ * The recipes of a machine that follow no rule, straight from the exported data.
  *
- * <p>Recipes with items that the port does not have are left out and counted, so they turn up by themselves once
- * {@link OldItems} knows the item. A file also has to be named in build.gradle to be part of the mod.
+ * <p>Use this for what is a plain list in the original as well. If the original has a loop, write a
+ * {@link gregtech.recipe.RecipeSource} with the same rule and leave those recipes out with a filter.
+ *
+ * <p>Recipes with an item that the port does not have yet are skipped and counted. They appear by themselves once
+ * {@link OldItems} or {@link MaterialItemLookup} knows the item. An unknown fluid or material stops the game, because all
+ * of those exist.
+ *
+ * <p>The file has to be listed in build.gradle. It is read when the first recipe is needed, or in {@link #prepare}, because
+ * items have to be registered first.
  */
 public final class ExportedRecipes implements FluidRecipeSource {
-    private record OldRecipeMap(List<OldRecipe> recipes) {}
+    private record File(List<ExportedRecipe> recipes) {}
 
-    /**
-     * @param byIngredient each recipe once, under the item or fluid that the fewest recipes need. Looking at everything
-     *                     that is in a machine therefore finds it, but hardly anything else
-     * @param ingredients  all items and fluids that any recipe needs, and how many need them
-     * @param size         how many recipes there are
-     * @param missing      how many recipes were left out for the lack of an item, by its old name
-     */
-    private record Index(Map<Object, List<MachineRecipe>> byIngredient, Map<Object, Integer> ingredients,
-                         int size, Map<String, Integer> missing) {}
+    private record Loaded(IndexedRecipes recipes, Map<String, Integer> skipped) {}
 
-    private final String map;
-    private final Predicate<OldRecipe> isWanted;
-    private final Supplier<Index> index = Suppliers.memoize(this::read);
+    private final String file;
+    private final Predicate<ExportedRecipe> filter;
+    private volatile Loaded loaded;
 
-    private ExportedRecipes(String map, Predicate<OldRecipe> isWanted) {
-        this.map = map;
-        this.isWanted = isWanted;
+    private ExportedRecipes(String file, Predicate<ExportedRecipe> filter) {
+        this.file = file;
+        this.filter = filter;
     }
 
-    /** All recipes of a map. @param map full name in the original, such as {@code gt.recipe.press} */
+    /** @param map name in the original, such as {@code gt.recipe.distillery} */
     public static ExportedRecipes of(String map) {
-        return new ExportedRecipes(map, recipe -> true);
+        return of(map, recipe -> true);
     }
 
-    /** Only some recipes of a map, because rules cover the others. */
-    public static ExportedRecipes of(String map, Predicate<OldRecipe> isWanted) {
-        return new ExportedRecipes(map, isWanted);
+    /** @param filter which recipes to use. The others are neither loaded nor counted */
+    public static ExportedRecipes of(String map, Predicate<ExportedRecipe> filter) {
+        return new ExportedRecipes("recipes/" + map + ".json.gz", filter);
+    }
+
+    /** For machines that have no other recipes than the exported ones. */
+    public static RecipeMap map(String name) {
+        return RecipeMap.of(name, List.of(of(name)));
     }
 
     @Override
     public void prepare() {
-        GregTech.LOGGER.debug("{} exported recipes for {}, and {} that wait for their items",
-                size(), map, missing().values().stream().mapToInt(Integer::intValue).sum());
-    }
-
-    /** How many recipes there are. Those for "any colour" count once for each. */
-    public int size() {
-        return index.get().size;
-    }
-
-    /** How many recipes were left out for the lack of an item, by its old name. */
-    public Map<String, Integer> missing() {
-        return index.get().missing;
+        loaded();
     }
 
     @Override
     public Optional<MachineRecipe> find(Level level, MachineInputs inputs) {
-        return candidates(inputs).filter(recipe -> isEnough(inputs, recipe)).findFirst();
+        return loaded().recipes.find(level, inputs);
     }
 
     @Override
     public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
-        return candidates(inputs).filter(recipe -> isEnough(inputs, recipe)).toList();
+        return loaded().recipes.findAll(level, inputs);
     }
 
     @Override
     public boolean accepts(Level level, ItemStack input) {
-        return index.get().ingredients.containsKey(input.getItem());
+        return loaded().recipes.accepts(level, input);
     }
 
     @Override
     public boolean accepts(Level level, FluidStack input) {
-        return index.get().ingredients.containsKey(input.getFluid());
+        return loaded().recipes.accepts(level, input);
     }
 
-    private Stream<MachineRecipe> candidates(MachineInputs inputs) {
-        Map<Object, List<MachineRecipe>> recipes = index.get().byIngredient;
-        return Stream.<Object>concat(
-                        inputs.items().stream().filter(stack -> !stack.isEmpty()).map(ItemStack::getItem),
-                        inputs.fluids().stream().filter(stack -> !stack.isEmpty()).map(FluidStack::getFluid))
-                .distinct().flatMap(ingredient -> recipes.getOrDefault(ingredient, List.of()).stream());
+    /** All of them. One that takes any colour of wool, for example, is in here for each of them. */
+    public List<MachineRecipe> recipes() {
+        return loaded().recipes.recipes();
     }
 
-    private static boolean isEnough(MachineInputs inputs, MachineRecipe recipe) {
-        return recipe.inputs().stream().allMatch(input -> inputs.items().stream().anyMatch(input::isIn))
-                && recipe.fluidInputs().stream().allMatch(needed -> inputs.fluids().stream().anyMatch(fluid ->
-                        FluidStack.isSameFluidSameComponents(fluid, needed) && fluid.getAmount() >= needed.getAmount()));
+    /** How many recipes were left out, by the old name of the first item that is missing. */
+    public Map<String, Integer> skipped() {
+        return loaded().skipped;
     }
 
-    // Reading
+    private Loaded loaded() {
+        Loaded result = loaded;
+        if (result != null) return result;
+        synchronized (this) {
+            if (loaded == null) loaded = read();
+            return loaded;
+        }
+    }
 
-    private Index read() {
+    private Loaded read() {
         List<MachineRecipe> recipes = new ArrayList<>();
-        Map<String, Integer> missing = new TreeMap<>();
-        for (OldRecipe old : ReferenceDataLoader.read(
-                "recipes/" + map + ".json.gz", new TypeToken<OldRecipeMap>() {}).recipes()) {
-            if (!old.enabled() || old.fake() || !isWanted.test(old)) continue;
-            Optional<OldStack> unknown = Stream.concat(old.inputs().stream(), old.outputs().stream())
-                    .filter(stack -> OldItems.find(stack).isEmpty()).findFirst();
-            if (unknown.isPresent()) missing.merge(unknown.get().item(), 1, Integer::sum);
-            else recipes.addAll(translate(old));
+        Map<String, Integer> skipped = new TreeMap<>();
+        for (ExportedRecipe exported : ReferenceDataLoader.read(file, new TypeToken<File>() {}).recipes()) {
+            if (!exported.enabled() || exported.fake() || !filter.test(exported)) continue;
+            Optional<ExportedRecipe.Stack> missing = firstMissing(exported);
+            if (missing.isPresent()) skipped.merge(missing.get().item(), 1, Integer::sum);
+            else recipes.addAll(convert(exported));
         }
-        Map<Object, Integer> uses = new HashMap<>();
-        recipes.forEach(recipe -> ingredients(recipe).forEach(ingredient -> uses.merge(ingredient, 1, Integer::sum)));
-        Map<Object, List<MachineRecipe>> byIngredient = new HashMap<>();
-        for (MachineRecipe recipe : recipes) {
-            Object rarest = ingredients(recipe).min(Comparator.comparing(uses::get))
-                    .orElseThrow(() -> new IllegalStateException("A recipe for " + map + " needs nothing: " + recipe));
-            byIngredient.computeIfAbsent(rarest, any -> new ArrayList<>()).add(recipe);
-        }
-        return new Index(Map.copyOf(byIngredient), Map.copyOf(uses), recipes.size(), Collections.unmodifiableMap(missing));
+        GregTech.LOGGER.debug("Read {} recipes from {} and skipped {} without items",
+                recipes.size(), file, skipped.values().stream().mapToInt(Integer::intValue).sum());
+        return new Loaded(new IndexedRecipes(recipes), Map.copyOf(skipped));
     }
 
-    private static Stream<Object> ingredients(MachineRecipe recipe) {
-        return Stream.<Object>concat(recipe.inputs().stream().map(input -> input.item().getItem()),
-                recipe.fluidInputs().stream().map(FluidStack::getFluid)).distinct();
+    private static Optional<ExportedRecipe.Stack> firstMissing(ExportedRecipe recipe) {
+        for (List<ExportedRecipe.Stack> stacks : List.of(recipe.inputs(), recipe.outputs())) {
+            for (ExportedRecipe.Stack stack : stacks) if (stack != null && itemsFor(stack).isEmpty()) return Optional.of(stack);
+        }
+        return Optional.empty();
     }
 
-    /** One recipe for every combination of what the old items became. */
-    private static List<MachineRecipe> translate(OldRecipe old) {
+    /** One recipe for every combination of items that the old ones have become. */
+    private static List<MachineRecipe> convert(ExportedRecipe recipe) {
+        List<RecipeOutput> outputs = new ArrayList<>();
+        for (int i = 0; i < recipe.outputs().size(); i++) {
+            ExportedRecipe.Stack output = recipe.outputs().get(i);
+            if (output == null) continue;
+            Item item = itemsFor(output).iterator().next();
+            outputs.add(new RecipeOutput(new ItemStack(item, output.count()), recipe.chances().get(i)));
+        }
+        List<FluidStack> fluidInputs = fluids(recipe.fluidInputs());
+        List<FluidStack> fluidOutputs = fluids(recipe.fluidOutputs());
+
         List<List<RecipeInput>> combinations = List.of(List.of());
-        for (OldStack input : old.inputs()) {
+        for (ExportedRecipe.Stack input : recipe.inputs()) {
             List<List<RecipeInput>> longer = new ArrayList<>();
             for (List<RecipeInput> combination : combinations) {
-                for (Item item : OldItems.find(input)) {
-                    RecipeInput next = input.count() == 0 ? RecipeInput.kept(new ItemStack(item))
-                            : RecipeInput.used(new ItemStack(item, input.count()));
-                    longer.add(Stream.concat(combination.stream(), Stream.of(next)).toList());
+                for (Item item : itemsFor(input)) {
+                    List<RecipeInput> inputs = new ArrayList<>(combination);
+                    inputs.add(input.count() == 0 ? RecipeInput.kept(new ItemStack(item)) : RecipeInput.used(new ItemStack(item, input.count())));
+                    longer.add(inputs);
                 }
             }
             combinations = longer;
         }
-        List<RecipeOutput> outputs = new ArrayList<>();
-        for (int i = 0; i < old.outputs().size(); i++) {
-            OldStack output = old.outputs().get(i);
-            outputs.add(new RecipeOutput(new ItemStack(OldItems.find(output).getFirst(), output.count()), old.chances().get(i)));
-        }
-        return combinations.stream().map(inputs -> new MachineRecipe(inputs, outputs,
-                fluids(old.fluidInputs()), fluids(old.fluidOutputs()), old.eut(), old.duration())).toList();
+        return combinations.stream().map(inputs -> new MachineRecipe(
+                inputs, outputs, fluidInputs, fluidOutputs, recipe.eut(), recipe.duration())).toList();
     }
 
-    private static List<FluidStack> fluids(List<OldFluid> old) {
-        return old.stream().map(fluid -> new FluidStack(fluidOf(fluid), fluid.amount())).toList();
+    private static Collection<Item> itemsFor(ExportedRecipe.Stack stack) {
+        Collection<Item> items = OldItems.find(stack.item(), stack.meta());
+        if (!items.isEmpty() || stack.prefix() == null) return items;
+        MaterialCatalog catalog = MaterialCatalog.get();
+        return MaterialItemLookup.find(catalog.form(stack.prefix()), catalog.material(stack.material())).stream().toList();
     }
 
-    private static Fluid fluidOf(OldFluid old) {
-        return GTFluids.get(old.fluid());
+    private static List<FluidStack> fluids(List<ExportedRecipe.Fluid> fluids) {
+        return fluids.stream().map(fluid -> new FluidStack(GTFluids.get(fluid.fluid()), fluid.amount())).toList();
     }
 }

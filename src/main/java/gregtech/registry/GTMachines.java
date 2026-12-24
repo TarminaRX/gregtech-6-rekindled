@@ -14,10 +14,16 @@ import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
 import gregtech.recipe.CompressorRecipes;
 import gregtech.recipe.CrusherRecipes;
+import gregtech.recipe.ExtruderRecipes;
+import gregtech.recipe.FermenterRecipes;
 import gregtech.recipe.PressRecipes;
 import gregtech.recipe.RecipeMap;
+import gregtech.recipe.RecipeSource;
 import gregtech.recipe.SifterRecipes;
+import gregtech.recipe.SmelterRecipes;
 import gregtech.recipe.SqueezerRecipes;
+import gregtech.recipe.SteamCrackerRecipes;
+import gregtech.recipe.exported.ExportedRecipes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
@@ -61,7 +67,18 @@ public final class GTMachines {
             new BasicMachineType("sifter", SifterRecipes.SIFTER),
             new BasicMachineType("squeezer", SqueezerRecipes.SQUEEZER),
             new BasicMachineType("compressor", CompressorRecipes.COMPRESSOR),
-            new BasicMachineType("press", PressRecipes.PRESS));
+            new BasicMachineType("press", PressRecipes.PRESS),
+            new BasicMachineType("roaster", ExportedRecipes.map("gt.recipe.roaster")),
+            new BasicMachineType("distillery", ExportedRecipes.map("gt.recipe.distillery")),
+            new BasicMachineType("extruder", ExtruderRecipes.EXTRUDER),
+            new BasicMachineType("smelter", SmelterRecipes.SMELTER),
+            new BasicMachineType("crystallisation_crucible", ExportedRecipes.map("gt.recipe.crystallisationcrucible")),
+            new BasicMachineType("dryer", ExportedRecipes.map("gt.recipe.drying")),
+            new BasicMachineType("laminator", ExportedRecipes.map("gt.recipe.laminator")),
+            new BasicMachineType("catalytic_cracker", ExportedRecipes.map("gt.recipe.catalyticcracking")),
+            new BasicMachineType("steam_cracker", SteamCrackerRecipes.STEAM_CRACKER),
+            new BasicMachineType("fermenter", FermenterRecipes.FERMENTER),
+            new BasicMachineType("melter", SmelterRecipes.MELTER));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
@@ -114,7 +131,8 @@ public final class GTMachines {
         List<DeferredBlock<BasicMachineBlock>> tiers = registerAll(
                 MachineDefinitions.ofClass("MultiTileEntityBasicMachine", machine ->
                         machine.parameters().getString("gt.recipemap").equals(type.recipes().settings().name())),
-                machine -> type.path() + "/" + machine.materialPath(),
+                // Machines with a single tier do not name their material.
+                machine -> machine.displayName().endsWith(")") ? type.path() + "/" + machine.materialPath() : type.path(),
                 machine -> new BasicMachineBlock(machine, type));
         if (tiers.isEmpty()) throw new IllegalStateException("The export has no machine for " + type.recipes().settings().name());
         return tiers;

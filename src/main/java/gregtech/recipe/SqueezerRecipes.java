@@ -1,7 +1,7 @@
 package gregtech.recipe;
 
 import gregtech.recipe.exported.ExportedRecipes;
-import gregtech.recipe.exported.OldRecipe;
+import gregtech.recipe.exported.ExportedRecipe;
 
 import java.util.List;
 
@@ -16,7 +16,7 @@ public final class SqueezerRecipes {
 
     private SqueezerRecipes() {}
 
-    private static boolean isNoPlant(OldRecipe recipe) {
+    private static boolean isNoPlant(ExportedRecipe recipe) {
         String form = recipe.inputs().getFirst().prefix();
         return form == null || !form.startsWith(PLANT_FORMS);
     }

@@ -1,5 +1,6 @@
 package gregtech.recipe;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -19,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -78,6 +80,30 @@ public final class ReferenceRecipes {
             throw new UncheckedIOException(e);
         }
         return matching;
+    }
+
+    /** The parts of a recipe that differ between recipes made on demand. Chances and fluids are left out. */
+    public record Raw(List<RawStack> inputs, List<RawStack> outputs, long eut, long duration) {}
+
+    public record RawStack(String item, int meta, String prefix, String material, int count) {}
+
+    /** Reads the entries of a list inside a file one by one, for files that are too large to keep in memory. */
+    static void forEach(String file, String list, Consumer<Raw> action) {
+        Gson gson = new Gson();
+        try (JsonReader reader = open(file)) {
+            reader.beginObject();
+            while (reader.hasNext()) {
+                if (!reader.nextName().equals(list)) {
+                    reader.skipValue();
+                    continue;
+                }
+                reader.beginArray();
+                while (reader.hasNext()) action.accept(gson.fromJson(reader, Raw.class));
+                reader.endArray();
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static JsonReader open(String file) throws IOException {

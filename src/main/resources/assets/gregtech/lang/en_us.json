@@ -555,6 +555,7 @@
   "death.attack.gregtech.frost": "%1$s got frozen",
   "death.attack.gregtech.frost.player": "%1$s got frozen",
   "item.gregtech.bending_cylinder": "Bending Cylinder",
+  "item.gregtech.wire_cutter": "Wire Cutter",
   "itemGroup.gregtech.fluid_pipes": "Fluid Pipes",
   "tooltip.gregtech.pipe.bandwidth": "Bandwidth: %s L/t",
   "tooltip.gregtech.pipe.capacity": "Capacity: %s L",

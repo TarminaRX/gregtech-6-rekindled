@@ -15,7 +15,7 @@ src/main/java/gregtech/
   tool/                    Tools made of a head and a handle, their wear and their crafting
   block/                   Blocks with behaviour, one package for each kind
   recipe/                  Machine recipes and the rules that produce them
-    exported/              Recipes that are plain lists, read from the export at startup
+    exported/              Recipes that are a plain list in the original, straight from the export
   machine/                 Machine blocks and what they do
     processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
     basic/                 Machines that turn items into items, such as ovens
@@ -56,9 +56,11 @@ New systems get their own package next to these. Add a package when its first re
 
 **Recipes follow from rules.** Most of the original's 700,000 machine recipes are one rule applied to every material. A `RecipeSource` works out the recipe that is needed, and tests compare the results with the export.
 
-**Lists come from the export.** What follows no rule, such as the 400 ways to press circuit parts and explosives, is read at startup by `ExportedRecipes`. `OldItems` says what became of an old item, and recipes with unknown items wait for a line there. Each recipe is filed under its rarest ingredient, so a machine never searches through all of them. A `RecipeMap` asks its sources in order, and the first one with an answer decides.
-
 **Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs one line in `GTMachines.BASIC_MACHINE_TYPES` with its `RecipeMap`, and its name in `import_machine_textures.py`. Slots, tanks, sides, screen, names and models follow from the export. `RecipeInput.kept` is for things like molds that a recipe needs but does not use up, and a `FluidRecipeSource` can ask for fluids.
+
+**Rules first, then the export.** Look for the loop in the original's loaders before treating recipes as a list. `ExtruderRecipes`, `SmelterRecipes`, `SteamCrackerRecipes` and `BiomassRecipes` are such loops. What is left goes through `ExportedRecipes`: `ExportedRecipes.map("gt.recipe.distillery")` is a whole machine, and a filter leaves out what a rule covers. It skips and counts recipes with items that do not exist yet. `OldItems` knows what an old name and damage value have become, so a new item has to be added there once. `IndexedRecipes` files each recipe under its rarest ingredient, so that no search is long. The name of the file has to be in `build.gradle`.
+
+**Every recipe is compared both ways.** `RecipeComparison` looks up each exported recipe and then tries every item with every fluid to find what the original does not have.
 
 **Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.
 
@@ -99,6 +101,8 @@ New systems get their own package next to these. Add a package when its first re
 | `gt.meta.plate` with damage 8610 | `gregtech:plate/bronze` |
 | `gt.meta.ore.small.default` | `gregtech:small_ore/stone/<material>` |
 | `gt.stone.basalt` with damage 0, 1 and 2 | `gregtech:stone/basalt`, `gregtech:cobblestone/basalt`, `gregtech:mossy_cobblestone/basalt` |
+| `gt.multiitem.technological` with damage 10006 and 10206 | `gregtech:extruder_shape/ingot`, `gregtech:low_heat_extruder_shape/ingot` |
+| `gt.integrated_circuit` with damage 3 | `gregtech:selector_tag/3` |
 | `gt.block.rockores` | `gregtech:rock_ore/<material>` |
 | `TileEntityBase09Connector`, `TileEntityBase10ConnectorRendered` | `ConnectorBlock` |
 | `TileEntityBase10EnergyConverter`, `TE_Behavior_Energy_Converter` | `ConverterProcess` |

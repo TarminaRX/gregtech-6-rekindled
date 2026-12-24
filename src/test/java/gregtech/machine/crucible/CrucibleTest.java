@@ -11,6 +11,7 @@ import gregtech.material.MaterialUnits;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
+import gregtech.registry.OldItems;
 import gregtech.tool.ToolMaterials;
 import gregtech.tool.ToolWear;
 import net.minecraft.core.BlockPos;
@@ -108,7 +109,7 @@ class CrucibleTest {
         Set<String> unknown = new TreeSet<>();
         ReferenceRecipes.readMatching("item-contents.json", entry -> entry.get("item").getAsString().startsWith("minecraft:")).forEach(entry -> {
             String meta = entry.get("meta").getAsString();
-            if (ItemContents.vanillaItems(entry.get("item").getAsString(), meta.equals("any") ? -1 : Integer.parseInt(meta)).isEmpty()) {
+            if (OldItems.find(entry.get("item").getAsString(), meta.equals("any") ? OldItems.ANY_META : Integer.parseInt(meta)).isEmpty()) {
                 unknown.add(entry.get("item").getAsString() + " " + meta);
             }
         });

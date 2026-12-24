@@ -36,6 +36,7 @@ public final class GeneratedPacks {
                 RockAssets.addTo(files);
                 MachineAssets.addTo(files);
                 TechnologyAssets.addTo(files);
+                MachineItemResources.addAssetsTo(files);
                 SteamMachineAssets.addTo(files);
                 MortarAssets.addTo(files);
                 CasingAssets.addTo(files);
@@ -52,6 +53,7 @@ public final class GeneratedPacks {
                 WorldgenResources.addTo(files);
                 MachineData.addTo(files);
                 TechnologyData.addTo(files);
+                MachineItemResources.addDataTo(files);
                 SteamMachineData.addTo(files);
                 MortarData.addTo(files);
                 CasingData.addTo(files);

@@ -19,11 +19,12 @@
 | Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
-| Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well |
+| Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
+| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,002 of 22,002, melter 5,839 of 6,791, extruder 278,269 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 1 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 16,716 of 17,218 shaped recipes for tools, their heads, rods, bolts, screws, rings, gears, rotors, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, molds, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
-| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
+| Crafting | Partly | 17,454 of 17,950 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, molds, extruder shapes, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, wire cutter, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
 | Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, the strokes of engines to crucibles, and rotation from turbines and cranks through axles and gearboxes |
@@ -36,14 +37,16 @@
 | Rotation transformers, rotation engines | Partly | All 13 of each, tested the same way. 12 of 13 recipes match for each. See below |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
 | Ovens | Partly | All 4 tiers, items only. See below |
-| Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match except those of the 4 sifters, which take a wire cutter |
+| Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match |
 | Their recipes | Partly | Compressor 1,123 of 1,472, crusher 11,208 of 12,941, sifter 2,248 of 2,877, squeezer 5,252 of 5,322, press 8,028 of 8,160. No recipe differs, the others wait for their items. See below |
-| Molds, circuit parts, selector tags | Partly | Everything that a press takes or makes, and all 25 selector tags. See below for those without a recipe |
+| Molds, circuit parts | Partly | Everything that a press takes or makes. See below for those without a recipe |
+| Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. How they look has not been checked in the game yet. See below |
+| Extruder shapes, selector tags | Partly | All 64 shapes and 25 tags, with names, pictures and recipes. Selector tags do not work as covers yet |
 | Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
 | Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 8 recipes with tools that do not exist yet. See below |
 | Faucets, crossings, basins | Partly | All 39 of each. All recipes match, 35 of each have one, and the other 4 are of stones from other mods. The way to bronze and steel does not need them: a mold next to a crucible is enough. See below |
 | Drums and barrels | Partly | All 20 drums, 14 wooden barrels and the plastic canister, with their exported capacities and limits. All 20 recipes for drums match. Those for wooden barrels wait for glue. See below |
-| Taps, funnels, measuring pots | Partly | All 6 taps, 6 funnels and 4 measuring pots. The ceramic ones and all measuring pots can be made. See below |
+| Taps, funnels, measuring pots | Partly | All 6 taps, 6 funnels and 4 measuring pots. The ceramic and plastic ones and all measuring pots can be made. See below |
 | Fermenting in barrels | Done | All 110 recipes that need nothing but the fluid, from the export. Two more give methane, which a barrel does not make in the original either |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
 | Fluid pipes | Partly | All 280, with connections, flow, leaks and heat, tested against the original's rules. 335 of 340 recipes match. How they look has not been checked in the game yet. See below |
@@ -99,9 +102,9 @@ What the original generates by default, according to `reference/worldgen.json`:
 ## Known gaps in the other tools
 
 - Enchantments from the material, death messages and crafting sounds, as for the hammer
-- All other tools, among them crowbar, wire cutter, spade, club, plunger, pincers, small bending cylinder, pocket and electric tools
+- All other tools, among them crowbar, spade, club, plunger, pincers, small bending cylinder, pocket and electric tools
 - **Wrench:** turning vanilla blocks such as pistons, chests and furnaces, taking them and workbenches apart, and the grid drawn on blocks that shows where to click. Vanilla pistons, redstone lamps, hoppers, dispensers and droppers can be mined with it
-- **Screwdriver, file, chisel, hand drill and knife:** using them on blocks. They mine and craft
+- **Screwdriver, file, chisel, hand drill, knife and wire cutter:** using them on blocks. They mine and craft. The wire cutter has nothing to mine until there are wires, and it does not disarm tripwires
 - **Soft hammer:** turning vanilla blocks and switching lamps and rails, blocking with right click. It works on barrels, molds and faucets
 - **Magnifying glass:** it reads anvils, ovens, molds, barrels and measuring pots, which is everything that answers it in the original so far. Burning boxes, crucibles and basins do not. **It cannot be made in survival yet**, because lenses come from a lathe or sharpener
 - **Shovel, pickaxe, axe and saw:** placing torches, saplings and workbenches from the inventory, plugging leaks, and making beams out of logs. The shovel does not scoop ashes yet
@@ -111,7 +114,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 484 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are sifters, molds and circuit parts, see below as well. 7 are wooden barrels, which take glue, and 10 are taps and funnels, which take a small bending cylinder or a wire cutter
+- 478 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are wooden barrels, which take glue, 8 are taps and funnels, which take a small bending cylinder, 4 are distilleries, which take wires, and one is the socket of crystal processors
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -126,7 +129,10 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Boilers of titanium, tungsten and tungstensteel. Engines of these, ironwood and fiery steel | Their metals |
 | Strong boilers and engines of the same metals | Their metals. The other 10 and 9 only need a compressor |
 | 8 crushers, squeezers, compressors and presses of titanium and tungstensteel | Their metals |
-| All sifters, empty food molds and copper wiring | A wire cutter |
+| All sifters and copper wiring | Fine wire, which only comes from later machines |
+| Extruders | Diamond dust. An anvil gives small piles of it, but the recipes that join small piles, nuggets and the like in a crafting grid (183 rules) do not exist. The better three also take tungsten carbide |
+| Smelters | A tungsten crucible for steel. The better ones take crucibles of carbon |
+| Machines that run on heat of titanium and tungsten carbide | Their metals |
 
 What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer, and real lubricant, which those of steel and better need, from later machines.
 
@@ -205,11 +211,32 @@ These recipes wait for their items. `PushMachineRecipesTest` counts them:
 | | 48 | Dynamite and boomsticks |
 | | 7 | Dough and what is shaped from it, so food molds have no use yet |
 
-- **Crafting:** a wire cutter for sifters, empty food molds and copper wiring, lasers and circuits for the socket of crystal processors. Circuit wiring of other metals and crystal circuits come from other machines
+- **Crafting:** lasers and circuits for the socket of crystal processors. Circuit wiring of other metals and crystal circuits come from other machines
 - **Tools:** see burning boxes and ovens above, the same ones are missing
-- Selector tags cannot be used as covers
 - Electrodes are only useful with the mod Forestry, as in the original. They have recipes, but are not in the creative tab
 - The original accepts every ore block from automation, even the few that a crusher has no recipe for
+
+## Known gaps in the other machines that run on heat
+
+These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipesTest` count them, and they appear by themselves once the items exist:
+
+| What is missing | Recipes |
+|---|---|
+| Blocks for storage, of ingots, gems, plates and dust | 25,563 extruder, 780 smelter, 640 fermenter, 212 melter, 8 roaster |
+| Wires and cables | 13,214 extruder, 286 laminator, and most of the 1,336 smelter and 354 melter ones for machines, wires and bushes |
+| Item pipes | 5,033 extruder |
+| Capsule-cell-containers and other small parts | 2,930 extruder |
+| Food, among it bars of meat and chocolate | 1,102 fermenter, 144 and 96 extruder, 13 dryer |
+| Bales, flowers and other plants | 2,240 fermenter, 21 dryer |
+| Wood: logs, beams and planks | 208 laminator, 74 dryer, 74 fermenter |
+| Bricks and other shapes of rocks, and both kinds of prismarine | 400 smelter, 190 melter, 164 extruder |
+| Concrete, foam, glass blocks and rails | 402 smelter, 143 melter, 28 dryer |
+
+- Pressing a glass pane into a glass pane, which the original can do in an extruder, is left out on purpose
+- If the second of three results is missing in the original, as in 16 recipes of the steam cracker, it leaves that slot empty. Here the third result moves up
+- Recipes with exported lists want items without a custom name. The original does not care about names there
+- **Tools, covers and fuel** are the same as for ovens. Machines do not turn into cover plates, and selector tags cannot be put on them
+- Copper blocks and ingots, iron nuggets and netherite ingots of vanilla can be melted, although they did not exist in the original
 
 ## Known gaps in steam boilers and engines
 
@@ -243,7 +270,7 @@ As in the original, **a turbine gives nothing at all if it gets more than about 
 - **Tools:** pincers (taking hot pieces out safely)
 - Faucets do not fill the mixing bowl and the bathing pot, because those do not exist
 - Cooling with cold energy, and heat from magic
-- Tools and blocks of other mods, and items newer than 1.7.10, contain nothing that is known. Like unknown items in the original they are **destroyed**. Copper, raw metals, iron nuggets and netherite ingots of vanilla are known, see `ItemContents`
+- Tools and blocks of other mods, and most items newer than 1.7.10, contain nothing that is known. Like unknown items in the original they are **destroyed**. Copper, raw metals, iron nuggets and netherite ingots of vanilla are known, see `ItemContents`
 - Protective suits, paint, covers, custom names, damage by explosions to the contents
 - The original's own joke about what is left of its author
 
@@ -262,7 +289,7 @@ As in the original, **a turbine gives nothing at all if it gets more than about 
 
 As in the original, **a bucket does nothing on a barrel**. A funnel fills it and a tap empties it, and both can be made of clay.
 
-- **Crafting:** glue for wooden barrels, and with it treated and other planks. A small bending cylinder for taps and funnels of metal, a wire cutter for those of plastic. The plastic canister has no recipe in the original either, it comes from machines
+- **Crafting:** glue for wooden barrels, and with it treated and other planks. A small bending cylinder for taps and funnels of metal. The plastic canister has no recipe in the original either, it comes from machines
 - **Tools:** plunger, which empties tanks one bucket at a time
 - **Nozzles** for gas, in both kinds. Until there are cells for them, nothing a hand can hold takes gas, except for a drum
 - **Taps:** liquid experience, sandwiches, and items that throw a whole tank away
