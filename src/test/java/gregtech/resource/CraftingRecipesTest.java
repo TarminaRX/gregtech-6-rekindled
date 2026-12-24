@@ -100,6 +100,8 @@ class CraftingRecipesTest {
     private static final int FOR_MACHINES = 2 * 32 + 25;
     /** Eight kinds in four tiers and two with only one. */
     private static final int HEAT_MACHINES = 8 * 4 + 2;
+    /** Those that shred, wash, mix and weave. */
+    private static final int SPINNING_MACHINES = 7 * 4;
     private static final int THERMOMETER_ID = 10_000;
     /** Axles, gearboxes and the like by their number in the original. */
     private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
@@ -142,7 +144,7 @@ class CraftingRecipesTest {
         // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
         assertEquals(241 + 68 + 5 + 7 + 4 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
-                + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.

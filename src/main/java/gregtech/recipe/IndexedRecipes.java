@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -24,30 +25,11 @@ import java.util.stream.Stream;
  *
  * <p>If several recipes match, the one that comes first in the list counts, as in the original.
  */
-public final class IndexedRecipes implements FluidRecipeSource {
+public final class IndexedRecipes implements FluidRecipeSource, CandidateSource {
     private record Entry(int position, MachineRecipe recipe) implements Comparable<Entry> {
         @Override
         public int compareTo(Entry other) {
             return Integer.compare(position, other.position);
-        }
-
-        /** Whether there is enough of everything. Whatever else is there does not matter. */
-        boolean matches(MachineInputs inputs) {
-            for (RecipeInput needed : recipe.inputs()) if (!contains(inputs.items(), needed)) return false;
-            for (FluidStack needed : recipe.fluidInputs()) if (!contains(inputs.fluids(), needed)) return false;
-            return true;
-        }
-
-        private static boolean contains(List<ItemStack> items, RecipeInput needed) {
-            for (ItemStack present : items) if (needed.isIn(present)) return true;
-            return false;
-        }
-
-        private static boolean contains(List<FluidStack> fluids, FluidStack needed) {
-            for (FluidStack present : fluids) {
-                if (present.getAmount() >= needed.getAmount() && FluidStack.isSameFluidSameComponents(present, needed)) return true;
-            }
-            return false;
         }
     }
 
@@ -79,36 +61,58 @@ public final class IndexedRecipes implements FluidRecipeSource {
 
     @Override
     public Optional<MachineRecipe> find(Level level, MachineInputs inputs) {
-        List<Entry> matching = matching(inputs);
+        List<Entry> matching = matching(inputs, inputs::areEnoughFor);
         return matching.isEmpty() ? Optional.empty() : Optional.of(Collections.min(matching).recipe);
     }
 
     @Override
     public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
-        return matching(inputs).stream().distinct().sorted().map(Entry::recipe).toList();
+        return inOrder(matching(inputs, inputs::areEnoughFor));
+    }
+
+    @Override
+    public List<MachineRecipe> candidates(MachineInputs inputs) {
+        return inOrder(matching(inputs, inputs::haveSomeOfEach));
+    }
+
+    private static List<MachineRecipe> inOrder(List<Entry> matching) {
+        return matching.stream().distinct().sorted().map(Entry::recipe).toList();
     }
 
     /** In no particular order. A recipe comes up twice if its item is in two slots. */
-    private List<Entry> matching(MachineInputs inputs) {
+    private List<Entry> matching(MachineInputs inputs, Predicate<MachineRecipe> condition) {
         List<Entry> matching = new ArrayList<>();
-        for (ItemStack item : inputs.items()) addMatching(item.getItem(), inputs, matching);
-        for (FluidStack fluid : inputs.fluids()) addMatching(fluid.getFluid(), inputs, matching);
+        for (ItemStack item : inputs.items()) addMatching(item.getItem(), condition, matching);
+        for (FluidStack fluid : inputs.fluids()) addMatching(fluid.getFluid(), condition, matching);
         return matching;
     }
 
-    private void addMatching(Object ingredient, MachineInputs inputs, List<Entry> matching) {
-        for (Entry entry : index.getOrDefault(ingredient, List.of())) if (entry.matches(inputs)) matching.add(entry);
+    private void addMatching(Object ingredient, Predicate<MachineRecipe> condition, List<Entry> matching) {
+        for (Entry entry : index.getOrDefault(ingredient, List.of())) if (condition.test(entry.recipe)) matching.add(entry);
     }
 
     @Override
     public boolean accepts(Level level, ItemStack input) {
-        return items.contains(input.getItem());
+        return accepts(input);
     }
 
     @Override
     public boolean accepts(Level level, FluidStack input) {
+        return accepts(input);
+    }
+
+    @Override
+    public boolean accepts(ItemStack input) {
+        return items.contains(input.getItem());
+    }
+
+    @Override
+    public boolean accepts(FluidStack input) {
         return fluids.contains(input.getFluid());
     }
+
+    @Override
+    public void prepare() {}
 
     public List<MachineRecipe> recipes() {
         return recipes;

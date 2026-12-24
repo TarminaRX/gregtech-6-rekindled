@@ -20,11 +20,11 @@
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
-| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,026 of 22,002, melter 5,845 of 6,791, extruder 278,269 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 1 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
+| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,038 of 22,002, melter 5,848 of 6,791, extruder 278,269 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 1 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
 | Joining and splitting pieces | Partly | All 183 rules, such as nine nuggets for an ingot or four small piles for dust. They match the export for 48,087 combinations of item and place in the grid. The others wait for storage blocks, wires and ores in other grounds. See below |
-| Crafting | Partly | 19,246 of 19,815 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, molds, extruder shapes, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Crafting | Partly | 19,274 of 19,843 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, shredders, mixers and their like, molds, extruder shapes, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, wire cutter, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
@@ -44,6 +44,8 @@
 | Their recipes | Partly | Lathe 2,419 of 2,528, buzzsaw 23,701 of 27,454, rolling mill 2,431 of 2,438, roll bender 939 of 940, roll former all 28, cluster mill all 307, wiremill 424 of 455, sanding machine 7,635 of 7,637. No recipe differs and nothing else works, the others wait for their items. See below |
 | Molds, circuit parts | Partly | Everything that a press takes or makes. See below for those without a recipe |
 | Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. How they look has not been checked in the game yet. See below |
+| Machines that shred, wash, mix and weave | Partly | All 28: shredder, centrifuge, mixer, burner mixer, pressure washer, sluice and loom in four tiers each. A mixer was tested tick by tick on a steam turbine and a centrifuge on a crank. All 28 crafting recipes match. How they look has not been checked in the game yet. See below |
+| Their recipes | Partly | Mixer 59,092 of 64,245, shredder 39,416 of 41,246, centrifuge 1,227 of 1,296, burner mixer all 29, pressure washer 68 of 312, sluice all 4,840, loom 286 of 1,334. No recipe differs, the others wait for their items. See below |
 | Extruder shapes, selector tags | Partly | All 64 shapes and 25 tags, with names, pictures and recipes. Selector tags do not work as covers yet |
 | Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
 | Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 8 recipes with tools that do not exist yet. See below |
@@ -128,21 +130,16 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 
 | Result | What is missing |
 |---|---|
-| 4 burning boxes: titanium, tungsten, tungstensteel, tantalum hafnium carbide | Metals that need later machines |
-| 4 dense burning boxes of the same metals | Their metals. The other 9 only need a compressor |
-| Ovens of titanium and tungsten carbide | Their metals, for the same reason |
-| Boilers of titanium, tungsten and tungstensteel. Engines of these, ironwood and fiery steel | Their metals |
-| Strong boilers and engines of the same metals | Their metals. The other 10 and 9 only need a compressor |
-| 8 crushers, squeezers, compressors and presses of titanium and tungstensteel | Their metals |
-| Sifters of titanium and tungstensteel | Their metals |
-| Lathes, rolling mills, roll benders, roll formers, cluster mills, wiremills and sanding machines of titanium and tungstensteel | Their metals |
+| Everything of titanium, and burning boxes of tantalum hafnium carbide | The metals, which need later machines |
+| Engines of ironwood and fiery steel | The metals of other mods |
 | All buzzsaws but the one of bronze | A blade of cobalt brass, which takes aluminium |
 | Lenses of diamond and other gems | Gem plates, which take a buzzsaw of steel or a large gem. Those of glass are easy |
-| All extruders but the one of steel | Tungsten carbide |
-| Smelters | A tungsten crucible for steel. The better ones take crucibles of carbon |
-| Machines that run on heat of titanium and tungsten carbide | Their metals |
+| Smelters but the one of steel | Crucibles of carbon |
+| Boilers and engines of tungsten and tungstensteel | Not checked again since tungsten is within reach |
 
-What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer, and real lubricant, which those of steel and better need, from later machines.
+What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer. Those of steel and better need real lubricant, which a mixer makes of redstone and seed oil, so they are within reach as well.
+
+**Tungsten opens the next age.** It comes out of ores in sluices and centrifuges, a crucible turns it into tungstensteel, and with that nearly all machines of tungstensteel and tungsten carbide are within reach. `SurvivalRouteTest.spinningMachinesLeadFurther` has the exact list. Titanium is the metal that still needs later machines.
 
 ### The way to the first oven
 
@@ -194,7 +191,7 @@ The original has no recipe that uses a mortar as a tool in a crafting grid. It o
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
 - Switching machines on and off, covers, paint, custom names, tooltips, protective suits against heat
 - Contents destroyed by explosions; normal drops apply instead
-- The 30% chance of flint and steel applies to burning boxes only, not to fire in general
+- The 30% chance of flint and steel applies to burning boxes and burner mixers only, not to fire in general
 
 The brick burning box accepts flint and steel or a fire charge. The original also takes matches, lighters and similar items.
 
@@ -277,6 +274,48 @@ These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipe
 - Recipes with exported lists want items without a custom name. The original does not care about names there
 - **Tools, covers and fuel** are the same as for ovens. Machines do not turn into cover plates, and selector tags cannot be put on them
 - Copper blocks and ingots, iron nuggets and netherite ingots of vanilla can be melted, although they did not exist in the original
+
+## Known gaps in machines that shred, wash, mix and weave
+
+These recipes wait for their items. `SpinningMachineRecipesTest` counts them, and they appear by themselves once the items exist:
+
+| Machine | Recipes | What is missing |
+|---|---:|---|
+| Mixer | 4492 | Storage blocks of dust, nearly all of them for concrete |
+| | 285 | Compounds of bronze and brass, which a furnace smelts into nuggets, and wood pellets |
+| | 254 | Food, among it dough, ice cream and balls of clay in other colours |
+| | 117 | Coloured glass and asphalt |
+| | 5 | The original's clay in the ground |
+| Shredder | 1391 | Storage blocks, and the blocks of dust that stone becomes |
+| | 227 | The other shapes of the original's rocks |
+| | 77 | Food and the remains of plants |
+| | 71 | The original's flowers, leaves and saplings, and what vanilla ones leave |
+| | 52 | Machines, wires and bushes |
+| | 12 | Clay in the ground, three small things and wood |
+| Loom | 1020 | Wires. `WireBundling` has the rule |
+| | 23 | Ropes |
+| | 5 | Slime balls in other colours and grass |
+| Pressure washer | 168 | Logs, whose bark comes off |
+| | 76 | Mossy shapes of rocks other than cobblestone, which works |
+| Centrifuge | 25 | Combs, eggs and other food |
+| | 20 | Used fuel rods of reactors |
+| | 18 | Storage blocks |
+| | 6 | Mineral sands, and oil sand in mud and prismarine |
+
+- **Shredding things:** tools, armour, machines and everything else whose materials are known can be shredded. The original works this out in a class of its own, and the export does not contain these recipes. The rule follows the original's code, but only six results were checked by hand
+- **Tools and covers** are the same as for ovens
+- Mixing bowls, which use the recipes of a mixer without a machine
+
+### How a mixer decides
+
+The dust of concrete makes wet concrete with water, and construction foam with water, sand and clay. The dust of red rock makes red clay or red foam, but the clay does not exist yet. The original decides like this, and never looks at amounts:
+
+1. A machine stays with the recipe it found last, for as long as there is some of each ingredient.
+2. Otherwise it stays with the last recipe of **any** mixer in the game, under the same condition.
+3. Otherwise it goes through the slots in order, and then the tanks. The first thing in them that is part of a recipe decides.
+4. If there are several recipes for that thing, the order of a hash set decides, which is different in every launch.
+
+If there is too little for that recipe it waits, even if there is enough for another one. `ClashingRecipes` does the same, except for the second and the fourth step, see the differences below.
 
 ## Known gaps in steam boilers and engines
 
@@ -373,7 +412,9 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Hammers smash only blocks that 1.7.10 had. Newer ones, such as red sandstone, tinted glass, blue ice and vanilla's andesite, are harvested normally. So are mushroom stems, because one block replaced the brown and the red one, which gave different mushrooms.
 - Attacks have the short cooldown of an empty hand, because current Minecraft has no attacks without one.
 - The steel, black steel, blue steel, red steel and tungsten anvils are named after that material, not after the group of similar ones. Both look and work the same.
-- With the Polymorph mod installed, a button in ovens chooses between recipes that use the same item. Without it, the first recipe wins as before. Polymorph can only show results as items, and recipes with the same main result as one option.
+- **Mixers, centrifuges and looms do not know what other machines of their kind did last.** In the original, one that has just been built continues with the last recipe of any other in the game, which looks like a side effect of a cache.
+- If a mixer has concrete dust in its first slot and sand and clay in others, the original makes concrete or foam depending on the launch. Here it makes foam, because concrete can be had by leaving out the rest.
+- With the Polymorph mod installed, a button in ovens and all similar machines chooses between recipes that use the same item. A chosen recipe also waits when it runs out of something. Without it, the first recipe wins as before. Polymorph can only show results as items, and recipes with the same main result as one option.
 - Fuel values are those of the current Minecraft version.
 - Temperatures of the surroundings follow the biomes of today, with the height rules of 1.7.10. Its slight random variation high up in the mountains is missing, which is less than one Kelvin.
 - Creatures that are newer than 1.7.10 leave nothing in a crucible. Cats and all kinds of skeletons, zombies, horses and spiders count as the old ones.

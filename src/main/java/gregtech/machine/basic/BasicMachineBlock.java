@@ -1,5 +1,6 @@
 package gregtech.machine.basic;
 
+import gregtech.machine.Lighters;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.processing.ProcessSettings;
@@ -9,8 +10,11 @@ import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -21,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import org.jetbrains.annotations.Nullable;
 
 /** One tier of a single-block machine that uses energy to turn items into other items. */
@@ -56,6 +62,11 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
 
     public ProcessSettings processSettings() {
         return processSettings;
+    }
+
+    /** Whether somebody has to light it before it starts. */
+    public boolean needsIgnition() {
+        return definition().parameters().getBoolean("gt.needignite");
     }
 
     public SideSettings sides() {
@@ -96,6 +107,24 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
         if (sides.fluids().autoInput() != null) ToolTarget.tell(context, "machine.auto_fluid_input");
         if (sides.fluids().autoOutput() != null) ToolTarget.tell(context, "machine.auto_fluid_output");
         return LOOKING;
+    }
+
+    /** Lighters work through this. The flame is inside, so nothing about the block changes. */
+    @Override
+    public @Nullable BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility ability, boolean simulate) {
+        if (!needsIgnition() || ability != ItemAbilities.FIRESTARTER_LIGHT || !Lighters.isLighter(context.getItemInHand())) {
+            return super.getToolModifiedState(state, context, ability, simulate);
+        }
+        if (!simulate && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BasicMachineBlockEntity machine) machine.ignite();
+        return state;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!needsIgnition() || !Lighters.isLighter(held)) return super.useItemOn(held, state, level, pos, player, hand, hit);
+        return Lighters.failsToSpark(held, level, player, hand)
+                ? ItemInteractionResult.SUCCESS : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override

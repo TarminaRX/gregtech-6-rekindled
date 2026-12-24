@@ -1,9 +1,9 @@
 package gregtech.recipe.exported;
 
-import com.google.gson.reflect.TypeToken;
 import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.ReferenceDataLoader;
+import gregtech.recipe.CandidateSource;
 import gregtech.recipe.FluidRecipeSource;
 import gregtech.recipe.IndexedRecipes;
 import gregtech.recipe.MachineInputs;
@@ -40,9 +40,7 @@ import java.util.function.Predicate;
  * <p>The file has to be listed in build.gradle. It is read when the first recipe is needed, or in {@link #prepare}, because
  * items have to be registered first.
  */
-public final class ExportedRecipes implements FluidRecipeSource {
-    private record File(List<ExportedRecipe> recipes) {}
-
+public final class ExportedRecipes implements FluidRecipeSource, CandidateSource {
     private record Loaded(IndexedRecipes recipes, Map<String, Integer> skipped) {}
 
     private final String file;
@@ -85,13 +83,28 @@ public final class ExportedRecipes implements FluidRecipeSource {
     }
 
     @Override
+    public List<MachineRecipe> candidates(MachineInputs inputs) {
+        return loaded().recipes.candidates(inputs);
+    }
+
+    @Override
     public boolean accepts(Level level, ItemStack input) {
-        return loaded().recipes.accepts(level, input);
+        return accepts(input);
     }
 
     @Override
     public boolean accepts(Level level, FluidStack input) {
-        return loaded().recipes.accepts(level, input);
+        return accepts(input);
+    }
+
+    @Override
+    public boolean accepts(ItemStack input) {
+        return loaded().recipes.accepts(input);
+    }
+
+    @Override
+    public boolean accepts(FluidStack input) {
+        return loaded().recipes.accepts(input);
     }
 
     /** All of them. One that takes any colour of wool, for example, is in here for each of them. */
@@ -116,12 +129,12 @@ public final class ExportedRecipes implements FluidRecipeSource {
     private Loaded read() {
         List<MachineRecipe> recipes = new ArrayList<>();
         Map<String, Integer> skipped = new TreeMap<>();
-        for (ExportedRecipe exported : ReferenceDataLoader.read(file, new TypeToken<File>() {}).recipes()) {
-            if (!exported.enabled() || exported.fake() || !filter.test(exported)) continue;
+        ReferenceDataLoader.readEach(file, "recipes", ExportedRecipe.class, exported -> {
+            if (!exported.enabled() || exported.fake() || !filter.test(exported)) return;
             Optional<ExportedRecipe.Stack> missing = firstMissing(exported);
             if (missing.isPresent()) skipped.merge(missing.get().item(), 1, Integer::sum);
             else recipes.addAll(convert(exported));
-        }
+        });
         GregTech.LOGGER.debug("Read {} recipes from {} and skipped {} without items",
                 recipes.size(), file, skipped.values().stream().mapToInt(Integer::intValue).sum());
         return new Loaded(new IndexedRecipes(recipes), Map.copyOf(skipped));

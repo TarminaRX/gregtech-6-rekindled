@@ -62,6 +62,8 @@ New systems get their own package next to these. Add a package when its first re
 
 **Rules first, then the export.** Look for the loop in the original's loaders before treating recipes as a list. `ExtruderRecipes`, `SmelterRecipes`, `SteamCrackerRecipes` and `BiomassRecipes` are such loops. What is left goes through `ExportedRecipes`: `ExportedRecipes.map("gt.recipe.distillery")` is a whole machine, and a filter leaves out what a rule covers. It skips and counts recipes with items that do not exist yet. `OldItems` knows what an old name and damage value have become, so a new item has to be added there once. `IndexedRecipes` files each recipe under its rarest ingredient, so that no search is long. The name of the file has to be in `build.gradle`.
 
+**Clashing recipes.** In a mixer, the ingredients of one recipe can be part of another. `ClashingRecipes` chooses between the candidates of several `CandidateSource`s by the original's order, and the `RecipeMemory` of a machine makes it stay with its last recipe. Any machine with several slots or tanks should use it. 61,593 of the mixer's recipes are two rules, `FoamRecipes` and `ConcreteRecipes`, which saves 30 MB and two seconds at startup.
+
 **Every recipe is compared both ways.** `RecipeComparison` looks up each exported recipe and then tries every item with every fluid to find what the original does not have.
 
 **Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.

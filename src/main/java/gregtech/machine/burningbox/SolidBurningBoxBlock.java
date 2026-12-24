@@ -1,6 +1,7 @@
 package gregtech.machine.burningbox;
 
 import gregtech.machine.GTItemAbilities;
+import gregtech.machine.Lighters;
 import gregtech.machine.HeatDamage;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
@@ -12,10 +13,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -41,7 +40,6 @@ public final class SolidBurningBoxBlock extends MachineBlock {
     /** Slightly lower than a full block, so that whoever stands on it touches the hot top. */
     private static final VoxelShape COLLISION_SHAPE = Block.box(0, 0, 0, 16, 14, 16);
     private static final int BURNING_HARDNESS_FACTOR = 16;
-    private static final int FLINT_AND_STEEL_CHANCE = 30;
 
     private final long rate;
     private final int efficiency;
@@ -121,18 +119,11 @@ public final class SolidBurningBoxBlock extends MachineBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (held.canPerformAction(ItemAbilities.FIRESTARTER_LIGHT) || held.canPerformAction(GTItemAbilities.EXTINGUISH)) {
-            if (!failsToSpark(held, level, player)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-            held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            if (!Lighters.failsToSpark(held, level, player, hand)) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         } else if (!level.isClientSide && level.getBlockEntity(pos) instanceof SolidBurningBoxBlockEntity box) {
             box.handAccess().useItem(player, hand);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    /** Flint and steel only works sometimes in GregTech. Decided on the server alone, so the client never guesses. */
-    private static boolean failsToSpark(ItemStack held, Level level, Player player) {
-        return held.is(Items.FLINT_AND_STEEL) && !level.isClientSide && !player.hasInfiniteMaterials()
-                && level.random.nextInt(100) >= FLINT_AND_STEEL_CHANCE;
     }
 
     @Override

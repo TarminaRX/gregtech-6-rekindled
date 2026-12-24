@@ -8,7 +8,7 @@ import java.util.Optional;
 /** Decides which recipe a machine runs if its inputs fit several. */
 @FunctionalInterface
 public interface RecipeSelector {
-    RecipeSelector FIRST = (machine, inputs) -> machine.recipes().find(machine.getLevel(), inputs);
+    RecipeSelector FIRST = (machine, inputs) -> machine.usualRecipe(inputs);
 
     Optional<MachineRecipe> select(BasicMachineBlockEntity machine, MachineInputs inputs);
 }

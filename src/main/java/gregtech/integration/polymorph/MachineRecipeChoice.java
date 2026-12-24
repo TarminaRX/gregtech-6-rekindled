@@ -53,9 +53,13 @@ final class MachineRecipeChoice extends AbstractBlockEntityRecipeData<BasicMachi
             Optional<MachineRecipe> match = machine.recipes().findAll(machine.getLevel(), inputs).stream()
                     .filter(recipe -> ItemStack.matches(recipe.icon(), chosen))
                     .findFirst();
-            if (match.isPresent()) return match;
+            if (match.isPresent()) {
+                // So that it waits for more of this when something runs out, instead of making something else.
+                machine.memory().remember(match.get());
+                return match;
+            }
         }
-        return machine.recipes().find(machine.getLevel(), inputs);
+        return machine.usualRecipe(inputs);
     }
 
     /** Ignores anything that is not an option, because the inputs may have changed since the player clicked. */

@@ -31,6 +31,9 @@ public final class MaterialTags {
     public static final String WOOD = "PROPERTIES.WOOD";
     public static final String BRITTLE = "PROPERTIES.BRITTLE";
     public static final String FOOD = "PROPERTIES.FOOD";
+    public static final String MEAT = "PROPERTIES.MEAT";
+    public static final String ROTTEN = "PROPERTIES.ROTTEN";
+    public static final String QUARTZ = "PROPERTIES.QUARTZ";
     public static final String BOUNCY = "PROPERTIES.BOUNCY";
     public static final String STRETCHY = "PROPERTIES.STRETCHY";
     /** Tools of it put what they mine straight into the inventory. */
@@ -68,6 +71,8 @@ public final class MaterialTags {
     public static final String DUST_BASED_FORM = "PREFIX.DUST_BASED";
     /** Forms that melt down to what they are made of. */
     public static final String RECYCLABLE_FORM = "PREFIX.RECYCLABLE";
+    /** Ores on their way through the machines, clean or not. */
+    public static final String ORE_PROCESSING_FORM = "PREFIX.ORE_PROCESSING_BASED";
     /** Ores on their way through the machines that are not clean yet. */
     public static final String DIRTY_ORE_FORM = "PREFIX.ORE_PROCESSING_DIRTY";
 
