@@ -72,7 +72,7 @@ New systems get their own package next to these. Add a package when its first re
 
 **Crafting recipes are rules as well.** `PartCrafting` lists patterns that hold for every material, with the original's letters: small ones are tools, which stay in the grid and wear. Tests craft everything the export contains.
 
-**Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`.
+**Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`. Tests run in several processes of up to 2 GB each; `-Ptest_processes=1` limits that.
 
 **World generation is one feature per dimension.** `OreFeature` runs once in every new chunk, as the last step, and only changes that chunk. It reads all numbers from `worldgen.json` and takes its random numbers from the world seed like the original, so the same seed gives the same layers and veins. The exporter let the original's code fill some chunks in memory, and `OriginalSamplesTest` compares them block by block. `WorldgenResources` hooks the features into the biomes with biome modifiers.
 
