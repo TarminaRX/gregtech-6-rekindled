@@ -54,7 +54,7 @@ New systems get their own package next to these. Add a package when its first re
 
 **Recipes follow from rules.** Most of the original's 700,000 machine recipes are one rule applied to every material. A `RecipeSource` works out the recipe that is needed, and tests compare the results with the export.
 
-**Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs a `BasicMachineType` with its `RecipeMap`, textures and slot positions.
+**Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs one line in `GTMachines.BASIC_MACHINE_TYPES` with its `RecipeMap`, and its name in `import_machine_textures.py`. Slots, tanks, sides, screen, names and models follow from the export. `RecipeInput.kept` is for things like molds that a recipe needs but does not use up, and a `FluidRecipeSource` can ask for fluids.
 
 **Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.
 

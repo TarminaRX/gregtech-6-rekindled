@@ -6,6 +6,7 @@ import com.illusivesoulworks.polymorph.common.capability.AbstractBlockEntityReci
 import com.illusivesoulworks.polymorph.common.util.RecipePair;
 import gregtech.GregTech;
 import gregtech.machine.basic.BasicMachineBlockEntity;
+import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -33,7 +34,7 @@ final class MachineRecipeChoice extends AbstractBlockEntityRecipeData<BasicMachi
 
     /** Icon of the chosen recipe, or empty before the first choice. */
     private ItemStack chosen = ItemStack.EMPTY;
-    private List<ItemStack> shownInputs = List.of();
+    private MachineInputs shownInputs = new MachineInputs(List.of(), List.of());
     private List<ItemStack> options = List.of();
     private int ticksUntilRefresh;
 
@@ -46,7 +47,7 @@ final class MachineRecipeChoice extends AbstractBlockEntityRecipeData<BasicMachi
     }
 
     /** The chosen recipe if the inputs allow it, otherwise the one that would run without Polymorph. */
-    Optional<MachineRecipe> select(List<ItemStack> inputs) {
+    Optional<MachineRecipe> select(MachineInputs inputs) {
         BasicMachineBlockEntity machine = getOwner();
         if (!chosen.isEmpty()) {
             Optional<MachineRecipe> match = machine.recipes().findAll(machine.getLevel(), inputs).stream()
@@ -70,7 +71,7 @@ final class MachineRecipeChoice extends AbstractBlockEntityRecipeData<BasicMachi
     /** Only called while a player has the machine open. */
     @Override
     public void tick() {
-        if (--ticksUntilRefresh > 0 && sameItems(getOwner().inputs(), shownInputs)) return;
+        if (--ticksUntilRefresh > 0 && getOwner().inputs().matches(shownInputs)) return;
         List<ItemStack> before = options;
         refreshOptions();
         if (!sameItems(before, options)) sendRecipesListToListeners();
@@ -79,8 +80,8 @@ final class MachineRecipeChoice extends AbstractBlockEntityRecipeData<BasicMachi
     private void refreshOptions() {
         BasicMachineBlockEntity machine = getOwner();
         ticksUntilRefresh = REFRESH_INTERVAL;
-        shownInputs = machine.inputs().stream().map(ItemStack::copy).toList();
-        options = isEmpty() ? List.of() : machine.recipes().findAll(machine.getLevel(), shownInputs).stream()
+        shownInputs = machine.inputs().copy();
+        options = shownInputs.isEmpty() ? List.of() : machine.recipes().findAll(machine.getLevel(), shownInputs).stream()
                 .map(MachineRecipe::icon)
                 .filter(icon -> !icon.isEmpty())
                 .toList();
@@ -109,7 +110,7 @@ final class MachineRecipeChoice extends AbstractBlockEntityRecipeData<BasicMachi
 
     @Override
     protected NonNullList<ItemStack> getInput() {
-        return NonNullList.copyOf(getOwner().inputs());
+        return NonNullList.copyOf(getOwner().inputs().items());
     }
 
     @Override

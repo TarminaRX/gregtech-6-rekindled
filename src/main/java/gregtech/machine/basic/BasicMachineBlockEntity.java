@@ -7,6 +7,7 @@ import gregtech.machine.ItemMover;
 import gregtech.machine.MachineBlockEntity;
 import gregtech.machine.RelativeSide;
 import gregtech.machine.processing.MachineProcess;
+import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeMap;
 import gregtech.registry.GTMachines;
@@ -25,6 +26,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,8 +42,7 @@ import java.util.Set;
 /**
  * Runs a basic machine: looks for recipes, puts energy into them and delivers the results.
  *
- * <p>To save time it only looks for recipes when something has changed, and otherwise once a minute. Fluids will need
- * tanks next to the slots, a check in {@link #possibleRuns} and a delivery in {@link #deliver}.
+ * <p>To save time it only looks for recipes when something has changed, and otherwise once a minute.
  */
 public final class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider {
     /** After loading, a machine keeps its progress for this long, so that its energy source can start first. */
@@ -50,13 +55,16 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private static final int CHECK_OFFSET = 5;
     /** A stuck output is only retried after this many attempts. */
     private static final int BLOCKED_OUTPUT_RETRY = 256;
+    private static final int TICKS_PER_SECOND = 20;
 
     private static RecipeSelector recipeSelector = RecipeSelector.FIRST;
 
     private final BasicMachineBlock block;
     private final MachineProcess process;
+    private final MachineTanks tanks;
     /** Results of the current job. They stay here until there is room for them. */
     private final List<ItemStack> pendingOutputs = new ArrayList<>();
+    private final List<FluidStack> pendingFluids = new ArrayList<>();
     private long ticksSinceLoading;
     private int attentiveTicks;
     private int blockedOutputs;
@@ -65,10 +73,12 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     public BasicMachineBlockEntity(BlockPos pos, BlockState state) {
         super(GTMachines.BASIC_MACHINE_ENTITY.get(), pos, state,
-                ((BasicMachineBlock) state.getBlock()).type().recipes().inputSlots(),
-                ((BasicMachineBlock) state.getBlock()).type().recipes().outputSlots());
+                ((BasicMachineBlock) state.getBlock()).type().recipes().settings().inputSlots(),
+                ((BasicMachineBlock) state.getBlock()).type().recipes().settings().outputSlots());
         this.block = (BasicMachineBlock) state.getBlock();
         this.process = new MachineProcess(block.processSettings());
+        this.tanks = new MachineTanks(block.type().recipes().settings(), block.definition().parameters().getInt("gt.tankcap"),
+                block.processSettings().parallelRuns(), this::onInventoryChanged);
     }
 
     /** Replaces how all basic machines choose between recipes. Meant for integrations, and only during startup. */
@@ -85,6 +95,10 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         return process;
     }
 
+    public MachineTanks tanks() {
+        return tanks;
+    }
+
     public MachineActivity activity() {
         return getBlockState().getValue(BasicMachineBlock.ACTIVITY);
     }
@@ -97,6 +111,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     void tick() {
         if (ticksSinceLoading == 0 && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
         ticksSinceLoading++;
+        pushFluids();
         if (process.hasEnoughEnergy()) {
             show(work() ? MachineActivity.ACTIVE : MachineActivity.RUNNING);
         } else {
@@ -159,16 +174,16 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     // Recipes
 
-    /** Contents of the input slots, including empty ones. Must not be modified. */
-    public List<ItemStack> inputs() {
-        List<ItemStack> inputs = new ArrayList<>();
-        for (int slot = 0; slot < inventory().inputSlots(); slot++) inputs.add(inventory().getStackInSlot(slot));
-        return inputs;
+    /** Contents of the input slots and tanks, including empty ones. */
+    public MachineInputs inputs() {
+        List<ItemStack> items = new ArrayList<>();
+        for (int slot = 0; slot < inventory().inputSlots(); slot++) items.add(inventory().getStackInSlot(slot));
+        return new MachineInputs(items, tanks.inputContents());
     }
 
     private Optional<MachineRecipe> findRecipe() {
-        List<ItemStack> inputs = inputs();
-        if (inputs.stream().allMatch(ItemStack::isEmpty)) return Optional.empty();
+        MachineInputs inputs = inputs();
+        if (inputs.isEmpty()) return Optional.empty();
         return recipeSelector.select(this, inputs);
     }
 
@@ -184,16 +199,18 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     /** Uses up the inputs of a recipe and starts working on it, if everything it needs is there. */
     private boolean startRecipe() {
         pullItems();
+        pullFluids();
         Optional<MachineRecipe> found = findRecipe();
         if (found.isEmpty()) return false;
         MachineRecipe recipe = found.get();
 
         int runs = process.runsWithinPower(possibleRuns(recipe), recipe.energyPerTick());
-        runs = new RecipeInputs(inventory(), recipe).consume(runs);
+        runs = new RecipeInputs(inventory(), tanks, recipe).consume(runs);
         if (runs == 0) return false;
 
         // Luck is decided now and not at the end, so waiting or reloading cannot change it.
         pendingOutputs.addAll(recipe.roll(level.random, runs));
+        for (FluidStack fluid : recipe.fluidOutputs()) pendingFluids.add(fluid.copyWithAmount(fluid.getAmount() * runs));
         process.start(recipe.energyPerTick(), recipe.duration(), runs);
         wakeNeighbours(block.sides().inputs());
         return true;
@@ -201,14 +218,15 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     /** Even without energy, a machine fetches inputs and makes room for the results. */
     private void moveItemsWithoutStarting(boolean pull) {
-        if (pull) pullItems();
+        if (pull) {
+            pullItems();
+            pullFluids();
+        }
         findRecipe().ifPresent(this::possibleRuns);
     }
 
-    /** How often the results of a recipe fit into the output slots, even if all of its random ones come out. */
+    /** How often the results of a recipe fit into the output slots and tanks, even if all of its random ones come out. */
     private int possibleRuns(MachineRecipe recipe) {
-        // Without tanks, the fluids would be lost.
-        if (!recipe.fluidOutputs().isEmpty()) return 0;
         pushItems();
         int runs = process.runsWithinBatchLimit(recipe.energyPerTick(), recipe.duration());
         for (int i = 0; i < recipe.outputs().size(); i++) {
@@ -225,6 +243,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
                 return 0;
             }
         }
+        if (!tanks.hasRoomFor(recipe.fluidOutputs(), block.processSettings().parallelRuns())) return 0;
         return runs;
     }
 
@@ -236,7 +255,11 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
             justFinished = true;
             attentiveTicks = ATTENTIVE_TICKS;
         }
-        if (pendingOutputs.stream().allMatch(ItemStack::isEmpty)) {
+        if (pendingFluids.removeIf(tanks::deliver)) {
+            justFinished = true;
+            attentiveTicks = ATTENTIVE_TICKS;
+        }
+        if (pendingFluids.isEmpty() && pendingOutputs.stream().allMatch(ItemStack::isEmpty)) {
             pendingOutputs.clear();
             process.finish();
             justFinished = true;
@@ -322,11 +345,54 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     /** Automation never spreads one kind of item over several slots, which would leave no room for other inputs. */
     private boolean mayInsert(int slot, ItemStack stack) {
-        List<ItemStack> inputs = inputs();
-        for (int i = 0; i < inputs.size(); i++) {
-            if (ItemStack.isSameItemSameComponents(inputs.get(i), stack)) return i == slot;
+        for (int i = 0; i < inventory().inputSlots(); i++) {
+            if (ItemStack.isSameItemSameComponents(inventory().getStackInSlot(i), stack)) return i == slot;
         }
         return block.type().recipes().accepts(level, stack);
+    }
+
+    // Fluids
+
+    /** What pipes can do on a side, or null if they cannot do anything there. */
+    public @Nullable IFluidHandler fluidAccess(@Nullable Direction direction) {
+        SideSettings.Fluids sides = block.sides().fluids();
+        RelativeSide side = direction == null ? null : RelativeSide.of(facing(), direction);
+        // Nothing goes in where the machine pushes something out.
+        boolean input = !tanks.inputs().isEmpty() && (side == null || sides.inputs().contains(side) && side != sides.autoOutput());
+        boolean output = !tanks.outputs().isEmpty() && (side == null || sides.outputs().contains(side));
+        if (!input && !output) return null;
+        return new MachineFluidAccess(tanks, input, output, this::isUseful, level.getGameTime() / TICKS_PER_SECOND);
+    }
+
+    private boolean isUseful(FluidStack fluid) {
+        return block.type().recipes().accepts(level, fluid);
+    }
+
+    private @Nullable IFluidHandler neighbourTank(@Nullable RelativeSide side) {
+        if (side == null) return null;
+        Direction direction = side.toDirection(facing());
+        return level.getCapability(Capabilities.FluidHandler.BLOCK, worldPosition.relative(direction), direction.getOpposite());
+    }
+
+    private void pullFluids() {
+        if (tanks.inputs().isEmpty()) return;
+        IFluidHandler source = neighbourTank(block.sides().fluids().autoInput());
+        if (source == null) return;
+        for (int i = 0; i < source.getTanks(); i++) {
+            FluidStack offered = source.getFluidInTank(i);
+            int wanted = offered.isEmpty() ? 0 : tanks.fill(offered, this::isUseful, FluidAction.SIMULATE);
+            if (wanted > 0) tanks.fill(source.drain(offered.copyWithAmount(wanted), FluidAction.EXECUTE), this::isUseful, FluidAction.EXECUTE);
+        }
+    }
+
+    /** Happens every tick, whether the machine is running or not. */
+    private void pushFluids() {
+        if (tanks.outputs().stream().allMatch(FluidTank::isEmpty)) return;
+        IFluidHandler target = neighbourTank(block.sides().fluids().autoOutput());
+        if (target == null) return;
+        for (FluidTank tank : tanks.outputs()) {
+            if (!tank.isEmpty()) tank.drain(target.fill(tank.getFluid().copy(), FluidAction.EXECUTE), FluidAction.EXECUTE);
+        }
     }
 
     // Energy
@@ -385,6 +451,10 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         ListTag outputs = new ListTag();
         for (ItemStack output : pendingOutputs) outputs.add(output.saveOptional(registries));
         tag.put("pending_outputs", outputs);
+        ListTag fluids = new ListTag();
+        for (FluidStack fluid : pendingFluids) fluids.add(fluid.saveOptional(registries));
+        tag.put("pending_fluids", fluids);
+        tanks.save(tag, registries);
     }
 
     @Override
@@ -397,5 +467,10 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         for (Tag output : tag.getList("pending_outputs", Tag.TAG_COMPOUND)) {
             pendingOutputs.add(ItemStack.parseOptional(registries, (CompoundTag) output));
         }
+        pendingFluids.clear();
+        for (Tag fluid : tag.getList("pending_fluids", Tag.TAG_COMPOUND)) {
+            pendingFluids.add(FluidStack.parseOptional(registries, (CompoundTag) fluid));
+        }
+        tanks.load(tag, registries);
     }
 }

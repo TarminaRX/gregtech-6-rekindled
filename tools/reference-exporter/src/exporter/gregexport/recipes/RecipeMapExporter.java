@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
@@ -35,6 +36,30 @@ public final class RecipeMapExporter {
 				Json.fields().with("name", map.mNameInternal), "recipes", describeSorted(OnDemandRecipes.create(map, report)));
 		}
 		return report;
+	}
+
+	/** What machines have to know about each map before they run a recipe. The recipes themselves are in other files. */
+	public static void exportSettings(OutputFolder output) throws IOException {
+		List<Json.Fields> records = new ArrayList<>();
+		for (RecipeMap map : RecipeMap.RECIPE_MAP_LIST) {
+			if (map.mNameInternal.isEmpty()) continue;
+			records.add(Json.fields()
+				.with("name", map.mNameInternal)
+				.with("displayName", map.mNameLocal)
+				.with("inputSlots", map.mInputItemsCount)
+				.with("outputSlots", map.mOutputItemsCount)
+				.with("fluidInputSlots", map.mInputFluidCount)
+				.with("fluidOutputSlots", map.mOutputFluidCount)
+				.with("minimalInputItems", map.mMinimalInputItems)
+				.with("minimalInputFluids", map.mMinimalInputFluids)
+				.with("minimalInputs", map.mMinimalInputs)
+				.with("gui", map.mGUIPath)
+				.with("progressBarDirection", map.mProgressBarDirection)
+				.with("progressBarAmount", map.mProgressBarAmount)
+				// The most of each fluid that any recipe takes. Tanks hold a multiple of it.
+				.with("fluidInputSizes", new TreeMap<>(map.mMinInputTankSizes)));
+		}
+		output.writeArray("recipe-maps.json", records);
 	}
 
 	/** Most maps keep recipes in a hash set, so there is no original order to preserve. */

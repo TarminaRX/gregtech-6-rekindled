@@ -73,7 +73,7 @@ class RandomOutputTest {
         TestSite.on(server, site -> {
             RecipeSelector before = BasicMachineBlockEntity.recipeSelector();
             BasicMachineBlockEntity.useRecipeSelector((machine, inputs) ->
-                    inputs.getFirst().is(Items.DIRT) ? Optional.of(recipe(chance)) : Optional.empty());
+                    inputs.items().getFirst().is(Items.DIRT) ? Optional.of(recipe(chance)) : Optional.empty());
             try {
                 // A wall on the output side keeps the results inside.
                 site.level.setBlockAndUpdate(site.center().west(), Blocks.STONE.defaultBlockState());

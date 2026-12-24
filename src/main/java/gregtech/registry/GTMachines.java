@@ -9,7 +9,6 @@ import gregtech.machine.basic.BasicMachineBlock;
 import gregtech.machine.basic.BasicMachineBlockEntity;
 import gregtech.machine.basic.BasicMachineMenu;
 import gregtech.machine.basic.BasicMachineType;
-import gregtech.machine.basic.BasicMachineType.SlotPosition;
 import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
@@ -49,30 +48,26 @@ public final class GTMachines {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GregTech.MOD_ID);
 
-    private static final BasicMachineType OVEN = new BasicMachineType(
-            new RecipeMap("furnace", 1, 1, List.of(new FurnaceRecipeSource())),
-            "oven", GregTech.id("textures/gui/machine/oven.png"), "container.gregtech.furnace",
-            List.of(new SlotPosition(53, 25)), List.of(new SlotPosition(107, 25)));
+    /** Every kind of basic machine. A new one needs a line here and its textures, see import_machine_textures.py. */
+    private static final List<BasicMachineType> BASIC_MACHINE_TYPES = List.of(
+            new BasicMachineType("oven", RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()))));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
-    private static final List<DeferredBlock<BasicMachineBlock>> OVENS = registerAll(
-            MachineDefinitions.ofClass("MultiTileEntityBasicMachine",
-                    machine -> machine.parameters().getString("gt.recipemap").equals("mc.recipe.furnace")),
-            machine -> "oven/" + machine.materialPath(),
-            machine -> new BasicMachineBlock(machine, OVEN));
+    private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
+            BASIC_MACHINE_TYPES.stream().flatMap(type -> registerBasicMachines(type).stream()).toList();
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolidBurningBoxBlockEntity>> SOLID_BURNING_BOX_ENTITY =
             BLOCK_ENTITIES.register("solid_burning_box", () -> BlockEntityType.Builder
                     .of(SolidBurningBoxBlockEntity::new, toArray(SOLID_BURNING_BOXES)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicMachineBlockEntity>> BASIC_MACHINE_ENTITY =
             BLOCK_ENTITIES.register("basic_machine", () -> BlockEntityType.Builder
-                    .of(BasicMachineBlockEntity::new, toArray(OVENS)).build(null));
+                    .of(BasicMachineBlockEntity::new, toArray(BASIC_MACHINES)).build(null));
     public static final DeferredHolder<MenuType<?>, MenuType<BasicMachineMenu>> BASIC_MACHINE_MENU =
             MENUS.register("basic_machine", () -> IMenuTypeExtension.create(BasicMachineMenu::onClient));
 
     static {
         registerTab("burning_boxes", SOLID_BURNING_BOXES);
-        registerTab("basic_machines", OVENS);
+        registerTab("basic_machines", BASIC_MACHINES);
     }
 
     private GTMachines() {}
@@ -90,12 +85,27 @@ public final class GTMachines {
         return SOLID_BURNING_BOXES;
     }
 
-    public static List<DeferredBlock<BasicMachineBlock>> ovens() {
-        return OVENS;
+    public static List<DeferredBlock<BasicMachineBlock>> basicMachines() {
+        return BASIC_MACHINES;
+    }
+
+    /** All tiers of one kind, such as {@code oven}. */
+    public static List<DeferredBlock<BasicMachineBlock>> basicMachines(String path) {
+        return BASIC_MACHINES.stream().filter(block -> block.get().type().path().equals(path)).toList();
     }
 
     public static Stream<DeferredBlock<? extends MachineBlock>> all() {
-        return Stream.concat(SOLID_BURNING_BOXES.stream(), OVENS.stream());
+        return Stream.concat(SOLID_BURNING_BOXES.stream(), BASIC_MACHINES.stream());
+    }
+
+    private static List<DeferredBlock<BasicMachineBlock>> registerBasicMachines(BasicMachineType type) {
+        List<DeferredBlock<BasicMachineBlock>> tiers = registerAll(
+                MachineDefinitions.ofClass("MultiTileEntityBasicMachine", machine ->
+                        machine.parameters().getString("gt.recipemap").equals(type.recipes().settings().name())),
+                machine -> type.path() + "/" + machine.materialPath(),
+                machine -> new BasicMachineBlock(machine, type));
+        if (tiers.isEmpty()) throw new IllegalStateException("The export has no machine for " + type.recipes().settings().name());
+        return tiers;
     }
 
     private static List<DeferredBlock<SolidBurningBoxBlock>> registerSolidBurningBoxes() {
@@ -142,6 +152,8 @@ public final class GTMachines {
                 SolidBurningBoxBlockEntity::automationAccess);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BASIC_MACHINE_ENTITY.get(),
                 BasicMachineBlockEntity::automationAccess);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BASIC_MACHINE_ENTITY.get(),
+                BasicMachineBlockEntity::fluidAccess);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, BASIC_MACHINE_ENTITY.get(),
                 BasicMachineBlockEntity::energyReceiver);
     }

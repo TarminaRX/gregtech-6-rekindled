@@ -83,13 +83,13 @@ public final class AnvilRecipes {
             cutting(BENDABLE, of("stick", 1), of("ring", 1), 2));
 
     /** Hitting the top of the anvil. */
-    public static final RecipeMap HAMMER = new RecipeMap("anvil", 2, 2, List.copyOf(HAMMERING));
+    public static final RecipeMap HAMMER = RecipeMap.of("gt.recipe.anvil", List.copyOf(HAMMERING));
     /** Hitting the side below the wide end. */
-    public static final RecipeMap BEND_BIG = new RecipeMap("anvil.bend.big", 2, 2, List.copyOf(WIDE_BENDING));
+    public static final RecipeMap BEND_BIG = RecipeMap.of("gt.recipe.anvil.bend.big", List.copyOf(WIDE_BENDING));
 
     /** Hitting the side below the thin end. */
     public static final RecipeMap BEND_SMALL =
-            new RecipeMap("anvil.bend.small", 2, 2, List.copyOf(NARROW_BENDING));
+            RecipeMap.of("gt.recipe.anvil.bend.small", List.copyOf(NARROW_BENDING));
 
     private AnvilRecipes() {}
 

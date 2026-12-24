@@ -52,7 +52,7 @@ public final class MortarRecipes {
             .build();
 
     /** The original asks the fixed recipes first. */
-    public static final RecipeMap MORTAR = new RecipeMap("mortar", 1, 2, List.of(FIXED, GRINDING));
+    public static final RecipeMap MORTAR = RecipeMap.of("gt.recipe.mortar", List.of(FIXED, GRINDING));
 
     private MortarRecipes() {}
 

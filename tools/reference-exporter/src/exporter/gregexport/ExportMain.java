@@ -35,6 +35,7 @@ public final class ExportMain {
 			SummaryWriter.write(output);
 			CrucibleExporter.export(output);
 			FluidExporter.export(output);
+			RecipeMapExporter.exportSettings(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
 			WorldgenSamples.export(output);

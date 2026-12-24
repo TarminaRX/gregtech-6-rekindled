@@ -2,6 +2,7 @@ package gregtech.recipe;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,12 +21,17 @@ public interface RecipeSource {
      */
     Optional<MachineRecipe> find(Level level, List<ItemStack> inputs);
 
+    /** The same with fluids, which only a {@link FluidRecipeSource} looks at. */
+    default Optional<MachineRecipe> find(Level level, MachineInputs inputs) {
+        return find(level, inputs.items());
+    }
+
     /**
      * All recipes that these inputs are enough for, starting with the one {@link #find} returns.
      *
      * <p>The default suits rules that never compete with each other, which is nearly all of them.
      */
-    default List<MachineRecipe> findAll(Level level, List<ItemStack> inputs) {
+    default List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
         return find(level, inputs).stream().toList();
     }
 
@@ -36,5 +42,10 @@ public interface RecipeSource {
      */
     default boolean accepts(Level level, ItemStack input) {
         return find(level, List.of(input)).isPresent();
+    }
+
+    /** Whether a fluid is part of any recipe. */
+    default boolean accepts(Level level, FluidStack input) {
+        return false;
     }
 }

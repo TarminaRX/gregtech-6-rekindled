@@ -32,7 +32,7 @@ record MortarGrinding(Player player, BlockPos pos) {
         if (found.isEmpty()) return;
         MachineRecipe recipe = found.get();
 
-        held.shrink(recipe.inputs().getFirst().getCount()); // Even in creative mode, as in the original.
+        held.shrink(recipe.inputs().getFirst().usedCount()); // Even in creative mode, as in the original.
         recipe.roll(level.random, 1).forEach(this::give);
         player.causeFoodExhaustion(
                 recipe.totalEnergy() / ENERGY_PER_EXHAUSTION * EffectStrength.of(player, MobEffects.DIG_SLOWDOWN));

@@ -41,7 +41,7 @@ public final class HammerRecipes {
     private static final FixedRecipes BLOCKS = createBlockRecipes();
 
     /** The original asks the fixed recipes first. */
-    public static final RecipeMap HAMMER = new RecipeMap("hammer", 1, 1, List.of(BLOCKS, new OreCrushing()));
+    public static final RecipeMap HAMMER = RecipeMap.of("gt.recipe.hammer", List.of(BLOCKS, new OreCrushing()));
 
     private HammerRecipes() {}
 

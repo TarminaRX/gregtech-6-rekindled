@@ -4,6 +4,7 @@ import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.ProcessingStep;
 import gregtech.recipe.MachineRecipe;
+import gregtech.recipe.RecipeInput;
 import gregtech.recipe.RecipeMap;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.EffectStrength;
@@ -48,11 +49,11 @@ record AnvilHammering(AnvilBlockEntity anvil, Player player) {
     private void useUp(MachineRecipe recipe) {
         // Both inputs can be the same item, but each of them comes from its own half.
         Set<Integer> usedSlots = new HashSet<>();
-        for (ItemStack input : recipe.inputs()) {
+        for (RecipeInput input : recipe.inputs()) {
             for (int slot = 0; slot < AnvilBlockEntity.SLOTS; slot++) {
                 ItemStack present = anvil.item(slot);
-                if (usedSlots.contains(slot) || !present.is(input.getItem()) || present.getCount() < input.getCount()) continue;
-                present.shrink(input.getCount());
+                if (usedSlots.contains(slot) || !input.isIn(present)) continue;
+                present.shrink(input.usedCount());
                 usedSlots.add(slot);
                 break;
             }

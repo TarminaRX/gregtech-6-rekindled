@@ -14,10 +14,15 @@ import java.util.Set;
  * @param outputs    sides that items can be taken from
  * @param autoInput  side the machine pulls items from by itself, or null
  * @param autoOutput side the machine pushes items to by itself, or null
+ * @param fluids     the same for fluids
  */
 public record SideSettings(
         Set<RelativeSide> energy, Set<RelativeSide> inputs, Set<RelativeSide> outputs,
-        @Nullable RelativeSide autoInput, @Nullable RelativeSide autoOutput) {
+        @Nullable RelativeSide autoInput, @Nullable RelativeSide autoOutput, Fluids fluids) {
+
+    /** Sides that accept fluids or give them away, and those where the machine does so by itself. */
+    public record Fluids(Set<RelativeSide> inputs, Set<RelativeSide> outputs,
+                         @Nullable RelativeSide autoInput, @Nullable RelativeSide autoOutput) {}
 
     static SideSettings read(CompoundTag parameters) {
         return new SideSettings(
@@ -25,7 +30,12 @@ public record SideSettings(
                 sides(parameters, "gt.invsidein"),
                 sides(parameters, "gt.invsideout"),
                 side(parameters, "gt.invsideautoin"),
-                side(parameters, "gt.invsideautoout"));
+                side(parameters, "gt.invsideautoout"),
+                new Fluids(
+                        sides(parameters, "gt.tanksidein"),
+                        sides(parameters, "gt.tanksideout"),
+                        side(parameters, "gt.tanksideautoin"),
+                        side(parameters, "gt.tanksideautoout")));
     }
 
     /** Machines that do not list their sides can use all of them. */

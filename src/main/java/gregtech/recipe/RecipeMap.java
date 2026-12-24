@@ -2,6 +2,7 @@ package gregtech.recipe;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,27 +10,53 @@ import java.util.Optional;
 /**
  * All recipes of one kind of machine. Sources are asked in order and the first match wins.
  *
- * @param name        name in the original mod without the {@code gt.recipe.} part, such as {@code anvil}
- * @param inputSlots  number of item input slots
- * @param outputSlots number of item output slots
+ * @param settings the number of slots and tanks, and what the screen looks like
  */
-public record RecipeMap(String name, int inputSlots, int outputSlots, List<RecipeSource> sources) {
+public record RecipeMap(RecipeMapSettings settings, List<RecipeSource> sources) {
 
     public RecipeMap {
         sources = List.copyOf(sources);
     }
 
+    /** @param name full name in the original, such as {@code gt.recipe.anvil} */
+    public static RecipeMap of(String name, List<? extends RecipeSource> sources) {
+        return new RecipeMap(RecipeMapSettings.of(name), List.copyOf(sources));
+    }
+
+    /** The last part of the original's name, such as {@code anvil}. */
+    public String name() {
+        return settings.name().substring(settings.name().indexOf(".recipe.") + ".recipe.".length());
+    }
+
+    /**
+     * For blocks that are used by hand. They count empty slots as well, because the original has an item that stands for
+     * an empty slot on an anvil.
+     */
     public Optional<MachineRecipe> find(Level level, List<ItemStack> inputs) {
+        return search(level, new MachineInputs(inputs, List.of()));
+    }
+
+    public Optional<MachineRecipe> find(Level level, MachineInputs inputs) {
+        return settings.areTooFew(inputs) ? Optional.empty() : search(level, inputs);
+    }
+
+    private Optional<MachineRecipe> search(Level level, MachineInputs inputs) {
         return sources.stream().flatMap(source -> source.find(level, inputs).stream()).findFirst();
     }
 
     /** All recipes that these inputs are enough for, starting with the one {@link #find} returns. */
-    public List<MachineRecipe> findAll(Level level, List<ItemStack> inputs) {
+    public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
+        if (settings.areTooFew(inputs)) return List.of();
         return sources.stream().flatMap(source -> source.findAll(level, inputs).stream()).toList();
     }
 
     /** Whether an item is part of any recipe. */
     public boolean accepts(Level level, ItemStack input) {
+        return sources.stream().anyMatch(source -> source.accepts(level, input));
+    }
+
+    /** Whether a fluid is part of any recipe. */
+    public boolean accepts(Level level, FluidStack input) {
         return sources.stream().anyMatch(source -> source.accepts(level, input));
     }
 }

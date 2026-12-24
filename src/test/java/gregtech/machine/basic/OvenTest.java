@@ -43,9 +43,9 @@ class OvenTest {
     @Test
     void thereAreFourTiers(MinecraftServer server) {
         assertEquals(List.of("gregtech:oven/steel", "gregtech:oven/invar", "gregtech:oven/titanium", "gregtech:oven/tungsten_carbide"),
-                GTMachines.ovens().stream().map(oven -> oven.getId().toString()).toList());
+                GTMachines.basicMachines("oven").stream().map(oven -> oven.getId().toString()).toList());
         assertEquals(List.of(32L, 128L, 512L, 2048L),
-                GTMachines.ovens().stream().map(oven -> oven.get().processSettings().limits().recommended()).toList());
+                GTMachines.basicMachines("oven").stream().map(oven -> oven.get().processSettings().limits().recommended()).toList());
     }
 
     /** The first ore chain: coal in a brick burning box heats a steel oven that smelts copper dust. */

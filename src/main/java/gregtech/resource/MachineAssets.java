@@ -29,6 +29,13 @@ final class MachineAssets {
 
     static void addTo(Map<ResourceLocation, String> files) {
         GTMachines.all().forEach(block -> addMachine(files, block));
+        JsonObject englishNames = new JsonObject();
+        GTMachines.basicMachines().forEach(block -> {
+            BasicMachineBlock machine = block.get();
+            englishNames.addProperty(machine.getDescriptionId(), machine.definition().displayName());
+            englishNames.addProperty(machine.type().titleKey(), machine.type().recipes().settings().displayName());
+        });
+        GeneratedPack.addEnglishNames(files, englishNames);
     }
 
     private static void addMachine(Map<ResourceLocation, String> files, DeferredBlock<? extends MachineBlock> block) {
@@ -48,7 +55,7 @@ final class MachineAssets {
     }
 
     private static String texture(MachineBlock block) {
-        if (block instanceof BasicMachineBlock machine) return machine.type().texture();
+        if (block instanceof BasicMachineBlock machine) return machine.texture();
         return block.definition().originalClass().endsWith("Brick") ? "burning_brick" : "burning_solid";
     }
 

@@ -20,6 +20,7 @@ import java.util.List;
  * <p>It is a picture and not a container: nothing can be drained from it.
  */
 public final class FluidDisplayItem extends Item {
+    public static final int BUCKET = 1000;
     private static final int ZERO_CELSIUS_IN_KELVIN = 273;
 
     public FluidDisplayItem() {

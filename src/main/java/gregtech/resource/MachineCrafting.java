@@ -21,7 +21,7 @@ final class MachineCrafting {
         GTMachines.solidBurningBoxes().stream()
                 .filter(box -> box.get().definition().originalClass().endsWith("GeneratorMetal"))
                 .forEach(box -> addBurningBox(files, box));
-        GTMachines.ovens().forEach(oven -> ShapedRecipe.add(files, oven.getId(), new ShapedRecipe("wMh", "BCB")
+        GTMachines.basicMachines("oven").forEach(oven -> ShapedRecipe.add(files, oven.getId(), new ShapedRecipe("wMh", "BCB")
                 .with('M', part("casingMachine", materialOf(oven)))
                 .with('C', part("plateDouble", COPPER))
                 .with('B', BRICKS)

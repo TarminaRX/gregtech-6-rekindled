@@ -1,5 +1,6 @@
 package gregtech.machine.basic;
 
+import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeSource;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +32,8 @@ public final class FurnaceRecipeSource implements RecipeSource {
 
     /** More than one if other mods or data packs smelt the same item into different things. */
     @Override
-    public List<MachineRecipe> findAll(Level level, List<ItemStack> inputs) {
-        SingleRecipeInput input = new SingleRecipeInput(inputs.getFirst());
+    public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
+        SingleRecipeInput input = new SingleRecipeInput(inputs.items().getFirst());
         Optional<RecipeHolder<SmeltingRecipe>> first = furnace.getRecipeFor(input, level);
         if (first.isEmpty()) return List.of();
         Stream<RecipeHolder<SmeltingRecipe>> others = level.getRecipeManager()

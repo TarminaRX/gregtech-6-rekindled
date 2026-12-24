@@ -38,7 +38,7 @@ class OreCrushingTest {
 
     private static void assertRecipe(MinecraftServer server, String form, String material, Entry output, long duration) {
         MachineRecipe recipe = find(server, new Entry(form, material, 7).toStack()).orElseThrow();
-        assertEquals(List.of(new Entry(form, material, 1)), recipe.inputs().stream().map(Entry::of).toList());
+        assertEquals(List.of(new Entry(form, material, 1)), recipe.inputs().stream().map(input -> Entry.of(input.item())).toList());
         assertEquals(List.of(output), recipe.outputs().stream().map(result -> Entry.of(result.item())).toList());
         assertEquals(16, recipe.energyPerTick());
         assertEquals(duration, recipe.duration());

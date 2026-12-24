@@ -33,7 +33,7 @@ class HammerRecipesTest {
             for (Item item : OriginalItems.itemsFor(input)) {
                 MachineRecipe actual = HammerRecipes.HAMMER
                         .find(server.overworld(), List.of(new ItemStack(item, 3))).orElseThrow();
-                assertTrue(ItemStack.matches(new ItemStack(item), actual.inputs().getFirst()));
+                assertTrue(ItemStack.matches(new ItemStack(item), actual.inputs().getFirst().item()));
                 assertEquals(1, actual.outputs().size());
                 assertTrue(ItemStack.matches(output, actual.outputs().getFirst().item()), recipe + " but was " + actual);
                 assertEquals(recipe.getAsJsonArray("chances").get(0).getAsInt(), actual.outputs().getFirst().chance());

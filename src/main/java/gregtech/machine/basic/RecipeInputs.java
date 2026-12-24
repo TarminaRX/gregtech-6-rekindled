@@ -2,27 +2,33 @@ package gregtech.machine.basic;
 
 import gregtech.machine.MachineInventory;
 import gregtech.recipe.MachineRecipe;
-import net.minecraft.world.item.ItemStack;
+import gregtech.recipe.RecipeInput;
+import net.neoforged.neoforge.fluids.FluidStack;
 
-/** Takes the ingredients of a recipe out of the input slots. They may be in any order. */
-record RecipeInputs(MachineInventory inventory, MachineRecipe recipe) {
+/** Takes the ingredients of a recipe out of the input slots and tanks. They may be in any order. */
+record RecipeInputs(MachineInventory inventory, MachineTanks tanks, MachineRecipe recipe) {
 
     /** Uses up the ingredients as often as possible, at most {@code runs} times. Returns how often it worked. */
     int consume(int runs) {
         int done = 0;
-        while (done < runs && recipe.inputs().stream().allMatch(ingredient -> slotWith(ingredient) >= 0)) {
-            for (ItemStack ingredient : recipe.inputs()) {
-                inventory.extractItem(slotWith(ingredient), ingredient.getCount(), false);
+        while (done < runs && hasEverything()) {
+            for (RecipeInput input : recipe.inputs()) {
+                if (!input.isKept()) inventory.extractItem(slotWith(input), input.usedCount(), false);
             }
+            for (FluidStack fluid : recipe.fluidInputs()) tanks.use(fluid);
             done++;
         }
         return done;
     }
 
-    private int slotWith(ItemStack ingredient) {
+    boolean hasEverything() {
+        return recipe.inputs().stream().allMatch(input -> slotWith(input) >= 0)
+                && recipe.fluidInputs().stream().allMatch(tanks::hasInput);
+    }
+
+    private int slotWith(RecipeInput input) {
         for (int slot = 0; slot < inventory.inputSlots(); slot++) {
-            ItemStack present = inventory.getStackInSlot(slot);
-            if (present.getCount() >= ingredient.getCount() && ItemStack.isSameItemSameComponents(present, ingredient)) return slot;
+            if (input.isIn(inventory.getStackInSlot(slot))) return slot;
         }
         return -1;
     }

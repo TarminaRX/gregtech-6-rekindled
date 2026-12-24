@@ -10,19 +10,27 @@ import java.util.List;
 /**
  * One thing a machine or hand-operated block can do.
  *
- * @param inputs        what is used up, one entry per input slot
+ * @param inputs        items it needs, one entry per input slot
  * @param outputs       items that can come out, one entry per output slot; see {@link #roll} for what really does
+ * @param fluidInputs   fluids it needs
  * @param fluidOutputs  fluids that come out
  * @param energyPerTick energy the original lists as "EU/t", whatever type the machine really uses
  * @param duration      ticks it takes at exactly that energy
  */
-public record MachineRecipe(List<ItemStack> inputs, List<RecipeOutput> outputs, List<FluidStack> fluidOutputs,
-                            long energyPerTick, long duration) {
+public record MachineRecipe(List<RecipeInput> inputs, List<RecipeOutput> outputs,
+                            List<FluidStack> fluidInputs, List<FluidStack> fluidOutputs, long energyPerTick, long duration) {
 
     public MachineRecipe {
         inputs = List.copyOf(inputs);
         outputs = List.copyOf(outputs);
+        fluidInputs = List.copyOf(fluidInputs);
         fluidOutputs = List.copyOf(fluidOutputs);
+    }
+
+    /** A recipe that uses up all of its items and needs no fluid. */
+    public MachineRecipe(List<ItemStack> inputs, List<RecipeOutput> outputs, List<FluidStack> fluidOutputs,
+                         long energyPerTick, long duration) {
+        this(inputs.stream().map(RecipeInput::used).toList(), outputs, List.of(), fluidOutputs, energyPerTick, duration);
     }
 
     /** A recipe without fluids whose items always come out. */

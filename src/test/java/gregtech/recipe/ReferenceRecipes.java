@@ -46,7 +46,7 @@ public final class ReferenceRecipes {
     public record Recipe(List<Entry> inputs, List<Entry> outputs, List<Integer> chances, long energyPerTick, long duration) {
         static Recipe of(MachineRecipe recipe) {
             return new Recipe(
-                    recipe.inputs().stream().map(Entry::of).toList(),
+                    recipe.inputs().stream().map(input -> Entry.of(input.item())).toList(),
                     recipe.outputs().stream().map(output -> Entry.of(output.item())).toList(),
                     recipe.outputs().stream().map(RecipeOutput::chance).toList(),
                     recipe.energyPerTick(), recipe.duration());

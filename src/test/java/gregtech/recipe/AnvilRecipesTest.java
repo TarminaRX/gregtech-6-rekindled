@@ -88,7 +88,7 @@ class AnvilRecipesTest {
         List<String> differences = new ArrayList<>();
         for (Recipe expected : compared) {
             List<ItemStack> slots = new ArrayList<>(expected.inputs().stream().map(Entry::toStack).toList());
-            while (slots.size() < map.inputSlots()) slots.add(ItemStack.EMPTY);
+            while (slots.size() < map.settings().inputSlots()) slots.add(ItemStack.EMPTY);
             Optional<Recipe> actual = map.find(server.overworld(), slots).map(Recipe::of);
             if (!actual.equals(Optional.of(expected))) differences.add(expected + " but was " + actual);
         }

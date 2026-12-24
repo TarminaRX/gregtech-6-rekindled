@@ -8,6 +8,7 @@ import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
@@ -40,6 +41,17 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
 
     public BasicMachineType type() {
         return type;
+    }
+
+    /** Folder of its textures below {@code textures/block/machine}. */
+    public String texture() {
+        return definition().parameters().getString("gt.texture");
+    }
+
+    /** Some machines have a screen of their own, although they share their recipes with others. */
+    public ResourceLocation screenTexture() {
+        String own = definition().parameters().getString("gt.gui");
+        return own.isEmpty() ? type.screenTexture() : BasicMachineType.screenTexture(own);
     }
 
     public ProcessSettings processSettings() {
@@ -81,8 +93,8 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
         ToolTarget.tell(context, "machine.input_any");
         if (sides.autoInput() != null) ToolTarget.tell(context, "machine.auto_item_input");
         if (sides.autoOutput() != null) ToolTarget.tell(context, "machine.auto_item_output");
-        if (definition().parameters().contains("gt.tanksideautoin")) ToolTarget.tell(context, "machine.auto_fluid_input");
-        if (definition().parameters().contains("gt.tanksideautoout")) ToolTarget.tell(context, "machine.auto_fluid_output");
+        if (sides.fluids().autoInput() != null) ToolTarget.tell(context, "machine.auto_fluid_input");
+        if (sides.fluids().autoOutput() != null) ToolTarget.tell(context, "machine.auto_fluid_output");
         return LOOKING;
     }
 

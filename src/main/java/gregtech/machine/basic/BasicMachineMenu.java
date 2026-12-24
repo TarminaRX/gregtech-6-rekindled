@@ -1,9 +1,9 @@
 package gregtech.machine.basic;
 
 import gregtech.machine.MachineInventory;
-import gregtech.machine.basic.BasicMachineType.SlotPosition;
 import gregtech.registry.GTMachines;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -12,6 +12,8 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
+
+import java.util.List;
 
 /** The slots and the progress bar of a basic machine. */
 public final class BasicMachineMenu extends AbstractContainerMenu {
@@ -26,6 +28,8 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final int inputSlots;
     private final int machineSlots;
+    /** Pictures of what is in the tanks. The client gets them like items. */
+    private final SimpleContainer tanks;
     private final DataSlot progress;
 
     public BasicMachineMenu(int id, Inventory playerInventory, BasicMachineBlockEntity machine) {
@@ -37,6 +41,7 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         this.machineSlots = machine.inventory().getSlots();
         addMachineSlots(machine.inventory());
         addPlayerSlots(playerInventory);
+        this.tanks = addTankPictures();
         this.progress = addDataSlot(machine.getLevel().isClientSide ? DataSlot.standalone() : progressOf(machine));
     }
 
@@ -51,12 +56,14 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         return machine;
     }
 
-    public BasicMachineType machineType() {
-        return block.type();
+    public BasicMachineBlock machineBlock() {
+        return block;
     }
 
+    /** The slot for the main result. Machines that only make fluids show their first output tank there. */
     public Slot firstOutputSlot() {
-        return slots.get(inputSlots);
+        if (inputSlots < machineSlots) return slots.get(inputSlots);
+        return slots.get(slots.size() - block.type().recipes().settings().fluidOutputSlots());
     }
 
     /** From 0 to {@link #FULL_PROGRESS}, or negative without a job. */
@@ -79,11 +86,11 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
 
     private void addMachineSlots(MachineInventory inventory) {
         for (int i = 0; i < inventory.inputSlots(); i++) {
-            SlotPosition position = block.type().inputPositions().get(i);
+            SlotLayout.Position position = block.type().inputPositions().get(i);
             addSlot(new SlotItemHandler(inventory, i, position.x(), position.y()));
         }
         for (int i = 0; i < inventory.outputSlots(); i++) {
-            SlotPosition position = block.type().outputPositions().get(i);
+            SlotLayout.Position position = block.type().outputPositions().get(i);
             addSlot(new SlotItemHandler(inventory, inventory.outputSlot(i), position.x(), position.y()) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
@@ -91,6 +98,32 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
                 }
             });
         }
+    }
+
+    private SimpleContainer addTankPictures() {
+        List<SlotLayout.Position> positions = block.type().tankPositions();
+        SimpleContainer pictures = new SimpleContainer(positions.size());
+        for (int i = 0; i < positions.size(); i++) {
+            addSlot(new Slot(pictures, i, positions.get(i).x(), positions.get(i).y()) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+
+                @Override
+                public boolean mayPickup(Player player) {
+                    return false;
+                }
+            });
+        }
+        return pictures;
+    }
+
+    @Override
+    public void broadcastChanges() {
+        List<ItemStack> contents = machine.tanks().display();
+        for (int i = 0; i < contents.size(); i++) tanks.setItem(i, contents.get(i));
+        super.broadcastChanges();
     }
 
     private void addPlayerSlots(Inventory inventory) {
@@ -112,7 +145,7 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         boolean moved = index < machineSlots
-                ? moveItemStackTo(stack, machineSlots, slots.size(), true)
+                ? moveItemStackTo(stack, machineSlots, slots.size() - tanks.getContainerSize(), true)
                 : moveItemStackTo(stack, 0, inputSlots, false);
         if (!moved) return ItemStack.EMPTY;
         slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);

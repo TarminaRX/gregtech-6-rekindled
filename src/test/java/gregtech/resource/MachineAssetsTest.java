@@ -53,13 +53,17 @@ class MachineAssetsTest {
             }
         });
         assertEquals(Set.of(), missing);
-        GTMachines.ovens().forEach(oven -> assertNotNull(resource(oven.get().type().screenTexture().getPath())));
+        GTMachines.basicMachines().forEach(machine -> assertNotNull(resource(machine.get().screenTexture().getPath())));
     }
 
     @Test
     void namesAreThoseOfTheOriginal(MinecraftServer server) {
         JsonObject names = JsonParser.parseReader(
                 new InputStreamReader(resource("lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        Map<ResourceLocation, String> generated = new HashMap<>();
+        MachineAssets.addTo(generated);
+        names.asMap().putAll(JsonParser.parseString(generated.get(GregTech.id("lang/en_us.json"))).getAsJsonObject().asMap());
+        assertEquals("Furnace", names.get("container.gregtech.furnace").getAsString());
         GTMachines.all().forEach(block -> assertEquals(block.get().definition().displayName(),
                 names.get(block.get().getDescriptionId()).getAsString()));
     }
@@ -74,7 +78,7 @@ class MachineAssetsTest {
             assertEquals(brick, block.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE));
             assertEquals(!brick, block.get().defaultBlockState().is(ToolTypes.WRENCH.mineable()));
         });
-        assertTrue(GTMachines.ovens().getFirst().get().defaultBlockState().is(BlockTags.NEEDS_IRON_TOOL));
+        assertTrue(GTMachines.basicMachines("oven").getFirst().get().defaultBlockState().is(BlockTags.NEEDS_IRON_TOOL));
         assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.get(GregTech.id("burning_boxes")).getIconItem().getDescriptionId()
                 .endsWith("burning_box.solid.steel"));
         assertEquals(31, GTMachines.all().count());

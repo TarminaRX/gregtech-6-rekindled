@@ -161,6 +161,7 @@ The original has no recipe that uses a mortar as a tool in a crafting grid. It o
 ## Known gaps in burning boxes and ovens
 
 - **Tools:** shovel (scooping ashes safely), screwdriver (input and output modes), monkey wrench (switching automatic input and output) and soft hammer (reset). A magnifying glass reads the modes of ovens, which are always the ones they start out with. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
+- **Taps on machines** only empty the output tanks. In the original they take from the input tanks as well if the outputs are empty
 - **Fluids in ovens:** cooking oil, which gives one more piece of meat, and liquid experience. The two fluid slots of the screen are empty pictures
 - **Fuel:** material items do not burn yet, because they have no burn time. Raw ore will then need the ore multipliers in its ashes. Wooden items newer than 1.7.10 leave no ashes unless a tag covers them
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder

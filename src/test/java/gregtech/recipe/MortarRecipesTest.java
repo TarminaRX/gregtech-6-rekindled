@@ -85,7 +85,7 @@ class MortarRecipesTest {
 
     private static void assertMatches(JsonObject expected, ItemStack input) {
         MachineRecipe actual = find(input).orElseThrow(() -> new AssertionError("Not found: " + expected));
-        assertTrue(ItemStack.matches(input.copyWithCount(1), actual.inputs().getFirst()));
+        assertTrue(ItemStack.matches(input.copyWithCount(1), actual.inputs().getFirst().item()));
         List<Optional<ItemStack>> outputs = outputs(expected);
         assertEquals(outputs.size(), actual.outputs().size(), expected.toString());
         for (int i = 0; i < outputs.size(); i++) {
