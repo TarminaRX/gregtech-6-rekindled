@@ -10,11 +10,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Anything that turns, or is turned, and hands energy to the blocks around it. */
-abstract class RotatingBlockEntity extends BlockEntity {
+/** A machine that hands energy to the blocks around it. Most of them turn, or are turned. */
+public abstract class RotatingBlockEntity extends BlockEntity {
     /** How loud the original lets its machines and its lighter parts rattle. */
-    static final float MACHINE_VOLUME = 0.2F;
-    static final float PART_VOLUME = 0.1F;
+    public static final float MACHINE_VOLUME = 0.2F;
+    public static final float PART_VOLUME = 0.1F;
     private static final int TICKS_BETWEEN_SOUNDS = 20;
 
     private final EnergyNeighbours neighbours = new EnergyNeighbours(this);
@@ -37,7 +37,7 @@ abstract class RotatingBlockEntity extends BlockEntity {
     }
 
     /** Called every tick on a client while something moves. Machines next to each other take turns. */
-    static void rattle(Level level, BlockPos pos, float volume) {
+    public static void rattle(Level level, BlockPos pos, float volume) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), TICKS_BETWEEN_SOUNDS) != 0) return;
         level.playLocalSound(pos, SoundEvents.MINECART_RIDING, SoundSource.BLOCKS, volume, 1, false);
     }

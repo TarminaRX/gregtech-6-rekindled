@@ -17,8 +17,6 @@ import java.util.Optional;
 
 /**
  * Weaves wires of one size into a thicker one. The number on the selector tag is the thickness of the result.
- *
- * <p>There are no wires yet. This starts to work once {@link MaterialItemLookup} knows them.
  */
 final class WireBundling implements CandidateSource {
     private static final String WIRE = "wireGt";

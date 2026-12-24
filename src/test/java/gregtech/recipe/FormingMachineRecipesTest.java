@@ -30,8 +30,6 @@ class FormingMachineRecipesTest {
         if (stack.has("prefix") && stack.get("prefix").getAsString().startsWith("wire")) return "wires";
         if (block.matches("(log|beam|planks|sapling|stick).*")) return "wood";
         if (block.matches("(concrete|asphalt|cfoam|glass).*")) return "building blocks";
-        // They are batteries in the original.
-        if (name.equals("multitileentity") && stack.has("prefix")) return "energy crystals";
         return switch (name) {
             case "double_stone_slab" -> "vanilla blocks without an item";
             case "multiitem.food" -> "balls of clay and dough";
@@ -42,13 +40,13 @@ class FormingMachineRecipesTest {
 
     @Test
     void lathe(MinecraftServer server) {
-        compare(LatheRecipes.LATHE, 2419, Map.of("small items", 3, "energy crystals", 6, "wood", 100));
+        compare(LatheRecipes.LATHE, 2425, Map.of("small items", 3, "wood", 100));
     }
 
     @Test
     void buzzsaw(MinecraftServer server) {
-        compare(CutterRecipes.CUTTER, 23_701, Map.of("shapes of rocks", 2410, "wood", 710, "building blocks", 560,
-                "energy crystals", 48, "small items", 20, "vanilla blocks without an item", 5));
+        compare(CutterRecipes.CUTTER, 23_749, Map.of("shapes of rocks", 2410, "wood", 710, "building blocks", 560,
+                "small items", 20, "vanilla blocks without an item", 5));
     }
 
     @Test
@@ -73,11 +71,11 @@ class FormingMachineRecipesTest {
 
     @Test
     void wiremill(MinecraftServer server) {
-        compare(WiremillRecipes.WIREMILL, 424, Map.of("wires", 31));
+        compare(WiremillRecipes.WIREMILL, 452, Map.of("wires", 3));
     }
 
     @Test
     void sandingMachine(MinecraftServer server) {
-        compare(SharpenerRecipes.SHARPENER, 7635, Map.of("energy crystals", 2));
+        compare(SharpenerRecipes.SHARPENER, 7637, Map.of());
     }
 }

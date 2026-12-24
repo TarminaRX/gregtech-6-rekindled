@@ -15,11 +15,13 @@ public final class MachineDefinitions {
 
     /** @param className class in the original mod, without its package */
     public static List<MachineDefinition> ofClass(String className, Predicate<MachineDefinition> filter) {
-        List<MachineDefinition> found = ALL.stream()
-                .filter(machine -> machine.originalClass().endsWith("." + className))
-                .filter(filter)
-                .toList();
+        List<MachineDefinition> found = matching(filter.and(machine -> machine.originalClass().endsWith("." + className)));
         if (found.isEmpty()) throw new IllegalStateException("No machine of the class " + className);
         return found;
+    }
+
+    /** All that meet a condition, in the original order. */
+    public static List<MachineDefinition> matching(Predicate<MachineDefinition> filter) {
+        return ALL.stream().filter(filter).toList();
     }
 }

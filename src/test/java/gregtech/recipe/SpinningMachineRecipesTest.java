@@ -71,7 +71,7 @@ class SpinningMachineRecipesTest {
     @Test
     void loom(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.withRules(LoomRecipes.LOOM, SpinningMachineRecipesTest::groupOf);
-        check(comparison, 286, Map.of("food", 5, "machines, wires and bushes", 1020 + 23));
+        check(comparison, 1306, Map.of("food", 5, "machines, wires and bushes", 23));
         comparison.assertNothingElse();
         GTSelectorTags.all().forEach(tag -> comparison.assertNothingElse(tag.toStack()));
     }
@@ -82,7 +82,7 @@ class SpinningMachineRecipesTest {
         List<RecipeSource> sources = ShredderRecipes.SHREDDER.sources();
         RecipeComparison comparison = RecipeComparison.withRules(
                 new RecipeMap(ShredderRecipes.SHREDDER.settings(), sources.subList(0, sources.size() - 1)), SpinningMachineRecipesTest::groupOf);
-        check(comparison, 39_416, Map.of("storage blocks", 1391, "shapes of rocks", 227, "food", 77, "plants", 71, "machines, wires and bushes", 52,
+        check(comparison, 39_428, Map.of("storage blocks", 1391, "shapes of rocks", 227, "food", 77, "plants", 71, "machines, wires and bushes", 40,
                 "clay in the ground", 5, "randomtools", 4, "wood", 3));
         comparison.assertNothingElse();
     }

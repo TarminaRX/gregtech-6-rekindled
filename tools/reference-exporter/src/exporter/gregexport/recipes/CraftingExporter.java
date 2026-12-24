@@ -1,7 +1,10 @@
 package gregexport.recipes;
 
 import gregapi.code.ICondition;
+import gregapi.oredict.OreDictItemData;
+import gregapi.oredict.OreDictManager;
 import gregapi.oredict.OreDictMaterial;
+import gregapi.oredict.OreDictPrefix;
 import gregapi.recipes.AdvancedCrafting1ToY;
 import gregapi.recipes.AdvancedCraftingShaped;
 import gregapi.recipes.AdvancedCraftingShapeless;
@@ -29,6 +32,7 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** Writes crafting.json.gz in the game's own list order, because the first matching recipe wins. */
 public final class CraftingExporter {
@@ -96,21 +100,33 @@ public final class CraftingExporter {
 	}
 
 	private static void describeConversion(AdvancedCrafting1ToY recipe, Json.Fields fields) {
-		List<String> materials = new ArrayList<>();
-		for (OreDictMaterial material : OreDictMaterial.MATERIAL_ARRAY) if (material != null && recipe.hasOutputFor(material)) materials.add(MaterialReferences.nameOf(material));
 		fields.with("type", "prefixConversion")
 			.with("inputPrefix", recipe.mInput.mNameInternal).with("inputCount", 1)
 			.with("outputPrefix", recipe.mOutput.mNameInternal).with("outputCount", recipe.mOutputCount)
-			.with("emptySlotsBefore", recipe.mEmpty).with("materials", materials);
+			.with("emptySlotsBefore", recipe.mEmpty).with("materials", materialsFor(recipe.mInput, recipe::hasOutputFor));
 	}
 
 	private static void describeConversion(AdvancedCraftingXToY recipe, Json.Fields fields) {
-		List<String> materials = new ArrayList<>();
-		for (OreDictMaterial material : OreDictMaterial.MATERIAL_ARRAY) if (material != null && recipe.hasOutputFor(material)) materials.add(MaterialReferences.nameOf(material));
 		fields.with("type", "prefixConversion")
 			.with("inputPrefix", recipe.mInput.mNameInternal).with("inputCount", recipe.mInputCount)
 			.with("outputPrefix", recipe.mOutput.mNameInternal).with("outputCount", recipe.mOutputCount)
-			.with("materials", materials);
+			.with("materials", materialsFor(recipe.mInput, recipe::hasOutputFor));
+	}
+
+	/** Those with an id come first, in its order. Superconductor has none, but there are wires of it. */
+	private static List<String> materialsFor(OreDictPrefix input, Predicate<OreDictMaterial> hasOutput) {
+		List<String> names = new ArrayList<>();
+		for (OreDictMaterial material : OreDictMaterial.MATERIAL_ARRAY) if (material != null && hasOutput.test(material)) names.add(MaterialReferences.nameOf(material));
+		OreDictMaterial.MATERIAL_MAP.values().stream()
+			.filter(material -> material.mID < 0 && hasOutput.test(material) && isMadeOf(input.mat(material, 1), material))
+			.map(MaterialReferences::nameOf).distinct().sorted().forEach(names::add);
+		return names;
+	}
+
+	/** Other names for a material, such as Aluminum, lead to an item of the real one. */
+	private static boolean isMadeOf(ItemStack stack, OreDictMaterial material) {
+		OreDictItemData data = stack == null ? null : OreDictManager.INSTANCE.getItemData(stack);
+		return data != null && data.mMaterial != null && data.mMaterial.mMaterial == material;
 	}
 
 	/** Tool head plus the head material's own handle. "materials" lists the head materials the recipe accepts. */

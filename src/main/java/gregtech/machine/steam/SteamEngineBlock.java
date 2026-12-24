@@ -8,6 +8,7 @@ import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -79,7 +80,12 @@ public final class SteamEngineBlock extends MachineBlock implements ToolTarget {
 
     @Override
     protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return switch (state.getValue(FACING).getAxis()) {
+        return platesAlong(state.getValue(FACING).getAxis());
+    }
+
+    /** The plates at both ends of an engine that lies in a direction. */
+    public static VoxelShape platesAlong(Direction.Axis axis) {
+        return switch (axis) {
             case X -> PLATES_ALONG_X;
             case Y -> PLATES_ALONG_Y;
             case Z -> PLATES_ALONG_Z;

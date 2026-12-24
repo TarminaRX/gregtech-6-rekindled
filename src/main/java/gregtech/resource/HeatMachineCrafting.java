@@ -14,12 +14,15 @@ import java.util.Map;
 
 /**
  * Creates the recipes of the machines that run on heat. All of them have a plate of copper that takes up the heat.
- *
- * <p>Distilleries are missing, because they need wires.
  */
 final class HeatMachineCrafting {
     private static final JsonObject BRICKS = ShapedRecipe.item(ResourceLocation.withDefaultNamespace("bricks"));
     private static final String COPPER = "AnyCopper";
+    private static final JsonObject GLASS = ShapedRecipe.tag(ResourceLocation.fromNamespaceAndPath("c", "glass_blocks/colorless"));
+    /** Pipes and hot wires of distilleries. The better ones have thicker ones, whatever they are made of themselves. */
+    private static final List<String> DISTILLERY_PIPES = List.of("pipeTiny", "pipeSmall", "pipeMedium", "pipeLarge");
+    private static final List<String> DISTILLERY_WIRES = List.of("wireGt02", "wireGt04", "wireGt08", "wireGt16");
+    private static final List<String> DISTILLERY_WIRE_METALS = List.of("Constantan", "Kanthal", "Nichrome", "Carborundum");
     /** Plates for the better tiers have more layers. */
     private static final List<String> THICKER_PLATES = List.of("plateDouble", "plateTriple", "plateQuadruple", "plateQuintuple");
 
@@ -56,6 +59,10 @@ final class HeatMachineCrafting {
         addTiers("catalytic_cracker", tier -> new ShapedRecipe("IPI", "ZMZ", "ICI")
                 .with('P', tier.part("pipeQuadruple")).with('M', tier.part("casingMachineDouble")).with('Z', part("dust", "Zeolite"))
                 .with('I', part(THICKER_PLATES.get(tier.number), "Invar")).with('C', part(THICKER_PLATES.get(tier.number), COPPER)));
+        addTiers("distillery", tier -> new ShapedRecipe("GPG", "WMW", "hCw")
+                .with('G', GLASS).with('P', part(DISTILLERY_PIPES.get(tier.number), "StainlessSteel"))
+                .with('W', part(DISTILLERY_WIRES.get(tier.number), DISTILLERY_WIRE_METALS.get(tier.number)))
+                .with('M', tier.part("casingMachine")).with('C', part("plateDouble", COPPER)));
         addTiers("melter", tier -> piped(tier, "wUh", "PMP", "BCB").with('U', crucible("ceramic")));
         addTiers("fermenter", tier -> new ShapedRecipe("wMh", "PPP", "BCB")
                 .with('P', tier.part("pipeLarge")).with('M', tier.part("casingMachine"))

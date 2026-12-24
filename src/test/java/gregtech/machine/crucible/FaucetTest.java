@@ -140,6 +140,16 @@ class FaucetTest {
         });
     }
 
+    /** The game keeps what is planned for a block even when the block is gone. */
+    @Test
+    void anEarlierFaucetDoesNotDisturbTheNext(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            hang(site, "faucet/ceramic", false);
+            click(site, faucet(site), tool(GTTools.MONKEY_WRENCH), new ArrayList<>());
+        });
+        redstoneAndMonkeyWrenchesOpenFaucets(server);
+    }
+
     @Test
     void wrenchesTurnFaucets(MinecraftServer server) {
         TestSite.on(server, site -> {

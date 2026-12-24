@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Containers;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,8 +17,12 @@ public abstract class MachineBlockEntity extends BlockEntity {
     private final MachineInventory inventory;
 
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int inputSlots, int outputSlots) {
+        this(type, pos, state, inputSlots, outputSlots, Item.ABSOLUTE_MAX_STACK_SIZE);
+    }
+
+    protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int inputSlots, int outputSlots, int slotLimit) {
         super(type, pos, state);
-        this.inventory = new MachineInventory(inputSlots, outputSlots, this::onInventoryChanged);
+        this.inventory = new MachineInventory(inputSlots, outputSlots, slotLimit, this::onInventoryChanged);
     }
 
     public final MachineInventory inventory() {

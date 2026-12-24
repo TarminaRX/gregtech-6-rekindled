@@ -1,5 +1,6 @@
 package gregtech.machine.rotation;
 
+import gregtech.energy.EnergyType;
 import gregtech.machine.processing.PacketLimits;
 import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
@@ -8,16 +9,35 @@ import gregtech.material.MaterialUnits.Rounding;
  * Turns packets of energy into packets of another size or kind, once per tick. Free of Minecraft classes, so that unit
  * tests can check the numbers.
  *
- * <p>Nothing is kept for later. Whatever does not leave in the same tick is lost, up to what the machine takes at most.
+ * <p>Most of them keep nothing for later. Whatever does not leave in the same tick is lost, up to what the machine takes at
+ * most. Electric transformers are different: what they cannot get rid of stays, and until then they take no more.
  */
 public final class ConverterProcess {
     /** What a converter does to the world around it. */
-    interface Surroundings {
-        /** @param size how big each packet is, always positive */
-        void emit(long size, long packets);
+    public interface Surroundings {
+        /**
+         * @param size how big each packet is, always positive
+         * @return how many packets were used
+         */
+        long emit(long size, long packets);
 
         /** It was too much, again and again. With the original's default settings this only makes a noise. */
         void overcharge();
+    }
+
+    /**
+     * What depends on the kinds of energy.
+     *
+     * @param wastesEnergy     whether energy that was not used is lost
+     * @param limitsOutput     whether it never gives more than its maximum, instead of being overloaded
+     * @param sendsSingleUnits whether the energy that comes out has no packets worth speaking of, like heat
+     */
+    public record Rules(boolean wastesEnergy, boolean limitsOutput, boolean sendsSingleUnits) {
+        static final Rules ROTATION = new Rules(true, false, false);
+
+        public static Rules of(EnergyType input, EnergyType output, boolean wastesEnergy) {
+            return new Rules(wastesEnergy, input == EnergyType.ELECTRICITY, output.addsUpFromSmallPackets());
+        }
     }
 
     /** @param packets how many packets come out at once */
@@ -33,6 +53,7 @@ public final class ConverterProcess {
     /** What is in a machine when its chunk loads does not count as an overload. */
     private static final int TICKS_AFTER_LOADING = 2;
 
+    private final Rules rules;
     private final long capacity;
     private final Conversion forwards;
     private final Conversion backwards;
@@ -42,14 +63,22 @@ public final class ConverterProcess {
     private boolean active;
     private boolean fast;
     private boolean negative;
+    /** Whether something took any of its energy in the last tick. */
+    private boolean emitting;
     private long ticks;
+
+    /** One that turns rotation into something else. */
+    public ConverterProcess(long input, long output, long packets) {
+        this(input, output, packets, Rules.ROTATION);
+    }
 
     /**
      * @param input   recommended size of the packets going in
      * @param output  recommended size of the packets coming out
      * @param packets how many of those come out at once
      */
-    public ConverterProcess(long input, long output, long packets) {
+    public ConverterProcess(long input, long output, long packets, Rules rules) {
+        this.rules = rules;
         PacketLimits in = new PacketLimits(input <= SMALL_INPUT ? 1 : input / 2, input, input * 2);
         PacketLimits out = PacketLimits.around(output);
         capacity = in.maximum();
@@ -60,9 +89,20 @@ public final class ConverterProcess {
                 new PacketLimits(input * 3 / 4, input, in.maximum()), 1);
     }
 
-    void load(long energy, boolean reversed) {
+    public void load(long energy, boolean reversed) {
         this.energy = energy;
         this.reversed = reversed;
+    }
+
+    /** Only matters for those that waste nothing. */
+    public void loadStuck(boolean stuck) {
+        active = stuck;
+        emitting = false;
+    }
+
+    /** Whether it has energy that nobody takes. It is closed until somebody does. */
+    public boolean isStuck() {
+        return !rules.wastesEnergy && active && !emitting;
     }
 
     Conversion conversion() {
@@ -91,12 +131,13 @@ public final class ConverterProcess {
     }
 
     /** Swaps input and output. What is inside is lost, so that it cannot be too much for the other direction. */
-    void reverse() {
+    public void reverse() {
         reversed = !reversed;
         clear();
+        active = false;
     }
 
-    void clear() {
+    public void clear() {
         energy = 0;
     }
 
@@ -121,9 +162,9 @@ public final class ConverterProcess {
     }
 
     /** Works like {@link gregtech.energy.EnergyReceiver#insert}. */
-    long insert(long size, long packets, boolean simulate, Surroundings surroundings) {
+    public long insert(long size, long packets, boolean simulate, Surroundings surroundings) {
         long strength = Math.abs(size);
-        if (strength == 0) return 0;
+        if (strength == 0 || isStuck()) return 0;
         // Too weak to move anything, but gone all the same.
         if (strength < input().minimum()) return packets;
         if (!simulate) negative = size < 0;
@@ -138,7 +179,7 @@ public final class ConverterProcess {
         return used;
     }
 
-    void tick(Surroundings surroundings) {
+    public void tick(Surroundings surroundings) {
         ticks++;
         convert(surroundings);
         if (ticks % TICKS_BETWEEN_RECOVERIES == FIRST_RECOVERY && !active && overloads > 0) overloads--;
@@ -148,13 +189,24 @@ public final class ConverterProcess {
         long size = MaterialUnits.convert(energy, input().recommended(), output().recommended(), Rounding.DOWN);
         active = size >= output().minimum();
         fast = size > output().recommended();
+        emitting = false;
         if (size > output().maximum()) {
-            if (ticks > TICKS_AFTER_LOADING) overload(surroundings);
-            energy = 0;
-            return;
+            if (!rules.limitsOutput) {
+                if (ticks > TICKS_AFTER_LOADING) overload(surroundings);
+                energy = 0;
+                return;
+            }
+            size = output().maximum();
         }
-        if (active) surroundings.emit(size, packets());
-        energy = Math.max(0, energy - input().maximum());
+        if (active) emit(size, surroundings);
+        if (rules.wastesEnergy) energy = Math.max(0, energy - input().maximum());
+    }
+
+    private void emit(long size, Surroundings surroundings) {
+        long units = rules.sendsSingleUnits ? surroundings.emit(1, size * packets()) : surroundings.emit(size, packets()) * size;
+        emitting = units > 0;
+        if (rules.wastesEnergy) return;
+        energy -= MaterialUnits.convert(units, output().recommended() * packets(), input().recommended(), Rounding.UP);
     }
 
     private void overload(Surroundings surroundings) {

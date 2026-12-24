@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  */
 final class RotationAssets {
     private static final String FOLDER = "block/machine/";
-    private static final ModelBox WHOLE_BLOCK = new ModelBox(0, 0, 0, 16, 16, 16, ModelBox.ALL);
+    static final ModelBox WHOLE_BLOCK = new ModelBox(0, 0, 0, 16, 16, 16, ModelBox.ALL);
     private static final List<String> AXLE_TEXTURES =
             List.of("end", "end_clockwise", "end_counterclockwise", "vertical", "horizontal", "up", "down", "left", "right");
     private static final List<String> GEARBOX_TEXTURES =
@@ -193,12 +193,12 @@ final class RotationAssets {
         CrucibleAssets.addBlock(files, block, variants, model);
     }
 
-    private static void addBlocks(Map<ResourceLocation, String> files, Stream<? extends DeferredBlock<?>> blocks, JsonObject variants, String item) {
+    static void addBlocks(Map<ResourceLocation, String> files, Stream<? extends DeferredBlock<?>> blocks, JsonObject variants, String item) {
         blocks.forEach(block -> CrucibleAssets.addBlock(files, block, variants, GregTech.id(FOLDER + item)));
     }
 
     /** The pictures of a block with a front: one there, one behind and one for the other sides. */
-    private record Sides(String folder, String front, String back) {
+    record Sides(String folder, String front, String back) {
         String textureOn(Direction side, Direction facing) {
             return texture(folder + (side == facing ? front : side == facing.getOpposite() ? back : "side"));
         }
@@ -209,7 +209,7 @@ final class RotationAssets {
     }
 
     /** Elements name their textures directly. This turns those names into variables, which is what the game expects. */
-    private static ResourceLocation addModel(Map<ResourceLocation, String> files, String name, String particle, List<JsonObject> elements) {
+    static ResourceLocation addModel(Map<ResourceLocation, String> files, String name, String particle, List<JsonObject> elements) {
         JsonObject textures = new JsonObject();
         textures.addProperty("particle", texture(particle));
         JsonArray all = new JsonArray();
@@ -232,19 +232,19 @@ final class RotationAssets {
         return id;
     }
 
-    private static String texture(String path) {
+    static String texture(String path) {
         return GregTech.id(FOLDER + path).toString();
     }
 
-    private static String key(Direction facing) {
+    static String key(Direction facing) {
         return ConverterBlock.FACING.getName() + "=" + facing.getName();
     }
 
-    private static String active(boolean active) {
+    static String active(boolean active) {
         return RotationConverterBlock.ACTIVE.getName() + "=" + active;
     }
 
-    private static JsonObject variant(ResourceLocation model) {
+    static JsonObject variant(ResourceLocation model) {
         JsonObject variant = new JsonObject();
         variant.addProperty("model", model.toString());
         return variant;

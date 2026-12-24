@@ -57,9 +57,10 @@ class SteamTurbineProcessTest {
         long water;
 
         @Override
-        public void emit(long size, long packets) {
+        public long emit(long size, long packets) {
             speed = size;
             assertEquals(1, packets);
+            return 0;
         }
 
         @Override

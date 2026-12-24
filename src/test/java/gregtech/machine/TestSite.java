@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -97,6 +98,8 @@ public final class TestSite {
         level.getEntities((Entity) null, everything, entity -> !(entity instanceof Player)).forEach(Entity::discard);
         BlockPos.betweenClosed(CENTER.offset(-RADIUS, -RADIUS, -RADIUS), CENTER.offset(RADIUS, RADIUS, RADIUS))
                 .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        // The game keeps what is planned for a block that is gone, and then plans nothing new for one of the same kind.
+        level.getBlockTicks().clearArea(BoundingBox.fromCorners(CENTER.offset(-RADIUS, -RADIUS, -RADIUS), CENTER.offset(RADIUS, RADIUS, RADIUS)));
         // Machines that catch items would find what an earlier test left behind.
         level.getEntitiesOfClass(ItemEntity.class, new AABB(CENTER).inflate(RADIUS)).forEach(ItemEntity::discard);
     }

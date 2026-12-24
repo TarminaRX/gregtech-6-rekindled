@@ -41,7 +41,7 @@ final class SteamMachineRendering {
         });
     }
 
-    private static int tint(int layer, int material, int moving) {
+    static int tint(int layer, int material, int moving) {
         return switch (layer) {
             case MATERIAL_LAYER -> material;
             case MOVING_LAYER -> moving;

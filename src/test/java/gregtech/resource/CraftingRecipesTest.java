@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gregtech.block.mortar.MortarType;
+import gregtech.energy.ElectricPort;
+import gregtech.machine.electric.BatteryItem;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialGroup;
@@ -26,11 +28,13 @@ import gregtech.tool.MaterialToolItem;
 import gregtech.tool.OriginalTools;
 import gregtech.tool.ToolMaterials;
 import gregtech.tool.ToolWear;
+import gregtech.wire.WireBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -63,7 +68,7 @@ class CraftingRecipesTest {
             "casingMachine", "casingMachineDouble", "casingMachineQuadruple", "casingMachineDense",
             "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadBuzzSaw", "toolHeadChisel",
             "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe",
-            "lens", "round", "wireFine", "plateTiny", "plateGemTiny",
+            "lens", "round", "wireGt01", "wireFine", "plateTiny", "plateGemTiny",
             "pipeTiny", "pipeSmall", "pipeMedium", "pipeLarge", "pipeHuge", "pipeQuadruple", "pipeNonuple");
     private static final Map<String, MaterialToolItem> TOOLS = Map.ofEntries(
             Map.entry("craftingToolHardHammer", GTTools.HARD_HAMMER.get()),
@@ -88,8 +93,8 @@ class CraftingRecipesTest {
     private static final int SMALL_PIECES = 120 + 623 + 443 + 345 + 219;
     /** Tool heads and the panes themselves, which are the gem plates of glass. */
     private static final int MADE_OF_GLASS_PANES = 6 + 4;
-    /** Tiny plates and rounds from planks and the wooden button, and tiny plates from energium crystals. */
-    private static final int SMALL_PIECES_OF_MISSING_THINGS = 38 + 35 + 6;
+    /** Tiny plates and rounds from planks and the wooden button. */
+    private static final int SMALL_PIECES_OF_MISSING_THINGS = 38 + 35;
     /** With the empty one for food, and copper wiring. */
     private static final int MOLDS = 6 + 3 + 1;
     /** Gears, small gears and rotors. */
@@ -98,10 +103,18 @@ class CraftingRecipesTest {
     private static final int BUZZSAW_BLADES = 313;
     /** Extruder shapes for high and low heat, and selector tags. */
     private static final int FOR_MACHINES = 2 * 32 + 25;
-    /** Eight kinds in four tiers and two with only one. */
-    private static final int HEAT_MACHINES = 8 * 4 + 2;
+    /** Nine kinds in four tiers and two with only one. */
+    private static final int HEAT_MACHINES = 9 * 4 + 2;
     /** Those that shred, wash, mix and weave. */
     private static final int SPINNING_MACHINES = 7 * 4;
+    /** Single ones from a plate. */
+    private static final int WIRES = 29;
+    /** Seven kinds in five tiers, and transformers in nine. */
+    private static final int ELECTRIC_MACHINES = 6 * 5 + 9;
+    /** Rods, plates and the like, which are cut from energium crystals. */
+    private static final int PARTS_OF_CRYSTALS = 20 + 6;
+    /** Batteries, both sizes of box for them, solar panels and lasers. */
+    private static final int WAITING_FOR_CIRCUITS = 25 + 2 * 7 + 2 + 5;
     private static final int THERMOMETER_ID = 10_000;
     /** Axles, gearboxes and the like by their number in the original. */
     private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
@@ -140,11 +153,13 @@ class CraftingRecipesTest {
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
-        // taps and funnels a small bending cylinder. Distilleries wait for wires, and crystal processors for lasers. Gears of
+        // taps and funnels a small bending cylinder. Batteries wait for their cells, and battery boxes, solar panels and lasers for
+        // circuits, like the sockets of crystal processors. Gears of
         // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
-        assertEquals(241 + 68 + 5 + 7 + 4 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + WAITING_FOR_CIRCUITS, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
-                + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
+                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.
@@ -169,6 +184,28 @@ class CraftingRecipesTest {
         Map<ResourceLocation, String> files = new HashMap<>();
         PipeData.addTo(files);
         assertEquals(PIPES + recipes.size(), files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
+    }
+
+    /** Bundling wires is a rule for pieces, which has a test of its own. */
+    @Test
+    void thinWiresAreWrappedInRubber(MinecraftServer server) {
+        int cables = 0;
+        for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", recipe -> recipe.get("type").getAsString().equals("shapeless")
+                && recipe.has("output") && recipe.getAsJsonObject("output").has("prefix")
+                && recipe.getAsJsonObject("output").get("prefix").getAsString().startsWith("cableGt"))) {
+            ItemStack expected = materialItem(recipe.getAsJsonObject("output"));
+            if (expected.isEmpty()) continue;
+            ItemStack[] grid = ReferenceRecipes.stream(recipe.getAsJsonArray("inputs")).map(input -> ingredient(input.getAsJsonObject()))
+                    .map(stack -> stack.isEmpty() ? MaterialItemLookup.stack("plate", MaterialCatalog.get().material("Rubber"), 1) : stack)
+                    .toArray(ItemStack[]::new);
+            assertTrue(ItemStack.matches(expected, Crafting.craft(server, 2, 1, grid)), expected.toString());
+            cables++;
+        }
+        assertEquals(2 * 28, cables);
+        // Nothing beyond what the original has.
+        Map<ResourceLocation, String> files = new HashMap<>();
+        WireData.addTo(files);
+        assertEquals(WIRES + cables, files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
     }
 
     /** The place of the tool decides, so these must not work mirrored like all others. */
@@ -222,7 +259,7 @@ class CraftingRecipesTest {
                 compared++;
             }
         }
-        assertEquals(510, compared);
+        assertEquals(576, compared);
     }
 
     /** The groups that only matter in one form are files, which could be wrong or out of date. */
@@ -267,6 +304,8 @@ class CraftingRecipesTest {
         if (output.get("item").getAsString().equals("gregtech:gt.multitileentity")) {
             var tank = GTTanks.byId().get(output.get("meta").getAsInt());
             if (tank != null) return Optional.of(tank.toStack());
+            // Wires, and everything electric.
+            if (isElectric(stored)) return stored.stream().findFirst().map(ItemStack::new);
             Optional<ItemStack> turning = turningBlock(output.get("meta").getAsInt());
             if (turning.isPresent()) return turning;
             for (MortarType type : MortarType.values()) {
@@ -276,6 +315,11 @@ class CraftingRecipesTest {
                     .findFirst().map(machine -> machine.toStack());
         }
         return OriginalTools.read(output);
+    }
+
+    private static boolean isElectric(Set<Item> items) {
+        return items.stream().anyMatch(item -> item instanceof BatteryItem || item instanceof BlockItem block
+                && (block.getBlock() instanceof ElectricPort || block.getBlock() instanceof WireBlock));
     }
 
     private static Optional<ItemStack> turningBlock(int id) {
@@ -325,6 +369,7 @@ class CraftingRecipesTest {
     private ItemStack ore(String name) {
         MaterialToolItem tool = TOOLS.get(name);
         if (tool != null) return tool.create(ToolMaterials.of("Steel", "Wood"));
+        if (name.equals("blockGlassColorless")) return new ItemStack(Items.GLASS);
         if (name.equals("itemClay")) return new ItemStack(Items.CLAY_BALL);
         if (name.equals("itemQuicksilver")) return GTTanks.MERCURY_BOTTLE.toStack();
         if (name.equals("itemLubricantEarly")) return GTBottles.byFluid().get("seedoil").toStack();

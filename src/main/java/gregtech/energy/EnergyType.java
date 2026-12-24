@@ -3,23 +3,42 @@ package gregtech.energy;
 /** The kinds of energy that exist as blocks pass them on. More of the original's 20 types follow with their machines. */
 public enum EnergyType {
     /** Heat, "HU". Burning boxes emit it upwards. */
-    HEAT("HU"),
+    HEAT("HU", "ENERGY.HEAT"),
     /** Electricity, "EU". Packet size is voltage, packet count is amperage. */
-    ELECTRICITY("EU"),
+    ELECTRICITY("EU", "ENERGY.ELECTRICITY"),
     /** Rotation, "RU". Packet size is speed; negative means counterclockwise. */
-    ROTATION("RU"),
+    ROTATION("RU", "ENERGY.KINETIC_ROTATION"),
     /** Piston strokes, "KU". Packet size is positive for a push and negative for a pull. */
-    PISTON("KU");
+    PISTON("KU", "ENERGY.KINETIC_PUSH"),
+    /** Cold, "CU". Works like heat. */
+    COLD("CU", "ENERGY.CRYO"),
+    /** Light, "LU", which lasers and energium crystals use. */
+    LIGHT("LU", "ENERGY.LIGHT"),
+    /** Magnetism, "MU". The sign of its packet size tells one pole from the other. */
+    MAGNETISM("MU", "ENERGY.MAGNETIC");
 
     private final String unit;
+    private final String originalName;
 
-    EnergyType(String unit) {
+    EnergyType(String unit, String originalName) {
         this.unit = unit;
+        this.originalName = originalName;
+    }
+
+    /** The type with this name in the exported data, such as {@code ENERGY.HEAT}. */
+    public static EnergyType ofOriginal(String originalName) {
+        for (EnergyType type : values()) if (type.originalName.equals(originalName)) return type;
+        throw new IllegalArgumentException("Unsupported energy type: " + originalName);
     }
 
     /** Whether a machine can use packets below its minimum size. Heat simply adds up; other energy is wasted. */
     public boolean addsUpFromSmallPackets() {
-        return this == HEAT;
+        return this == HEAT || this == COLD;
+    }
+
+    /** Whether the sign of a packet means something, such as the direction in which something turns. */
+    public boolean hasDirection() {
+        return this == ELECTRICITY || this == ROTATION || this == PISTON || this == MAGNETISM;
     }
 
     /** Whether machines only finish at the end of a stroke, when a push is followed by a pull. */

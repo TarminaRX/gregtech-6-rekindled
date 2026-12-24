@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -29,9 +28,6 @@ import java.util.List;
 /** Takes in steam from behind and turns whatever is in front of it. */
 public final class SteamTurbineBlock extends ConverterBlock {
     public static final EnumProperty<TurbineMotion> MOTION = EnumProperty.create("motion", TurbineMotion.class);
-
-    /** How far someone who stands on the rotor is turned per tick, in degrees. */
-    private static final float TURN_PER_TICK = 5;
 
     public SteamTurbineBlock(MachineDefinition definition) {
         super(definition);
@@ -84,11 +80,7 @@ public final class SteamTurbineBlock extends ConverterBlock {
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         super.stepOn(level, pos, state, entity);
-        TurbineMotion motion = state.getValue(MOTION);
-        if (state.getValue(FACING) != Direction.UP || motion == TurbineMotion.STILL || !(entity instanceof LivingEntity living)) return;
-        float turn = (motion.isCounterclockwise() ? -TURN_PER_TICK : TURN_PER_TICK) * (motion.isFast() ? 2 : 1);
-        living.setYRot(living.getYRot() + turn);
-        living.setYHeadRot(living.getYHeadRot() + turn);
+        if (state.getValue(FACING) == Direction.UP) state.getValue(MOTION).turn(entity);
     }
 
     @Override

@@ -108,9 +108,10 @@ class ConverterProcessTest {
         boolean overcharged;
 
         @Override
-        public void emit(long size, long packets) {
+        public long emit(long size, long packets) {
             this.size = size;
             this.packets = packets;
+            return 0;
         }
 
         @Override

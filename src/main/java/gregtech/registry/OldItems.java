@@ -129,6 +129,9 @@ public final class OldItems {
         GTCrucibles.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTTanks.byId().forEach((id, block) -> add(machines, id, block));
         GTRotation.all().forEach((definition, block) -> add(machines, definition.id(), block));
+        GTWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
+        GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
+        GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));
         return machines;

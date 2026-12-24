@@ -2,6 +2,7 @@ package gregtech.registry;
 
 import gregtech.item.MaterialItem;
 import gregtech.item.MaterialBlockItem;
+import gregtech.machine.electric.BatteryItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
@@ -91,7 +92,9 @@ public final class MaterialItemLookup {
         if (vanilla != null) return Optional.of(vanilla);
         return GTMaterialItems.find(form, material).<Item>map(DeferredHolder::get)
                 .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem))
-                .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem));
+                .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem))
+                .or(() -> GTWires.find(form, material).map(DeferredBlock::asItem))
+                .or(() -> Optional.ofNullable(GTElectric.crystals().get(new Content(form, material))).map(DeferredHolder::get));
     }
 
     /** A stack of a combination, or an empty stack if there is no such item. */
@@ -105,6 +108,9 @@ public final class MaterialItemLookup {
     public static Optional<Content> contentOf(ItemStack stack) {
         if (stack.getItem() instanceof MaterialItem item) return Optional.of(new Content(item.form(), item.material()));
         if (stack.getItem() instanceof MaterialBlockItem block) return Optional.of(new Content(block.form(), block.material()));
+        if (stack.getItem() instanceof BatteryItem battery) {
+            return GTElectric.crystals().entrySet().stream().filter(crystal -> crystal.getValue().get() == battery).map(Map.Entry::getKey).findFirst();
+        }
         return Optional.ofNullable(VANILLA_CONTENTS.get(stack.getItem()));
     }
 

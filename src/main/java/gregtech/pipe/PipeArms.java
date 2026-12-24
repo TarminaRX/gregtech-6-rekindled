@@ -8,15 +8,15 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * What a pipe looks like on its six sides, packed into one number so that shapes and models can be looked up by it.
  *
- * <p>Every side has five bits: four for the width of the arm in steps of two pixels, where 0 means there is none, and one
- * that is set if the end of the arm cannot be seen because the neighbour's arm continues it.
+ * <p>Every side has five bits: four for the width of the arm in pixels minus one, where 0 means there is none, and one that
+ * is set if the end of the arm cannot be seen because the neighbour's arm continues it.
  */
 public final class PipeArms {
     private static final int BITS_PER_SIDE = 5;
     private static final int WIDTH_BITS = 0b1111;
     private static final int HIDDEN_END_BIT = 0b10000;
-    /** Two sixteenths of a block. All pipes are a multiple of that wide, and none is thinner. */
-    private static final int WIDTH_STEP = 2;
+    /** Nothing is as thin as a single sixteenth of a block, so that a whole block fits into four bits. */
+    private static final int THINNEST = 1;
 
     private PipeArms() {}
 
@@ -49,12 +49,13 @@ public final class PipeArms {
 
     /** @param width in sixteenths of a block */
     public static int arm(Direction side, int width, boolean hiddenEnd) {
-        return (width / WIDTH_STEP | (hiddenEnd ? HIDDEN_END_BIT : 0)) << side.ordinal() * BITS_PER_SIDE;
+        return (width - THINNEST | (hiddenEnd ? HIDDEN_END_BIT : 0)) << side.ordinal() * BITS_PER_SIDE;
     }
 
     /** The width of an arm in sixteenths of a block, or 0 if there is none. */
     static int width(int arms, Direction side) {
-        return (arms >> side.ordinal() * BITS_PER_SIDE & WIDTH_BITS) * WIDTH_STEP;
+        int bits = arms >> side.ordinal() * BITS_PER_SIDE & WIDTH_BITS;
+        return bits == 0 ? 0 : bits + THINNEST;
     }
 
     static boolean isEndHidden(int arms, Direction side) {

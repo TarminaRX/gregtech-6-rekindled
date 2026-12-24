@@ -74,8 +74,8 @@ class PieceRecipeTest {
         Set<Conversion> actual = new HashSet<>();
         PieceRules.examples().forEach(example -> actual.add(Conversion.of(example)));
         assertSame(expected, actual);
-        assertEquals(48_087, actual.size());
-        assertEquals(Map.of("ores in other grounds", 26_866, "storage blocks", 7964, "planks, and forms the material does not have", 2105, "wires", 1814), missing);
+        assertEquals(49_925, actual.size());
+        assertEquals(Map.of("ores in other grounds", 26_866, "storage blocks", 7966, "planks, and forms the material does not have", 2095, "wires", 45), missing);
     }
 
     private static String groupOf(String form) {
