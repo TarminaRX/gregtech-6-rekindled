@@ -1,0 +1,30 @@
+# OS
+.DS_Store
+
+# Gradle / build output
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Minecraft dev runs
+run/
+runs/
+logs/
+crash-reports/
+
+# Original mod jar, kept locally for reference only
+old_ver/
+
+# Jars, except the Gradle wrapper
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
