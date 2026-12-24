@@ -2,9 +2,12 @@ package gregtech;
 
 import com.mojang.logging.LogUtils;
 import gregtech.block.OreExperience;
+import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCreativeTabs;
+import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTOreBlocks;
+import gregtech.registry.GTTools;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.EventPriority;
@@ -23,6 +26,9 @@ public final class GregTech {
         GTMaterialItems.register(modBus);
         GTOreBlocks.register(modBus);
         GTCreativeTabs.register(modBus);
+        GTDataComponents.register(modBus);
+        GTTools.register(modBus);
+        GTAnvils.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         // First in line, so that other mods can still change the result.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, OreExperience::ignoreEnchantments);

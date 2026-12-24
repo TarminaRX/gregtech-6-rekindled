@@ -13,6 +13,7 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,8 +27,8 @@ public final class GeneratedPacks {
     public static void addPacks(AddPackFindersEvent event) {
         PackType type = event.getPackType();
         Map<ResourceLocation, String> files = switch (type) {
-            case CLIENT_RESOURCES -> MaterialAssets.create();
-            case SERVER_DATA -> MaterialItemTags.create();
+            case CLIENT_RESOURCES -> merge(MaterialAssets.create(), ToolAssets.create(), AnvilAssets.create());
+            case SERVER_DATA -> merge(MaterialItemTags.create(), ToolData.create(), AnvilData.create());
         };
         switch (type) {
             case CLIENT_RESOURCES -> OreAssets.addTo(files);
@@ -37,6 +38,18 @@ public final class GeneratedPacks {
             }
         }
         event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
+    }
+
+    @SafeVarargs
+    private static Map<ResourceLocation, String> merge(Map<ResourceLocation, String>... parts) {
+        Map<ResourceLocation, String> merged = new HashMap<>();
+        for (Map<ResourceLocation, String> part : parts) {
+            part.forEach((file, content) -> {
+                String other = merged.put(file, content);
+                if (other != null && !other.equals(content)) throw new IllegalStateException("Generated twice: " + file);
+            });
+        }
+        return merged;
     }
 
     private static Pack createPack(PackType type, Map<ResourceLocation, String> files) {

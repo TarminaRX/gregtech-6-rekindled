@@ -13,5 +13,26 @@ public final class MaterialTags {
     /** Materials that the wither cannot destroy. */
     public static final String WITHER_PROOF = "PROPERTIES.WITHER_PROOF";
 
+    /** Forms that count as ore, including raw ore and storage blocks of it. */
+    public static final String ORE_FORM = "PREFIX.ORE";
+    /** Ores in sand or gravel, which have nothing solid to crush. */
+    public static final String DUST_ORE_FORM = "PREFIX.DUST_ORE";
+    /** Ores that give twice as much. */
+    public static final String DENSE_ORE_FORM = "PREFIX.DENSE_ORE";
+    public static final String CONTAINER_FORM = "PREFIX.IS_CONTAINER";
+
+    public static final String INVALID = "PROPERTIES.INVALID_MATERIAL";
+    public static final String ANTIMATTER = "ATOMIC.ANTIMATTER";
+    public static final String COATED = "COMPOUNDS.COATED";
+    public static final String FLAMMABLE = "PROPERTIES.FLAMMABLE";
+    public static final String STONE = "PROPERTIES.STONE";
+    public static final String WOOD = "PROPERTIES.WOOD";
+    public static final String BOUNCY = "PROPERTIES.BOUNCY";
+    public static final String STRETCHY = "PROPERTIES.STRETCHY";
+    /** Brittle enough to be ground by hand. */
+    public static final String GRINDABLE = "PROCESSING.MORTAR_GRINDABLE";
+    /** Can be shaped with a hammer. */
+    public static final String SMITHABLE = "PROCESSING.SMITHABLE";
+
     private MaterialTags() {}
 }

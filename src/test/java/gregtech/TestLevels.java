@@ -13,10 +13,14 @@ public final class TestLevels {
 
     /** An overworld without any chunks. All tests share it. */
     public static ServerLevel overworld(MinecraftServer server) {
-        return server.submit(() -> {
-            if (server.overworld() == null) createLevels(server);
-            return server.overworld();
-        }).join();
+        // Waiting for the server from its own thread would never end.
+        if (server.isSameThread()) return getOrCreateOverworld(server);
+        return server.submit(() -> getOrCreateOverworld(server)).join();
+    }
+
+    private static ServerLevel getOrCreateOverworld(MinecraftServer server) {
+        if (server.overworld() == null) createLevels(server);
+        return server.overworld();
     }
 
     private static void createLevels(MinecraftServer server) {

@@ -60,7 +60,7 @@ public final class MaterialAssets {
     }
 
     /** The bottom layer takes the colour of the material, the overlay keeps its own. */
-    private static JsonObject tintedModel(ResourceLocation texture) {
+    static JsonObject tintedModel(ResourceLocation texture) {
         JsonObject textures = new JsonObject();
         textures.addProperty("layer0", texture.toString());
         textures.addProperty("layer1", texture.withSuffix("_overlay").toString());
