@@ -73,7 +73,7 @@ class HardHammerTest {
         player.gameMode.destroyBlock(POS);
 
         assertTrue(level.getBlockState(POS).isAir());
-        assertEquals(38, ToolWear.current(player.getMainHandItem())); // 25 * 1.5, rounded up
+        assertEquals(38 + 50, ToolWear.current(player.getMainHandItem())); // 25 * 1.5, rounded up, and smashing it
     }
 
     @Test
@@ -91,8 +91,8 @@ class HardHammerTest {
     @Test
     void leavesOtherDropsAlone(MinecraftServer server) {
         ServerPlayer player = TestPlayers.holding(server.overworld(), hammer("Bronze"));
-        List<ItemStack> drops = mine(player, new ItemStack(Items.COBBLESTONE));
-        assertTrue(drops.getFirst().is(Items.COBBLESTONE));
+        List<ItemStack> drops = mine(player, new ItemStack(Items.GRAVEL));
+        assertTrue(drops.getFirst().is(Items.GRAVEL));
         assertEquals(0, ToolWear.current(player.getMainHandItem()));
     }
 
@@ -161,10 +161,10 @@ class HardHammerTest {
         assertEquals(original, DataComponentPatch.CODEC.parse(ops, saved).getOrThrow());
     }
 
-    /** Pretends that the player mined a stone block that dropped these items. */
+    /** Pretends that the player mined a block that dropped these items. Hammers have no recipe for the block itself. */
     private static List<ItemStack> mine(ServerPlayer player, ItemStack... dropped) {
         ServerLevel level = player.serverLevel();
-        BlockState state = Blocks.STONE.defaultBlockState();
+        BlockState state = Blocks.DEEPSLATE.defaultBlockState();
         List<ItemEntity> entities = new ArrayList<>(Stream.of(dropped).map(stack -> new ItemEntity(level, 0, 100, 0, stack)).toList());
         BlockDropsEvent event = new BlockDropsEvent(
                 level, POS, state, null, entities, player, player.getMainHandItem().copy());

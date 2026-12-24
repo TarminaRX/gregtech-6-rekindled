@@ -7,6 +7,7 @@ import gregtech.material.MaterialUnits;
 import gregtech.material.ProcessingStep;
 import gregtech.recipe.FormRecipe.OutputMaterial;
 import gregtech.recipe.FormRecipe.Portion;
+import gregtech.recipe.FormRecipe.Product;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -15,21 +16,21 @@ import java.util.stream.Stream;
 
 import static gregtech.recipe.FormRecipe.Portion.of;
 
-/**
- * What a hammer can do on an anvil.
- *
- * <p>Recipes with a chance for scrap, such as ingots into plates, are still missing, because {@link MachineRecipe}
- * cannot express chances. All bending on the small side is of that kind.
- */
+/** What a hammer can do on an anvil. Work that removes metal leaves scrap, and some of it gets lost. */
 public final class AnvilRecipes {
     private static final Predicate<Material> ANY_MATTER = material -> !material.hasTag(MaterialTags.ANTIMATTER);
     private static final Predicate<Material> GRINDABLE =
             ANY_MATTER.and(material -> material.hasTag(MaterialTags.GRINDABLE));
     private static final Predicate<Material> BENDABLE =
             ANY_MATTER.and(material -> material.hasTag(MaterialTags.SMITHABLE));
-    private static final Predicate<Material> FORGEABLE = BENDABLE
-            .and(material -> !material.hasTag(MaterialTags.FLAMMABLE) && !material.hasTag(MaterialTags.COATED))
+    private static final Predicate<Material> FLATTENABLE = BENDABLE
+            .and(material -> !material.hasTag(MaterialTags.COATED))
             .and(AnvilRecipes::survivesForging);
+    private static final Predicate<Material> FORGEABLE =
+            FLATTENABLE.and(material -> !material.hasTag(MaterialTags.FLAMMABLE));
+
+    /** Chance of each piece of scrap. */
+    private static final int SCRAP_CHANCE = 9000;
 
     private static final List<FormRecipe> HAMMERING = List.of(
             grinding(ANY_MATTER, of("rockGt", 1), of("dustSmall", 9)),
@@ -57,6 +58,12 @@ public final class AnvilRecipes {
             joining("stick", "stick", "stickLong"),
             shaping(ANY_MATTER, List.of(of("ring", 2), of("ring", 2)), of("chain", 1)),
 
+            cutting(FORGEABLE, of("chunkGt", 1), of("plateTiny", 1), 1),
+            cutting(FORGEABLE, of("ingotDouble", 1), of("plate", 1), 9),
+            cutting(FORGEABLE, of("ingotTriple", 1), of("plateDouble", 1), 9),
+            cutting(FORGEABLE, of("ingotQuadruple", 1), of("plateTriple", 1), 9),
+            cutting(FORGEABLE, of("ingotQuintuple", 1), of("plateQuadruple", 1), 9),
+            cutting(FORGEABLE, of("plate", 1), of("casingSmall", 1), 4),
             shaping(FORGEABLE, List.of(of("plateCurved", 1)), of("plate", 1)),
             shaping(FORGEABLE, List.of(of("casingSmall", 1)), of("railGt", 2)),
             shaping(ANY_MATTER, List.of(of("gemLegendary", 1)), of("gemExquisite", 2)),
@@ -68,22 +75,33 @@ public final class AnvilRecipes {
 
     private static final List<FormRecipe> WIDE_BENDING = List.of(
             shaping(BENDABLE, List.of(of("plate", 1)), of("plateCurved", 1)),
+            cutting(BENDABLE, of("stick", 1), of("springSmall", 1), 2),
             shaping(BENDABLE, List.of(of("stickLong", 1)), of("spring", 1)));
+
+    private static final List<FormRecipe> NARROW_BENDING = List.of(
+            cutting(FLATTENABLE, of("plate", 1), of("foil", 2), 4),
+            cutting(BENDABLE, of("stick", 1), of("ring", 1), 2));
 
     /** Hitting the top of the anvil. */
     public static final RecipeMap HAMMER = new RecipeMap("anvil", 2, 2, List.copyOf(HAMMERING));
     /** Hitting the side below the wide end. */
     public static final RecipeMap BEND_BIG = new RecipeMap("anvil.bend.big", 2, 2, List.copyOf(WIDE_BENDING));
 
+    /** Hitting the side below the thin end. */
+    public static final RecipeMap BEND_SMALL =
+            new RecipeMap("anvil.bend.small", 2, 2, List.copyOf(NARROW_BENDING));
+
     private AnvilRecipes() {}
 
     /** Whether an anvil has any use for the item. */
     public static boolean accepts(ItemStack stack) {
-        return Stream.of(HAMMERING, WIDE_BENDING).flatMap(List::stream).anyMatch(recipe -> recipe.accepts(stack));
+        return Stream.of(HAMMERING, WIDE_BENDING, NARROW_BENDING).flatMap(List::stream)
+                .anyMatch(recipe -> recipe.accepts(stack));
     }
 
     private static FormRecipe grinding(Predicate<Material> condition, Portion input, Portion... outputs) {
-        return new FormRecipe(List.of(input), List.of(outputs), OutputMaterial.GROUND, 16, 16, condition);
+        List<Product> products = Stream.of(outputs).map(Portion::certain).toList();
+        return new FormRecipe(List.of(input), products, OutputMaterial.GROUND, 16, 16, condition);
     }
 
     private static FormRecipe joining(String first, String second, String result) {
@@ -91,7 +109,13 @@ public final class AnvilRecipes {
     }
 
     private static FormRecipe shaping(Predicate<Material> condition, List<Portion> inputs, Portion output) {
-        return new FormRecipe(inputs, List.of(output), OutputMaterial.SAME, 64, 64, condition);
+        return new FormRecipe(inputs, List.of(output.certain()), OutputMaterial.SAME, 64, 64, condition);
+    }
+
+    /** Shaping that leaves scrap. */
+    private static FormRecipe cutting(Predicate<Material> condition, Portion input, Portion output, int scrap) {
+        List<Product> products = List.of(output.certain(), of("scrapGt", scrap).withChance(SCRAP_CHANCE));
+        return new FormRecipe(List.of(input), products, OutputMaterial.SAME, 64, 64, condition);
     }
 
     private static boolean survivesCrushing(Material material) {

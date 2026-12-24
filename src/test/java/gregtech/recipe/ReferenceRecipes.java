@@ -47,8 +47,8 @@ public final class ReferenceRecipes {
         static Recipe of(MachineRecipe recipe) {
             return new Recipe(
                     recipe.inputs().stream().map(Entry::of).toList(),
-                    recipe.outputs().stream().map(Entry::of).toList(),
-                    recipe.outputs().stream().map(output -> 10_000).toList(),
+                    recipe.outputs().stream().map(output -> Entry.of(output.item())).toList(),
+                    recipe.outputs().stream().map(RecipeOutput::chance).toList(),
                     recipe.energyPerTick(), recipe.duration());
         }
 
@@ -84,6 +84,13 @@ public final class ReferenceRecipes {
         InputStream stream = Files.newInputStream(FOLDER.resolve(file));
         if (file.endsWith(".gz")) stream = new GZIPInputStream(stream);
         return new JsonReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+    }
+
+    /** The recipes of a map that the original adds one by one, as they are in the file. */
+    static List<JsonObject> fixed(String map) {
+        return stream(read("recipes/gt.recipe." + map + ".json.gz").getAsJsonObject().getAsJsonArray("recipes"))
+                .map(JsonElement::getAsJsonObject)
+                .toList();
     }
 
     static List<Recipe> onDemand(String map) {

@@ -37,7 +37,7 @@ record AnvilHammering(AnvilBlockEntity anvil, Player player) {
         MachineRecipe recipe = found.get();
 
         useUp(recipe);
-        recipe.outputs().forEach(output -> anvil.give(player, output.copy()));
+        recipe.roll(player.level().random, 1).forEach(output -> anvil.give(player, output));
         player.causeFoodExhaustion(recipe.totalEnergy() / ENERGY_PER_EXHAUSTION * strength(MobEffects.DIG_SLOWDOWN));
 
         long effort = effortFor(recipe);

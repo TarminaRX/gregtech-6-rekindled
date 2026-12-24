@@ -20,19 +20,14 @@ import java.util.Set;
 import static gregtech.material.MaterialUnits.UNIT;
 
 /**
- * Crushes any ore with a hammer blow. Mining with a hard hammer uses it too.
+ * Crushes any ore with a hammer blow. See {@link HammerRecipes} for everything else a hammer smashes.
  *
  * <p>Stone around the ore makes the work take longer but gives nothing, because a hammer has only one output slot.
  */
-public final class OreCrushing implements RecipeSource {
+final class OreCrushing implements RecipeSource {
     /** The original leaves out bedrock ore on purpose and never finished the other three. */
     private static final Set<String> UNSUPPORTED_FORMS = Set.of("oreBedrock", "oreSmall", "oreRich", "oreNormal");
     private static final long ENERGY_PER_TICK = 16;
-
-    /** The original's fixed recipes for stone, glass and other blocks are not here yet. */
-    public static final RecipeMap HAMMER = new RecipeMap("hammer", 1, 1, List.of(new OreCrushing()));
-
-    private OreCrushing() {}
 
     @Override
     public Optional<MachineRecipe> find(Level level, List<ItemStack> inputs) {

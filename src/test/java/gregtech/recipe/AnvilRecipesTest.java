@@ -27,37 +27,40 @@ class AnvilRecipesTest {
     void hammeringMatchesTheOriginal(MinecraftServer server) {
         List<Recipe> compared = compareWithReference(server, AnvilRecipes.HAMMER);
         assertEquals(1574, compared.stream().filter(recipe -> isOreProcessing(recipe)).count());
-        assertEquals(7536, compared.size());
+        assertEquals(1680, compared.stream().filter(recipe -> !recipe.isCertain()).count());
+        assertEquals(9216, compared.size());
     }
 
     @Test
     void nothingElseIsLeftOut(MinecraftServer server) {
         List<Recipe> all = ReferenceRecipes.onDemand("anvil");
         assertEquals(12, all.stream().filter(AnvilRecipesTest::usesEnergyCrystal).count());
-        assertEquals(1680, all.stream().filter(recipe -> !recipe.isCertain()).count());
+        assertEquals(9228, all.size());
         assertEquals(List.of(), ReferenceRecipes.orderDependent("anvil"));
     }
 
     @Test
     void bendingMatchesTheOriginal(MinecraftServer server) {
-        assertEquals(515, compareWithReference(server, AnvilRecipes.BEND_BIG).size());
+        assertEquals(723, compareWithReference(server, AnvilRecipes.BEND_BIG).size());
+        assertEquals(507, compareWithReference(server, AnvilRecipes.BEND_SMALL).size());
     }
 
     @Test
-    void addsNoOreRecipesTheOriginalLacks(MinecraftServer server) {
-        Set<Entry> known = new HashSet<>();
-        ReferenceRecipes.onDemand("anvil").forEach(recipe -> known.add(recipe.inputs().getFirst()));
+    void addsNoRecipesTheOriginalLacks(MinecraftServer server) {
+        for (RecipeMap map : List.of(AnvilRecipes.HAMMER, AnvilRecipes.BEND_BIG, AnvilRecipes.BEND_SMALL)) {
+            Set<Entry> known = new HashSet<>();
+            ReferenceRecipes.onDemand(map.name()).stream()
+                    .filter(recipe -> recipe.inputs().size() == 1)
+                    .forEach(recipe -> known.add(recipe.inputs().getFirst()));
 
-        List<Entry> unknown = new ArrayList<>();
-        GTMaterialItems.all().forEach((form, items) -> {
-            if (!ORE_FORMS.contains(form.name())) return;
-            items.values().forEach(item -> {
+            List<Entry> unknown = new ArrayList<>();
+            GTMaterialItems.all().forEach((form, items) -> items.values().forEach(item -> {
                 ItemStack stack = item.toStack();
-                boolean found = AnvilRecipes.HAMMER.find(server.overworld(), List.of(stack, ItemStack.EMPTY)).isPresent();
+                boolean found = map.find(server.overworld(), List.of(stack, ItemStack.EMPTY)).isPresent();
                 if (found && !known.contains(Entry.of(stack))) unknown.add(Entry.of(stack));
-            });
-        });
-        assertEquals(List.of(), unknown);
+            }));
+            assertEquals(List.of(), unknown, map.name());
+        }
     }
 
     @Test
@@ -74,11 +77,10 @@ class AnvilRecipesTest {
         assertTrue(!AnvilRecipes.accepts(new Entry("dust", "Copper", 1).toStack()));
     }
 
-    /** Checks every reference recipe without random outputs and returns those it checked. */
+    /** Checks every reference recipe whose items exist, including its chances, and returns those it checked. */
     private static List<Recipe> compareWithReference(MinecraftServer server, RecipeMap map) {
         Set<Recipe> skipped = new HashSet<>(ReferenceRecipes.orderDependent(map.name()));
         List<Recipe> compared = ReferenceRecipes.onDemand(map.name()).stream()
-                .filter(Recipe::isCertain)
                 .filter(recipe -> !usesEnergyCrystal(recipe))
                 .filter(recipe -> !skipped.contains(recipe))
                 .toList();

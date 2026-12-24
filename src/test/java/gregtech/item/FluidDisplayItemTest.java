@@ -1,6 +1,7 @@
 package gregtech.item;
 
 import gregtech.recipe.MachineRecipe;
+import gregtech.recipe.RecipeOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -55,6 +56,6 @@ class FluidDisplayItemTest {
         ItemStack icon = new MachineRecipe(input, List.of(), List.of(LAVA), 16, 16).icon();
         assertTrue(ItemStack.matches(FluidDisplayItem.of(LAVA), icon));
         ItemStack stone = new ItemStack(Items.STONE);
-        assertTrue(ItemStack.matches(stone, new MachineRecipe(input, List.of(stone), List.of(LAVA), 16, 16).icon()));
+        assertTrue(ItemStack.matches(stone, new MachineRecipe(input, List.of(RecipeOutput.certain(stone)), List.of(LAVA), 16, 16).icon()));
     }
 }
