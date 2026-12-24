@@ -112,6 +112,7 @@
   "tooltip.gregtech.fluid.state.gas": "Gas",
   "itemGroup.gregtech.burning_boxes": "Burning Boxes",
   "itemGroup.gregtech.basic_machines": "Basic Machines",
+  "itemGroup.gregtech.technology": "GregTech: Technology",
   "death.attack.gregtech.heat": "%1$s was boiled alive",
   "death.attack.gregtech.heat.player": "%1$s was boiled alive",
   "block.gregtech.crucible.stone": "Smelting Crucible (Stone)",

@@ -12,7 +12,12 @@ import gregtech.machine.basic.BasicMachineType;
 import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
+import gregtech.recipe.CompressorRecipes;
+import gregtech.recipe.CrusherRecipes;
+import gregtech.recipe.PressRecipes;
 import gregtech.recipe.RecipeMap;
+import gregtech.recipe.SifterRecipes;
+import gregtech.recipe.SqueezerRecipes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
@@ -22,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -50,7 +56,12 @@ public final class GTMachines {
 
     /** Every kind of basic machine. A new one needs a line here and its textures, see import_machine_textures.py. */
     private static final List<BasicMachineType> BASIC_MACHINE_TYPES = List.of(
-            new BasicMachineType("oven", RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()))));
+            new BasicMachineType("oven", RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()))),
+            new BasicMachineType("crusher", CrusherRecipes.CRUSHER),
+            new BasicMachineType("sifter", SifterRecipes.SIFTER),
+            new BasicMachineType("squeezer", SqueezerRecipes.SQUEEZER),
+            new BasicMachineType("compressor", CompressorRecipes.COMPRESSOR),
+            new BasicMachineType("press", PressRecipes.PRESS));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
@@ -79,6 +90,7 @@ public final class GTMachines {
         MENUS.register(modBus);
         TABS.register(modBus);
         modBus.addListener(GTMachines::registerCapabilities);
+        modBus.addListener((FMLCommonSetupEvent event) -> BASIC_MACHINE_TYPES.forEach(type -> type.recipes().prepare()));
     }
 
     public static List<DeferredBlock<SolidBurningBoxBlock>> solidBurningBoxes() {

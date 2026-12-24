@@ -3,6 +3,7 @@ package gregtech.recipe;
 import gregtech.recipe.ReferenceRecipes.Entry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +28,12 @@ class OreCrushingTest {
         assertRecipe(server, "oreRaw", "Iron", new Entry("crushed", "Hematite", 3), 288);
         // Ore multiplier 2 and tool quality 3: 32 * 2 * (3 + 1) ticks.
         assertRecipe(server, "oreRaw", "Tungsten", new Entry("crushed", "Scheelite", 2), 256);
+    }
+
+    @Test
+    void vanillaOresCountAsOurs(MinecraftServer server) {
+        MachineRecipe recipe = find(server, new ItemStack(Items.IRON_ORE, 2)).orElseThrow();
+        assertEquals(new Entry("crushed", "Hematite", 3), Entry.of(recipe.outputs().getFirst().item()));
     }
 
     @Test

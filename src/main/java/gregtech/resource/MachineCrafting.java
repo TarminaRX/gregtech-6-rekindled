@@ -26,6 +26,30 @@ final class MachineCrafting {
                 .with('C', part("plateDouble", COPPER))
                 .with('B', BRICKS)
                 .makes(oven.getId(), 1)));
+        // Those of sifters are missing: they take a wire cutter.
+        GTMachines.basicMachines("crusher").forEach(crusher -> addSprung(files, crusher, "casingMachineDouble",
+                new ShapedRecipe("DMD", "hSw").with('D', part("gem", "AnyDiamond"))));
+        GTMachines.basicMachines("squeezer").forEach(squeezer -> addSprung(files, squeezer, "casingMachineDouble",
+                platesAndRod(squeezer, "plateTriple", "RS", "PM", "Pw")));
+        GTMachines.basicMachines("compressor").forEach(compressor -> addSprung(files, compressor, "casingMachineDouble",
+                platesAndRod(compressor, "plateQuintuple", "PPR", "wMS")));
+        GTMachines.basicMachines("press").forEach(press -> addSprung(files, press, "casingMachine",
+                platesAndRod(press, "plateDouble", "RS", "PM", "Pw")));
+    }
+
+    /** Machines that work with strokes have a spring in their casing. */
+    private static void addSprung(Map<ResourceLocation, String> files, DeferredBlock<? extends MachineBlock> machine,
+                                  String casing, ShapedRecipe recipe) {
+        ShapedRecipe.add(files, machine.getId(), recipe
+                .with('M', part(casing, materialOf(machine)))
+                .with('S', part("spring", materialOf(machine)))
+                .makes(machine.getId(), 1));
+    }
+
+    private static ShapedRecipe platesAndRod(DeferredBlock<? extends MachineBlock> machine, String plate, String... pattern) {
+        return new ShapedRecipe(pattern)
+                .with('P', part(plate, materialOf(machine)))
+                .with('R', part("stick", materialOf(machine)));
     }
 
     private static void addBurningBox(Map<ResourceLocation, String> files, DeferredBlock<? extends MachineBlock> box) {

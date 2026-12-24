@@ -40,6 +40,13 @@ public final class MaterialTags {
     /** Can be shaped with a hammer. */
     public static final String SMITHABLE = "PROCESSING.SMITHABLE";
 
+    /** Simple enough for a furnace, and not much work for other machines either. */
+    public static final String FURNACE = "PROCESSING.FURNACE";
+    public static final String SOFT = "PROPERTIES.SOFT";
+    public static final String LAYERED = "COMPOUNDS.LAYERED";
+    /** Its ores have some cinnabar between them. */
+    public static final String GIVES_CINNABAR = "PROCESSING.PULVERIZING_CINNABAR";
+
     /** Eats crucibles and molds that are not made for it. */
     public static final String ACID = "PROPERTIES.ACID";
     public static final String UNBURNABLE = "PROPERTIES.UNBURNABLE";

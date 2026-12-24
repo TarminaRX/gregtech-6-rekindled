@@ -4,6 +4,8 @@ import gregtech.block.OreBlockTypes;
 import gregtech.block.anvil.AnvilBlock;
 import gregtech.block.anvil.AnvilBlockEntity;
 import gregtech.block.anvil.AnvilType;
+import gregtech.energy.EnergyType;
+import gregtech.energy.GTCapabilities;
 import gregtech.machine.TestSite;
 import gregtech.machine.basic.BasicMachineBlockEntity;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
@@ -57,6 +59,37 @@ class OreToIngotTest {
             ItemStack ingot = smelt(site, dust);
             assertTrue(ItemStack.matches(copper("ingot"), ingot), ingot.toString());
         });
+    }
+
+    /** A hammer gets one piece out of raw ore, and a crusher gets two. */
+    @Test
+    void aCrusherDoublesTheIngots(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            int ingots = 0;
+            for (ItemStack crushed : crush(site, copper("oreRaw"))) {
+                ServerPlayer player = TestPlayers.holding(site.level, GTTools.HARD_HAMMER.get()
+                        .create(new ToolMaterials(BRONZE, MaterialCatalog.get().material("Wood"))));
+                assertTrue(ItemStack.matches(copper("crushed"), crushed), crushed.toString());
+                ItemStack ingot = smelt(site, hammerOnAnvil(site, player, crushed));
+                assertTrue(ItemStack.matches(copper("ingot"), ingot), ingot.toString());
+                ingots++;
+            }
+            assertEquals(2, ingots);
+        });
+    }
+
+    /** Strokes in both directions, as an engine makes them, until everything has come out below. */
+    private static List<ItemStack> crush(TestSite site, ItemStack ore) {
+        BasicMachineBlockEntity crusher = site.place(site.center(), "crusher/bronze", BasicMachineBlockEntity.class);
+        crusher.inventory().setStackInSlot(0, ore);
+        List<ItemEntity> output = site.itemsDroppedBy(() -> {
+            for (int stroke = 0; stroke < 300; stroke++) {
+                site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, site.center(), Direction.SOUTH)
+                        .insert(EnergyType.PISTON, stroke % 2 == 0 ? 32 : -32, 1, false);
+                site.tick(1, crusher);
+            }
+        });
+        return output.stream().map(ItemEntity::getItem).toList();
     }
 
     private static ItemStack mineOre(TestSite site, ServerPlayer player) {

@@ -94,10 +94,19 @@ public final class ReferenceRecipes {
     }
 
     static List<Recipe> onDemand(String map) {
+        return fromRules(map).stream().map(ReferenceRecipes::parse).toList();
+    }
+
+    /** The recipes of a map that the original makes when they are needed, as they are in the file. */
+    static List<JsonObject> fromRules(String map) {
         return stream(read("recipes-on-demand/gt.recipe." + map + ".json.gz").getAsJsonObject().getAsJsonArray("recipes"))
                 .map(JsonElement::getAsJsonObject)
-                .map(ReferenceRecipes::parse)
                 .toList();
+    }
+
+    /** All recipes of a map, fixed ones first, as they are in the files. */
+    static List<JsonObject> all(String map) {
+        return Stream.concat(fixed(map).stream(), fromRules(map).stream()).toList();
     }
 
     /** The entries of a map that differ from one launch of the original to the next. */
