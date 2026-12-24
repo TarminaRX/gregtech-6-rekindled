@@ -1,53 +1,145 @@
 package gregtech.recipe;
 
+import gregtech.GregTech;
+import gregtech.machine.crucible.FoundryBlock;
+import gregtech.machine.crucible.ItemContents;
+import gregtech.machine.melting.CrucibleProcess;
+import gregtech.machine.melting.MoldShapes;
+import gregtech.material.Composition;
 import gregtech.material.Material;
+import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialTags;
+import gregtech.material.ProcessingStep;
+import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.RockToolRecipe;
 import gregtech.tool.ToolAssemblyRecipe;
+import gregtech.worldgen.WorldgenData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Finds out what a player can make with everything the port has so far.
  *
- * <p>Two things are assumed: that all raw ores can be found, and that anvils have all recipes of the original.
+ * <p>Three things are assumed: that every ore that generates can be found, that anvils have all recipes of the original,
+ * and that vanilla items can be had one way or another.
  */
 @ExtendWith(EphemeralTestServerProvider.class)
 class SurvivalRouteTest {
     private static final Set<String> MACHINES_WITHOUT_ALLOYS =
             Set.of("burning_box/solid/brick", "burning_box/solid/lead", "burning_box/solid/bismuth");
 
-    private final Set<Item> owned = new HashSet<>();
+    /** Those of steel are only possible thanks to loot, see below. Those of titanium and tungsten need later machines. */
+    private static final Set<String> WITH_CRUCIBLES = Set.of(
+            "burning_box/solid/brick", "burning_box/solid/lead", "burning_box/solid/bismuth", "burning_box/solid/bronze",
+            "burning_box/solid/arsenic_copper", "burning_box/solid/arsenic_bronze", "burning_box/solid/invar",
+            "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel");
 
-    /** The missing machines wait for ways to make alloys and metals such as titanium, mostly the smelting crucible. */
+    private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
+        @Override
+        public void fizz() {}
+
+        @Override
+        public void boilAway(Material material, long amount) {}
+
+        @Override
+        public void explode(long strength) {}
+
+        @Override
+        public void dissolve() {}
+
+        @Override
+        public void meltDown(long temperature) {}
+    };
+
+    private final Set<Item> owned = new HashSet<>();
+    private final Set<Material> molten = new HashSet<>();
+    /** Whether something can blow air into a crucible. */
+    private boolean hasAir;
+
     @Test
     void oresAreEnoughForAllToolsAndTheFirstBurningBoxes(MinecraftServer server) {
         startWithOres();
         craftEverything(server);
         GTTools.all().forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
-        assertEquals(new TreeSet<>(MACHINES_WITHOUT_ALLOYS), craftedMachines());
+        assertTrue(craftedMachines().containsAll(MACHINES_WITHOUT_ALLOYS));
+    }
+
+    /** The first crucible and mold are of clay or stone. What they make gives better ones, and so on. */
+    @Test
+    void cruciblesLeadToBronzeAndTheFirstOvens(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        for (String block : List.of("crucible/stone", "mold/stone", "crucible/ceramic", "mold/ceramic", "crucible/bronze", "mold/bronze")) {
+            assertTrue(owned.contains(BuiltInRegistries.ITEM.get(GregTech.id(block))), block);
+        }
+        assertTrue(owns("ingot", "Bronze"));
+        assertEquals(new TreeSet<>(WITH_CRUCIBLES), craftedMachines());
+    }
+
+    /** Steel takes air, and only engines blow it in. Those, and the boilers and pipes for them, do not exist yet. */
+    @Test
+    void onlyAnEngineIsMissingToMakeSteel(MinecraftServer server) {
+        startWithOres();
+        assertEquals(Set.of(Items.SADDLE, Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS,
+                Items.CHAINMAIL_BOOTS), steelLoot());
+        owned.removeAll(steelLoot());
+        craftAndCastEverything(server);
+        assertTrue(owns("ingot", "WroughtIron"));
+        assertFalse(owns("ingot", "Steel"));
+        assertFalse(craftedMachines().contains("oven/steel"));
+        assertTrue(craftedMachines().contains("oven/invar"), "Iron and nickel are enough for an oven");
+
+        hasAir = true;
+        craftAndCastEverything(server);
+        assertTrue(owns("ingot", "Steel"));
+        assertTrue(craftedMachines().contains("oven/steel"));
+    }
+
+    /** The original says that saddles and chain mail contain steel, and a ceramic crucible gets hot enough to melt it. */
+    @Test
+    void lootIsEnoughForTheSteelOven(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        assertTrue(owns("casingMachine", "Steel"));
+        assertTrue(craftedMachines().contains("oven/steel"));
+    }
+
+    private Set<Item> steelLoot() {
+        return owned.stream()
+                .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft"))
+                .filter(item -> ItemContents.of(new ItemStack(item)).stream().flatMap(List::stream)
+                        .map(part -> MaterialCatalog.get().material(part.material()).resultOf(ProcessingStep.SMELTING).material())
+                        .anyMatch("Steel"::equals))
+                .collect(Collectors.toSet());
     }
 
     /** Dense plates only come from machines that do not exist yet. */
@@ -68,12 +160,31 @@ class SurvivalRouteTest {
         BuiltInRegistries.ITEM.stream()
                 .filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft"))
                 .forEach(owned::add);
-        addAll("oreRaw");
-        addAll("rockGt");
-        // Rocks make the first tools without a head, and those hammers crush what is mined.
+        Set<String> ores = generatedOres();
+        GTMaterialItems.ofForm(MaterialCatalog.get().form("oreRaw")).stream()
+                .filter(raw -> ores.contains(raw.get().material().name())).forEach(raw -> {
+                    add(raw.toStack());
+                    // Rocks make the first tools without a head, and those hammers crush what is mined.
+                    HammerRecipes.HAMMER.find(null, List.of(raw.toStack())).ifPresent(recipe ->
+                            recipe.outputs().forEach(output -> add(output.item())));
+                });
+        GTMaterialItems.ofForm(MaterialCatalog.get().form("rockGt")).stream()
+                .filter(rock -> rock.get().material().hasTag(MaterialTags.STONE)).forEach(rock -> add(rock.toStack()));
         Stream.of(GTTools.HARD_HAMMER, GTTools.PICKAXE, GTTools.KNIFE).forEach(tool -> owned.add(tool.get()));
-        GTMaterialItems.ofForm(MaterialCatalog.get().form("oreRaw")).forEach(raw -> HammerRecipes.HAMMER
-                .find(null, List.of(raw.toStack())).ifPresent(recipe -> recipe.outputs().forEach(output -> add(output.item()))));
+    }
+
+    /** What the port's own world generation puts into the three dimensions. */
+    private static Set<String> generatedOres() {
+        WorldgenData data = WorldgenData.load();
+        Set<String> ores = new HashSet<>(data.randomSmallGems());
+        data.layers().forEach(layer -> layer.ores().forEach(ore -> ores.add(ore.material())));
+        data.borders().forEach(border -> border.ores().forEach(ore -> ores.add(ore.material())));
+        for (String list : List.of("GEN_GT", "GEN_NETHER", "GEN_END")) {
+            data.generators(list, WorldgenData.SMALL_ORE_CLASS).forEach(ore -> ores.add(ore.material()));
+        }
+        data.generators("ORE_END", WorldgenData.VEIN_CLASS)
+                .forEach(vein -> ores.addAll(List.of(vein.top(), vein.bottom(), vein.between(), vein.spread())));
+        return ores;
     }
 
     private void craftEverything(MinecraftServer server) {
@@ -87,6 +198,84 @@ class SurvivalRouteTest {
                     .filter(recipe -> recipe.inputs().stream().allMatch(input -> owned.contains(input.toStack().getItem())))
                     .forEach(recipe -> recipe.outputs().forEach(output -> add(output.toStack())));
         } while (owned.size() > before);
+    }
+
+    private void craftAndCastEverything(MinecraftServer server) {
+        int before;
+        do {
+            before = owned.size();
+            craftEverything(server);
+            castEverything();
+        } while (owned.size() > before);
+    }
+
+    /** Melts everything there is in the best crucible, mixes it in every way and pours it into every shape. */
+    private void castEverything() {
+        FoundryBlock crucible = best(GTCrucibles.crucibles());
+        FoundryBlock mold = best(GTCrucibles.molds());
+        if (crucible == null || mold == null || !owned.contains(GTTools.CHISEL.get())) return;
+        List.copyOf(owned).forEach(item -> ItemContents.of(new ItemStack(item)).ifPresent(contents -> melt(crucible, contents, 0)));
+        int before;
+        do {
+            before = molten.size();
+            for (Material alloy : MaterialCatalog.get().materials()) {
+                for (Composition mixture : alloy.alloyRecipes()) if (mixture.parts().stream().allMatch(this::canUse)) melt(crucible, mixture.parts(), alloy.meltingPoint());
+            }
+        } while (molten.size() > before);
+
+        long limit = new CrucibleProcess(mold.material(), mold.isAcidProof()).maximumTemperature();
+        for (Material metal : molten) {
+            if (metal.meltingPoint() > limit) continue;
+            Material solid = MaterialCatalog.get().material(metal.resultOf(ProcessingStep.SOLIDIFYING).material());
+            MoldShapes.formsFor(solid).forEach(form -> add(MaterialItemLookup.stack(form.name(), solid, 1)));
+        }
+    }
+
+    private boolean canUse(MaterialAmount part) {
+        return part.material().equals("Air") ? hasAir : molten.contains(MaterialCatalog.get().material(part.material()));
+    }
+
+    /**
+     * Heats a mixture in a real crucible, from one melting point to the next, and remembers what can be poured.
+     *
+     * @param alloyMeltingPoint where the mixture is expected to become an alloy, or 0
+     */
+    private void melt(FoundryBlock block, List<MaterialAmount> mixture, long alloyMeltingPoint) {
+        CrucibleProcess crucible = new CrucibleProcess(block.material(), block.isAcidProof());
+        long total = mixture.stream().mapToLong(MaterialAmount::amount).sum();
+        List<MaterialAmount> ingredients = mixture.stream()
+                .filter(part -> !part.material().equals("Air"))
+                .map(part -> new MaterialAmount(part.material(), (long) (CrucibleProcess.CAPACITY * 0.5 * part.amount() / total)))
+                .toList();
+        crucible.add(ingredients, crucible.temperature());
+        boolean needsAir = ingredients.size() < mixture.size();
+
+        OptionalLong next = OptionalLong.of(crucible.temperature());
+        while (next.isPresent() && next.getAsLong() <= crucible.maximumTemperature()) {
+            long temperature = next.getAsLong();
+            for (int tick = 0; tick < 3; tick++) {
+                crucible.setTemperature(temperature);
+                if (needsAir) crucible.blowAir(1000);
+                crucible.beginTick();
+                crucible.finishTick(temperature, NOTHING_AROUND);
+            }
+            crucible.contents().materials().stream()
+                    .filter(metal -> temperature >= metal.meltingPoint())
+                    .filter(metal -> metal.resultOf(ProcessingStep.SMELTING).material().equals(metal.name()))
+                    .forEach(molten::add);
+            next = LongStream.concat(LongStream.of(alloyMeltingPoint),
+                            crucible.contents().materials().stream().mapToLong(Material::meltingPoint))
+                    .filter(point -> point > temperature).min();
+        }
+    }
+
+    private FoundryBlock best(List<? extends DeferredBlock<? extends FoundryBlock>> blocks) {
+        return blocks.stream().map(DeferredBlock::get).filter(block -> owned.contains(block.asItem()))
+                .max(Comparator.comparingLong((FoundryBlock block) -> block.material().meltingPoint())).orElse(null);
+    }
+
+    private boolean owns(String form, String material) {
+        return owned.contains(MaterialItemLookup.stack(form, MaterialCatalog.get().material(material), 1).getItem());
     }
 
     private void craft(Recipe<?> recipe, MinecraftServer server) {

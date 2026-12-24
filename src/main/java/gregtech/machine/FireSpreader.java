@@ -1,4 +1,4 @@
-package gregtech.machine.burningbox;
+package gregtech.machine;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,32 +10,42 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Sets the surroundings of a burning box on fire. */
-final class FireSpreader {
+/** Sets the surroundings of hot machines on fire. */
+public final class FireSpreader {
     private static final int RANGE = 3;
 
     private FireSpreader() {}
 
     /** Lights one random spot nearby, if it can burn. Reaches one block down and three up. */
-    static void lightRandomSpot(Level level, BlockPos box) {
-        RandomSource random = level.random;
-        light(level, box.offset(
+    public static void lightRandomSpot(Level level, BlockPos machine) {
+        light(level, randomSpot(level.random, machine), true);
+    }
+
+    /** Splashes something so hot around that one in three fires needs nothing to burn. */
+    public static void lightFiercely(Level level, BlockPos machine, long fires) {
+        for (long i = 0; i < fires; i++) {
+            light(level, randomSpot(level.random, machine), level.random.nextInt(3) != 0);
+        }
+    }
+
+    private static BlockPos randomSpot(RandomSource random, BlockPos machine) {
+        return machine.offset(
                 random.nextInt(2 * RANGE + 1) - RANGE,
                 random.nextInt(2 + RANGE) - 1,
-                random.nextInt(2 * RANGE + 1) - RANGE));
+                random.nextInt(2 * RANGE + 1) - RANGE);
     }
 
     /** Lights a spot and everything directly around it that can burn. */
-    static void lightAround(Level level, BlockPos center) {
-        light(level, center);
-        for (Direction side : Direction.values()) light(level, center.relative(side));
+    public static void lightAround(Level level, BlockPos center) {
+        light(level, center, true);
+        for (Direction side : Direction.values()) light(level, center.relative(side), true);
     }
 
-    private static void light(Level level, BlockPos pos) {
+    private static void light(Level level, BlockPos pos, boolean needsFuel) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BaseFireBlock || state.getFluidState().is(FluidTags.LAVA)) return;
         boolean canBeReplaced = state.is(BlockTags.WOOL_CARPETS) || state.getCollisionShape(level, pos).isEmpty();
-        if (canBeReplaced && (state.getFlammability(level, pos, Direction.UP) > 0 || touchesFuel(level, pos))) {
+        if (canBeReplaced && (!needsFuel || state.getFlammability(level, pos, Direction.UP) > 0 || touchesFuel(level, pos))) {
             level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
         }
     }

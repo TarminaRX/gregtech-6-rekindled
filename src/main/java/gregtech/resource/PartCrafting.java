@@ -41,6 +41,10 @@ final class PartCrafting {
     /** The materials that are good enough for more than flint tools. */
     private static final Predicate<Material> ADVANCED = material -> material.toolTypes() >= 2;
 
+    /** Nothing sticks to a rolling pin of these. */
+    private static final Set<String> SMOOTH = Set.of("Syrmorite", "Gold", "Aluminium", "Chromium", "StainlessSteel",
+            "Netherite", "NetherizedDiamond", "Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
+
     /**
      * What a recipe makes of any material.
      *
@@ -103,10 +107,6 @@ final class PartCrafting {
             part("toolHeadHoe", TOOL_HEAD, Map.of('C', "plateGem", 'G', "gem"), "CG ", "f  "));
 
     /** What rolling pins are made of, apart from planks. */
-    private static final Set<String> SMOOTH = Set.of(
-            "Syrmorite", "Gold", "Aluminium", "Chromium", "StainlessSteel", "Netherite", "NetherizedDiamond",
-            "Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
-
     private static final List<ToolRecipe> TOOLS = List.of(
             new ToolRecipe(GTTools.ROLLING_PIN, "ingot", false, List.of("  S", " I ", "S f"),
                     Map.of('S', "stick", 'I', "ingot"), material -> SMOOTH.contains(material.name())),

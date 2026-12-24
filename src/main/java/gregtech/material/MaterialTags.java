@@ -17,6 +17,8 @@ public final class MaterialTags {
     public static final String ORE_FORM = "PREFIX.ORE";
     /** Ores in sand or gravel, which have nothing solid to crush. */
     public static final String DUST_ORE_FORM = "PREFIX.DUST_ORE";
+    /** Ores that give the usual amount, including raw ore. */
+    public static final String STANDARD_ORE_FORM = "PREFIX.STANDARD_ORE";
     /** Ores that give twice as much. */
     public static final String DENSE_ORE_FORM = "PREFIX.DENSE_ORE";
     public static final String CONTAINER_FORM = "PREFIX.IS_CONTAINER";
@@ -37,6 +39,14 @@ public final class MaterialTags {
     public static final String GRINDABLE = "PROCESSING.MORTAR_GRINDABLE";
     /** Can be shaped with a hammer. */
     public static final String SMITHABLE = "PROCESSING.SMITHABLE";
+
+    /** Eats crucibles and molds that are not made for it. */
+    public static final String ACID = "PROPERTIES.ACID";
+    public static final String UNBURNABLE = "PROPERTIES.UNBURNABLE";
+    /** Melts when it gets hot, rather than just burning. */
+    public static final String MELTING = "PROCESSING.MELTING";
+    /** Plates of it are cut like gems when they cool down in a mold. */
+    public static final String COOLS_TO_CRYSTAL = "PROCESSING.COOL2CRYSTAL";
 
     private MaterialTags() {}
 }

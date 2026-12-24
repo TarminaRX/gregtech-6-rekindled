@@ -1,6 +1,7 @@
 package gregtech.resource;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gregtech.material.Material;
 import gregtech.material.MaterialForm;
@@ -17,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Builds the JSON of a shaped crafting recipe.
+ * Builds the JSON of crafting recipes, nearly all of them shaped.
  *
  * <p>As in the original, small letters in a pattern are tools, which stay in the grid and wear.
  */
@@ -30,7 +31,8 @@ final class ShapedRecipe {
             'k', "knife",
             's', "saw",
             'v', "saw_axe",
-            'w', "wrench");
+            'w', "wrench",
+            'y', "chisel");
 
     private final JsonArray rows = new JsonArray();
     private final JsonObject key = new JsonObject();
@@ -49,7 +51,8 @@ final class ShapedRecipe {
         this(List.of(pattern));
     }
 
-    ShapedRecipe with(char letter, JsonObject ingredient) {
+    /** @param ingredient an item, a tag, or an array of either */
+    ShapedRecipe with(char letter, JsonElement ingredient) {
         key.add(String.valueOf(letter), ingredient);
         return this;
     }
@@ -93,6 +96,21 @@ final class ShapedRecipe {
         recipe.addProperty("category", category);
         recipe.add("pattern", rows);
         recipe.add("key", key);
+        recipe.add("result", result);
+        return recipe;
+    }
+
+    /** A recipe in which the places of the ingredients do not matter. */
+    static JsonObject shapeless(ResourceLocation item, int count, JsonElement... ingredients) {
+        JsonObject result = new JsonObject();
+        result.addProperty("id", item.toString());
+        result.addProperty("count", count);
+        JsonArray all = new JsonArray();
+        for (JsonElement ingredient : ingredients) all.add(ingredient);
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "minecraft:crafting_shapeless");
+        recipe.addProperty("category", "misc");
+        recipe.add("ingredients", all);
         recipe.add("result", result);
         return recipe;
     }

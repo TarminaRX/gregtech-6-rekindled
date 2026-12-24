@@ -4,6 +4,7 @@ import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
 import gregtech.machine.AutomationAccess;
+import gregtech.machine.FireSpreader;
 import gregtech.machine.MachineBlockEntity;
 import gregtech.registry.GTMachines;
 import net.minecraft.core.BlockPos;

@@ -56,7 +56,8 @@ class ToolBehaviorTest {
             assertTrue(steel(tool).isCorrectToolForDrops(block.defaultBlockState()), tool.getId().toString());
             assertFalse(steel(tool).isCorrectToolForDrops(Blocks.BEDROCK.defaultBlockState()), tool.getId().toString());
         });
-        assertEquals(GTTools.all().size() - 2, blocks.size()); // Nothing in the original needs a hand drill or rolling pin.
+        // Nothing in the original needs a hand drill, and rolling pins only shape clay.
+        assertEquals(GTTools.all().size() - 2, blocks.size());
     }
 
     @Test

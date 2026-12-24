@@ -1,6 +1,7 @@
 package gregtech.material;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,13 +12,15 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+/** Some packages have to work without the game, so that plain unit tests can check them. */
 class MaterialPackageTest {
-    private static final Path PACKAGE = Path.of(System.getProperty("gregtech.projectDir"), "src/main/java/gregtech/material");
+    private static final Path SOURCES = Path.of(System.getProperty("gregtech.projectDir"), "src/main/java/gregtech");
 
-    @Test
-    void doesNotUseMinecraft() throws IOException {
+    @ParameterizedTest
+    @ValueSource(strings = {"material", "machine/processing", "machine/melting"})
+    void doesNotUseMinecraft(String folder) throws IOException {
         List<Path> files;
-        try (Stream<Path> walk = Files.walk(PACKAGE)) {
+        try (Stream<Path> walk = Files.walk(SOURCES.resolve(folder))) {
             files = walk.filter(path -> path.toString().endsWith(".java")).toList();
         }
         assertFalse(files.isEmpty());

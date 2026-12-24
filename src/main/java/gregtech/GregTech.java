@@ -9,6 +9,7 @@ import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCasings;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTCreativeTabs;
+import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
@@ -49,6 +50,7 @@ public final class GregTech {
         GTMortars.register(modBus);
         GTClayware.register(modBus);
         GTMachines.register(modBus);
+        GTCrucibles.register(modBus);
         GTFluids.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);

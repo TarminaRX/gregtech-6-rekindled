@@ -141,7 +141,7 @@ class CraftingRecipesTest {
                 compared++;
             }
         }
-        assertEquals(269, compared);
+        assertEquals(326, compared);
     }
 
     /** The groups that only matter in one form are files, which could be wrong or out of date. */

@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
@@ -38,6 +39,7 @@ public final class TestSite {
     public static void on(MinecraftServer server, Consumer<TestSite> test) {
         server.submit(() -> {
             TestSite site = new TestSite(TestLevels.overworld(server));
+            TestLevels.loadEntities(site.level, CENTER);
             site.clear();
             try {
                 test.accept(site);
@@ -51,10 +53,10 @@ public final class TestSite {
         return CENTER;
     }
 
-    /** Places a machine of this mod with its front to the north, and returns its block entity. */
+    /** Places a machine of this mod, with its front to the north if it has one, and returns its block entity. */
     public <T extends BlockEntity> T place(BlockPos pos, String machine, Class<T> type) {
         Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("gregtech", machine));
-        level.setBlockAndUpdate(pos, block.defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        level.setBlockAndUpdate(pos, block.defaultBlockState().trySetValue(MachineBlock.FACING, Direction.NORTH));
         return type.cast(level.getBlockEntity(pos));
     }
 
@@ -87,5 +89,7 @@ public final class TestSite {
     private void clear() {
         BlockPos.betweenClosed(CENTER.offset(-RADIUS, -RADIUS, -RADIUS), CENTER.offset(RADIUS, RADIUS, RADIUS))
                 .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        // Machines that catch items would find what an earlier test left behind.
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(CENTER).inflate(RADIUS)).forEach(ItemEntity::discard);
     }
 }

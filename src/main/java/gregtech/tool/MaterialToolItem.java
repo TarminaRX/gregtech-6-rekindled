@@ -2,6 +2,8 @@ package gregtech.tool;
 
 import gregtech.block.ToolLevels;
 import gregtech.material.MaterialTags;
+import gregtech.material.MaterialUnits;
+import gregtech.material.MaterialUnits.Rounding;
 import gregtech.registry.GTDataComponents;
 import gregtech.tool.ToolProperties.Effect;
 import gregtech.tool.ToolProperties.RightClick;
@@ -161,6 +163,27 @@ public class MaterialToolItem extends Item {
     @Override
     public boolean canPerformAction(ItemStack tool, ItemAbility ability) {
         return properties.rightClicks().stream().anyMatch(click -> click.ability() == ability);
+    }
+
+    /** Goes before the block's own reaction, so that working on a mold does not take something out of it. */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack tool, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        if (level.isClientSide || context.getPlayer() == null || !(level.getBlockState(pos).getBlock() instanceof ToolTarget block)) {
+            return InteractionResult.PASS;
+        }
+        long effort = block.useTool(properties, context);
+        if (effort <= 0) return InteractionResult.PASS;
+        long wear = MaterialUnits.convert(effort, Hammerable.NORMAL_EFFORT, properties.wear().perUse(), Rounding.UP);
+        ToolWear.addAndBreak(tool, wear, context.getPlayer());
+        playUseSound(level, pos);
+        return InteractionResult.SUCCESS;
+    }
+
+    protected final void playUseSound(Level level, BlockPos pos) {
+        float randomPitch = 0.9F + level.random.nextFloat() * 0.2F;
+        level.playSound(null, pos, properties.useSound().get(), SoundSource.BLOCKS, 1, randomPitch);
     }
 
     @Override

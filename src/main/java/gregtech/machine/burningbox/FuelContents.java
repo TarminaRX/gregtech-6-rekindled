@@ -17,8 +17,8 @@ import java.util.Map;
 /**
  * What vanilla fuels are made of, which decides the ashes they leave.
  *
- * <p>The amounts are those of the original's {@code LoaderItemData} and {@code WoodDictionary}. They are not part of the
- * exported data. Wood of any kind counts as plain wood, because all kinds of the original burn alike.
+ * <p>The amounts are those of the original's {@code LoaderItemData} and {@code WoodDictionary}. Tags cover wood that is
+ * newer than the exported {@code item-contents.json}. Wood of any kind counts as plain wood, because all kinds of the original burn alike.
  */
 final class FuelContents {
     private static final long UNIT = MaterialUnits.UNIT;
