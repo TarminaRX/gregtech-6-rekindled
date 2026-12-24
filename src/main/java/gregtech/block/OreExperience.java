@@ -1,6 +1,5 @@
 package gregtech.block;
 
-import gregtech.item.OreBlockItem;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
@@ -11,7 +10,7 @@ public final class OreExperience {
     /** Enchantments have already changed the amount by now, so this replaces it with the one from the block. */
     public static void ignoreEnchantments(BlockDropsEvent event) {
         BlockState state = event.getState();
-        if (!(state.getBlock().asItem() instanceof OreBlockItem)) return;
+        if (!(state.getBlock() instanceof OreBlock) && !(state.getBlock() instanceof FallingOreBlock)) return;
         event.setDroppedExperience(state.getExpDrop(
                 event.getLevel(), event.getPos(), event.getBlockEntity(), event.getBreaker(), event.getTool()));
     }

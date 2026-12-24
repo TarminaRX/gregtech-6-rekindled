@@ -1,0 +1,57 @@
+package gregtech.worldgen;
+
+import net.minecraft.util.StringRepresentable;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+
+/** The dimensions with ores, and what the original generates in them by default. */
+public enum OreDimension implements StringRepresentable {
+    /** With layers of rock, which is the default, the original has no large veins here. */
+    OVERWORLD("overworld", 0, "GEN_GT", null, Set.of()),
+    /** The original leaves out its own ancient debris if there is a real one. */
+    NETHER("nether", -1, "GEN_NETHER", "ORE_NETHER", Set.of("ore.small.ancientdebris")),
+    END("end", 1, "GEN_END", "ORE_END", Set.of());
+
+    private final String name;
+    private final int number;
+    private final String list;
+    private final String veinList;
+    private final Set<String> skipped;
+
+    OreDimension(String name, int number, String list, String veinList, Set<String> skipped) {
+        this.name = name;
+        this.number = number;
+        this.list = list;
+        this.veinList = veinList;
+        this.skipped = skipped;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return name;
+    }
+
+    DimensionGenerator generator() {
+        return Loaded.GENERATORS.get(this);
+    }
+
+    /** Finds mistakes in the data at startup instead of in the first new chunk. Needs all blocks to be registered. */
+    public static void loadGenerators() {
+        for (OreDimension dimension : values()) dimension.generator();
+    }
+
+    private static final class Loaded {
+        static final Map<OreDimension, DimensionGenerator> GENERATORS = new EnumMap<>(OreDimension.class);
+
+        static {
+            WorldgenData data = WorldgenData.load();
+            OreHosts hosts = new OreHosts();
+            for (OreDimension dimension : values()) {
+                GENERATORS.put(dimension, new DimensionGenerator(
+                        data, hosts, dimension.number, dimension.list, dimension.veinList, dimension.skipped));
+            }
+        }
+    }
+}

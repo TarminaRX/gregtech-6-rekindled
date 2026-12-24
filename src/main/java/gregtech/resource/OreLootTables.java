@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
 import gregtech.block.OreBlockType;
+import gregtech.block.OreBlockTypes;
+import gregtech.block.OreKind;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
@@ -19,6 +21,7 @@ import java.util.Map;
  *
  * <p>Fortune gives 1 to 1 + level pieces of raw ore, even together with silk touch. Without fortune, silk touch gives
  * the ore itself and any other tool gives the rubble. Loose ores and rubble always drop themselves without fortune.
+ * Small ores have rules of their own.
  */
 final class OreLootTables {
     private static final String FORTUNE = "minecraft:fortune";
@@ -30,8 +33,12 @@ final class OreLootTables {
         MaterialForm rawOre = MaterialCatalog.get().form("oreRaw");
         GTOreBlocks.all().forEach((type, blocks) -> blocks.forEach((material, block) -> {
             ResourceLocation id = block.getId();
+            if (type.kind() == OreKind.SMALL) {
+                GeneratedPack.addJson(files, id.withPrefix("loot_table/blocks/"), smallOreTable(type, material));
+                return;
+            }
             JsonArray choices = new JsonArray();
-            if (!type.broken()) {
+            if (type.kind() == OreKind.NORMAL) {
                 choices.add(fortuneDrop(GTMaterialItems.find(rawOre, material).orElseThrow().getId()));
                 if (!type.ground().isLoose()) choices.add(enchantedDrop(id, SILK_TOUCH));
             }
@@ -42,8 +49,19 @@ final class OreLootTables {
 
     /** What is left without any enchantment. */
     private static ResourceLocation rubbleOf(OreBlockType type, Material material) {
-        String path = type.blockPath(material);
-        return GregTech.id(type.broken() || type.ground().isLoose() ? path : "broken_" + path);
+        OreBlockType rubble = type.ground().isLoose() ? type : OreBlockTypes.get(type.host(), OreKind.BROKEN);
+        return GregTech.id(rubble.blockPath(material));
+    }
+
+    private static JsonObject smallOreTable(OreBlockType type, Material material) {
+        return JsonParser.parseString("""
+                {
+                    "type": "minecraft:block",
+                    "pools": [{
+                        "rolls": 1,
+                        "entries": [{ "type": "gregtech:small_ore", "material": "%s", "ground": "%s" }]
+                    }]
+                }""".formatted(material.name(), type.groundMaterial())).getAsJsonObject();
     }
 
     private static JsonObject fortuneDrop(ResourceLocation item) {

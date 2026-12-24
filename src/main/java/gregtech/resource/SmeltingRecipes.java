@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.ReferenceDataLoader;
+import gregtech.registry.GTRocks;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -95,6 +96,8 @@ final class SmeltingRecipes {
             Optional<Item> item = MaterialItemLookup.find(catalog.form(old.prefix()), catalog.material(old.material()));
             if (item.isPresent()) return item;
         }
+        Optional<Item> rock = GTRocks.findOriginal(old.item(), old.meta()).map(block -> block.asItem());
+        if (rock.isPresent()) return rock;
         boolean isBaseItem = old.meta() == 0 || old.meta() == WILDCARD;
         return isBaseItem ? Optional.ofNullable(VANILLA_ITEMS.get(old.item())) : Optional.empty();
     }

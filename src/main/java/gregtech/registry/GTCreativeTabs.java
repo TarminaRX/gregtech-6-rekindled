@@ -3,6 +3,7 @@ package gregtech.registry;
 import gregtech.GregTech;
 import gregtech.block.OreBlockType;
 import gregtech.block.OreBlockTypes;
+import gregtech.block.OreKind;
 import gregtech.material.Material;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialTags;
@@ -32,6 +33,8 @@ public final class GTCreativeTabs {
         // As in the original, the ores in stone stand for those in all other grounds.
         OreBlockType stoneOre = OreBlockTypes.all().getFirst();
         addTab(stoneOre.form(), GTOreBlocks.all().get(stoneOre));
+        OreBlockType smallOre = OreBlockTypes.get(stoneOre.host(), OreKind.SMALL);
+        addTab(smallOre.form(), GTOreBlocks.all().get(smallOre));
         TABS.register(modBus);
     }
 

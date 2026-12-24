@@ -79,6 +79,9 @@ class OreAssetsTest {
         JsonObject names = json(createFiles(), GregTech.id("lang/en_us.json"));
         assertEquals("Sand Native Lithium Ore", names.get("block.gregtech.ore.sand.lithium").getAsString());
         assertEquals("Stone Native Lithium Ore", names.get("block.gregtech.broken_ore.stone.lithium").getAsString());
+        assertEquals("Small Native Copper Ore", names.get("block.gregtech.small_ore.basalt.copper").getAsString());
+        assertEquals("Granite Native Copper Ore", names.get("block.gregtech.ore.granite_black.copper").getAsString());
+        assertEquals("Small Ores", names.get("itemGroup.gregtech.ore_small").getAsString());
         assertEquals("Stone Ores", names.get("itemGroup.gregtech.ore_vanillastone").getAsString());
     }
 

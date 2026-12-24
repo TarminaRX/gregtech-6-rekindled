@@ -3,6 +3,7 @@
 
 Needs the original source in old_ver/upstream.
 Run from anywhere: python3 tools/asset-importer/import_block_textures.py
+It empties its target folder first, so run import_anvil_textures.py afterwards.
 """
 import shutil
 
@@ -12,7 +13,7 @@ SOURCE = PROJECT / "old_ver/upstream/src/main/resources/assets/gregtech/textures
 TARGET = PROJECT / "src/main/resources/assets/gregtech/textures/block/material"
 
 # Only the textures of blocks that the port already has. "oreDust" is the ore in sand and gravel.
-NEEDED = {"ore", "oreDust"}
+NEEDED = {"ore", "oreDust", "oreSmall"}
 ANIMATION = ".mcmeta"
 
 

@@ -27,7 +27,7 @@ public final class MaterialReferences {
 		REFERRED.add(material);
 	}
 
-	static Set<OreDictMaterial> all() {
+	public static Set<OreDictMaterial> all() {
 		return Collections.unmodifiableSet(REFERRED);
 	}
 }

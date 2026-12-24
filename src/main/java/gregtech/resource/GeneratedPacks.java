@@ -33,11 +33,14 @@ public final class GeneratedPacks {
         switch (type) {
             case CLIENT_RESOURCES -> {
                 OreAssets.addTo(files);
+                RockAssets.addTo(files);
                 MachineAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);
                 OreLootTables.addTo(files);
+                RockData.addTo(files);
+                WorldgenResources.addTo(files);
                 MachineData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }

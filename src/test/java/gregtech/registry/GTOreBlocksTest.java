@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.TestLevels;
 import gregtech.block.FallingOreBlock;
 import gregtech.block.OreBlock;
+import gregtech.block.OreKind;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import net.minecraft.core.BlockPos;
@@ -58,9 +59,9 @@ class GTOreBlocksTest {
 
     @Test
     void registersEveryOreOfTheOriginal(MinecraftServer server) {
-        // 618 materials in reference/oredict.json.gz for each of 7 normal and 4 broken blocks.
-        assertEquals(618 * 11, BuiltInRegistries.BLOCK.stream().filter(GTOreBlocksTest::isOre).count());
-        assertEquals(11, GTOreBlocks.all().size());
+        // 618 materials in reference/oredict.json.gz for each of 22 normal, 22 small and 19 broken blocks.
+        assertEquals(618 * 63, BuiltInRegistries.BLOCK.stream().filter(GTOreBlocksTest::isOre).count());
+        assertEquals(63, GTOreBlocks.all().size());
         GTOreBlocks.all().forEach((type, blocks) -> {
             assertEquals(Set.copyOf(type.form().blockMaterials()),
                     Set.copyOf(blocks.keySet().stream().map(Material::name).toList()), type.path());
@@ -85,7 +86,9 @@ class GTOreBlocksTest {
             assertInstanceOf(OreBlock.class, ore("ore/" + host + "/iron").getBlock());
             assertInstanceOf(FallingOreBlock.class, ore("broken_ore/" + host + "/iron").getBlock());
         }
+        assertInstanceOf(OreBlock.class, ore("small_ore/marble/iron").getBlock());
         for (String host : List.of("gravel", "sand", "red_sand")) {
+            assertInstanceOf(FallingOreBlock.class, ore("small_ore/" + host + "/iron").getBlock());
             assertInstanceOf(FallingOreBlock.class, ore("ore/" + host + "/iron").getBlock());
         }
     }
@@ -123,10 +126,11 @@ class GTOreBlocksTest {
     @Test
     void everyOreHasDrops(MinecraftServer server) {
         ServerLevel level = TestLevels.overworld(server);
-        GTOreBlocks.all().values().forEach(blocks -> blocks.values().forEach(block -> {
+        GTOreBlocks.all().forEach((type, blocks) -> blocks.values().forEach(block -> {
             List<ItemStack> drops = Block.getDrops(
                     block.get().defaultBlockState(), level, BlockPos.ZERO, null, null, pickaxe(level));
-            assertEquals(1, drops.size(), block.getId().toString());
+            // Small ores have a test of their own.
+            if (type.kind() != OreKind.SMALL) assertEquals(1, drops.size(), block.getId().toString());
         }));
     }
 
@@ -136,6 +140,8 @@ class GTOreBlocksTest {
             "ore/gravel/iron,           0, 1",
             "ore/end_stone/iron,        2, 5",
             "broken_ore/end_stone/iron, 0, 0",
+            "ore/basalt/iron,           0, 1",
+            "small_ore/basalt/iron,     1, 3",
     })
     void givesExperienceEvenWithSilkTouch(String ore, int lowest, int highest, MinecraftServer server) {
         ServerLevel level = TestLevels.overworld(server);

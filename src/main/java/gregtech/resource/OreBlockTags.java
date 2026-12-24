@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gregtech.block.OreBlockType;
+import gregtech.block.OreKind;
 import gregtech.block.ToolLevels;
 import gregtech.material.Material;
 import gregtech.material.MaterialTags;
@@ -21,6 +22,9 @@ import java.util.Set;
 final class OreBlockTags {
     private static final ResourceLocation ORES = ResourceLocation.fromNamespaceAndPath("c", "ores");
 
+    /** Small ores contain less, so recipes for ores must not accept them. The original keeps them apart as well. */
+    private static final ResourceLocation SMALL_ORES = ResourceLocation.fromNamespaceAndPath("c", "small_ores");
+
     private final Map<ResourceLocation, Set<String>> oreTags = new LinkedHashMap<>();
     private final Map<ResourceLocation, Set<String>> behaviorTags = new LinkedHashMap<>();
 
@@ -37,9 +41,10 @@ final class OreBlockTags {
     }
 
     private void addBlock(OreBlockType type, Material material, String block) {
-        ResourceLocation oresOfMaterial = ORES.withSuffix("/" + ResourceNames.toSnakeCase(material.name()));
+        ResourceLocation ores = type.kind() == OreKind.SMALL ? SMALL_ORES : ORES;
+        ResourceLocation oresOfMaterial = ores.withSuffix("/" + ResourceNames.toSnakeCase(material.name()));
         add(oreTags, oresOfMaterial, block);
-        add(oreTags, ORES, "#" + oresOfMaterial);
+        add(oreTags, ores, "#" + oresOfMaterial);
 
         add(behaviorTags, type.ground().mineableTag().location(), block);
         addToolLevel(type.toolLevel(material), block);

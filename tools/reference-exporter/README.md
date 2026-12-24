@@ -17,7 +17,7 @@ Do not run it on 1 or 2 April. GregTech renames things on those days, and the ex
 1. `SrgJarBuilder` renames Minecraft's classes to the names Forge uses at run time, giving a jar to compile against.
 2. `ExportTweaker` starts Forge's normal server class loading, with its patches and coremods, but launches `ExportMain` instead of the server.
 3. `GameLoader` registers vanilla content, runs every mod loading phase, and calls GregTech's own first-tick handler once. That handler finishes the recipe data.
-4. The exporters write the files, then the process exits.
+4. The exporters write the files, then the process exits. `WorldgenSamples` runs last, because it changes the loaded mod.
 
 No Minecraft server, world or network is started, and no `eula.txt` is involved. Each run starts from an empty folder, so configs are at their defaults.
 
@@ -28,6 +28,9 @@ No Minecraft server, world or network is started, and no `eula.txt` is involved.
 - Amounts are raw, in the original unit (`U` = 648648000 per ingot). NBT is written in the text form modern Minecraft reads, with sorted keys.
 - `materials.json` includes every material that any other file refers to. The export fails if one is missing.
 - Two runs give identical bytes.
+- `worldgen.json` has every world generator with its numbers, and the stone layers. The `lists` of a generator are the lists of the original it is in, such as `GEN_GT` (overworld with stone layers), `GEN_NETHER` or `ORE_END`.
+- `worldgen-samples.json.gz` shows what the original's ore generators make of a few chunks, and `small-ore-drops.json.gz` what small ores drop. For these, `SampleWorld` stands in for a world. They are only for tests.
+- Files about world generation are not counted in `SUMMARY.md`.
 
 ## Recipes that vary in the original
 
