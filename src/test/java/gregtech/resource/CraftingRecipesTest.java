@@ -1,0 +1,225 @@
+package gregtech.resource;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialForm;
+import gregtech.material.MaterialGroup;
+import gregtech.recipe.Crafting;
+import gregtech.recipe.ReferenceRecipes;
+import gregtech.registry.GTMachines;
+import gregtech.registry.GTTools;
+import gregtech.registry.MaterialItemLookup;
+import gregtech.tool.MaterialToolItem;
+import gregtech.tool.OriginalTools;
+import gregtech.tool.ToolMaterials;
+import gregtech.tool.ToolWear;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.testframework.junit.EphemeralTestServerProvider;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/** Crafts everything the port has a recipe for with the exported recipes of the original. */
+@ExtendWith(EphemeralTestServerProvider.class)
+class CraftingRecipesTest {
+    /** The forms whose recipes are generated. */
+    private static final Set<String> FORMS = Set.of(
+            "stick", "stickLong", "bolt", "screw", "ring", "plateGem",
+            "casingMachine", "casingMachineDouble", "casingMachineQuadruple", "casingMachineDense",
+            "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadChisel",
+            "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe");
+    private static final Map<String, MaterialToolItem> TOOLS = Map.of(
+            "craftingToolHardHammer", GTTools.HARD_HAMMER.get(),
+            "craftingToolFile", GTTools.FILE.get(),
+            "craftingToolSaw", GTTools.SAW.get(),
+            "craftingToolSawAxe", GTTools.AXE.get(),
+            "craftingToolWrench", GTTools.WRENCH.get(),
+            "craftingToolScrewdriver", GTTools.SCREWDRIVER.get(),
+            "craftingToolHandDrill", GTTools.HAND_DRILL.get(),
+            "craftingToolKnife", GTTools.KNIFE.get());
+    private static final List<String> TREES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
+    private static final List<MaterialForm> LONGEST_NAMES_FIRST = MaterialCatalog.get().forms().stream()
+            .sorted(Comparator.comparing((MaterialForm form) -> form.name().length()).reversed())
+            .toList();
+
+    /** An item of every group in the original's OreDictionary, by names such as {@code plateAnyCopper}. */
+    private final Map<String, ItemStack> groups = new HashMap<>();
+
+    @Test
+    void makesTheSameAsInTheOriginal(MinecraftServer server) {
+        ReferenceRecipes.readMatching("oredict.json.gz", entry -> entry.get("name").getAsString().contains("Any")).forEach(
+                entry -> materialItems(entry).findFirst().ifPresent(item -> groups.put(entry.get("name").getAsString(), item)));
+
+        Map<String, Integer> same = new TreeMap<>();
+        Map<String, Integer> missingItems = new TreeMap<>();
+        Map<String, Integer> different = new TreeMap<>();
+        for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", CraftingRecipesTest::isCovered)) {
+            ItemStack expected = output(recipe.getAsJsonObject("output")).orElseThrow();
+            String kind = BuiltInRegistries.ITEM.getKey(expected.getItem()).getPath().replaceAll("/.*", "");
+            Optional<ItemStack[]> grid = grid(recipe.getAsJsonArray("inputs"));
+            if (grid.isEmpty()) {
+                missingItems.merge(kind, 1, Integer::sum);
+                continue;
+            }
+            ItemStack result = Crafting.craft(
+                    server, recipe.get("width").getAsInt(), recipe.get("height").getAsInt(), grid.get());
+            (ItemStack.matches(expected, result) ? same : different).merge(kind, 1, Integer::sum);
+            if (result.getItem() instanceof MaterialToolItem) {
+                assertEquals(OriginalTools.durability(recipe.getAsJsonObject("output")), ToolWear.maximum(result));
+            }
+        }
+        // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
+        assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
+        // Mostly wood that does not exist yet.
+        assertEquals(249, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_947, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+
+        // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
+        same.merge("stick", same.remove("blaze_rod"), Integer::sum);
+        generatedFrom(ToolData.create()).forEach((kind, count) -> assertEquals(same.get(kind), count, kind));
+    }
+
+    /** The number of ordinary recipes for each kind of item. Recipes for tools from rocks stand for many each. */
+    private static Map<String, Integer> generatedFrom(Map<ResourceLocation, String> files) {
+        Map<String, Integer> generated = new TreeMap<>();
+        files.forEach((file, content) -> {
+            if (!file.getPath().startsWith("recipe/") || !content.contains("minecraft:crafting_shaped")) return;
+            String kind = file.getPath().split("/")[1];
+            if (!kind.contains("_from_")) generated.merge(kind, 1, Integer::sum);
+        });
+        generated.computeIfPresent("knife", (kind, count) -> count + 2 * 4); // Flint and obsidian on four handles.
+        return generated;
+    }
+
+    /** Every form of a group is a tag of its own, and has to contain what the original accepted. */
+    @Test
+    void groupsHaveTheSameMembersAsInTheOriginal(MinecraftServer server) {
+        Set<String> names = Stream.of(MaterialGroup.values()).map(MaterialGroup::originalName).collect(Collectors.toSet());
+        int compared = 0;
+        for (JsonObject entry : ReferenceRecipes.readMatching("oredict.json.gz",
+                candidate -> names.stream().anyMatch(candidate.get("name").getAsString()::endsWith))) {
+            String name = entry.get("name").getAsString();
+            for (String group : names) {
+                Optional<MaterialForm> form = MaterialCatalog.get().forms().stream()
+                        .filter(MaterialForm::hasItem)
+                        .filter(candidate -> name.equals(candidate.name() + group)).findFirst();
+                if (form.isEmpty()) continue;
+                Set<Item> expected = materialItems(entry).map(ItemStack::getItem).collect(Collectors.toSet());
+                if (expected.isEmpty()) continue;
+                Set<Item> actual = new HashSet<>();
+                BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, MaterialItemTags.tagOf(form.get(), group)))
+                        .forEach(item -> actual.add(item.value()));
+                // Vanilla copper did not exist in 1.7.10.
+                actual.removeAll(Set.of(Items.COPPER_INGOT, Items.RAW_COPPER));
+                assertEquals(expected, actual, name);
+                compared++;
+            }
+        }
+        assertEquals(269, compared);
+    }
+
+    private static boolean isCovered(JsonObject recipe) {
+        return recipe.get("type").getAsString().equals("shaped") && recipe.has("output")
+                && output(recipe.getAsJsonObject("output")).isPresent();
+    }
+
+    /** The result as an item of the port, or empty if it is not covered yet. */
+    private static Optional<ItemStack> output(JsonObject output) {
+        int count = output.get("count").getAsInt();
+        if (output.has("prefix") && output.has("material")) {
+            return FORMS.contains(output.get("prefix").getAsString())
+                    ? Optional.of(materialItem(output).copyWithCount(count)).filter(stack -> !stack.isEmpty())
+                    : Optional.empty();
+        }
+        if (output.get("item").getAsString().equals("gregtech:gt.multitileentity")) {
+            return GTMachines.all().filter(machine -> machine.get().definition().id() == output.get("meta").getAsInt())
+                    .findFirst().map(machine -> machine.toStack());
+        }
+        return OriginalTools.read(output);
+    }
+
+    /** The ingredients as items of the port, or empty if one of them does not exist yet. */
+    private Optional<ItemStack[]> grid(JsonArray inputs) {
+        List<ItemStack> grid = new ArrayList<>();
+        for (JsonElement input : inputs) {
+            if (input.isJsonNull()) {
+                grid.add(ItemStack.EMPTY);
+                continue;
+            }
+            ItemStack stack = ingredient(input.getAsJsonObject());
+            if (stack.isEmpty()) return Optional.empty();
+            grid.add(stack);
+        }
+        return Optional.of(grid.toArray(ItemStack[]::new));
+    }
+
+    private ItemStack ingredient(JsonObject input) {
+        if (input.has("prefix")) return input.get("item").getAsString().contains("planks") ? ItemStack.EMPTY : materialItem(input);
+        if (input.has("ore")) return ore(input.get("ore").getAsString());
+        int meta = input.get("meta").getAsInt();
+        return switch (input.get("item").getAsString()) {
+            case "minecraft:planks" -> vanilla(TREES.get(meta) + "_planks");
+            case "minecraft:log" -> vanilla(TREES.get(meta) + "_log");
+            case "minecraft:log2" -> vanilla(TREES.get(4 + meta) + "_log");
+            case "minecraft:brick_block" -> new ItemStack(Items.BRICKS);
+            case "minecraft:bone" -> new ItemStack(Items.BONE);
+            default -> ItemStack.EMPTY;
+        };
+    }
+
+    private ItemStack ore(String name) {
+        MaterialToolItem tool = TOOLS.get(name);
+        if (tool != null) return tool.create(ToolMaterials.of("Steel", "Wood"));
+        if (name.equals("itemFlint")) return new ItemStack(Items.FLINT);
+        if (name.equals("craftingFirestarter")) return new ItemStack(Items.FLINT_AND_STEEL);
+        if (groups.containsKey(name)) return groups.get(name);
+        for (MaterialForm form : LONGEST_NAMES_FIRST) {
+            if (!name.startsWith(form.name())) continue;
+            String material = name.substring(form.name().length());
+            Optional<ItemStack> stack = MaterialCatalog.get().materials().stream()
+                    .filter(candidate -> candidate.name().equals(material)).findFirst()
+                    .map(found -> MaterialItemLookup.stack(form.name(), found, 1));
+            if (stack.isPresent()) return stack.get();
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static Stream<ItemStack> materialItems(JsonObject oreDictionaryEntry) {
+        return ReferenceRecipes.stream(oreDictionaryEntry.getAsJsonArray("items")).map(JsonElement::getAsJsonObject)
+                .filter(item -> item.has("prefix"))
+                .map(CraftingRecipesTest::materialItem)
+                .filter(stack -> !stack.isEmpty());
+    }
+
+    private static ItemStack materialItem(JsonObject stack) {
+        MaterialCatalog catalog = MaterialCatalog.get();
+        return MaterialItemLookup.stack(
+                stack.get("prefix").getAsString(), catalog.material(stack.get("material").getAsString()), 1);
+    }
+
+    private static ItemStack vanilla(String path) {
+        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(path)));
+    }
+}

@@ -35,6 +35,7 @@ public final class GeneratedPacks {
                 OreAssets.addTo(files);
                 RockAssets.addTo(files);
                 MachineAssets.addTo(files);
+                CasingAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);
@@ -42,6 +43,7 @@ public final class GeneratedPacks {
                 RockData.addTo(files);
                 WorldgenResources.addTo(files);
                 MachineData.addTo(files);
+                CasingData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

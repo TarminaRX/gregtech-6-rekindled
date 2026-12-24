@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#minecraft:buttons",
+    "#minecraft:rails",
+    "minecraft:ladder",
+    "minecraft:lever",
+    "minecraft:tripwire",
+    "minecraft:tripwire_hook",
+    "minecraft:redstone_wire",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:flower_pot",
+    "minecraft:skeleton_skull",
+    "minecraft:skeleton_wall_skull",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:wither_skeleton_wall_skull",
+    "minecraft:zombie_head",
+    "minecraft:zombie_wall_head",
+    "minecraft:player_head",
+    "minecraft:player_wall_head",
+    "minecraft:creeper_head",
+    "minecraft:creeper_wall_head"
+  ]
+}

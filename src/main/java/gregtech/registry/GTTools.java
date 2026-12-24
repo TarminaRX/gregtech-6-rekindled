@@ -1,12 +1,18 @@
 package gregtech.registry;
 
 import gregtech.GregTech;
-import gregtech.material.MaterialCatalog;
-import gregtech.material.MaterialForm;
+import gregtech.tool.AxeItem;
+import gregtech.tool.BladeItem;
+import gregtech.tool.ChiselItem;
 import gregtech.tool.HardHammerItem;
+import gregtech.tool.MaterialToolItem;
 import gregtech.tool.RockToolRecipe;
+import gregtech.tool.SawItem;
 import gregtech.tool.ToolAssemblyRecipe;
+import gregtech.tool.ToolCombat;
 import gregtech.tool.ToolDrops;
+import gregtech.tool.ToolTypes;
+import gregtech.tool.WrenchItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
@@ -19,6 +25,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Supplier;
+
 /** Tools made of a head and a handle, and the ways to craft them. */
 public final class GTTools {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
@@ -26,13 +37,27 @@ public final class GTTools {
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, GregTech.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GregTech.MOD_ID);
+    private static final List<DeferredItem<? extends MaterialToolItem>> ALL = new ArrayList<>();
 
-    /** The form that hammer heads have as an item. */
-    public static final MaterialForm HARD_HAMMER_HEAD = MaterialCatalog.get().form("toolHeadHammer");
-    public static final DeferredItem<HardHammerItem> HARD_HAMMER = ITEMS.register("hard_hammer", HardHammerItem::new);
+    // In the order of the original's creative tab.
+    public static final DeferredItem<BladeItem> SWORD = register("sword", () -> new BladeItem(ToolTypes.SWORD));
+    public static final DeferredItem<MaterialToolItem> PICKAXE = register("pickaxe", () -> new MaterialToolItem(ToolTypes.PICKAXE));
+    public static final DeferredItem<MaterialToolItem> SHOVEL = register("shovel", () -> new MaterialToolItem(ToolTypes.SHOVEL));
+    public static final DeferredItem<AxeItem> AXE = register("axe", AxeItem::new);
+    public static final DeferredItem<MaterialToolItem> HOE = register("hoe", () -> new MaterialToolItem(ToolTypes.HOE));
+    public static final DeferredItem<SawItem> SAW = register("saw", SawItem::new);
+    public static final DeferredItem<HardHammerItem> HARD_HAMMER = register("hard_hammer", HardHammerItem::new);
+    public static final DeferredItem<WrenchItem> WRENCH = register("wrench", WrenchItem::new);
+    public static final DeferredItem<MaterialToolItem> FILE = register("file", () -> new MaterialToolItem(ToolTypes.FILE));
+    public static final DeferredItem<MaterialToolItem> SCREWDRIVER =
+            register("screwdriver", () -> new MaterialToolItem(ToolTypes.SCREWDRIVER));
+    public static final DeferredItem<BladeItem> KNIFE = register("knife", () -> new BladeItem(ToolTypes.KNIFE));
+    public static final DeferredItem<ChiselItem> CHISEL = register("chisel", ChiselItem::new);
+    public static final DeferredItem<MaterialToolItem> HAND_DRILL =
+            register("hand_drill", () -> new MaterialToolItem(ToolTypes.HAND_DRILL));
 
     /** Everything that works as a hard hammer, both in recipes and on an anvil. */
-    public static final TagKey<Item> HARD_HAMMERS = TagKey.create(Registries.ITEM, GregTech.id("tools/hard_hammer"));
+    public static final TagKey<Item> HARD_HAMMERS = usableAs("hard_hammer");
 
     public static final DeferredHolder<RecipeSerializer<?>, ToolAssemblyRecipe.Serializer> ASSEMBLY_SERIALIZER =
             SERIALIZERS.register("tool_assembly", ToolAssemblyRecipe.Serializer::new);
@@ -48,9 +73,26 @@ public final class GTTools {
         TABS.register("tools", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.gregtech.tools"))
                 .icon(HARD_HAMMER::toStack)
-                .displayItems((parameters, output) -> output.accept(HARD_HAMMER))
+                .displayItems((parameters, output) -> ALL.forEach(output::accept))
                 .build());
         TABS.register(modBus);
         NeoForge.EVENT_BUS.addListener(ToolDrops::convert);
+        NeoForge.EVENT_BUS.addListener(ToolCombat::ignoreArmor);
+        NeoForge.EVENT_BUS.addListener(AxeItem::slowDownByHeight);
+    }
+
+    public static List<DeferredItem<? extends MaterialToolItem>> all() {
+        return Collections.unmodifiableList(ALL);
+    }
+
+    /** The tag of all items that recipes accept as a kind of tool. Every tool is in the one with its own name. */
+    public static TagKey<Item> usableAs(String tool) {
+        return TagKey.create(Registries.ITEM, GregTech.id("tools/" + tool));
+    }
+
+    private static <T extends MaterialToolItem> DeferredItem<T> register(String name, Supplier<T> factory) {
+        DeferredItem<T> tool = ITEMS.register(name, factory);
+        ALL.add(tool);
+        return tool;
     }
 }

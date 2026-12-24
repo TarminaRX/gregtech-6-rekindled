@@ -1,0 +1,8 @@
+{
+  "wrench": {
+    "category": "player",
+    "sounds": [
+      "gregtech:wrench"
+    ]
+  }
+}

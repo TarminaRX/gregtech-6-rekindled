@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#gregtech:machines/mined_with_wrench",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:piston_head",
+    "minecraft:moving_piston",
+    "minecraft:redstone_lamp",
+    "minecraft:hopper",
+    "minecraft:dispenser",
+    "minecraft:dropper"
+  ]
+}

@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
 import gregtech.registry.GTMachines;
+import gregtech.tool.ToolTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -64,12 +65,14 @@ class MachineAssetsTest {
     }
 
     @Test
-    void everyMachineDropsItselfAndNeedsAPickaxe(MinecraftServer server) {
+    void everyMachineDropsItselfAndNeedsTheRightTool(MinecraftServer server) {
         GTMachines.all().forEach(block -> {
             var table = server.reloadableRegistries().getLootTable(
                     ResourceKey.create(Registries.LOOT_TABLE, block.getId().withPrefix("blocks/")));
             assertNotSame(LootTable.EMPTY, table);
-            assertTrue(block.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE));
+            boolean brick = block.getId().getPath().endsWith("/brick");
+            assertEquals(brick, block.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE));
+            assertEquals(!brick, block.get().defaultBlockState().is(ToolTypes.WRENCH.mineable()));
         });
         assertTrue(GTMachines.ovens().getFirst().get().defaultBlockState().is(BlockTags.NEEDS_IRON_TOOL));
         assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.get(GregTech.id("burning_boxes")).getIconItem().getDescriptionId()

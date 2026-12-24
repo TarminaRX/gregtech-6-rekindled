@@ -1,5 +1,6 @@
 package gregtech.machine;
 
+import gregtech.tool.Turnable;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 
 /** What all machines have in common: a front, a colour and a strength taken from the exported data. */
-public abstract class MachineBlock extends BaseEntityBlock {
+public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private final MachineDefinition definition;

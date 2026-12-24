@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Copies the pictures of tools that are the same for every material, and the sounds of tools.
+
+Needs the original source in old_ver/upstream.
+Run from anywhere: python3 tools/asset-importer/import_tool_assets.py [folder of the original source]
+"""
+import shutil
+import sys
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[2]
+UPSTREAM = Path(sys.argv[1]) if len(sys.argv) > 1 else PROJECT / "old_ver/upstream"
+SOURCE = UPSTREAM / "src/main/resources/assets"
+TARGET = PROJECT / "src/main/resources/assets/gregtech"
+
+PICTURES = ["WRENCH", "HAND_DRILL", "KNIFE", "HANDLE_FILE", "HANDLE_SAW", "HANDLE_SCREWDRIVER", "HANDLE_CHISEL", "HANDLE_SWORD"]
+SOUNDS = ["wrench"]
+
+
+def copy(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    print(target.relative_to(PROJECT))
+
+
+def main() -> None:
+    for picture in PICTURES:
+        for suffix in ("", "_OVERLAY"):
+            name = picture + suffix
+            copy(SOURCE / f"gregtech/textures/items/iconsets/{name}.png",
+                 TARGET / f"textures/item/tool/{name.lower()}.png")
+    for sound in SOUNDS:
+        copy(SOURCE / f"gregapi/sounds/{sound}.ogg", TARGET / f"sounds/{sound}.ogg")
+
+
+if __name__ == "__main__":
+    main()

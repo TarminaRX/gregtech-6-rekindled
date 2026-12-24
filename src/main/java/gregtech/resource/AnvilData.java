@@ -43,7 +43,7 @@ public final class AnvilData {
             GeneratedPack.addJson(files, id.withPrefix("loot_table/blocks/"),
                     JsonParser.parseString(LOOT_TABLE.formatted(id)).getAsJsonObject());
             if (type.isStone() && !type.materialName().equals("Stone")) return; // Their stone blocks do not exist yet.
-            HammerCrafting.add(files, id, HammerCrafting.shaped(ingredientOf(type), id, "XXX", "hX ", "XXX"));
+            ShapedRecipe.add(files, id, new ShapedRecipe("XXX", "hX ", "XXX").with('X', ingredientOf(type)).makes(id, 1));
         });
         addTag(files, "anvils/mined_with_pickaxe", type -> !type.isWood());
         addTag(files, "anvils/mined_with_axe", AnvilType::isWood);
@@ -51,10 +51,8 @@ public final class AnvilData {
     }
 
     private static JsonObject ingredientOf(AnvilType type) {
-        if (type.isStone()) return HammerCrafting.item(ResourceLocation.withDefaultNamespace("stone"));
-        MaterialCatalog catalog = MaterialCatalog.get();
-        return HammerCrafting.tag(
-                MaterialItemTags.tagOf(catalog.form("ingot"), catalog.material(type.ingredientMaterial())));
+        if (type.isStone()) return ShapedRecipe.item(ResourceLocation.withDefaultNamespace("stone"));
+        return ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form("ingot"), type.ingredientMaterial()));
     }
 
     private static void addTag(Map<ResourceLocation, String> files, String tag, Predicate<AnvilType> condition) {

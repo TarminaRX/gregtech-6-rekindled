@@ -1,9 +1,8 @@
 package gregtech.client;
 
-import gregtech.material.MaterialCatalog;
-import gregtech.material.MaterialForm;
 import gregtech.registry.GTDataComponents;
-import gregtech.resource.MaterialAssets;
+import gregtech.resource.ToolAssets;
+import gregtech.tool.ToolLayer;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -17,25 +16,25 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Combines the model of a handle with the model of a head when a tool is drawn.
+ * Puts the models of all layers of a tool together when it is drawn.
  *
  * <p>Materials differ in the texture and not only in tint, so there are too many combinations to prepare all of them.
  */
 final class ToolModel extends BakedModelWrapper<BakedModel> {
-    private static final MaterialForm HANDLE = MaterialCatalog.get().form("stick");
-    /** The handle uses the tint indices 0 and 1, so those of the head move behind them. */
-    private static final int LAYERS_PER_PART = 2;
+    /** Each layer has a tinted picture and an untinted one above it, so it uses two tint indices. */
+    static final int PICTURES_PER_LAYER = 2;
 
     private final ItemOverrides overrides;
 
     /** @param fallback model for tools without materials, which also decides how a tool is held */
-    ToolModel(BakedModel fallback, MaterialForm headForm, Map<ModelResourceLocation, BakedModel> models) {
+    ToolModel(BakedModel fallback, List<ToolLayer> layers, Map<ModelResourceLocation, BakedModel> models) {
         super(fallback);
-        overrides = new Overrides(headForm, models);
+        overrides = new Overrides(layers, models);
     }
 
     @Override
@@ -45,14 +44,12 @@ final class ToolModel extends BakedModelWrapper<BakedModel> {
 
     @SuppressWarnings("deprecation") // NeoForge's replacements are for models that depend on a block in the world.
     private static final class Overrides extends ItemOverrides {
-        private record Parts(ModelResourceLocation handle, ModelResourceLocation head) {}
-
-        private final Map<Parts, BakedModel> combinations = new ConcurrentHashMap<>();
-        private final MaterialForm headForm;
+        private final Map<List<ModelResourceLocation>, BakedModel> combinations = new ConcurrentHashMap<>();
+        private final List<ToolLayer> layers;
         private final Map<ModelResourceLocation, BakedModel> models;
 
-        Overrides(MaterialForm headForm, Map<ModelResourceLocation, BakedModel> models) {
-            this.headForm = headForm;
+        Overrides(List<ToolLayer> layers, Map<ModelResourceLocation, BakedModel> models) {
+            this.layers = layers;
             this.models = models;
         }
 
@@ -61,26 +58,26 @@ final class ToolModel extends BakedModelWrapper<BakedModel> {
                                   @Nullable LivingEntity holder, int seed) {
             ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
             if (materials == null) return fallback;
-            Parts parts = new Parts(
-                    ModelResourceLocation.standalone(MaterialAssets.sharedModel(HANDLE, materials.handle())),
-                    ModelResourceLocation.standalone(MaterialAssets.sharedModel(headForm, materials.head())));
+            List<ModelResourceLocation> parts = layers.stream()
+                    .map(layer -> ModelResourceLocation.standalone(ToolAssets.modelOf(layer, materials)))
+                    .toList();
             return combinations.computeIfAbsent(parts, key -> combine(fallback, key));
         }
 
-        private BakedModel combine(BakedModel fallback, Parts parts) {
-            BakedModel head = models.get(parts.head);
+        private BakedModel combine(BakedModel fallback, List<ModelResourceLocation> parts) {
             SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(
                     fallback.useAmbientOcclusion(), fallback.usesBlockLight(), fallback.isGui3d(),
                     fallback.getTransforms(), ItemOverrides.EMPTY);
-            builder.particle(head.getParticleIcon());
-            addPart(builder, models.get(parts.handle), 0);
-            addPart(builder, head, LAYERS_PER_PART);
+            builder.particle(models.get(parts.getLast()).getParticleIcon());
+            for (int layer = 0; layer < parts.size(); layer++) {
+                addLayer(builder, models.get(parts.get(layer)), layer * PICTURES_PER_LAYER);
+            }
             return builder.build();
         }
 
-        private static void addPart(SimpleBakedModel.Builder builder, BakedModel part, int firstLayer) {
+        private static void addLayer(SimpleBakedModel.Builder builder, BakedModel part, int firstTintIndex) {
             for (BakedQuad quad : part.getQuads(null, null, RandomSource.create())) {
-                builder.addUnculledFace(new BakedQuad(quad.getVertices(), quad.getTintIndex() + firstLayer,
+                builder.addUnculledFace(new BakedQuad(quad.getVertices(), quad.getTintIndex() + firstTintIndex,
                         quad.getDirection(), quad.getSprite(), quad.isShade()));
             }
         }

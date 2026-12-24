@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "gregtech:item/material/wood/stick",
-    "layer1": "gregtech:item/material/wood/stick_overlay",
-    "layer2": "gregtech:item/material/metallic/tool_head_hammer",
-    "layer3": "gregtech:item/material/metallic/tool_head_hammer_overlay"
-  }
-}

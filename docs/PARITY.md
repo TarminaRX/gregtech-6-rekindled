@@ -10,18 +10,19 @@
 | Material forms | Done | All 468 "prefixes" |
 | Material items | Partly | All 56,083 are registered with their names, textures, tints and stack sizes. Behaviour is missing, see below |
 | Creative tabs | Partly | One per form, hidden materials left out. Order inside a tab follows the original ids |
-| Material tags | Partly | Every form and material has one. Alternative names ("AnyCopper", "Aluminum") are missing, except the groups that hammers and anvils are crafted from |
+| Material tags | Partly | Every form and material has one. Alternative names ("AnyCopper", "Aluminum") are missing, except the groups that tools, anvils and machines are crafted from |
 | Ore blocks | Partly | All 38,934 normal, small and "broken" ores in 7 vanilla grounds and the 15 rocks that generate. The drops of small ores match the original's own code. See below for the rest |
 | Rocks | Partly | 15 rocks as stone, cobblestone and mossy cobblestone, and the 9 rocks that are ore. The other 13 shapes are missing, see below |
 | Storage blocks | Missing | Can use the design of the ore blocks |
+| Machine casings | Partly | All 836, as blocks. Material tooltips and the light of glowing materials are missing |
 | Fluids | Missing | Only the fluid display item, the icon for recipes that make nothing but fluids |
 | Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 745 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | Only hammers, anvils and the brick burning box, see below. Exported |
-| Tools | Partly | Only the hard hammer. Durability matches the export for all 941 exported head and handle combinations |
+| Crafting | Partly | 14,947 of 15,214 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes and ovens match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, chisel and hand drill. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Energy | Partly | Heat from burning boxes to ovens |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
@@ -73,35 +74,52 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 - Enchantments that some materials give their tools (a steel hammer has Sharpness II). `materials.json` does not contain them
 - Blocking with right click, prospecting, the death message, and the sound when used in a crafting grid
-- Hammer heads from gems need a file, and wooden ones a saw and a drill. None of these tools exist yet
 - Mined vanilla ores are only crushed once `MaterialItemLookup` knows what they are made of
 - Obsidian, netherrack, end stone and nether bricks of other mods are not smashed. The original accepts anything registered under those names
 - Special cases for other mods and dimensions
+
+## Known gaps in the other tools
+
+- Enchantments from the material, death messages and crafting sounds, as for the hammer
+- All other tools, among them soft hammer (which wooden hammer heads are for), monkey wrench, crowbar, wire cutter, spade, club, magnifying glass, pocket and electric tools
+- **Wrench:** turning vanilla blocks such as pistons, chests and furnaces, taking them and workbenches apart, and the grid drawn on blocks that shows where to click. Vanilla pistons, redstone lamps, hoppers, dispensers and droppers can be mined with it
+- **Screwdriver, file, chisel, hand drill and knife:** using them on blocks. They mine and craft
+- **Shovel, pickaxe, axe and saw:** placing torches, saplings and workbenches from the inventory, plugging leaks, and making beams out of logs. The shovel does not scoop ashes yet
+- **Axe:** the fast decay of leaves around a felled trunk, and sticks from dead bushes
+- **Sword and knife:** grass from tall grass and sticks from dead bushes, and blocking
+- What tools can mine follows the block tags of today where the original asked for the "material" of a block
+
+## Known gaps in crafting
+
+- 249 recipes for the forms above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
+- 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
+- Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
+- Woods that are newer than 1.7.10 have none of the recipes for planks and logs
+
+Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` works this out, assuming all ores can be found:
+
+| Result | What is missing |
+|---|---|
+| 11 burning boxes: all but lead and bismuth | Ingots of bronze, steel, Invar, chromium, titanium, tungsten, tungstensteel, tantalum hafnium carbide, netherite, arsenic copper and arsenic bronze. All need the smelting crucible or later machines |
+| 13 dense burning boxes | Dense copper plates, which need a compressor, extruder, welder or similar. Most also need the ingots above |
+| 4 ovens | Machine casings of steel, Invar, titanium and tungsten carbide, for the same reason |
 
 ## Known gaps in anvils
 
 - Items lie flat on the anvil. The original shows little ingots, plates and gems
 - The recipe viewer symbol on the foot, and opening the recipe viewer by clicking there
-- Turning the anvil with a wrench and reading its durability with a magnifying glass
+- Reading its durability with a magnifying glass
 - Blackstone, black granite and red granite anvils have no recipe, because their stone blocks are missing. The original had none for blackstone either without other mods
 
 ## Known gaps in burning boxes and ovens
 
-- **Tools:** wrench (turning), shovel (scooping ashes safely), screwdriver (input and output modes), monkey wrench (switching automatic input and output), soft hammer (reset) and magnifying glass. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
-- **Picking up:** the original needs a wrench for metal machines. Until it exists, a pickaxe of the same mining level works
+- **Tools:** shovel (scooping ashes safely), screwdriver (input and output modes), monkey wrench (switching automatic input and output), soft hammer (reset) and magnifying glass. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
 - **Fluids in ovens:** cooking oil, which gives one more piece of meat, and liquid experience. The two fluid slots of the screen are empty pictures
 - **Fuel:** material items do not burn yet, because they have no burn time. Raw ore will then need the ore multipliers in its ashes. Wooden items newer than 1.7.10 leave no ashes unless a tag covers them
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
 - Switching machines on and off, covers, paint, custom names, tooltips, protective suits against heat
 - Contents destroyed by explosions; normal drops apply instead
 - The 30% chance of flint and steel applies to burning boxes only, not to fire in general
-
-Crafting recipes that wait for their ingredients:
-
-| Result | Missing |
-|---|---|
-| 13 burning boxes, 13 dense burning boxes | Wrench |
-| 4 ovens | Wrench, hammer, machine casing |
 
 The brick burning box accepts flint and steel or a fire charge. The original also takes matches, lighters and similar items.
 
@@ -131,6 +149,8 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Which small gem turns up between two layers depends on the world seed. In the original it is different every time.
 - Small ores have the tags `c:small_ores/...` and not `c:ores/...`, so that recipes of other mods do not treat them as full ores.
 - Amount conversions that would overflow stop with an error instead of giving a wrong number.
+- Vanilla copper ingots and raw copper count as copper in crafting recipes, because they share a tag. Anvils do not know them.
+- Machine casings need a pickaxe of their mining level, where the original only asked that of its own tools.
 - Shaped crafting recipes also work mirrored, as always in current Minecraft. The original only allowed that for some.
 - A tool that breaks while hitting a creature breaks at once, not on the next use.
 - Hammers smash only blocks that 1.7.10 had. Newer ones, such as red sandstone, tinted glass, blue ice and vanilla's andesite, are harvested normally. So are mushroom stems, because one block replaced the brown and the red one, which gave different mushrooms.

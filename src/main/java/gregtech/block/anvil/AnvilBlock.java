@@ -3,6 +3,7 @@ package gregtech.block.anvil;
 import gregtech.recipe.AnvilRecipes;
 import gregtech.recipe.RecipeMap;
 import gregtech.tool.Hammerable;
+import gregtech.tool.Turnable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.common.util.DeferredSoundType;
 import java.util.Optional;
 
 /** An anvil to hammer things on. Clicking its top places and takes items, and a hard hammer works on them. */
-public final class AnvilBlock extends Block implements EntityBlock, Hammerable {
+public final class AnvilBlock extends Block implements EntityBlock, Hammerable, Turnable {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     private static final VoxelShape LONG_IN_X = box(0, 0, 4, 16, 12, 12);
