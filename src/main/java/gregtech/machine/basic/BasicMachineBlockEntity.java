@@ -8,6 +8,7 @@ import gregtech.machine.MachineBlockEntity;
 import gregtech.machine.RelativeSide;
 import gregtech.machine.processing.MachineProcess;
 import gregtech.recipe.MachineRecipe;
+import gregtech.recipe.RecipeMap;
 import gregtech.registry.GTMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,6 +51,8 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     /** A stuck output is only retried after this many attempts. */
     private static final int BLOCKED_OUTPUT_RETRY = 256;
 
+    private static RecipeSelector recipeSelector = RecipeSelector.FIRST;
+
     private final BasicMachineBlock block;
     private final MachineProcess process;
     /** Results of the current job. They stay here until there is room for them. */
@@ -66,6 +69,11 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
                 ((BasicMachineBlock) state.getBlock()).type().recipes().outputSlots());
         this.block = (BasicMachineBlock) state.getBlock();
         this.process = new MachineProcess(block.processSettings());
+    }
+
+    /** Replaces how all basic machines choose between recipes. Meant for integrations, and only during startup. */
+    public static void useRecipeSelector(RecipeSelector selector) {
+        recipeSelector = selector;
     }
 
     public MachineProcess process() {
@@ -146,7 +154,8 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     // Recipes
 
-    private List<ItemStack> inputs() {
+    /** Contents of the input slots, including empty ones. Must not be modified. */
+    public List<ItemStack> inputs() {
         List<ItemStack> inputs = new ArrayList<>();
         for (int slot = 0; slot < inventory().inputSlots(); slot++) inputs.add(inventory().getStackInSlot(slot));
         return inputs;
@@ -155,7 +164,16 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private Optional<MachineRecipe> findRecipe() {
         List<ItemStack> inputs = inputs();
         if (inputs.stream().allMatch(ItemStack::isEmpty)) return Optional.empty();
-        return block.type().recipes().find(level, inputs);
+        return recipeSelector.select(this, inputs);
+    }
+
+    public RecipeMap recipes() {
+        return block.type().recipes();
+    }
+
+    /** Has to be called when the selector would now choose something else. The current job still ends as it began. */
+    public void onRecipeSelectionChanged() {
+        inventoryChanged = true;
     }
 
     /** Uses up the inputs of a recipe and starts working on it, if everything it needs is there. */
@@ -183,6 +201,8 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     /** How often the results of a recipe fit into the output slots. */
     private int possibleRuns(MachineRecipe recipe) {
+        // Without tanks, the fluids would be lost.
+        if (!recipe.fluidOutputs().isEmpty()) return 0;
         pushItems();
         int runs = process.runsWithinBatchLimit(recipe.energyPerTick(), recipe.duration());
         for (int i = 0; i < recipe.outputs().size(); i++) {

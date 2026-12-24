@@ -3,6 +3,7 @@ package gregtech.machine.basic;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Lets machines do everything a normal furnace can, including the recipes of other mods and data packs. */
 public final class FurnaceRecipeSource implements RecipeSource {
@@ -24,10 +26,25 @@ public final class FurnaceRecipeSource implements RecipeSource {
     @Override
     public Optional<MachineRecipe> find(Level level, List<ItemStack> inputs) {
         SingleRecipeInput input = new SingleRecipeInput(inputs.getFirst());
-        return furnace.getRecipeFor(input, level)
-                .map(recipe -> recipe.value().assemble(input, level.registryAccess()))
-                .filter(output -> !output.isEmpty())
-                .map(output -> new MachineRecipe(
-                        List.of(inputs.getFirst().copyWithCount(1)), List.of(output), ENERGY_PER_TICK, DURATION));
+        return furnace.getRecipeFor(input, level).flatMap(recipe -> convert(recipe, input, level));
+    }
+
+    /** More than one if other mods or data packs smelt the same item into different things. */
+    @Override
+    public List<MachineRecipe> findAll(Level level, List<ItemStack> inputs) {
+        SingleRecipeInput input = new SingleRecipeInput(inputs.getFirst());
+        Optional<RecipeHolder<SmeltingRecipe>> first = furnace.getRecipeFor(input, level);
+        if (first.isEmpty()) return List.of();
+        Stream<RecipeHolder<SmeltingRecipe>> others = level.getRecipeManager()
+                .getRecipesFor(RecipeType.SMELTING, input, level).stream()
+                .filter(recipe -> !recipe.equals(first.get()));
+        return Stream.concat(first.stream(), others).flatMap(recipe -> convert(recipe, input, level).stream()).toList();
+    }
+
+    private static Optional<MachineRecipe> convert(RecipeHolder<SmeltingRecipe> recipe, SingleRecipeInput input, Level level) {
+        ItemStack output = recipe.value().assemble(input, level.registryAccess());
+        if (output.isEmpty()) return Optional.empty();
+        return Optional.of(new MachineRecipe(
+                List.of(input.item().copyWithCount(1)), List.of(output), ENERGY_PER_TICK, DURATION));
     }
 }

@@ -24,3 +24,11 @@ type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
+
+# Lets players choose between recipes with the same ingredients.
+[[dependencies.${mod_id}]]
+modId = "polymorph"
+type = "optional"
+versionRange = "[1.1,)"
+ordering = "AFTER"
+side = "BOTH"

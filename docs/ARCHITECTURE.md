@@ -22,6 +22,7 @@ src/main/java/gregtech/
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
+  integration/             Support for optional mods, one package for each
   client/                  Rendering; never loaded on a dedicated server
 src/main/resources/        Textures and other files that ship unchanged
 src/test/java/             Unit tests, in the same packages as the code they test
@@ -46,6 +47,8 @@ New systems get their own package next to these, such as `machine` and `worldgen
 **Recipes follow from rules.** Most of the original's 700,000 machine recipes are one rule applied to every material. A `RecipeSource` works out the recipe that is needed, and tests compare the results with the export.
 
 **Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs a `BasicMachineType` with its `RecipeMap`, textures and slot positions.
+
+**Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`.
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
 

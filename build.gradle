@@ -38,7 +38,19 @@ neoForge {
     }
 }
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 dependencies {
+    // Optional for players. Only gregtech.integration.polymorph may use it.
+    compileOnly "maven.modrinth:polymorph:${polymorph_file}"
+    testCompileOnly "maven.modrinth:polymorph:${polymorph_file}"
+    if (with_optional_mods.toBoolean()) runtimeOnly "maven.modrinth:polymorph:${polymorph_file}"
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation "net.neoforged:testframework:${neo_version}"
@@ -80,6 +92,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
+    if (!with_optional_mods.toBoolean()) exclude 'gregtech/integration/**'
     // A test that hangs should fail, not block the build.
     systemProperty 'junit.jupiter.execution.timeout.default', '60s'
     systemProperty 'junit.jupiter.execution.timeout.thread.mode.default', 'SEPARATE_THREAD'

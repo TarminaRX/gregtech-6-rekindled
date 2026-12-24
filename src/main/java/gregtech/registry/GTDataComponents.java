@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -25,6 +26,11 @@ public final class GTDataComponents {
     /** What is left of an anvil's durability. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> ANVIL_DURABILITY =
             registerNumber("anvil_durability");
+
+    /** What a {@link gregtech.item.FluidDisplayItem} shows. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> DISPLAYED_FLUID =
+            COMPONENTS.registerComponentType("displayed_fluid", builder ->
+                    builder.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
 
     private GTDataComponents() {}
 

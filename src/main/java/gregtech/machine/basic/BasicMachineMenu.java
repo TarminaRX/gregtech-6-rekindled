@@ -21,6 +21,7 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
     private static final int PLAYER_INVENTORY_Y = 84;
     private static final int SLOT_SIZE = 18;
 
+    private final BasicMachineBlockEntity machine;
     private final BasicMachineBlock block;
     private final ContainerLevelAccess access;
     private final int inputSlots;
@@ -29,6 +30,7 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
 
     public BasicMachineMenu(int id, Inventory playerInventory, BasicMachineBlockEntity machine) {
         super(GTMachines.BASIC_MACHINE_MENU.get(), id);
+        this.machine = machine;
         this.block = (BasicMachineBlock) machine.getBlockState().getBlock();
         this.access = ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos());
         this.inputSlots = machine.inventory().inputSlots();
@@ -45,8 +47,16 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         return new BasicMachineMenu(id, playerInventory, machine);
     }
 
+    public BasicMachineBlockEntity machine() {
+        return machine;
+    }
+
     public BasicMachineType machineType() {
         return block.type();
+    }
+
+    public Slot firstOutputSlot() {
+        return slots.get(inputSlots);
     }
 
     /** From 0 to {@link #FULL_PROGRESS}, or negative without a job. */

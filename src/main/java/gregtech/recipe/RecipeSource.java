@@ -21,6 +21,15 @@ public interface RecipeSource {
     Optional<MachineRecipe> find(Level level, List<ItemStack> inputs);
 
     /**
+     * All recipes that these inputs are enough for, starting with the one {@link #find} returns.
+     *
+     * <p>The default suits rules that never compete with each other, which is nearly all of them.
+     */
+    default List<MachineRecipe> findAll(Level level, List<ItemStack> inputs) {
+        return find(level, inputs).stream().toList();
+    }
+
+    /**
      * Whether an item is part of any recipe, which decides if automation may insert it.
      *
      * <p>The default only suits recipes with a single input. Sources with more inputs have to override it.

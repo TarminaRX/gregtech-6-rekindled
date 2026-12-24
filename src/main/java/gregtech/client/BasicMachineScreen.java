@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /** The screen of all basic machines. Only the background and the slots differ between them. */
-final class BasicMachineScreen extends AbstractContainerScreen<BasicMachineMenu> {
+public final class BasicMachineScreen extends AbstractContainerScreen<BasicMachineMenu> {
     private static final int TEXT_COLOR = 0x404040;
     private static final int ARROW_X = 78;
     private static final int ARROW_Y = 24;

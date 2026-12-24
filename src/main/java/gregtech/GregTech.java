@@ -2,9 +2,11 @@ package gregtech;
 
 import com.mojang.logging.LogUtils;
 import gregtech.block.OreExperience;
+import gregtech.integration.Integrations;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTDataComponents;
+import gregtech.registry.GTFluids;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTOreBlocks;
@@ -31,7 +33,9 @@ public final class GregTech {
         GTTools.register(modBus);
         GTAnvils.register(modBus);
         GTMachines.register(modBus);
+        GTFluids.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
+        Integrations.register(modBus);
         // First in line, so that other mods can still change the result.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, OreExperience::ignoreEnchantments);
     }

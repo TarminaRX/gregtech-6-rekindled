@@ -1,6 +1,7 @@
 package gregtech.client;
 
 import gregtech.GregTech;
+import gregtech.integration.Integrations;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -24,5 +25,8 @@ public final class GregTechClient {
         modBus.addListener(MachineRendering::addBlockTints);
         modBus.addListener(MachineRendering::addItemTints);
         modBus.addListener(MachineRendering::addScreens);
+        modBus.addListener(FluidDisplayRendering::useFluidTextures);
+        modBus.addListener(FluidDisplayRendering::addTint);
+        Integrations.registerClient(modBus);
     }
 }

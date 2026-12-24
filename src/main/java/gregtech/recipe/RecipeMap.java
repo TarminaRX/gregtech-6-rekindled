@@ -23,6 +23,11 @@ public record RecipeMap(String name, int inputSlots, int outputSlots, List<Recip
         return sources.stream().flatMap(source -> source.find(level, inputs).stream()).findFirst();
     }
 
+    /** All recipes that these inputs are enough for, starting with the one {@link #find} returns. */
+    public List<MachineRecipe> findAll(Level level, List<ItemStack> inputs) {
+        return sources.stream().flatMap(source -> source.findAll(level, inputs).stream()).toList();
+    }
+
     /** Whether an item is part of any recipe. */
     public boolean accepts(Level level, ItemStack input) {
         return sources.stream().anyMatch(source -> source.accepts(level, input));

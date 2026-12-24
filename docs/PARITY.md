@@ -13,7 +13,7 @@
 | Material tags | Partly | Every form and material has one. Alternative names ("AnyCopper", "Aluminum") are missing, except the groups that hammers and anvils are crafted from |
 | Ore blocks | Partly | All 6,798 ores in vanilla stone, sandstone, netherrack, end stone, gravel, sand and red sand, including the rubble ("broken") ones. Other stones and small ores are missing, see below for the rest |
 | Storage blocks | Missing | Can use the design of the ore blocks |
-| Fluids | Missing | |
+| Fluids | Missing | Only the fluid display item, the icon for recipes that make nothing but fluids |
 | Anvil recipes | Partly | All 7,536 recipes without random results match, as do 515 for bending on the wide end. 12 for Energium crystals wait for batteries. The 1,680 + 208 with a chance for scrap and all bending on the thin end are missing |
 | Hammer recipes | Partly | Crushing ore is checked by hand. The 309 fixed recipes for stone, glass and other blocks are missing |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
@@ -81,6 +81,11 @@ Crafting recipes that wait for their ingredients:
 
 The brick burning box accepts flint and steel or a fire charge. The original also takes matches, lighters and similar items.
 
+## Known gaps in the fluid display
+
+- Tooltip lines about materials, density, luminosity, viscosity, fuel value and hazards
+- Filling tanks by right-clicking them in creative mode, and the creative tab that lists every fluid
+
 ## Known gaps in smelting
 
 - 371 recipes need items that do not exist yet: stone types, dust blocks, food, ceramics and tools
@@ -100,5 +105,6 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - A tool that breaks while hitting a creature breaks at once, not on the next use.
 - Attacks have the short cooldown of an empty hand, because current Minecraft has no attacks without one.
 - The steel, black steel, blue steel, red steel and tungsten anvils are named after that material, not after the group of similar ones. Both look and work the same.
+- With the Polymorph mod installed, a button in ovens chooses between recipes that use the same item. Without it, the first recipe wins as before. Polymorph can only show results as items, and recipes with the same main result as one option.
 - Fuel values are those of the current Minecraft version.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.
