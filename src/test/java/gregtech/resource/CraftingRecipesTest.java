@@ -117,8 +117,8 @@ class CraftingRecipesTest {
     private static final int COMPONENTS = 42 + 4 * 7;
     /** Ten machines for magnetism and ten for light, the bath, everything with USB, and solar panels. */
     private static final int FOR_ELECTRICITY = 10 + 10 + 1 + 12 + 2;
-    /** Three machines in five tiers, batteries and their cells, both sizes of box for them, lasers, and the socket of crystal processors. */
-    private static final int WITH_CIRCUITS = 3 * 5 + 25 + 5 + 2 * 7 + 5 + 1;
+    /** Three machines in five tiers, batteries and their cells, both sizes of box for them, lasers and the tube in them, and the socket of crystal processors. */
+    private static final int WITH_CIRCUITS = 3 * 5 + 25 + 5 + 2 * 7 + 5 + 1 + 1;
     /** Rings of wax and rubber, and the machines that take only time. */
     private static final int RUBBER = 9 + 3;
     private static final int THERMOMETER_ID = 10_000;
