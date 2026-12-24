@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 
+import java.util.function.UnaryOperator;
+
 /** What all machines have in common: a front, a colour and a strength taken from the exported data. */
 public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -26,10 +28,15 @@ public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
     private final int color;
 
     protected MachineBlock(MachineDefinition definition) {
-        super(propertiesOf(definition));
+        this(definition, UnaryOperator.identity());
+    }
+
+    /** @param changes what is different from other machines */
+    protected MachineBlock(MachineDefinition definition, UnaryOperator<Properties> changes) {
+        super(changes.apply(propertiesOf(definition)));
         this.definition = definition;
         this.color = definition.parameters().getInt("gt.color");
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(facingProperty(), Direction.NORTH));
     }
 
     public final MachineDefinition definition() {
@@ -61,22 +68,22 @@ public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(facingProperty());
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(facingProperty(), context.getHorizontalDirection().getOpposite());
     }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        return state.setValue(facingProperty(), rotation.rotate(state.getValue(facingProperty())));
     }
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return rotate(state, mirror.getRotation(state.getValue(FACING)));
+        return rotate(state, mirror.getRotation(state.getValue(facingProperty())));
     }
 
     @Override

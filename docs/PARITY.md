@@ -22,12 +22,14 @@
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet. Mortars use it as well |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 14,977 of 15,312 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens and mortars match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Crafting | Partly | 15,031 of 15,366 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens, mortars, steam boilers and steam engines match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, rolling pin, chisel and hand drill. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
-| Energy | Partly | Heat from burning boxes to ovens and crucibles. Crucibles also take the strokes of engines, but there are no engines yet |
+| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, and the strokes of steam engines to crucibles |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
+| Steam boilers | Partly | All 26 boiler tanks, tested tick by tick against the original's code, and all their recipes. See below |
+| Steam engines | Partly | All 28, tested the same way, and all their recipes. See below |
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
 | Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 9 recipes with tools that do not exist yet. See below |
@@ -108,6 +110,8 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | 4 burning boxes: titanium, tungsten, tungstensteel, tantalum hafnium carbide | Metals that need later machines |
 | 13 dense burning boxes | Dense copper plates, which need a compressor, extruder, welder or similar |
 | Ovens of titanium and tungsten carbide | Their metals, for the same reason |
+| Boilers of titanium, tungsten and tungstensteel. Engines of these, ironwood and fiery steel | Their metals |
+| 13 strong boilers and 14 strong engines | Dense plates, as for the burning boxes |
 
 ### The way to the first oven
 
@@ -116,8 +120,9 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 1. **Clay:** a rolling pin (planks, sticks and a knife) and a knife shape clay into a crucible and a mold. A furnace fires them. Stone ones need a hammer and a chisel instead.
 2. **Bronze:** three copper and one tin mix at 1357 K. A ceramic crucible stands 2500 K. A stone one melts at 1375 K, so it leaves just 18 K to spare.
 3. **Invar:** two wrought iron and one nickel mix at 1916 K. An Invar oven needs nothing else, so it is the first one within reach.
-4. **Steel:** wrought iron and air, at 2046 K. **Blocked:** only engines blow in air. That takes a Steam Boiler Tank (`MultiTileEntityBoilerTank`), a Steam Engine (`MultiTileEntityEngineSteam`), and a fluid pipe between them, because a boiler gives steam only upwards and an engine takes it only from behind. Steam and distilled water have to exist as fluids first. The crucible itself is ready for it.
-5. **Steel oven:** possible without an engine only by melting loot. As in the original, a saddle holds two units of steel and chain mail holds one to two. The casing takes eight.
+4. **Steam:** a boiler on a second burning box, filled with water. After about four minutes it is half full of steam and gives it off upwards. A pipe leads the steam into the back of a steam engine, whose front touches the crucible. A lead boiler, a bronze engine and brick burning boxes are enough. The pipe is needed because a boiler gives steam only upwards and an engine takes it only from behind. `SteamPipeStandIn` takes its place in the test until there are fluid pipes.
+5. **Steel:** wrought iron and the air from the engine, at 2046 K.
+6. **Steel oven:** its casing takes eight steel. Without an engine it is only possible by melting loot. As in the original, a saddle holds two units of steel and chain mail holds one to two.
 
 ## Known gaps in anvils
 
@@ -159,6 +164,20 @@ The original has no recipe that uses a mortar as a tool in a crafting grid. It o
 - The 30% chance of flint and steel applies to burning boxes only, not to fire in general
 
 The brick burning box accepts flint and steel or a fire charge. The original also takes matches, lighters and similar items.
+
+## Known gaps in steam boilers and engines
+
+- **Tools:** plunger (letting out the water, then the steam), thermometer (reading the heat), magnifying glass (reading limescale and water, and whether an engine runs) and soft hammer (stopping and starting an engine)
+- **An engine that overheated stays stopped**, because only the soft hammer restarts it. Until that exists, pick it up and place it again
+- Tiny funnels, which are how the original fills a boiler by hand. See the deliberate differences
+- Machines that switch an engine next to them on and off, and covers that read the pressure, the energy or the activity
+- Pumping strokes into machines of other mods as Redstone Flux
+- Wither, ender dragon and other bosses are immune to the original's explosions
+- Paint, covers, custom names and protective suits against heat
+- Tooltips leave out the lines about tools that do not exist yet and about Redstone Flux
+- The original blocks all light with an engine. Here light passes through its cage
+
+An engine has no moving parts and no sound while it runs, as in the original. Its core changes its colour with the temperature. Neither machine keeps anything when it is picked up.
 
 ## Known gaps in crucibles and molds
 
@@ -211,4 +230,7 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Creatures that are newer than 1.7.10 leave nothing in a crucible. Cats and all kinds of skeletons, zombies, horses and spiders count as the old ones.
 - A shovel takes as much out of a crucible as fits into the inventory. The original takes nothing if not all of it fits.
 - Molds of stone, nether brick and ceramics, and some materials in a mold or crucible, such as iron, gold and water, have GregTech's own texture. The original copies the one of the vanilla block.
+- Buckets and other containers of water fill a steam boiler by hand. The original needs a tiny funnel for it, which does not exist yet. A boiler that is full does not take the water, but it does not end up in the world either.
+- Exploding boilers explode at once and not one tick later, from the middle of the block and not from its corner.
+- An engine checks its temperature every 20 ticks of its own, not in the same tick as all other engines.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

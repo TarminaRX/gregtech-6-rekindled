@@ -1,11 +1,13 @@
 package gregtech;
 
-import gregtech.energy.EnergyType;
-import gregtech.energy.GTCapabilities;
 import gregtech.machine.TestSite;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
 import gregtech.machine.crucible.CrucibleBlockEntity;
 import gregtech.machine.crucible.MoldBlockEntity;
+import gregtech.machine.steam.SteamBoilerBlockEntity;
+import gregtech.machine.steam.SteamEngineBlock;
+import gregtech.machine.steam.SteamEngineBlockEntity;
+import gregtech.machine.steam.SteamPipeStandIn;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialUnits;
@@ -36,9 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Plays the way from ore to the first alloys, tick by tick and with nothing but fire below the crucible. */
 @ExtendWith(EphemeralTestServerProvider.class)
 class OreToSteelTest {
-    /** The strength of the original's bronze steam engine. */
-    private static final long ENGINE_STROKE = 12;
-
     @Test
     void clayBecomesACrucibleAndAMold(MinecraftServer server) {
         ItemStack clay = new ItemStack(Items.CLAY_BALL);
@@ -74,10 +73,20 @@ class OreToSteelTest {
         });
     }
 
-    /** The port has no engine yet, so this test pushes and pulls in its place. Everything else is real. */
+    /**
+     * A second fire heats a boiler, whose steam drives an engine, which blows air into the crucible. All of it is real,
+     * except for the pipe between the boiler and the engine, see {@link SteamPipeStandIn}.
+     */
     @Test
     void ironAndAirBecomeASteelIngot(MinecraftServer server) {
         TestSite.on(server, site -> {
+            // Warming up takes about four minutes, so the boiler goes first.
+            Blower blower = new Blower(site);
+            blower.fillWithWater();
+            blower.light(20);
+            int ticks = blower.tickUntilRunning();
+            assertTrue(ticks > 4_000 && ticks < 8_000, "The engine started after " + ticks + " ticks");
+
             Foundry foundry = new Foundry(site);
             foundry.throwIn(new ItemStack(Items.IRON_INGOT, 4));
             foundry.light(24);
@@ -86,13 +95,13 @@ class OreToSteelTest {
             while (foundry.crucible.process().temperature() < 2046) foundry.tick();
             assertEquals(0, foundry.amountOf("Steel"));
 
-            var side = site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, foundry.crucible.getBlockPos(), Direction.NORTH);
             for (int tick = 0; foundry.amountOf("WroughtIron") > 0; tick++) {
-                assertTrue(tick < 1000, "It takes too long");
-                side.insert(EnergyType.PISTON, tick % 4 < 2 ? ENGINE_STROKE : -ENGINE_STROKE, 1, false);
+                assertTrue(tick < 2_000, "It takes too long");
+                blower.tick();
                 foundry.tick();
             }
             assertEquals(4 * MaterialUnits.UNIT, foundry.amountOf("Steel"));
+            assertTrue(blower.engine.process().isActive());
             assertTrue(ItemStack.matches(MaterialItemLookup.stack("ingot", material("Steel"), 1), foundry.castIngot()));
         });
     }
@@ -143,11 +152,7 @@ class OreToSteelTest {
         }
 
         void light(int coal) {
-            box.inventory().setStackInSlot(0, new ItemStack(Items.COAL, coal));
-            ItemStack lighter = new ItemStack(Items.FLINT_AND_STEEL);
-            BlockPos pos = box.getBlockPos();
-            lighter.useOn(new UseOnContext(site.level, null, InteractionHand.MAIN_HAND, lighter,
-                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false)));
+            lightBox(site, box, coal);
         }
 
         void tick() {
@@ -188,6 +193,62 @@ class OreToSteelTest {
             BlockHitResult top = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(x, 3 / 16.0, z), Direction.UP, pos, false);
             player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND, top);
         }
+    }
+
+    /**
+     * Stands in the west of the {@link Foundry}: a lead boiler on a burning box, a pipe on top of it, and a bronze engine
+     * between that and the crucible, with its back to the pipe.
+     */
+    private static final class Blower {
+        final TestSite site;
+        final SolidBurningBoxBlockEntity box;
+        final SteamBoilerBlockEntity boiler;
+        final SteamEngineBlockEntity engine;
+
+        Blower(TestSite site) {
+            this.site = site;
+            BlockPos beside = site.center().above().west();
+            engine = site.place(beside, "engine/steam/bronze", SteamEngineBlockEntity.class);
+            site.level.setBlockAndUpdate(beside, engine.getBlockState().setValue(SteamEngineBlock.FACING, Direction.EAST));
+            SteamPipeStandIn.place(site.level, beside.west());
+            boiler = site.place(beside.west().below(), "boiler/steam/lead", SteamBoilerBlockEntity.class);
+            box = site.place(beside.west().below(2), "burning_box/solid/brick", SolidBurningBoxBlockEntity.class);
+        }
+
+        void fillWithWater() {
+            BlockPos pos = boiler.getBlockPos();
+            for (int bucket = 0; bucket < 4; bucket++) {
+                ServerPlayer player = TestPlayers.holding(site.level, new ItemStack(Items.WATER_BUCKET));
+                player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+                assertTrue(player.getMainHandItem().is(Items.BUCKET));
+            }
+        }
+
+        void light(int coal) {
+            lightBox(site, box, coal);
+        }
+
+        void tick() {
+            site.tick(1, box, boiler, engine);
+        }
+
+        int tickUntilRunning() {
+            int ticks = 0;
+            while (!engine.process().isActive()) {
+                assertTrue(ticks++ < 10_000, "Still only " + boiler.process().steam() + " L of steam");
+                tick();
+            }
+            return ticks;
+        }
+    }
+
+    private static void lightBox(TestSite site, SolidBurningBoxBlockEntity box, int coal) {
+        box.inventory().setStackInSlot(0, new ItemStack(Items.COAL, coal));
+        ItemStack lighter = new ItemStack(Items.FLINT_AND_STEEL);
+        BlockPos pos = box.getBlockPos();
+        lighter.useOn(new UseOnContext(site.level, null, InteractionHand.MAIN_HAND, lighter,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false)));
     }
 
     private static ItemStack fire(MinecraftServer server, ItemStack clay) {
