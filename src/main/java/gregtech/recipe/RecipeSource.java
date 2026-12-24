@@ -44,6 +44,12 @@ public interface RecipeSource {
         return find(level, List.of(input)).isPresent();
     }
 
+    /**
+     * Reads data and checks it, once all items exist and before the game starts. Sources are created before there are
+     * any items, so they have to wait with everything that needs some.
+     */
+    default void prepare() {}
+
     /** Whether a fluid is part of any recipe. */
     default boolean accepts(Level level, FluidStack input) {
         return false;

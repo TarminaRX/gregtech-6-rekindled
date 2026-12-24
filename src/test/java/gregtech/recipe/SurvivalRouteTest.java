@@ -38,6 +38,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeSet;
@@ -66,13 +67,25 @@ class SurvivalRouteTest {
             "burning_box/solid/arsenic_copper", "burning_box/solid/arsenic_bronze", "burning_box/solid/invar",
             "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel");
 
-    /** All the others are of metals that need later machines, or of dense plates. */
+    /** These run on an engine. Sifters are missing, because they take a wire cutter. */
+    private static final Set<String> PUSH_MACHINES = Set.of("crusher/bronze", "crusher/steel", "squeezer/bronze", "squeezer/steel",
+            "compressor/bronze", "compressor/steel", "press/bronze", "press/steel");
+
+    /** All the others are of metals that need later machines. */
     private static final Set<String> STEAM_MACHINES = Set.of(
             "boiler/steam/lead", "boiler/steam/bismuth", "boiler/steam/bronze", "boiler/steam/arsenic_copper",
             "boiler/steam/arsenic_bronze", "boiler/steam/invar", "boiler/steam/steel", "boiler/steam/chromium",
             "boiler/steam/netherite", "boiler/steam/ultimet", "engine/steam/lead", "engine/steam/tin_alloy",
             "engine/steam/bronze", "engine/steam/arsenic_copper", "engine/steam/arsenic_bronze", "engine/steam/brass",
             "engine/steam/invar", "engine/steam/steel", "engine/steam/chromium");
+
+    /** @param inputs what can be used for each ingredient */
+    private record Pressing(List<List<Item>> inputs, Optional<ItemStack> output) {}
+
+    /** Every recipe of a press. Its test makes sure that they work. */
+    private static final List<Pressing> PRESSING = ReferenceRecipes.all("press").stream().map(recipe -> new Pressing(
+            ReferenceRecipes.stream(recipe.getAsJsonArray("inputs")).map(input -> OriginalItems.itemsFor(input.getAsJsonObject())).toList(),
+            OriginalItems.stackFor(recipe.getAsJsonArray("outputs").get(0).getAsJsonObject()))).toList();
 
     private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
         @Override
@@ -115,7 +128,11 @@ class SurvivalRouteTest {
             assertTrue(owned.contains(BuiltInRegistries.ITEM.get(GregTech.id(block))), block);
         }
         assertTrue(owns("ingot", "Bronze"));
-        assertEquals(new TreeSet<>(WITH_CRUCIBLES), craftedMachines());
+        // A compressor makes dense plates of copper, and hammers do the rest.
+        Set<String> expected = withVariants(WITH_CRUCIBLES, "burning_box/solid/", "burning_box/solid_dense/");
+        expected.remove("burning_box/solid_dense/brick");
+        expected.addAll(PUSH_MACHINES);
+        assertEquals(expected, craftedMachines());
     }
 
     /** Steel takes air, and only engines blow it in. */
@@ -129,7 +146,26 @@ class SurvivalRouteTest {
         assertTrue(owns("ingot", "WroughtIron"));
         assertTrue(owns("ingot", "Steel"));
         assertTrue(craftedMachines().contains("oven/steel"));
-        assertEquals(new TreeSet<>(STEAM_MACHINES), craftedSteamMachines());
+        assertEquals(withVariants(STEAM_MACHINES, "/steam/", "/steam_strong/"), craftedSteamMachines());
+    }
+
+    /** Dense plates come from a compressor, which needs an engine. The first one therefore has to be an ordinary one. */
+    @Test
+    void withoutAnEngineNothingIsDense(MinecraftServer server) {
+        startWithOres();
+        canBuildEngines = false;
+        craftAndCastEverything(server);
+        assertTrue(craftedMachines().containsAll(WITH_CRUCIBLES));
+        assertTrue(craftedMachines().contains("compressor/bronze"), "It is only missing its power");
+        assertTrue(craftedMachines().stream().noneMatch(machine -> machine.startsWith("burning_box/solid_dense/")));
+        assertTrue(craftedSteamMachines().stream().noneMatch(machine -> machine.contains("/steam_strong/")));
+    }
+
+    /** The given machines and the same ones of thicker plates. */
+    private static Set<String> withVariants(Set<String> machines, String usual, String strong) {
+        Set<String> all = new TreeSet<>(machines);
+        machines.forEach(machine -> all.add(machine.replace(usual, strong)));
+        return all;
     }
 
     @Test
@@ -162,18 +198,18 @@ class SurvivalRouteTest {
                 .collect(Collectors.toSet());
     }
 
-    /** Dense plates only come from machines that do not exist yet. */
+    /** Dense plates only come from machines, which this leaves out. */
     @Test
     void ingotsAreEnoughForEverythingButDenseBurningBoxes(MinecraftServer server) {
         startWithOres();
         addAll("ingot");
         craftEverything(server);
-        assertEquals(1 + 13 + 4, craftedMachines().size());
+        assertEquals(1 + 13 + 4 + 4 * 4, craftedMachines().size());
         assertTrue(craftedMachines().stream().noneMatch(machine -> machine.startsWith("burning_box/solid_dense/")));
 
         addAll("plateDense");
         craftEverything(server);
-        assertEquals(1 + 2 * 13 + 4, craftedMachines().size());
+        assertEquals(1 + 2 * 13 + 4 + 4 * 4, craftedMachines().size());
     }
 
     private void startWithOres() {
@@ -226,7 +262,29 @@ class SurvivalRouteTest {
             before = owned.size();
             craftEverything(server);
             castEverything();
+            runMachines();
         } while (owned.size() > before);
+    }
+
+    /** Puts everything there is into the machines that a steam engine drives. */
+    private void runMachines() {
+        if (!hasPower()) return;
+        for (String name : List.of("crusher", "sifter", "squeezer", "compressor", "press")) {
+            GTMachines.basicMachines(name).stream().filter(tier -> owned.contains(tier.asItem())).findFirst()
+                    .ifPresent(machine -> runMachine(machine.get().type().recipes()));
+        }
+    }
+
+    private void runMachine(RecipeMap recipes) {
+        if (recipes.settings().inputSlots() == 1) {
+            List.copyOf(owned).forEach(item -> recipes.find(null, new MachineInputs(List.of(new ItemStack(item, 64)), List.of()))
+                    .ifPresent(recipe -> recipe.outputs().forEach(output -> add(output.item()))));
+            return;
+        }
+        // Trying every combination would take too long.
+        PRESSING.forEach(recipe -> {
+            if (recipe.inputs.stream().allMatch(input -> input.stream().anyMatch(owned::contains))) recipe.output.ifPresent(this::add);
+        });
     }
 
     /** Melts everything there is in the best crucible, mixes it in every way and pours it into every shape. */
@@ -252,15 +310,15 @@ class SurvivalRouteTest {
         if (molten.contains(MaterialCatalog.get().material("Mercury"))) add(GTTanks.MERCURY_BOTTLE.toStack());
     }
 
-    /** Takes a boiler, an engine and a pipe between them. */
-    private boolean hasAir() {
+    /** Takes a boiler, an engine and a pipe between them. The strokes also blow air. */
+    private boolean hasPower() {
         return canBuildEngines && GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
                 && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()))
                 && GTPipes.fluidPipes().anyMatch(pipe -> owned.contains(pipe.asItem()));
     }
 
     private boolean canUse(MaterialAmount part) {
-        return part.material().equals("Air") ? hasAir() : molten.contains(MaterialCatalog.get().material(part.material()));
+        return part.material().equals("Air") ? hasPower() : molten.contains(MaterialCatalog.get().material(part.material()));
     }
 
     /**

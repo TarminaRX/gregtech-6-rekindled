@@ -23,6 +23,11 @@ public record RecipeMap(RecipeMapSettings settings, List<RecipeSource> sources) 
         return new RecipeMap(RecipeMapSettings.of(name), List.copyOf(sources));
     }
 
+    /** Has to be called once at startup, so that mistakes stop the game right away and not when somebody uses a machine. */
+    public void prepare() {
+        sources.forEach(RecipeSource::prepare);
+    }
+
     /** The last part of the original's name, such as {@code anvil}. */
     public String name() {
         return settings.name().substring(settings.name().indexOf(".recipe.") + ".recipe.".length());
@@ -44,10 +49,14 @@ public record RecipeMap(RecipeMapSettings settings, List<RecipeSource> sources) 
         return sources.stream().flatMap(source -> source.find(level, inputs).stream()).findFirst();
     }
 
-    /** All recipes that these inputs are enough for, starting with the one {@link #find} returns. */
+    /**
+     * All recipes that these inputs are enough for, starting with the one {@link #find} returns. They come from a single
+     * source: in the original, a rule is only asked if nothing before it had an answer.
+     */
     public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
         if (settings.areTooFew(inputs)) return List.of();
-        return sources.stream().flatMap(source -> source.findAll(level, inputs).stream()).toList();
+        return sources.stream().map(source -> source.findAll(level, inputs)).filter(found -> !found.isEmpty())
+                .findFirst().orElse(List.of());
     }
 
     /** Whether an item is part of any recipe. */

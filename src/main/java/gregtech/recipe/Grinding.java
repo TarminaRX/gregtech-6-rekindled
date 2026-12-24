@@ -23,12 +23,13 @@ import java.util.function.Predicate;
  */
 final class Grinding implements RecipeSource {
     private static final long ENERGY_PER_TICK = 16;
-    private static final long DURATION_PER_UNIT = 16;
 
     private final Map<MaterialForm, Predicate<Material>> conditions;
+    private final long durationPerUnit;
 
-    private Grinding(Map<MaterialForm, Predicate<Material>> conditions) {
+    private Grinding(Map<MaterialForm, Predicate<Material>> conditions, long durationPerUnit) {
         this.conditions = Map.copyOf(conditions);
+        this.durationPerUnit = durationPerUnit;
     }
 
     @Override
@@ -45,11 +46,11 @@ final class Grinding implements RecipeSource {
                 && !material.hasTag(MaterialTags.ANTIMATTER) && !material.hasTag(MaterialTags.INVALID);
     }
 
-    private static Optional<MachineRecipe> grind(ItemStack input, MaterialForm form, Material material) {
+    private Optional<MachineRecipe> grind(ItemStack input, MaterialForm form, Material material) {
         ItemStack dust = DustAmounts.pulverize(material, form.amount());
         if (dust.isEmpty()) return Optional.empty();
         long duration = MaterialUnits.convert(
-                form.amount(), MaterialUnits.UNIT, DURATION_PER_UNIT * (1 + material.toolQuality()), Rounding.UP);
+                form.amount(), MaterialUnits.UNIT, durationPerUnit * (1 + material.toolQuality()), Rounding.UP);
         return Optional.of(new MachineRecipe(
                 List.of(input.copyWithCount(1)), List.of(dust), ENERGY_PER_TICK, Math.max(1, duration)));
     }
@@ -57,6 +58,12 @@ final class Grinding implements RecipeSource {
     /** Collects forms, and complains about those that do not exist or come up twice. */
     static final class Builder {
         private final Map<MaterialForm, Predicate<Material>> conditions = new HashMap<>();
+        private final long durationPerUnit;
+
+        /** @param durationPerUnit ticks for one unit of a material with tool quality 0; each level adds as much again */
+        Builder(long durationPerUnit) {
+            this.durationPerUnit = durationPerUnit;
+        }
 
         /** Lets some materials be ground in the given forms. */
         Builder add(Predicate<Material> condition, String... forms) {
@@ -69,7 +76,7 @@ final class Grinding implements RecipeSource {
         }
 
         Grinding build() {
-            return new Grinding(conditions);
+            return new Grinding(conditions, durationPerUnit);
         }
     }
 }

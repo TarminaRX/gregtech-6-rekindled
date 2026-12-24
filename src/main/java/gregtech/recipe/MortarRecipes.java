@@ -24,6 +24,7 @@ import java.util.function.Predicate;
  */
 public final class MortarRecipes {
     private static final long ENERGY_PER_TICK = 16;
+    private static final long DURATION_PER_UNIT = 16;
 
     private static final Predicate<Material> GRINDABLE = material -> material.hasTag(MaterialTags.GRINDABLE);
     /** Brittle or soft enough to be ground even as a larger piece. */
@@ -37,7 +38,7 @@ public final class MortarRecipes {
 
     private static final FixedRecipes FIXED = createFixedRecipes();
 
-    private static final Grinding GRINDING = new Grinding.Builder()
+    private static final Grinding GRINDING = new Grinding.Builder(DURATION_PER_UNIT)
             .add(material -> true, "rockGt")
             .add(GRINDABLE, "crushedPurified", "crushedPurifiedTiny", "crushedCentrifuged", "crushedCentrifugedTiny",
                     "cleanGravel", "dirtyGravel", "crystalline", "reduced", "crystal", "clump",

@@ -30,7 +30,7 @@ FOLDERS = {
     "blocks/machines/tools/funnel": "block/machine/funnel",
 }
 # The names after "gt.texture" in reference/machines.json. Their screens come along.
-BASIC_MACHINES = ["oven"]
+BASIC_MACHINES = ["oven", "crusher", "sifter", "squeezer", "compressor", "press"]
 
 
 def screens_of_basic_machines() -> set[str]:

@@ -57,6 +57,14 @@ public final class MaterialItemLookup {
         addVanilla("plate", "Paper", Items.PAPER);
         addVanilla("stick", "Blaze", Items.BLAZE_ROD);
         addVanilla("stick", "Wood", Items.STICK);
+        addVanillaOre("oreVanillastone", "Coal", Items.COAL_ORE);
+        addVanillaOre("oreVanillastone", "Diamond", Items.DIAMOND_ORE);
+        addVanillaOre("oreVanillastone", "Emerald", Items.EMERALD_ORE);
+        addVanillaOre("oreVanillastone", "Gold", Items.GOLD_ORE);
+        addVanillaOre("oreVanillastone", "Iron", Items.IRON_ORE);
+        addVanillaOre("oreVanillastone", "Lapis", Items.LAPIS_ORE);
+        addVanillaOre("oreVanillastone", "Redstone", Items.REDSTONE_ORE);
+        addVanillaOre("oreNetherrack", "NetherQuartz", Items.NETHER_QUARTZ_ORE);
     }
 
     private MaterialItemLookup() {}
@@ -82,6 +90,12 @@ public final class MaterialItemLookup {
         if (stack.getItem() instanceof MaterialItem item) return Optional.of(new Content(item.form(), item.material()));
         if (stack.getItem() instanceof MaterialBlockItem block) return Optional.of(new Content(block.form(), block.material()));
         return Optional.ofNullable(VANILLA_CONTENTS.get(stack.getItem()));
+    }
+
+    /** Machines treat these like our own ores, but never give them. Those in deepslate are newer than the original. */
+    private static void addVanillaOre(String form, String material, Item item) {
+        MaterialCatalog catalog = MaterialCatalog.get();
+        VANILLA_CONTENTS.put(item, new Content(catalog.form(form), catalog.material(material)));
     }
 
     private static void addVanilla(String form, String material, Item item) {

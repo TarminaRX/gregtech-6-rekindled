@@ -15,6 +15,7 @@ src/main/java/gregtech/
   tool/                    Tools made of a head and a handle, their wear and their crafting
   block/                   Blocks with behaviour, one package for each kind
   recipe/                  Machine recipes and the rules that produce them
+    exported/              Recipes that are plain lists, read from the export at startup
   machine/                 Machine blocks and what they do
     processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
     basic/                 Machines that turn items into items, such as ovens
@@ -53,6 +54,8 @@ New systems get their own package next to these. Add a package when its first re
 **Shared models.** All metallic plates use the same model and differ only in tint. `MaterialItemRendering` makes the items share one baked copy.
 
 **Recipes follow from rules.** Most of the original's 700,000 machine recipes are one rule applied to every material. A `RecipeSource` works out the recipe that is needed, and tests compare the results with the export.
+
+**Lists come from the export.** What follows no rule, such as the 400 ways to press circuit parts and explosives, is read at startup by `ExportedRecipes`. `OldItems` says what became of an old item, and recipes with unknown items wait for a line there. Each recipe is filed under its rarest ingredient, so a machine never searches through all of them. A `RecipeMap` asks its sources in order, and the first one with an answer decides.
 
 **Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs one line in `GTMachines.BASIC_MACHINE_TYPES` with its `RecipeMap`, and its name in `import_machine_textures.py`. Slots, tanks, sides, screen, names and models follow from the export. `RecipeInput.kept` is for things like molds that a recipe needs but does not use up, and a `FluidRecipeSource` can ask for fluids.
 

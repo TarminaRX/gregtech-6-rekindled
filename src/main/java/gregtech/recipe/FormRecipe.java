@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.ToLongFunction;
 
 /**
  * One rule that turns forms of a material into other forms, such as "one crushed ore becomes one dust and some specks",
@@ -27,10 +28,10 @@ import java.util.function.Predicate;
  * @param outputs         forms that come out, and how likely
  * @param outputMaterial  whether the outputs keep the material of the inputs or are what it becomes when ground
  * @param energyPerTick   see {@link MachineRecipe}
- * @param durationPerUnit ticks for one unit of a material with tool quality 0; each quality level adds as much again
+ * @param duration        ticks it takes for a material, see {@link #forEveryUnit}
  */
 public record FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMaterial outputMaterial,
-                         long energyPerTick, long durationPerUnit, Predicate<Material> condition)
+                         long energyPerTick, ToLongFunction<Material> duration, Predicate<Material> condition)
         implements RecipeSource {
 
     /** A number of pieces in one form. */
@@ -68,6 +69,19 @@ public record FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMate
         outputs = List.copyOf(outputs);
     }
 
+    /** @param durationPerUnit see {@link #forEveryUnit} */
+    public FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMaterial outputMaterial,
+                      long energyPerTick, long durationPerUnit, Predicate<Material> condition) {
+        this(inputs, outputs, outputMaterial, energyPerTick, forEveryUnit(durationPerUnit, inputs, outputs), condition);
+    }
+
+    /** So many ticks for one unit of a material with tool quality 0. Each quality level adds as much again. */
+    private static ToLongFunction<Material> forEveryUnit(long ticks, List<Portion> inputs, List<Product> outputs) {
+        long amount = Math.max(totalAmount(inputs), totalAmount(outputs.stream().map(Product::portion).toList()));
+        return material -> Math.max(1, MaterialUnits.convert(
+                amount, MaterialUnits.UNIT, ticks * (1 + material.toolQuality()), Rounding.UP));
+    }
+
     @Override
     public Optional<MachineRecipe> find(Level level, List<ItemStack> slots) {
         List<ItemStack> available = new ArrayList<>(slots.stream().filter(stack -> !stack.isEmpty()).toList());
@@ -84,7 +98,7 @@ public record FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMate
             used.add(match.get().copyWithCount(input.count));
         }
         return outputsFor(material.get())
-                .map(results -> new MachineRecipe(used, results, List.of(), energyPerTick, duration(material.get())));
+                .map(results -> new MachineRecipe(used, results, List.of(), energyPerTick, duration.applyAsLong(material.get())));
     }
 
     /** Whether the item is one of the inputs of a recipe that exists, no matter how many there are. */
@@ -116,13 +130,6 @@ public record FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMate
             results.add(new RecipeOutput(stack, output.chance));
         }
         return Optional.of(results);
-    }
-
-    private long duration(Material material) {
-        long amount = Math.max(totalAmount(inputs), totalAmount(outputs.stream().map(Product::portion).toList()));
-        long durationPerUnitOfMaterial = durationPerUnit * (1 + material.toolQuality());
-        return Math.max(1, MaterialUnits.convert(
-                amount, MaterialUnits.UNIT, durationPerUnitOfMaterial, Rounding.UP));
     }
 
     private static long totalAmount(List<Portion> portions) {

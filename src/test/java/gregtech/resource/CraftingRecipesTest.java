@@ -13,8 +13,10 @@ import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMortars;
+import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTanks;
+import gregtech.registry.GTTechnology;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.MaterialToolItem;
@@ -66,6 +68,7 @@ class CraftingRecipesTest {
             Map.entry("craftingToolSawAxe", GTTools.AXE.get()),
             Map.entry("craftingToolWrench", GTTools.WRENCH.get()),
             Map.entry("craftingToolScrewdriver", GTTools.SCREWDRIVER.get()),
+            Map.entry("craftingToolChisel", GTTools.CHISEL.get()),
             Map.entry("craftingToolHandDrill", GTTools.HAND_DRILL.get()),
             Map.entry("craftingToolKnife", GTTools.KNIFE.get()),
             Map.entry("craftingToolRollingPin", GTTools.ROLLING_PIN.get()),
@@ -73,6 +76,10 @@ class CraftingRecipesTest {
     private static final int BENDING_CYLINDERS = 200;
     /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
     private static final int PIPES = 5 * 35 + 2 * 40;
+    /** Four tiers of all that do not need a wire cutter. */
+    private static final int PUSH_MACHINES = 4 * 4;
+    private static final int MOLDS = 5 + 3;
+    private static final int SELECTOR_TAGS = 25;
     private static final int THERMOMETER_ID = 10_000;
     private static final List<String> TREES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     private static final List<MaterialForm> LONGEST_NAMES_FIRST = MaterialCatalog.get().forms().stream()
@@ -108,9 +115,11 @@ class CraftingRecipesTest {
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
-        // taps and funnels a small bending cylinder.
-        assertEquals(249 + 68 + 5 + 7 + 5 + 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947 + 24 + 6 + 26 + 28 + 342 + BENDING_CYLINDERS + PIPES, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        // taps and funnels a small bending cylinder. Sifters, empty food molds and copper wiring take a wire cutter, and
+        // crystal processors lasers.
+        assertEquals(249 + 68 + 5 + 7 + 5 + 5 + 4 + 1 + 1 + 1, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_947 + 24 + 6 + 26 + 28 + 342 + BENDING_CYLINDERS + PIPES
+                + PUSH_MACHINES + MOLDS + SELECTOR_TAGS, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -132,6 +141,21 @@ class CraftingRecipesTest {
         Map<ResourceLocation, String> files = new HashMap<>();
         PipeData.addTo(files);
         assertEquals(PIPES + recipes.size(), files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
+    }
+
+    /** The place of the tool decides, so these must not work mirrored like all others. */
+    @Test
+    void selectorTagsTurnLikeADial(MinecraftServer server) {
+        ItemStack driver = GTTools.SCREWDRIVER.get().create(ToolMaterials.of("Steel", "Wood"));
+        ItemStack tag = GTSelectorTags.all().get(5).toStack();
+        ItemStack none = ItemStack.EMPTY;
+        assertTrue(Crafting.craft(server, 2, 2, driver, none, none, tag).is(GTSelectorTags.all().get(1)));
+        assertTrue(Crafting.craft(server, 2, 2, none, driver, tag, none).is(GTSelectorTags.all().get(3)));
+        assertTrue(Crafting.craft(server, 3, 3, none, none, tag, driver, none, none, none, none, none).is(GTSelectorTags.all().get(16)));
+        assertTrue(Crafting.craft(server, 1, 1, tag).is(GTSelectorTags.all().getFirst()));
+        Map<ResourceLocation, String> files = new HashMap<>();
+        TechnologyData.addTo(files);
+        assertEquals(MOLDS + SELECTOR_TAGS + 1, files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count());
     }
 
     /** The number of ordinary recipes for each kind of item. Recipes for tools from rocks stand for many each. */
@@ -205,6 +229,8 @@ class CraftingRecipesTest {
         }
         Optional<Item> clayware = GTClayware.findOriginal(output.get("item").getAsString(), output.get("meta").getAsInt());
         if (clayware.isPresent()) return clayware.map(ItemStack::new);
+        Optional<Item> technology = technology(output);
+        if (technology.isPresent()) return technology.map(ItemStack::new);
         if (output.get("item").getAsString().equals("gregtech:gt.multiitem.randomtools")) {
             int id = output.get("meta").getAsInt();
             if (id == THERMOMETER_ID) return Optional.of(GTTools.THERMOMETER.toStack());
@@ -220,6 +246,13 @@ class CraftingRecipesTest {
                     .findFirst().map(machine -> machine.toStack());
         }
         return OriginalTools.read(output);
+    }
+
+    /** Molds, circuit parts and selector tags. */
+    private static Optional<Item> technology(JsonObject stack) {
+        String item = stack.get("item").getAsString();
+        int meta = stack.get("meta").getAsInt();
+        return GTTechnology.findOriginal(item, meta).or(() -> GTSelectorTags.findOriginal(item, meta));
     }
 
     /** The ingredients as items of the port, or empty if one of them does not exist yet. */
@@ -241,6 +274,10 @@ class CraftingRecipesTest {
         if (input.has("prefix")) return input.get("item").getAsString().contains("planks") ? ItemStack.EMPTY : materialItem(input);
         if (input.has("ore")) return ore(input.get("ore").getAsString());
         int meta = input.get("meta").getAsInt();
+        // "Any" selector tag stands for one with some other number.
+        if (input.get("item").getAsString().equals("gregapi:gt.integrated_circuit")) return GTSelectorTags.all().getLast().toStack();
+        Optional<Item> technology = technology(input);
+        if (technology.isPresent()) return new ItemStack(technology.get());
         return switch (input.get("item").getAsString()) {
             case "minecraft:planks" -> vanilla(TREES.get(meta) + "_planks");
             case "minecraft:log" -> vanilla(TREES.get(meta) + "_log");

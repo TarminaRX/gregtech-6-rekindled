@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
 import gregtech.registry.GTMachines;
+import gregtech.registry.GTSelectorTags;
+import gregtech.registry.GTTechnology;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -81,7 +83,20 @@ class MachineAssetsTest {
         assertTrue(GTMachines.basicMachines("oven").getFirst().get().defaultBlockState().is(BlockTags.NEEDS_IRON_TOOL));
         assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.get(GregTech.id("burning_boxes")).getIconItem().getDescriptionId()
                 .endsWith("burning_box.solid.steel"));
-        assertEquals(31, GTMachines.all().count());
+        assertEquals(31 + 5 * 4, GTMachines.all().count());
+    }
+
+    @Test
+    void moldsAndPartsHaveNamesAndPictures(MinecraftServer server) {
+        Map<ResourceLocation, String> files = new HashMap<>();
+        TechnologyAssets.addTo(files);
+        JsonObject names = JsonParser.parseString(files.remove(GregTech.id("lang/en_us.json"))).getAsJsonObject();
+        assertEquals(GTTechnology.entries().size() + GTSelectorTags.all().size(), files.size());
+        files.values().forEach(model -> assertNotNull(resource("textures/" + ResourceLocation.parse(JsonParser.parseString(model)
+                .getAsJsonObject().getAsJsonObject("textures").get("layer0").getAsString()).getPath() + ".png"), model));
+        assertEquals("Bullet Casing Mold (Small)", names.get(GTTechnology.get(10896).get().getDescriptionId()).getAsString());
+        assertEquals("Needs Circuit Wiring", names.get(GTTechnology.get(30000).get().getDescriptionId() + ".tooltip").getAsString());
+        assertEquals("Selector Tag", names.get(GTSelectorTags.all().getLast().get().getDescriptionId()).getAsString());
     }
 
     private static InputStream resource(String path) {
