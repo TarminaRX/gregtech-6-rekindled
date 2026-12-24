@@ -244,5 +244,19 @@
   "tooltip.gregtech.crucible.mold_uncarved": "Use a Chisel in order to select the Shape of the Mold",
   "tooltip.gregtech.crucible.click": "No GUI. Click to interact! (Top)",
   "death.attack.gregtech.frost": "%1$s got frozen",
-  "death.attack.gregtech.frost.player": "%1$s got frozen"
+  "death.attack.gregtech.frost.player": "%1$s got frozen",
+  "item.gregtech.bending_cylinder": "Bending Cylinder",
+  "itemGroup.gregtech.fluid_pipes": "Fluid Pipes",
+  "tooltip.gregtech.pipe.bandwidth": "Bandwidth: %s L/t",
+  "tooltip.gregtech.pipe.capacity": "Capacity: %s L",
+  "tooltip.gregtech.pipe.amount": "Amount of Pipes: %s",
+  "tooltip.gregtech.pipe.melts_down": "Melts down when stored Heat is too much! (%s K)",
+  "tooltip.gregtech.pipe.gas_proof": "Can handle Gases",
+  "tooltip.gregtech.pipe.acid_proof": "Can handle Acids",
+  "tooltip.gregtech.pipe.plasma_proof": "Can handle Plasma",
+  "tooltip.gregtech.pipe.magic_proof": "Can handle Magic",
+  "tooltip.gregtech.pipe.contact": "Causes Damage when touched while active!",
+  "tooltip.gregtech.pipe.wrench": "Use Wrench to set Connections",
+  "death.attack.gregtech.chemical": "%1$s had a chemical accident",
+  "death.attack.gregtech.chemical.player": "%1$s had a chemical accident"
 }

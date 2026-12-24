@@ -41,6 +41,11 @@ public final class FireSpreader {
         for (Direction side : Direction.values()) light(level, center.relative(side), true);
     }
 
+    /** Sets fire to all six sides of a block, even if there is nothing to burn. */
+    public static void lightAllSides(Level level, BlockPos center) {
+        for (Direction side : Direction.values()) light(level, center.relative(side), false);
+    }
+
     private static void light(Level level, BlockPos pos, boolean needsFuel) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BaseFireBlock || state.getFluidState().is(FluidTags.LAVA)) return;

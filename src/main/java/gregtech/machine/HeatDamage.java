@@ -35,9 +35,14 @@ public final class HeatDamage {
      * @return whether it did anything
      */
     public static boolean touch(Entity entity, long temperature, float limit) {
-        if (temperature > HOT) return apply(entity, Math.clamp(burn(temperature), 1, limit));
+        return touch(entity, temperature, 1, limit);
+    }
+
+    /** @param factor how much worse it is than a mere touch */
+    public static boolean touch(Entity entity, long temperature, float factor, float limit) {
+        if (temperature > HOT) return apply(entity, Math.clamp(factor * burn(temperature), 1, limit));
         if (temperature >= COLD || !(entity instanceof LivingEntity living) || !living.isAlive()) return false;
-        living.hurt(living.damageSources().source(FROST), Math.clamp((270 - temperature) / 25F, 1, limit));
+        living.hurt(living.damageSources().source(FROST), Math.clamp(factor * (270 - temperature) / 25F, 1, limit));
         return true;
     }
 

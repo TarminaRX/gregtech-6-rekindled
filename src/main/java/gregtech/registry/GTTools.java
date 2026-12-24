@@ -55,6 +55,8 @@ public final class GTTools {
     public static final DeferredItem<MaterialToolItem> ROLLING_PIN =
             register("rolling_pin", () -> new MaterialToolItem(ToolTypes.ROLLING_PIN));
     public static final DeferredItem<ChiselItem> CHISEL = register("chisel", ChiselItem::new);
+    public static final DeferredItem<MaterialToolItem> BENDING_CYLINDER =
+            register("bending_cylinder", () -> new MaterialToolItem(ToolTypes.BENDING_CYLINDER));
     public static final DeferredItem<MaterialToolItem> HAND_DRILL =
             register("hand_drill", () -> new MaterialToolItem(ToolTypes.HAND_DRILL));
 

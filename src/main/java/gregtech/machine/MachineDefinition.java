@@ -14,13 +14,16 @@ import java.util.Locale;
  * @param displayName    English name, such as {@code Oven (Steel)}
  * @param originalClass  the class that ran it in the original
  * @param creativeTab    id of the machine on the icon of its creative tab
+ * @param originalBlock  the block it was a part of, whose name lists its sound and the tool that picks it up
  * @param harvestLevel   mining level of the tool that is needed to pick it up
  * @param parameterText  its settings as NBT text; use {@link #parameters} to read it
  */
 public record MachineDefinition(
         int id, String displayName, @SerializedName("class") String originalClass,
-        @SerializedName("blockMeta") int harvestLevel, int stackSize, int creativeTab,
+        @SerializedName("block") String originalBlock, @SerializedName("blockMeta") int harvestLevel, int stackSize, int creativeTab,
         @SerializedName("parameters") String parameterText) {
+    /** Names look like {@code gregtech:gt.block.multitileentity.machine.stone.wrench.0.0.15.false.false}. */
+    private static final int HARVEST_TOOL_IN_BLOCK_NAME = 5;
 
     public CompoundTag parameters() {
         try {
@@ -28,6 +31,11 @@ public record MachineDefinition(
         } catch (CommandSyntaxException e) {
             throw new IllegalStateException("Cannot read the parameters of machine " + id, e);
         }
+    }
+
+    /** The kind of tool that picks it up, such as {@code wrench} or {@code axe}. */
+    public String harvestTool() {
+        return originalBlock.split("\\.")[HARVEST_TOOL_IN_BLOCK_NAME];
     }
 
     /**

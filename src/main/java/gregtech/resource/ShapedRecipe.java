@@ -8,6 +8,7 @@ import gregtech.material.MaterialForm;
 import gregtech.registry.GTCasings;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTMaterialItems;
+import gregtech.registry.GTPipes;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +33,8 @@ final class ShapedRecipe {
             's', "saw",
             'v', "saw_axe",
             'w', "wrench",
-            'y', "chisel");
+            'y', "chisel",
+            'z', "bending_cylinder");
 
     private final JsonArray rows = new JsonArray();
     private final JsonObject key = new JsonObject();
@@ -135,7 +137,8 @@ final class ShapedRecipe {
 
     /** A form of a material: its tag for our own items, or the vanilla item that stands in for one. */
     static Optional<JsonObject> materialItem(MaterialForm form, Material material) {
-        if (GTMaterialItems.find(form, material).isPresent() || GTCasings.find(form, material).isPresent()) {
+        if (GTMaterialItems.find(form, material).isPresent() || GTCasings.find(form, material).isPresent()
+                || GTPipes.find(form, material).isPresent()) {
             return Optional.of(tag(MaterialItemTags.tagOf(form, material.name())));
         }
         return MaterialItemLookup.find(form, material).map(item -> item(BuiltInRegistries.ITEM.getKey(item)));
