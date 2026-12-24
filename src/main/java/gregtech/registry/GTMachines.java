@@ -12,17 +12,27 @@ import gregtech.machine.basic.BasicMachineType;
 import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
+import gregtech.recipe.AutoclaveRecipes;
+import gregtech.recipe.BathRecipes;
+import gregtech.recipe.CannerRecipes;
 import gregtech.recipe.CentrifugeRecipes;
 import gregtech.recipe.ClashingRecipes;
 import gregtech.recipe.ClusterMillRecipes;
+import gregtech.recipe.CoagulatorRecipes;
 import gregtech.recipe.CompressorRecipes;
 import gregtech.recipe.CrusherRecipes;
 import gregtech.recipe.CutterRecipes;
+import gregtech.recipe.ElectrolyzerRecipes;
 import gregtech.recipe.ExtruderRecipes;
 import gregtech.recipe.FermenterRecipes;
+import gregtech.recipe.GenerifierRecipes;
+import gregtech.recipe.InjectorRecipes;
+import gregtech.recipe.LaserEngraverRecipes;
 import gregtech.recipe.LatheRecipes;
 import gregtech.recipe.LoomRecipes;
+import gregtech.recipe.MagneticSeparatorRecipes;
 import gregtech.recipe.MixerRecipes;
+import gregtech.recipe.PolarizerRecipes;
 import gregtech.recipe.PressRecipes;
 import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeSource;
@@ -36,6 +46,7 @@ import gregtech.recipe.SluiceRecipes;
 import gregtech.recipe.SmelterRecipes;
 import gregtech.recipe.SqueezerRecipes;
 import gregtech.recipe.SteamCrackerRecipes;
+import gregtech.recipe.WelderRecipes;
 import gregtech.recipe.WiremillRecipes;
 import gregtech.recipe.exported.ExportedRecipes;
 import net.minecraft.core.registries.Registries;
@@ -58,6 +69,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -108,7 +120,18 @@ public final class GTMachines {
                     RecipeMap.of("gt.recipe.burnmixer", List.of(new ClashingRecipes(ExportedRecipes.of("gt.recipe.burnmixer"))))),
             new BasicMachineType("pressure_washer", ExportedRecipes.map("gt.recipe.pressurewasher")),
             new BasicMachineType("sluice", SluiceRecipes.SLUICE),
-            new BasicMachineType("loom", LoomRecipes.LOOM));
+            new BasicMachineType("loom", LoomRecipes.LOOM),
+            new BasicMachineType("polarizer", PolarizerRecipes.POLARIZER),
+            new BasicMachineType("magnetic_separator", MagneticSeparatorRecipes.MAGNETIC_SEPARATOR),
+            new BasicMachineType("bath", BathRecipes.BATH),
+            new BasicMachineType("coagulator", CoagulatorRecipes.COAGULATOR),
+            new BasicMachineType("autoclave", AutoclaveRecipes.AUTOCLAVE),
+            new BasicMachineType("generifier", GenerifierRecipes.GENERIFIER),
+            new BasicMachineType("laser_engraver", LaserEngraverRecipes.LASER_ENGRAVER),
+            new BasicMachineType("laser_welder", WelderRecipes.WELDER),
+            new BasicMachineType("canning_machine", CannerRecipes.CANNER),
+            new BasicMachineType("injector", InjectorRecipes.INJECTOR),
+            new BasicMachineType("electrolyzer", ElectrolyzerRecipes.ELECTROLYZER));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
@@ -159,13 +182,20 @@ public final class GTMachines {
 
     private static List<DeferredBlock<BasicMachineBlock>> registerBasicMachines(BasicMachineType type) {
         List<DeferredBlock<BasicMachineBlock>> tiers = registerAll(
-                MachineDefinitions.ofClass("MultiTileEntityBasicMachine", machine ->
-                        machine.parameters().getString("gt.recipemap").equals(type.recipes().settings().name())),
+                definitionsOf(type.recipes().settings().name()),
                 // Machines with a single tier do not name their material.
                 machine -> machine.displayName().endsWith(")") ? type.path() + "/" + machine.materialPath() : type.path(),
                 machine -> new BasicMachineBlock(machine, type));
         if (tiers.isEmpty()) throw new IllegalStateException("The export has no machine for " + type.recipes().settings().name());
         return tiers;
+    }
+
+    /** Some recipes can also be done with electricity, but by a machine that has not been ported. Those are left out. */
+    private static List<MachineDefinition> definitionsOf(String recipes) {
+        Predicate<MachineDefinition> doesThem = machine -> machine.parameters().getString("gt.recipemap").equals(recipes);
+        List<MachineDefinition> machines = MachineDefinitions.matching(machine ->
+                machine.originalClass().endsWith(".MultiTileEntityBasicMachine") && doesThem.test(machine));
+        return !machines.isEmpty() ? machines : MachineDefinitions.ofClass("MultiTileEntityBasicMachineElectric", doesThem);
     }
 
     private static List<DeferredBlock<SolidBurningBoxBlock>> registerSolidBurningBoxes() {

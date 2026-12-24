@@ -151,12 +151,14 @@ class CraftingRecipesTest {
             }
         }
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
-        assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
+        // The recipes of the newest machines are still being written.
+        assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1, "polarizer", 5, "magnetic_separator", 5, "bath", 1, "coagulator", 1,
+                "autoclave", 1, "generifier", 1, "electrolyzer", 5), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
         // taps and funnels a small bending cylinder. Batteries wait for their cells, and battery boxes, solar panels and lasers for
-        // circuits, like the sockets of crystal processors. Gears of
+        // circuits, like the sockets of crystal processors and canning machines, injectors and lasers that cut and weld. Gears of
         // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
-        assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + WAITING_FOR_CIRCUITS, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + WAITING_FOR_CIRCUITS + 4 * 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
                 + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
                 + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());

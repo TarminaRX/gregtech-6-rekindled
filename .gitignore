@@ -28,3 +28,6 @@ old_ver/
 # Jars, except the Gradle wrapper
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+
+# Python
+__pycache__/

@@ -114,6 +114,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     void tick() {
         if (ticksSinceLoading == 0 && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
         ticksSinceLoading++;
+        process.passTime();
         pushFluids();
         if (process.hasEnoughEnergy()) {
             show(work() ? MachineActivity.ACTIVE : MachineActivity.RUNNING);
@@ -420,6 +421,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     /** Takes in energy through the given side, or null if that side has no connection. */
     public @Nullable EnergyReceiver energyReceiver(@Nullable Direction direction) {
+        if (block.processSettings().energyType() == EnergyType.TIME) return null;
         if (direction == null || !block.sides().energy().contains(RelativeSide.of(facing(), direction))) return null;
         return this::insertEnergy;
     }

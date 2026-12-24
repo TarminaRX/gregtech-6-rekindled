@@ -20,7 +20,7 @@
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
-| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,445 of 22,002, melter 5,980 of 6,791, extruder 290,813 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 281 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
+| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,469 of 22,002, melter 5,984 of 6,791, extruder 290,813 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 281 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
 | Joining and splitting pieces | Partly | All 183 rules, such as nine nuggets for an ingot or four small piles for dust. They match the export for 49,925 combinations of item and place in the grid. The others wait for storage blocks, wires for redstone and ores in other grounds. See below |
@@ -266,7 +266,7 @@ These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipe
 | What is missing | Recipes |
 |---|---|
 | Blocks for storage, of ingots, gems, plates and dust | 25,563 extruder, 780 smelter, 640 fermenter, 212 melter, 8 roaster |
-| Wires for redstone | 286 extruder, 6 laminator, and some of the 893 smelter and 213 melter ones for machines, wires and bushes |
+| Wires for redstone | 286 extruder, 6 laminator, and some of the 869 smelter and 209 melter ones for machines, wires and bushes |
 | Item pipes | 5,273 extruder |
 | Capsule-cell-containers and other small parts | 3,074 extruder |
 | Food, among it bars of meat and chocolate | 1,102 fermenter, 144 and 96 extruder, 13 dryer |

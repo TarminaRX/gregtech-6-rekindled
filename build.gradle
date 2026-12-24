@@ -82,9 +82,10 @@ tasks.named('processResources') {
         include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json', 'fluids.json', 'material-fluids.json', 'recipe-maps.json',
                 'alloys.json', 'molds.json', 'item-contents.json'
         // The ones that gregtech.recipe.exported reads.
-        ['burnmixer', 'catalyticcracking', 'centrifuge', 'compressor', 'crusher', 'crystallisationcrucible', 'cutter', 'distillery',
-         'drying', 'extruder', 'fermenter', 'laminator', 'lathe', 'loom', 'mixer', 'press', 'pressurewasher', 'roaster', 'rollbender',
-         'rollingmill', 'sharpener', 'shredder', 'sifter', 'squeezer'].each { include "recipes/gt.recipe.${it}.json.gz" }
+        ['autoclave', 'bath', 'burnmixer', 'canner', 'catalyticcracking', 'centrifuge', 'coagulator', 'compressor', 'crusher',
+         'crystallisationcrucible', 'cutter', 'distillery', 'drying', 'electrolyzer', 'extruder', 'fermenter', 'generifier',
+         'injector', 'laminator', 'laserengraver', 'lathe', 'loom', 'magneticseparator', 'mixer', 'polarizer', 'press',
+         'pressurewasher', 'roaster', 'rollbender', 'rollingmill', 'sharpener', 'shredder', 'sifter', 'squeezer', 'welder'].each { include "recipes/gt.recipe.${it}.json.gz" }
         into 'gregtech/reference'
     }
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }

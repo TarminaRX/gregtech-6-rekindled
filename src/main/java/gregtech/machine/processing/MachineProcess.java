@@ -1,5 +1,6 @@
 package gregtech.machine.processing;
 
+import gregtech.energy.EnergyType;
 import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
 
@@ -64,6 +65,11 @@ public final class MachineProcess {
         return used;
     }
 
+    /** Time passes for free. Call at the start of every tick. */
+    public void passTime() {
+        if (settings.energyType() == EnergyType.TIME) storedEnergy++;
+    }
+
     /** Whether there is enough energy to do anything this tick. */
     public boolean hasEnoughEnergy() {
         return storedEnergy >= settings.limits().minimum() && storedEnergy >= energyPerTick;
@@ -84,7 +90,7 @@ public final class MachineProcess {
 
     /** Limits parallel runs to what the recommended power can supply. A single run is always allowed. */
     public int runsWithinPower(int runs, long recipeEnergyPerTick) {
-        if (runs <= 1 || settings.parallelRunsTakeLonger()) return runs;
+        if (runs <= 1 || settings.parallelRunsTakeLonger() || settings.energyType() == EnergyType.TIME) return runs;
         return Math.clamp(settings.limits().recommended() / Math.max(1, recipeEnergyPerTick), 1, runs);
     }
 
@@ -95,7 +101,7 @@ public final class MachineProcess {
             energyPerTick = Math.max(1, recipeEnergyPerTick);
             duration *= runs;
         } else {
-            energyPerTick = Math.max(1, recipeEnergyPerTick * runs);
+            energyPerTick = Math.max(1, settings.energyType() == EnergyType.TIME ? recipeEnergyPerTick : recipeEnergyPerTick * runs);
         }
         requiredEnergy = Math.max(1, MaterialUnits.convert(
                 energyPerTick * duration, settings.efficiency(), FULL_EFFICIENCY, Rounding.UP));

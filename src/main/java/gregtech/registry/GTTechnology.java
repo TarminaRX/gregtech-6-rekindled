@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +38,7 @@ public final class GTTechnology {
      */
     public record Entry(int id, String path, String name, String tooltip, boolean isHidden) {}
 
-    private static final List<Entry> ENTRIES = List.of(
+    private static final List<Entry> MOLDS_AND_CIRCUIT_PARTS = List.of(
             item(10800, "food_mold/empty", "Empty Food Grade Mold", ""),
             item(10801, "food_mold/bun", "Food Grade Mold (Bun)", ""),
             item(10802, "food_mold/bread", "Food Grade Mold (Bread)", ""),
@@ -106,6 +107,8 @@ public final class GTTechnology {
             item(30503, "crystal_processor/emerald", "Crystal Processor (Emerald)", "Storage Processor Circuit"),
             item(30504, "crystal_processor/sapphire", "Crystal Processor (Sapphire)", "Conversion Processor Circuit")
     );
+    private static final List<Entry> ENTRIES = Stream.of(MOLDS_AND_CIRCUIT_PARTS, FinishedCircuits.ENTRIES, ElectricComponents.ENTRIES, LaserEmitters.ENTRIES)
+            .flatMap(List::stream).sorted(Comparator.comparingInt(Entry::id)).toList();
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
@@ -144,11 +147,11 @@ public final class GTTechnology {
         return ENTRIES.stream().filter(entry -> !entry.isHidden).map(entry -> BY_ID.get(entry.id));
     }
 
-    private static Entry item(int id, String path, String name, String tooltip) {
+    static Entry item(int id, String path, String name, String tooltip) {
         return new Entry(id, path, name, tooltip, false);
     }
 
-    private static Entry hidden(int id, String path, String name, String tooltip) {
+    static Entry hidden(int id, String path, String name, String tooltip) {
         return new Entry(id, path, name, tooltip, true);
     }
 

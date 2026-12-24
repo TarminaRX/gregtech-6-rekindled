@@ -15,7 +15,9 @@ public enum EnergyType {
     /** Light, "LU", which lasers and energium crystals use. */
     LIGHT("LU", "ENERGY.LIGHT"),
     /** Magnetism, "MU". The sign of its packet size tells one pole from the other. */
-    MAGNETISM("MU", "ENERGY.MAGNETIC");
+    MAGNETISM("MU", "ENERGY.MAGNETIC"),
+    /** Time, "TU". Nothing gives it: baths and the like get one unit per tick by themselves. */
+    TIME("TU", "ENERGY.TIME");
 
     private final String unit;
     private final String originalName;

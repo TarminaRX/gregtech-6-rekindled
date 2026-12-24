@@ -33,7 +33,9 @@ FOLDERS = {
 BASIC_MACHINES = ["oven", "crusher", "sifter", "squeezer", "compressor", "press", "roaster", "distillery", "extruder", "smelter", "crystallisationcrucible", "dryer", "laminator",
                   "catalyticcracker", "steamcracker", "fermenter", "melter",
                   "lathe", "buzzsaw", "rollingmill", "rollbender", "rollformer", "clustermill", "wiremill", "sander",
-                  "shredder", "centrifuge", "mixer", "burnmixer", "debarker", "sluice", "loom"]
+                  "shredder", "centrifuge", "mixer", "burnmixer", "debarker", "sluice", "loom",
+                  "polarizer", "magneticseparator", "bath", "coagulator", "autoclave", "generifier",
+                  "laserengraver", "laserwelder", "canner", "injector", "electrolyzer"]
 
 
 def screens_of_basic_machines() -> set[str]:
@@ -47,7 +49,7 @@ def screens_of_basic_machines() -> set[str]:
 
     of_map = {settings["name"]: settings["gui"] for settings in read("recipe-maps.json")}
     machines = [machine for machine in read("machines.json")
-                if machine["class"].endswith("MultiTileEntityBasicMachine") and parameter(machine, "gt.texture") in BASIC_MACHINES]
+                if "MultiTileEntityBasicMachine" in machine["class"] and parameter(machine, "gt.texture") in BASIC_MACHINES]
     screens = {parameter(machine, "gt.gui") or of_map[parameter(machine, "gt.recipemap")] for machine in machines}
     return {Path(screen).stem for screen in screens}
 

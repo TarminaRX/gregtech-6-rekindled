@@ -39,6 +39,12 @@ final class MachineCrafting {
         HeatMachineCrafting.addTo(files);
         FormingMachineCrafting.addTo(files);
         SpinningMachineCrafting.addTo(files);
+        MagnetismCrafting.addTo(files);
+        BathCrafting.addTo(files);
+        RubberCrafting.addTo(files);
+        CircuitCrafting.addTo(files);
+        CanningCrafting.addTo(files);
+        ComponentCrafting.addTo(files);
     }
 
     /** Machines that work with strokes have a spring in their casing. */
