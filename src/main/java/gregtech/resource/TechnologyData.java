@@ -10,8 +10,7 @@ import java.util.Map;
 /**
  * Creates the crafting recipes of molds and copper wiring.
  *
- * <p>Other circuit parts come from machines. The recipe for the socket of a crystal processor is missing, because it
- * takes lasers and circuits.
+ * <p>Other circuit parts come from machines. {@link CircuitCrafting} has the socket of crystal processors.
  */
 final class TechnologyData {
     private static final int EMPTY_FOOD_MOLD = 10800;
