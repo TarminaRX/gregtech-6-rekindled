@@ -31,12 +31,12 @@ class BathRecipesTest {
     private static final RecipeMap LISTED = new RecipeMap(BathRecipes.BATH.settings(), List.of(BathRecipes.BATH.sources().getFirst()));
 
     private static final Map<String, Integer> FIXED_MISSING = Map.of("panels", 2496, "building blocks", 416, "wood", 102, "randomtools", 57,
-            "food", 37, "circuits", 23, "block.grass", 19, "storage blocks", 12, "crystal processors", 8);
+            "food", 37, "circuits", 23, "block.grass", 19, "storage blocks", 12, "chipsets of BuildCraft", 8);
 
     private static String groupOf(JsonObject stack) {
         String name = RecipeComparison.shortName(stack);
         if (name.equals("multitileentity")) return stack.has("prefix") ? "pipes and wires" : "panels";
-        if (name.equals("multiitem.technological")) return stack.get("meta").getAsInt() % 100 < 80 ? "circuits" : "crystal processors";
+        if (name.equals("multiitem.technological")) return stack.get("meta").getAsInt() % 100 < 80 ? "circuits" : "chipsets of BuildCraft";
         if (name.equals("meta.ingotHot")) return "hot ingots";
         return HeatMachineRecipesTest.groupOf(stack);
     }
