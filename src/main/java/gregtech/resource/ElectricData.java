@@ -25,7 +25,7 @@ import java.util.function.Function;
 /**
  * Creates the drops, tags and recipes of everything electric but wires.
  *
- * <p>Battery boxes, solar panels and lasers have no recipe, because circuits do not exist yet. Batteries also take cells,
+ * <p>{@link CircuitCrafting} has the recipes of solar panels and lasers. Batteries also take cells,
  * and lasers tubes of gas.
  */
 final class ElectricData {

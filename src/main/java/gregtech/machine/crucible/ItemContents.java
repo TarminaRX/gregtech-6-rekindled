@@ -13,6 +13,7 @@ import gregtech.material.ProcessingStep;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSelectorTags;
+import gregtech.registry.GTTrees;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.MaterialItemLookup.Content;
 import gregtech.registry.OldItems;
@@ -74,6 +75,15 @@ public final class ItemContents {
                     "Glass", UNITS_PER_BLOCK * MaterialUnits.UNIT);
         }
         GTSelectorTags.all().forEach(tag -> add(tag.get(), "Iron", GTSelectorTags.IRON_CONTENTS));
+        GTTrees.all().forEach(tree -> {
+            String wood = tree.type().material();
+            List<MaterialAmount> log = List.of(new MaterialAmount(wood, 8 * MaterialUnits.UNIT), new MaterialAmount("Bark", MaterialUnits.UNIT));
+            BY_ITEM.put(tree.log().asItem(), new Entry(null, null, false, log));
+            BY_ITEM.put(tree.bark().asItem(), new Entry(null, null, false, log));
+            add(tree.beam().asItem(), wood, 8 * MaterialUnits.UNIT);
+            add(tree.planks().asItem(), wood, MaterialUnits.UNIT);
+            add(tree.slab().asItem(), wood, MaterialUnits.UNIT / 2);
+        });
     }
 
     private ItemContents() {}

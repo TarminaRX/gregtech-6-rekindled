@@ -116,7 +116,11 @@ class CraftingRecipesTest {
     /** Batteries, both sizes of box for them, solar panels, lasers, and components such as sensors. */
     private static final int WAITING_FOR_CIRCUITS = 25 + 2 * 7 + 2 + 5 + 4 * 7;
     /** Seven motors, pumps, conveyors and pistons each, some in two ways. */
-    private static final int COMPONENTS = 42;
+    private static final int COMPONENTS = 42 + 4 * 7;
+    /** Ten machines for magnetism and ten for light, the bath, USB sticks and cables, and solar panels. */
+    private static final int FOR_ELECTRICITY = 10 + 10 + 1 + 8 + 2;
+    /** Rings of wax and rubber, and the machines that take only time. */
+    private static final int RUBBER = 9 + 3;
     private static final int THERMOMETER_ID = 10_000;
     /** Axles, gearboxes and the like by their number in the original. */
     private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
@@ -152,10 +156,9 @@ class CraftingRecipesTest {
                 assertEquals(OriginalTools.durability(recipe.getAsJsonObject("output")), ToolWear.maximum(result));
             }
         }
-        // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
+        // Known gaps, see docs/PARITY.md: sticks straight from planks, and flint arrow heads.
         // The recipes of the newest machines are still being written.
-        assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1, "polarizer", 5, "magnetic_separator", 5, "bath", 1, "coagulator", 1,
-                "autoclave", 1, "generifier", 1, "electrolyzer", 5), different);
+        assertEquals(Map.of("stick", 8, "tool_head_arrow", 1, "electrolyzer", 5), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
         // taps and funnels a small bending cylinder. Batteries wait for their cells, and battery boxes, solar panels and lasers for
         // circuits, like the sockets of crystal processors and canning machines, injectors and lasers that cut and weld. Gears of
@@ -163,13 +166,14 @@ class CraftingRecipesTest {
         assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + WAITING_FOR_CIRCUITS + 4 * 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
                 + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
-                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + RUBBER, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
         assertEquals(4, same.remove("glass_pane"));
         same.merge("plate_gem", 3, Integer::sum);
+        same.merge("ring", -9, Integer::sum); // RubberCrafting makes those of wax and rubber.
         generatedFrom(ToolData.create()).forEach((kind, count) -> assertEquals(same.get(kind), count, kind));
     }
 
@@ -382,6 +386,10 @@ class CraftingRecipesTest {
         if (name.equals("sandstone")) return new ItemStack(Items.SANDSTONE);
         if (name.equals("itemFlint")) return new ItemStack(Items.FLINT);
         if (name.equals("craftingFirestarter")) return new ItemStack(Items.FLINT_AND_STEEL);
+        if (name.equals("craftingHardenedClay")) return new ItemStack(Items.TERRACOTTA);
+        if (name.equals("craftingLensYellow")) return MaterialItemLookup.stack("lens", MaterialCatalog.get().material("YellowSapphire"), 1);
+        if (name.equals("record")) return new ItemStack(Items.MUSIC_DISC_CAT);
+        if (name.startsWith("gt:circuit")) return GTTechnology.get(30300 + Math.max(1, name.charAt(name.length() - 1) - '0')).toStack();
         if (groups.containsKey(name)) return groups.get(name);
         for (MaterialForm form : LONGEST_NAMES_FIRST) {
             if (!name.startsWith(form.name())) continue;

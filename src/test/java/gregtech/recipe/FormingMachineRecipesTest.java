@@ -40,12 +40,12 @@ class FormingMachineRecipesTest {
 
     @Test
     void lathe(MinecraftServer server) {
-        compare(LatheRecipes.LATHE, 2425, Map.of("small items", 3, "wood", 100));
+        compare(LatheRecipes.LATHE, 2429, Map.of("small items", 3, "wood", 96));
     }
 
     @Test
     void buzzsaw(MinecraftServer server) {
-        compare(CutterRecipes.CUTTER, 23_749, Map.of("shapes of rocks", 2410, "wood", 710, "building blocks", 560,
+        compare(CutterRecipes.CUTTER, 23_779, Map.of("shapes of rocks", 2410, "wood", 680, "building blocks", 560,
                 "small items", 20, "vanilla blocks without an item", 5));
     }
 

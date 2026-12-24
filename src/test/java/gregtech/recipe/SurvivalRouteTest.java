@@ -130,6 +130,8 @@ class SurvivalRouteTest {
     private static final Set<String> GREASED = Stream.of("gearbox/", "transformer/rotation/", "engine/rotation/")
             .flatMap(kind -> EARLY_METALS.stream().map(metal -> kind + metal)).collect(Collectors.toSet());
 
+    private static final Set<String> MAGNETIC = Set.of("polarizer/stainless_steel", "polarizer/chromium",
+            "magnetic_separator/stainless_steel", "magnetic_separator/chromium");
     private static final List<String> SPINNING_MACHINES =
             List.of("shredder", "centrifuge", "mixer", "burner_mixer", "pressure_washer", "sluice", "loom");
     /** The better tiers are of titanium and tungstensteel. */
@@ -204,6 +206,8 @@ class SurvivalRouteTest {
         machines.addAll(PUSH_MACHINES);
         machines.addAll(FORMING_MACHINES);
         machines.addAll(SPINNING);
+        machines.addAll(MAGNETIC);
+        machines.addAll(List.of("bath", "coagulator", "generifier", "autoclave"));
         return machines;
     }
 

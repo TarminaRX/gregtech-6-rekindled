@@ -41,7 +41,7 @@ class SpinningMachineRecipesTest {
     @Test
     void centrifuge(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(CentrifugeRecipes.CENTRIFUGE, SpinningMachineRecipesTest::groupOf);
-        check(comparison, 1227, Map.of("food", 25, "machines, wires and bushes", 20, "storage blocks", 18, "mineral sands", 3, "ores in other grounds", 3));
+        check(comparison, 1228, Map.of("food", 24, "machines, wires and bushes", 20, "storage blocks", 18, "mineral sands", 3, "ores in other grounds", 3));
         comparison.assertNothingElse();
     }
 
@@ -64,7 +64,7 @@ class SpinningMachineRecipesTest {
     void pressureWasher(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(
                 GTMachines.basicMachines("pressure_washer").getFirst().get().type().recipes(), SpinningMachineRecipesTest::groupOf);
-        check(comparison, 68, Map.of("shapes of rocks", 76, "wood", 168));
+        check(comparison, 76, Map.of("shapes of rocks", 76, "wood", 160));
         comparison.assertNothingElse();
     }
 
@@ -82,7 +82,7 @@ class SpinningMachineRecipesTest {
         List<RecipeSource> sources = ShredderRecipes.SHREDDER.sources();
         RecipeComparison comparison = RecipeComparison.withRules(
                 new RecipeMap(ShredderRecipes.SHREDDER.settings(), sources.subList(0, sources.size() - 1)), SpinningMachineRecipesTest::groupOf);
-        check(comparison, 39_428, Map.of("storage blocks", 1391, "shapes of rocks", 227, "food", 77, "plants", 71, "machines, wires and bushes", 40,
+        check(comparison, 39_428, Map.of("storage blocks", 1391, "shapes of rocks", 227, "food", 81, "plants", 67, "machines, wires and bushes", 40,
                 "clay in the ground", 5, "randomtools", 4, "wood", 3));
         comparison.assertNothingElse();
     }
@@ -90,7 +90,7 @@ class SpinningMachineRecipesTest {
     @Test
     void mixer(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(MixerRecipes.MIXER, SpinningMachineRecipesTest::groupOf);
-        check(comparison, 59_092, Map.of("storage blocks", 4492, "randomtools", 285, "food", 254, "building blocks", 117, "clay in the ground", 5));
+        check(comparison, 59_102, Map.of("storage blocks", 4492, "randomtools", 285, "food", 244, "building blocks", 117, "clay in the ground", 5));
         comparison.assertNothingElse();
         // Every dust in every role of foam and concrete.
         FluidStack water = new FluidStack(GTFluids.get("water"), 4000);

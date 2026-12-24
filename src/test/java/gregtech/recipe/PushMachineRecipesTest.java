@@ -57,8 +57,8 @@ class PushMachineRecipesTest {
     @Test
     void squeezersMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(SqueezerRecipes.SQUEEZER, ReferenceRecipes.fixed("squeezer"));
-        assertEquals(Map.of("plants", 17, "food, crops and balls of clay", 53), compared.missing);
-        assertEquals(5252, compared.matching);
+        assertEquals(Map.of("plants", 13, "food, crops and balls of clay", 52), compared.missing);
+        assertEquals(5257, compared.matching);
     }
 
     @Test

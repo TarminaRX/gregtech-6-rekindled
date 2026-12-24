@@ -64,7 +64,8 @@ public final class MaterialSwapRecipes implements RecipeSource {
                 Math.max(1, MaterialUnits.convert(form.amount(), MaterialUnits.UNIT, swap.duration, Rounding.UP))));
     }
 
-    private static boolean canKeep(MaterialForm form) {
+    /** Whether an item in this form stays in it when its material changes. The bath has the same rule. */
+    static boolean canKeep(MaterialForm form) {
         return form.amount() > 0 && !form.name().equals(HOT_INGOT) && EXCLUDED_FORMS.stream().noneMatch(form::hasTag);
     }
 }

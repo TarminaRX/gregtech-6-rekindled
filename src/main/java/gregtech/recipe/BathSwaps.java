@@ -37,14 +37,6 @@ final class BathSwaps implements CandidateSource {
     /** They count as wood, but have been treated already, or are more like a metal, a leaf or a stone. */
     private static final Set<String> NO_UNTREATED_WOOD = Set.of("AnyWood", "AnyMagicalWood", "Bark", "Fireleaf", "Ironwood", "LiveRoot",
             "Marshmallow", "PetrifiedWood", "Steeleaf", "WoodPolished", "WoodTreated");
-    /**
-     * Ores and dusts have to be processed first. Scrap is not among these: the original means to leave it out as well, but
-     * its condition never applies.
-     */
-    private static final List<String> EXCLUDED_FORM_TAGS = List.of("PREFIX.PREFIX_UNUSED", "PREFIX.PLANT_DROP", MaterialTags.CONTAINER_FORM,
-            MaterialTags.DUST_BASED_FORM, MaterialTags.ORE_FORM, MaterialTags.ORE_PROCESSING_FORM);
-    /** The original does not know what hot ingots are made of, so machines find nothing for them. */
-    private static final String HOT_INGOT = "ingotHot";
 
     /** @param amount of the fluid for one unit of the material */
     private record Swap(Fluid fluid, int amount, Material product) {}
@@ -129,11 +121,7 @@ final class BathSwaps implements CandidateSource {
     }
 
     private Optional<Content> swappable(ItemStack item) {
-        return MaterialItemLookup.contentOf(item).filter(content -> swaps.get().containsKey(content.material().name()) && isSwappable(content.form()));
-    }
-
-    private static boolean isSwappable(MaterialForm form) {
-        return form.amount() > 0 && !form.name().equals(HOT_INGOT) && EXCLUDED_FORM_TAGS.stream().noneMatch(form::hasTag);
+        return MaterialItemLookup.contentOf(item).filter(content -> swaps.get().containsKey(content.material().name()) && MaterialSwapRecipes.canKeep(content.form()));
     }
 
     @Override
