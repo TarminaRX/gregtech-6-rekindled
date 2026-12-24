@@ -156,7 +156,8 @@ class CanningMachinesTest {
                 site.tick(dynamo, machine);
                 assertTrue(++ticks < LONGEST_WAIT, machine.process().state() + " " + machine.inputs() + " " + machine.activity());
             }
-            GregTech.LOGGER.info("A drum with {} L was full after {} ticks", capacity, ticks);
+            // A drum takes 16 EU for every 64 L. The dynamo makes 22 V, and the cable takes one of them.
+            assertEquals(Math.ceilDiv(capacity / 64 * 16, 21), ticks);
             ItemStack full = chest.getItem(0);
             assertEquals(capacity, FluidContainers.contentsOf(full).getAmount());
             assertTrue(machine.inputs().fluids().getFirst().isEmpty());
