@@ -1,0 +1,83 @@
+package gregtech.registry;
+
+import gregtech.item.MaterialItem;
+import gregtech.material.Material;
+import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialForm;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Translates between items and what they are made of, including the vanilla items that stand in for a GregTech one.
+ *
+ * <p>Always use this instead of {@link GTMaterialItems} when a recipe needs "an ingot of X", because the iron ingot is
+ * the vanilla one.
+ */
+public final class MaterialItemLookup {
+    /** What an item is made of. */
+    public record Content(MaterialForm form, Material material) {}
+
+    private static final Map<Item, Content> VANILLA_CONTENTS = new HashMap<>();
+    private static final Map<Content, Item> VANILLA_ITEMS = new HashMap<>();
+
+    static {
+        addVanilla("dust", "Bone", Items.BONE_MEAL);
+        addVanilla("dust", "Glowstone", Items.GLOWSTONE_DUST);
+        addVanilla("dust", "Gunpowder", Items.GUNPOWDER);
+        addVanilla("dust", "Redstone", Items.REDSTONE);
+        addVanilla("dust", "Sugar", Items.SUGAR);
+        addVanilla("dustTiny", "Blaze", Items.BLAZE_POWDER);
+        addVanilla("gem", "Charcoal", Items.CHARCOAL);
+        addVanilla("gem", "Coal", Items.COAL);
+        addVanilla("gem", "Diamond", Items.DIAMOND);
+        addVanilla("gem", "Emerald", Items.EMERALD);
+        addVanilla("gem", "EnderEye", Items.ENDER_EYE);
+        addVanilla("gem", "EnderPearl", Items.ENDER_PEARL);
+        addVanilla("gem", "Lapis", Items.LAPIS_LAZULI);
+        addVanilla("gem", "NetherQuartz", Items.QUARTZ);
+        addVanilla("gem", "NetherStar", Items.NETHER_STAR);
+        addVanilla("ingot", "ClayBrick", Items.BRICK);
+        addVanilla("ingot", "Gold", Items.GOLD_INGOT);
+        addVanilla("ingot", "Iron", Items.IRON_INGOT);
+        addVanilla("ingot", "NetherBrick", Items.NETHER_BRICK);
+        addVanilla("nugget", "Gold", Items.GOLD_NUGGET);
+        addVanilla("plate", "Glass", Items.GLASS_PANE);
+        addVanilla("plate", "Paper", Items.PAPER);
+        addVanilla("stick", "Blaze", Items.BLAZE_ROD);
+        addVanilla("stick", "Wood", Items.STICK);
+    }
+
+    private MaterialItemLookup() {}
+
+    /** The item for a combination, or empty if there is none. */
+    public static Optional<Item> find(MaterialForm form, Material material) {
+        Item vanilla = VANILLA_ITEMS.get(new Content(form, material));
+        if (vanilla != null) return Optional.of(vanilla);
+        return GTMaterialItems.find(form, material).map(item -> item.get());
+    }
+
+    /** A stack of a combination, or an empty stack if there is no such item. */
+    public static ItemStack stack(String form, Material material, int count) {
+        return find(MaterialCatalog.get().form(form), material)
+                .map(item -> new ItemStack(item, count))
+                .orElse(ItemStack.EMPTY);
+    }
+
+    /** What a stack is made of, or empty if it is not a material item. */
+    public static Optional<Content> contentOf(ItemStack stack) {
+        if (stack.getItem() instanceof MaterialItem item) return Optional.of(new Content(item.form(), item.material()));
+        return Optional.ofNullable(VANILLA_CONTENTS.get(stack.getItem()));
+    }
+
+    private static void addVanilla(String form, String material, Item item) {
+        MaterialCatalog catalog = MaterialCatalog.get();
+        Content content = new Content(catalog.form(form), catalog.material(material));
+        VANILLA_CONTENTS.put(item, content);
+        VANILLA_ITEMS.put(content, item);
+    }
+}

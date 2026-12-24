@@ -11,6 +11,8 @@ src/main/java/gregtech/
   GregTech.java            Entry point; only connects the parts
   material/                Materials, forms and amounts. No Minecraft classes allowed.
   item/                    Item classes
+  recipe/                  Machine recipes and the rules that produce them
+  energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
   client/                  Rendering; never loaded on a dedicated server
@@ -18,7 +20,7 @@ src/main/resources/        Textures and other files that ship unchanged
 src/test/java/             Unit tests, in the same packages as the code they test
 ```
 
-New systems get their own package next to these, such as `recipe`, `energy`, `machine` and `worldgen`. Add a package when its first real class arrives, not before.
+New systems get their own package next to these, such as `machine` and `worldgen`. Add a package when its first real class arrives, not before.
 
 ## Ideas behind it
 
@@ -31,6 +33,10 @@ New systems get their own package next to these, such as `recipe`, `energy`, `ma
 **Generated resources stay in memory.** Models, names and tags follow from the catalog, so `resource` creates them at startup instead of filling the repository with files. Any resource pack or data pack can override them.
 
 **Shared models.** All metallic plates use the same model and differ only in tint. `MaterialItemRendering` makes the items share one baked copy.
+
+**Recipes follow from rules.** Most of the original's 700,000 machine recipes are one rule applied to every material. A `RecipeSource` works out the recipe that is needed, and tests compare the results with the export.
+
+**Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
 
 ## Names
 
