@@ -8,6 +8,7 @@ import gregtech.tool.HardHammerItem;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.RockToolRecipe;
 import gregtech.tool.SawItem;
+import gregtech.tool.ThermometerItem;
 import gregtech.tool.ToolAssemblyRecipe;
 import gregtech.tool.ToolCombat;
 import gregtech.tool.ToolDrops;
@@ -47,6 +48,8 @@ public final class GTTools {
     public static final DeferredItem<MaterialToolItem> HOE = register("hoe", () -> new MaterialToolItem(ToolTypes.HOE));
     public static final DeferredItem<SawItem> SAW = register("saw", SawItem::new);
     public static final DeferredItem<HardHammerItem> HARD_HAMMER = register("hard_hammer", HardHammerItem::new);
+    public static final DeferredItem<MaterialToolItem> SOFT_HAMMER =
+            register("soft_hammer", () -> new MaterialToolItem(ToolTypes.SOFT_HAMMER));
     public static final DeferredItem<WrenchItem> WRENCH = register("wrench", WrenchItem::new);
     public static final DeferredItem<MaterialToolItem> FILE = register("file", () -> new MaterialToolItem(ToolTypes.FILE));
     public static final DeferredItem<MaterialToolItem> SCREWDRIVER =
@@ -55,8 +58,15 @@ public final class GTTools {
     public static final DeferredItem<MaterialToolItem> ROLLING_PIN =
             register("rolling_pin", () -> new MaterialToolItem(ToolTypes.ROLLING_PIN));
     public static final DeferredItem<ChiselItem> CHISEL = register("chisel", ChiselItem::new);
+    public static final DeferredItem<MaterialToolItem> MONKEY_WRENCH =
+            register("monkey_wrench", () -> new MaterialToolItem(ToolTypes.MONKEY_WRENCH));
+    public static final DeferredItem<MaterialToolItem> MAGNIFYING_GLASS =
+            register("magnifying_glass", () -> new MaterialToolItem(ToolTypes.MAGNIFYING_GLASS));
     public static final DeferredItem<MaterialToolItem> HAND_DRILL =
             register("hand_drill", () -> new MaterialToolItem(ToolTypes.HAND_DRILL));
+
+    /** The only one that is not made of a material of choice. */
+    public static final DeferredItem<ThermometerItem> THERMOMETER = ITEMS.register("thermometer", ThermometerItem::new);
 
     /** Everything that works as a hard hammer, both in recipes and on an anvil. */
     public static final TagKey<Item> HARD_HAMMERS = usableAs("hard_hammer");
@@ -75,7 +85,10 @@ public final class GTTools {
         TABS.register("tools", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.gregtech.tools"))
                 .icon(HARD_HAMMER::toStack)
-                .displayItems((parameters, output) -> ALL.forEach(output::accept))
+                .displayItems((parameters, output) -> {
+                    ALL.forEach(output::accept);
+                    output.accept(THERMOMETER);
+                })
                 .build());
         TABS.register(modBus);
         NeoForge.EVENT_BUS.addListener(ToolDrops::convert);

@@ -5,9 +5,11 @@ import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.ResourceNames;
+import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
 import gregtech.tool.MaterialToolItem;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.HashMap;
@@ -48,16 +50,39 @@ public final class ToolData {
     static Map<ResourceLocation, String> create() {
         Map<ResourceLocation, String> files = new HashMap<>();
         for (DeferredItem<? extends MaterialToolItem> tool : GTTools.all()) {
-            addTag(files, GTTools.usableAs(tool.getId().getPath()).location(), tool);
+            // Recipes take a monkey wrench for a wrench.
+            DeferredItem<?>[] usable = tool == GTTools.WRENCH ? new DeferredItem<?>[] {tool, GTTools.MONKEY_WRENCH} : new DeferredItem<?>[] {tool};
+            addTag(files, GTTools.usableAs(tool.getId().getPath()).location(), usable);
             if (tool.get().properties().headForm().isPresent()) ShapedRecipe.add(files, tool.getId(), assembly(tool));
         }
         addTag(files, GTTools.usableAs("saw_axe").location(), GTTools.SAW, GTTools.AXE);
-        addTag(files, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"), GTTools.WRENCH);
+        addTag(files, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"), GTTools.WRENCH, GTTools.MONKEY_WRENCH);
 
         PRIMITIVE_TOOLS.forEach(tool -> PRIMITIVE_HANDLES.forEach((handle, rod) -> addPrimitive(files, tool, handle, rod)));
+        addThermometer(files);
         PartCrafting.addTo(files);
         WoodCrafting.addTo(files);
         return files;
+    }
+
+    private static void addThermometer(Map<ResourceLocation, String> files) {
+        JsonArray mercury = new JsonArray();
+        List.of("oreRaw", "plate", "ingot", "dust").forEach(form -> mercury.add(materialItem(form, "Mercury")));
+        mercury.add(ShapedRecipe.item(GTTanks.MERCURY_BOTTLE.getId()));
+        JsonArray red = new JsonArray();
+        red.add(ShapedRecipe.tag(Tags.Items.DYES_RED.location()));
+        red.add(materialItem("dust", "Red"));
+        ShapedRecipe.add(files, GTTools.THERMOMETER.getId(), new ShapedRecipe(" GD", "GQG", "PG ")
+                .with('G', materialItem("plate", "Glass"))
+                .with('D', red)
+                .with('Q', mercury)
+                .with('P', ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form("plate"), "AnyCopper")))
+                .makes(GTTools.THERMOMETER.getId(), 1));
+    }
+
+    private static JsonObject materialItem(String form, String material) {
+        MaterialCatalog catalog = MaterialCatalog.get();
+        return ShapedRecipe.materialItem(catalog.form(form), catalog.material(material)).orElseThrow();
     }
 
     private static JsonObject assembly(DeferredItem<?> tool) {

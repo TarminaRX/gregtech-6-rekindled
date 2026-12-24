@@ -2,6 +2,7 @@ package gregtech.registry;
 
 import com.mojang.serialization.Codec;
 import gregtech.GregTech;
+import gregtech.machine.tank.BarrelContents;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,21 @@ public final class GTDataComponents {
     /** Which squares of a mold are carved out, see {@link gregtech.machine.melting.MoldShapes}. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> MOLD_SHAPE =
             COMPONENTS.registerComponentType("mold_shape", builder ->
+                    builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** What is in a barrel, and how it is set up. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BarrelContents>> BARREL_CONTENTS =
+            COMPONENTS.registerComponentType("barrel_contents", builder ->
+                    builder.persistent(BarrelContents.CODEC).networkSynchronized(BarrelContents.STREAM_CODEC));
+
+    /** What is in a small container, such as a measuring pot. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> STORED_FLUID =
+            COMPONENTS.registerComponentType("stored_fluid", builder ->
+                    builder.persistent(SimpleFluidContent.CODEC).networkSynchronized(SimpleFluidContent.STREAM_CODEC));
+
+    /** How far a measuring pot fills up, if that is less than what fits in. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FILL_LIMIT =
+            COMPONENTS.registerComponentType("fill_limit", builder ->
                     builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** What a {@link gregtech.item.FluidDisplayItem} shows. */

@@ -5,9 +5,15 @@ import gregtech.GregTech;
 import gregtech.energy.GTCapabilities;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.MachineDefinitions;
+import gregtech.machine.crucible.BasinBlock;
+import gregtech.machine.crucible.BasinBlockEntity;
+import gregtech.machine.crucible.BasinItem;
+import gregtech.machine.crucible.CrossingBlock;
 import gregtech.machine.crucible.CrucibleBlock;
 import gregtech.machine.crucible.CrucibleBlockEntity;
 import gregtech.machine.crucible.CrucibleItem;
+import gregtech.machine.crucible.FaucetBlock;
+import gregtech.machine.crucible.FaucetItem;
 import gregtech.machine.crucible.FoundryBlock;
 import gregtech.machine.crucible.ItemContents;
 import gregtech.machine.crucible.MoldBlock;
@@ -20,6 +26,7 @@ import gregtech.material.ReferenceDataLoader;
 import gregtech.material.ResourceNames;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -33,6 +40,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +50,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Registers crucibles and molds of every material in the exported data, and the clay they can be made from.
+ * Registers crucibles, molds and what connects them in every material of the exported data, and the clay they can be
+ * made from.
  *
  * <p>The identifiers end up in saved worlds. Changing them breaks those worlds.
  */
@@ -63,8 +72,6 @@ public final class GTCrucibles {
 
     private static final String CLAY_PARTS = "gregtech:gt.multiitem.randomtools";
     private static final Pattern SHAPE = Pattern.compile("gt\\.mold:(\\d+)");
-    private static final int CLAY_CRUCIBLE_ID = 989;
-    private static final int CLAY_MOLD_ID = 991;
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(GregTech.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
@@ -77,9 +84,22 @@ public final class GTCrucibles {
             registerAll("MultiTileEntitySmeltery", "crucible/", CrucibleBlock::new, CrucibleItem::new);
     private static final List<DeferredBlock<MoldBlock>> MOLDS =
             registerAll("MultiTileEntityMold", "mold/", MoldBlock::new, MoldItem::new);
+    private static final List<DeferredBlock<BasinBlock>> BASINS =
+            registerAll("MultiTileEntityBasin", "basin/", BasinBlock::new, BasinItem::new);
+    private static final List<DeferredBlock<FaucetBlock>> FAUCETS =
+            registerAll("MultiTileEntityFaucet", "faucet/", FaucetBlock::new, FaucetItem::new);
+    private static final List<DeferredBlock<CrossingBlock>> CROSSINGS =
+            registerAll("MultiTileEntityCrossing", "crossing/", CrossingBlock::new,
+                    block -> new BlockItem(block, new Item.Properties().stacksTo(block.definition().stackSize())));
 
     public static final DeferredItem<Item> CLAY_CRUCIBLE = ITEMS.registerSimpleItem("clay_crucible");
+    public static final DeferredItem<Item> CLAY_BASIN = ITEMS.registerSimpleItem("clay_basin");
     public static final DeferredItem<Item> CLAY_MOLD = ITEMS.registerSimpleItem("clay_mold");
+    public static final DeferredItem<Item> CLAY_FAUCET = ITEMS.registerSimpleItem("clay_faucet");
+    public static final DeferredItem<Item> CLAY_CROSSING = ITEMS.registerSimpleItem("clay_crossing");
+    /** The ones without a shape, by their number in the original. */
+    private static final Map<Integer, DeferredItem<Item>> PLAIN_CLAY = Map.of(
+            989, CLAY_CRUCIBLE, 990, CLAY_BASIN, 991, CLAY_MOLD, 992, CLAY_FAUCET, 993, CLAY_CROSSING);
     private static final List<ClayMold> SHAPED_CLAY_MOLDS = registerShapedClayMolds();
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleBlockEntity>> CRUCIBLE_ENTITY =
@@ -88,10 +108,15 @@ public final class GTCrucibles {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MoldBlockEntity>> MOLD_ENTITY =
             BLOCK_ENTITIES.register("mold", () -> BlockEntityType.Builder
                     .of(MoldBlockEntity::new, toArray(MOLDS)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasinBlockEntity>> BASIN_ENTITY =
+            BLOCK_ENTITIES.register("basin", () -> BlockEntityType.Builder
+                    .of(BasinBlockEntity::new, toArray(BASINS)).build(null));
 
     static {
         registerTab("smelting_crucibles", CRUCIBLES, List.of(CLAY_CRUCIBLE));
-        registerTab("molds", MOLDS, Stream.concat(Stream.of(CLAY_MOLD), SHAPED_CLAY_MOLDS.stream().map(ClayMold::item)).toList());
+        registerTab("molds", Stream.of(MOLDS, BASINS, CROSSINGS).<DeferredBlock<? extends FoundryBlock>>flatMap(List::stream).toList(),
+                Stream.concat(Stream.of(CLAY_BASIN, CLAY_CROSSING, CLAY_MOLD), SHAPED_CLAY_MOLDS.stream().map(ClayMold::item)).toList());
+        registerTab("crucible_faucets", FAUCETS, List.of(CLAY_FAUCET));
     }
 
     private GTCrucibles() {}
@@ -120,7 +145,24 @@ public final class GTCrucibles {
     }
 
     public static Stream<DeferredBlock<? extends FoundryBlock>> all() {
-        return Stream.concat(CRUCIBLES.stream(), MOLDS.stream());
+        return Stream.of(CRUCIBLES, MOLDS, BASINS, FAUCETS, CROSSINGS).flatMap(List::stream);
+    }
+
+    public static List<DeferredBlock<BasinBlock>> basins() {
+        return BASINS;
+    }
+
+    public static List<DeferredBlock<FaucetBlock>> faucets() {
+        return FAUCETS;
+    }
+
+    public static List<DeferredBlock<CrossingBlock>> crossings() {
+        return CROSSINGS;
+    }
+
+    /** Soft clay without a shape. */
+    public static Collection<DeferredItem<Item>> plainClay() {
+        return PLAIN_CLAY.values();
     }
 
     public static List<ClayMold> shapedClayMolds() {
@@ -129,9 +171,8 @@ public final class GTCrucibles {
 
     /** Everything made of soft clay, by its number in the original. */
     public static Map<Integer, Item> clayPartsById() {
-        Map<Integer, Item> parts = new HashMap<>(Map.of(
-                CLAY_CRUCIBLE_ID, CLAY_CRUCIBLE.get(),
-                CLAY_MOLD_ID, CLAY_MOLD.get()));
+        Map<Integer, Item> parts = new HashMap<>();
+        PLAIN_CLAY.forEach((id, item) -> parts.put(id, item.get()));
         SHAPED_CLAY_MOLDS.forEach(mold -> parts.put(mold.originalId(), mold.item().get()));
         return parts;
     }
@@ -189,5 +230,8 @@ public final class GTCrucibles {
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, CRUCIBLE_ENTITY.get(), (crucible, side) -> crucible);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CRUCIBLE_ENTITY.get(), CrucibleBlockEntity::automationAccess);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MOLD_ENTITY.get(), MoldBlockEntity::automationAccess);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BASIN_ENTITY.get(), BasinBlockEntity::automationAccess);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MOLD_ENTITY.get(), MoldBlockEntity::fluidAccess);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BASIN_ENTITY.get(), BasinBlockEntity::fluidAccess);
     }
 }

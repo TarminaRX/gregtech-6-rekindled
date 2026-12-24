@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
 
 /** Reads the data exported from the original mod. The build copies it from the project's {@code reference} folder. */
 public final class ReferenceDataLoader {
@@ -28,8 +29,9 @@ public final class ReferenceDataLoader {
 
     /** Reads one file of the {@code reference} folder. The build only ships those listed in build.gradle. */
     public static <T> T read(String fileName, TypeToken<T> type) {
-        try (InputStream stream = ReferenceDataLoader.class.getResourceAsStream(FOLDER + fileName)) {
-            if (stream == null) throw new IllegalStateException("Missing reference data: " + FOLDER + fileName);
+        try (InputStream file = ReferenceDataLoader.class.getResourceAsStream(FOLDER + fileName)) {
+            if (file == null) throw new IllegalStateException("Missing reference data: " + FOLDER + fileName);
+            InputStream stream = fileName.endsWith(".gz") ? new GZIPInputStream(file) : file;
             Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
             return GSON.fromJson(reader, type);
         } catch (IOException e) {

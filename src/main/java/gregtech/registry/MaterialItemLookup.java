@@ -29,6 +29,10 @@ public final class MaterialItemLookup {
     private static final Map<Content, Item> VANILLA_ITEMS = new HashMap<>();
 
     static {
+        // What basins make of glass, lava and molten stone.
+        addVanilla("blockSolid", "Glass", Items.GLASS);
+        addVanilla("blockSolid", "Obsidian", Items.OBSIDIAN);
+        addVanilla("blockSolid", "Stone", Items.SMOOTH_STONE);
         addVanilla("dust", "Bone", Items.BONE_MEAL);
         addVanilla("dust", "Glowstone", Items.GLOWSTONE_DUST);
         addVanilla("dust", "Gunpowder", Items.GUNPOWDER);

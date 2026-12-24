@@ -13,10 +13,17 @@ UPSTREAM = Path(sys.argv[1]) if len(sys.argv) > 1 else PROJECT / "old_ver/upstre
 SOURCE = UPSTREAM / "src/main/resources/assets"
 TARGET = PROJECT / "src/main/resources/assets/gregtech"
 
-PICTURES = ["WRENCH", "HAND_DRILL", "KNIFE", "HANDLE_FILE", "HANDLE_SAW", "HANDLE_SCREWDRIVER", "HANDLE_CHISEL", "HANDLE_SWORD",
+PICTURES = ["WRENCH", "MONKEYWRENCH", "MAGNIFYING_GLASS", "HAND_DRILL", "KNIFE", "HANDLE_FILE", "HANDLE_SAW", "HANDLE_SCREWDRIVER", "HANDLE_CHISEL", "HANDLE_SWORD",
             "ROLLING_PIN"]
 SOUNDS = ["wrench", "screwdriver"]
-ITEMS = {"gt.multiitem.randomtools/995": "clay_bowl"}
+ITEMS = {
+    "gt.multiitem.randomtools/987": "clay_tap",
+    "gt.multiitem.randomtools/988": "clay_funnel",
+    "gt.multiitem.randomtools/995": "clay_bowl",
+    "gt.multiitem.randomtools/997": "clay_measuring_pot",
+    "gt.multiitem.randomtools/10000": "tool/thermometer",
+    "gt.multiitem.bottles/32765": "mercury_bottle",
+}
 
 
 def copy(source: Path, target: Path) -> None:

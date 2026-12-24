@@ -10,9 +10,11 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-/** Colours crucibles and molds like their material and shows what is inside. */
+/** Colours crucibles, molds and what connects them like their material and shows what is inside. */
 final class CrucibleRendering {
     private static final int OPAQUE = 0xFF000000;
 
@@ -21,6 +23,7 @@ final class CrucibleRendering {
     static void addRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(GTCrucibles.CRUCIBLE_ENTITY.get(), context -> new CrucibleRenderer());
         event.registerBlockEntityRenderer(GTCrucibles.MOLD_ENTITY.get(), context -> new MoldRenderer());
+        event.registerBlockEntityRenderer(GTCrucibles.BASIN_ENTITY.get(), context -> new BasinRenderer());
     }
 
     static void useMoldModels(ModelEvent.ModifyBakingResult event) {
@@ -41,7 +44,7 @@ final class CrucibleRendering {
             int glowing = glowing(normal);
             event.register((state, level, pos, layer) -> state.getValue(CrucibleBlock.OVERHEATING) ? glowing : normal, block.get());
         });
-        GTCrucibles.molds().forEach(block -> {
+        Stream.of(GTCrucibles.molds(), GTCrucibles.basins(), GTCrucibles.faucets(), GTCrucibles.crossings()).flatMap(List::stream).forEach(block -> {
             int color = block.get().color();
             event.register((state, level, pos, layer) -> color, block.get());
         });

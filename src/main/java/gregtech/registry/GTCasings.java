@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Registers one block and its item for every combination of material and {@link MachineCasing}. */
+/** Registers one block and its item for every combination of material and {@link MachineCasing}, including cast blocks. */
 public final class GTCasings {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(GregTech.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);

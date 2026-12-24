@@ -84,6 +84,16 @@ final class GeneratedPack implements PackResources {
         files.put(file.withSuffix(".json"), content.toString());
     }
 
+    /** The model of an item that is just a picture. */
+    static JsonObject flatItemModel(ResourceLocation texture) {
+        JsonObject textures = new JsonObject();
+        textures.addProperty("layer0", texture.toString());
+        JsonObject model = new JsonObject();
+        model.addProperty("parent", "minecraft:item/generated");
+        model.add("textures", textures);
+        return model;
+    }
+
     /** Adds entries to a tag that may already be there. */
     static void addToTag(Map<ResourceLocation, String> files, ResourceLocation file, JsonArray entries) {
         String existing = files.get(file.withSuffix(".json"));

@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 
-/** Draws the flat surface of the metal in a crucible or mold. */
+/** Draws the flat surface of the metal in a crucible or mold, or of any other fluid. */
 final class MetalSurface {
     private MetalSurface() {}
 

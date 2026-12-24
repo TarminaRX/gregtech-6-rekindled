@@ -38,6 +38,7 @@ public final class GeneratedPacks {
                 MortarAssets.addTo(files);
                 CasingAssets.addTo(files);
                 CrucibleAssets.addTo(files);
+                TankAssets.addTo(files);
                 FluidAssets.addTo(files);
             }
             case SERVER_DATA -> {
@@ -49,6 +50,7 @@ public final class GeneratedPacks {
                 MortarData.addTo(files);
                 CasingData.addTo(files);
                 CrucibleData.addTo(files);
+                TankData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 SmeltingRecipes.addTo(files);
             }

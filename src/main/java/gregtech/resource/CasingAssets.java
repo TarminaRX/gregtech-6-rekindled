@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
-/** Creates the block states, models and English names of all machine casings. */
+/** Creates the block states, models and English names of all machine casings and cast blocks. */
 final class CasingAssets {
     private CasingAssets() {}
 
@@ -29,7 +29,7 @@ final class CasingAssets {
                 GeneratedPack.addJson(files, id.withPrefix("blockstates/"), JsonParser.parseString("""
                         {"variants": {"": {"model": "%s"}}}""".formatted(model)).getAsJsonObject());
                 GeneratedPack.addJson(files, id.withPrefix("models/item/"), MaterialAssets.placeholderModel());
-                GeneratedPack.addJson(files, model.withPrefix("models/"), layeredModel(model));
+                GeneratedPack.addJson(files, model.withPrefix("models/"), isPlain(form) ? plainModel(model) : layeredModel(model));
             });
         });
         GeneratedPack.addEnglishNames(files, englishNames);
@@ -39,6 +39,19 @@ final class CasingAssets {
     private static ResourceLocation sharedModel(MaterialForm form, Material material) {
         return GregTech.id("block/material/" + ResourceNames.toSnakeCase(material.blockTextureSet())
                 + "/" + ResourceNames.toSnakeCase(form.textureSet()));
+    }
+
+    /** The overlays of cast blocks are completely transparent, so they are left out. */
+    private static boolean isPlain(MaterialForm form) {
+        return form.name().equals("blockSolid");
+    }
+
+    private static JsonObject plainModel(ResourceLocation texture) {
+        return JsonParser.parseString("""
+                {
+                  "parent": "minecraft:block/leaves",
+                  "textures": {"all": "%s"}
+                }""".formatted(texture)).getAsJsonObject();
     }
 
     private static JsonObject layeredModel(ResourceLocation texture) {

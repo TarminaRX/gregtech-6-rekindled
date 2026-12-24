@@ -64,7 +64,9 @@ public record ToolProperties(
         /** Hits hurt as if the target had no armour. */
         IGNORES_ARMOR,
         /** Golems take double damage. */
-        BREAKS_GOLEMS
+        BREAKS_GOLEMS,
+        /** Whoever breaks it does not get tired of it. */
+        BREAKS_HARMLESSLY
     }
 
     public boolean has(Effect effect) {

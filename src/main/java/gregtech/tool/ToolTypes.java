@@ -40,11 +40,27 @@ public final class ToolTypes {
             .effects(Effect.BREAKS_GOLEMS)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHammer"));
 
-    public static final ToolProperties WRENCH = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "wrench")
-            .wear(50, 100, 800, 200, 100).damage(5).exhaustion(0.6F).recovery(2)
-            .effects(Effect.BREAKS_GOLEMS, Effect.COLLECTS_DROPS)
-            .useSound(GTSounds.WRENCH)
-            .drawnWith(ofPicture(HEAD, "wrench"));
+    /** Switches machines and containers between their modes. */
+    public static final ToolProperties SOFT_HAMMER = ToolProperties.withHead("toolHeadHammer", "soft_hammer")
+            .heads(ToolTypes::isSoft)
+            .wear(50, 100, 800, 200, 100).damage(3).speed(0.1F).recovery(2).durability(8)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadHammer"));
+
+    public static final ToolProperties WRENCH = wrenchDrawnAs("wrench");
+
+    /** Mines like a wrench, but switches what blocks do by themselves instead of turning them. */
+    public static final ToolProperties MONKEY_WRENCH = wrenchDrawnAs("monkeywrench");
+
+    /** Tells what a block is up to. */
+    public static final ToolProperties MAGNIFYING_GLASS = ToolProperties.withHead("lens", "magnifying_glass")
+            .heads(material -> material.toolTypes() > 0)
+            .wear(50, 100, 400, 200, 100)
+            .effects(Effect.BREAKS_HARMLESSLY)
+            .useSound(() -> SoundEvents.VILLAGER_TRADE)
+            .drawnWith(ofPicture(HEAD, "magnifying_glass"));
+
+    /** Not made of a material and never worn, see {@link ThermometerItem}. This only tells blocks which tool it is. */
+    public static final ToolProperties THERMOMETER = ToolProperties.inOnePiece(0, "thermometer").drawnWith();
 
     public static final ToolProperties FILE = ToolProperties.withHead("toolHeadFile", "file")
             .wear(50, 100, 400, 200, 100).damage(1.5F)
@@ -113,6 +129,14 @@ public final class ToolTypes {
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHoe"));
 
     private ToolTypes() {}
+
+    private static ToolProperties wrenchDrawnAs(String picture) {
+        return ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "wrench")
+                .wear(50, 100, 800, 200, 100).damage(5).exhaustion(0.6F).recovery(2)
+                .effects(Effect.BREAKS_GOLEMS, Effect.COLLECTS_DROPS)
+                .useSound(GTSounds.WRENCH)
+                .drawnWith(ofPicture(HEAD, picture));
+    }
 
     private static boolean isSoft(Material material) {
         return material.hasTag(MaterialTags.WOOD) || material.hasTag(MaterialTags.BOUNCY)

@@ -13,25 +13,28 @@
 | Material tags | Partly | Every form and material has one. Alternative names ("AnyCopper", "Aluminum") are missing, except the groups that tools, anvils and machines are crafted from |
 | Ore blocks | Partly | All 38,934 normal, small and "broken" ores in 7 vanilla grounds and the 15 rocks that generate. The drops of small ores match the original's own code. See below for the rest |
 | Rocks | Partly | 15 rocks as stone, cobblestone and mossy cobblestone, and the 9 rocks that are ore. The other 13 shapes are missing, see below |
-| Storage blocks | Missing | Can use the design of the ore blocks |
+| Storage blocks | Partly | The blocks of cast metal that basins make, of every material the original has them in. Those of nine ingots, gems, dust and so on are missing |
 | Machine casings | Partly | All 836, as blocks. Material tooltips and the light of glowing materials are missing |
-| Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks: buckets, bottles, cells and drinking are missing, and so are the few that can lie in the world |
+| Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks, drums and the containers of vanilla: buckets, water and potion bottles, mushroom stew. The only bottle of the original is the one with mercury. Cells and drinking are missing, and so are the few that can lie in the world |
 | Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet. Mortars use it as well |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 14,977 of 15,312 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens and mortars match, and so do the 6,574 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
-| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, wrench, file, screwdriver, knife, rolling pin, chisel and hand drill. Durability matches the export for every exported combination |
+| Crafting | Partly | 15,319 of 15,671 recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens, mortars and drums match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
 | Energy | Partly | Heat from burning boxes to ovens and crucibles. Crucibles also take the strokes of engines, but there are no engines yet |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
-| Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 9 recipes with tools that do not exist yet. See below |
-| Faucets, crossings, basins | Missing | The way to bronze and steel does not need them: a mold next to a crucible is enough |
+| Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 8 recipes with tools that do not exist yet. See below |
+| Faucets, crossings, basins | Partly | All 39 of each. All recipes match, 35 of each have one, and the other 4 are of stones from other mods. The way to bronze and steel does not need them: a mold next to a crucible is enough. See below |
+| Drums and barrels | Partly | All 20 drums, 14 wooden barrels and the plastic canister, with their exported capacities and limits. All 20 recipes for drums match. Those for wooden barrels wait for glue. See below |
+| Taps, funnels, measuring pots | Partly | All 6 taps, 6 funnels and 4 measuring pots. The ceramic ones and all measuring pots can be made. See below |
+| Fermenting in barrels | Done | All 110 recipes that need nothing but the fluid, from the export. Two more give methane, which a barrel does not make in the original either |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
 | Pipes, wires, covers | Missing | |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks. Everything else is missing, see below |
@@ -86,9 +89,11 @@ What the original generates by default, according to `reference/worldgen.json`:
 ## Known gaps in the other tools
 
 - Enchantments from the material, death messages and crafting sounds, as for the hammer
-- All other tools, among them soft hammer (which wooden hammer heads are for), monkey wrench, crowbar, wire cutter, spade, club, magnifying glass, pocket and electric tools
+- All other tools, among them crowbar, wire cutter, spade, club, plunger, pincers, small bending cylinder, pocket and electric tools
 - **Wrench:** turning vanilla blocks such as pistons, chests and furnaces, taking them and workbenches apart, and the grid drawn on blocks that shows where to click. Vanilla pistons, redstone lamps, hoppers, dispensers and droppers can be mined with it
 - **Screwdriver, file, chisel, hand drill and knife:** using them on blocks. They mine and craft
+- **Soft hammer:** turning vanilla blocks and switching lamps and rails, blocking with right click. It works on barrels, molds and faucets
+- **Magnifying glass:** it reads anvils, ovens, molds, barrels and measuring pots, which is everything that answers it in the original so far. Burning boxes, crucibles and basins do not. **It cannot be made in survival yet**, because lenses come from a lathe or sharpener
 - **Shovel, pickaxe, axe and saw:** placing torches, saplings and workbenches from the inventory, plugging leaks, and making beams out of logs. The shovel does not scoop ashes yet
 - **Axe:** the fast decay of leaves around a felled trunk, and sticks from dead bushes
 - **Sword and knife:** grass from tall grass and sticks from dead bushes, and blocking
@@ -96,7 +101,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 317 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams
+- 334 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams. 7 are wooden barrels, which take glue, and 10 are taps and funnels, which take a small bending cylinder or a wire cutter
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -123,7 +128,6 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 
 - Items lie flat on the anvil. The original shows little ingots, plates and gems
 - The recipe viewer symbol on the foot, and opening the recipe viewer by clicking there
-- Reading its durability with a magnifying glass
 - Blackstone, black granite and red granite anvils have no recipe, because their stone blocks are missing. The original had none for blackstone either without other mods
 
 ## Known gaps in mortars
@@ -143,14 +147,14 @@ These recipes wait for their items. `MortarRecipesTest` counts them:
 
 - The symbol in one corner of the rim that opens the recipe viewer. Clicks there do nothing, as they do for the server in the original
 - Paint
-- The ceramic bowl is an item that cannot be placed. In the original it mixes things, which needs fluids
+- The ceramic bowl is an item that cannot be placed. In the original it mixes things, which needs the recipes of the Mixer
 - Clay bowls from the original's other five kinds of clay
 
 The original has no recipe that uses a mortar as a tool in a crafting grid. It only has a name for one.
 
 ## Known gaps in burning boxes and ovens
 
-- **Tools:** shovel (scooping ashes safely), screwdriver (input and output modes), monkey wrench (switching automatic input and output), soft hammer (reset) and magnifying glass. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
+- **Tools:** shovel (scooping ashes safely), screwdriver (input and output modes), monkey wrench (switching automatic input and output) and soft hammer (reset). A magnifying glass reads the modes of ovens, which are always the ones they start out with. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
 - **Fluids in ovens:** cooking oil, which gives one more piece of meat, and liquid experience. The two fluid slots of the screen are empty pictures
 - **Fuel:** material items do not burn yet, because they have no burn time. Raw ore will then need the ore multipliers in its ashes. Wooden items newer than 1.7.10 leave no ashes unless a tag covers them
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
@@ -160,15 +164,27 @@ The original has no recipe that uses a mortar as a tool in a crafting grid. It o
 
 The brick burning box accepts flint and steel or a fire charge. The original also takes matches, lighters and similar items.
 
-## Known gaps in crucibles and molds
+## Known gaps in crucibles, molds, faucets, crossings and basins
 
-- **Fluids:** filling bottles, buckets and cells from a crucible or emptying them into it, and filling a mold through pipes
-- **Tools:** thermometer (there is no other way to read the temperature), pincers (taking hot pieces out safely), monkey wrench and soft hammer (molds that fill themselves), magnifying glass
+- **Tools:** pincers (taking hot pieces out safely)
+- Faucets do not fill the mixing bowl and the bathing pot, because those do not exist
 - Cooling with cold energy, and heat from magic
-- Contents are not poured into a crucible from above, because there are no faucets
 - Tools and blocks of other mods, and items newer than 1.7.10, contain nothing that is known. Like unknown items in the original they are **destroyed**. Copper, raw metals, iron nuggets and netherite ingots of vanilla are known, see `ItemContents`
 - Protective suits, paint, covers, custom names, damage by explosions to the contents
 - The original's own joke about what is left of its author
+
+## Known gaps in barrels, taps, funnels and measuring pots
+
+As in the original, **a bucket does nothing on a barrel**. A funnel fills it and a tap empties it, and both can be made of clay.
+
+- **Crafting:** glue for wooden barrels, and with it treated and other planks. A small bending cylinder for taps and funnels of metal, a wire cutter for those of plastic. The plastic canister has no recipe in the original either, it comes from machines
+- **Tools:** plunger, which empties tanks one bucket at a time
+- **Nozzles** for gas, in both kinds. Until there are cells for them, nothing a hand can hold takes gas, except for a drum
+- **Taps:** liquid experience, sandwiches, and items that throw a whole tank away
+- Other containers of the original: cells, gas cylinders, thermos cans, jug, cup, all bottles but the one with mercury, plant and bathing pots, juicer and mixing bowl
+- Milk and other food in a barrel goes bad on its own in the original, but only together with certain other mods
+- Logistics drum, covers and paint
+- Drinking the mercury bottle, which is not a good idea
 
 ## Known gaps in the fluid display
 
@@ -210,5 +226,12 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Temperatures of the surroundings follow the biomes of today, with the height rules of 1.7.10. Its slight random variation high up in the mountains is missing, which is less than one Kelvin.
 - Creatures that are newer than 1.7.10 leave nothing in a crucible. Cats and all kinds of skeletons, zombies, horses and spiders count as the old ones.
 - A shovel takes as much out of a crucible as fits into the inventory. The original takes nothing if not all of it fits.
+- Taps and funnels work on everything with a fluid capability, also of other mods. In the original only some of its own blocks allow it.
+- Several barrels in one stack cannot be filled in the inventory. In the original all of them get the fluid that only one was given.
+- A soft hammer opens an empty barrel that was sealed. In the original it stays closed for good.
+- Containers that a player uses in creative mode stay as they are, as with vanilla buckets.
+- Rivers are the only water that never runs dry under a measuring pot. The original also counts the lakes of other mods.
+- A crossing passes redstone on at once. The original also checks again every 50 ticks.
+- A tool without materials, as in the creative tab, always looks like steel. The original shows a magnifying glass of glass and a soft hammer of rubber.
 - Molds of stone, nether brick and ceramics, and some materials in a mold or crucible, such as iron, gold and water, have GregTech's own texture. The original copies the one of the vanilla block.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

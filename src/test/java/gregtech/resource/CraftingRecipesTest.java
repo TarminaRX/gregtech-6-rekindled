@@ -12,6 +12,7 @@ import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMortars;
+import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.MaterialToolItem;
@@ -55,6 +56,7 @@ class CraftingRecipesTest {
             "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe");
     private static final Map<String, MaterialToolItem> TOOLS = Map.of(
             "craftingToolHardHammer", GTTools.HARD_HAMMER.get(),
+            "craftingToolSoftHammer", GTTools.SOFT_HAMMER.get(),
             "craftingToolFile", GTTools.FILE.get(),
             "craftingToolSaw", GTTools.SAW.get(),
             "craftingToolSawAxe", GTTools.AXE.get(),
@@ -63,6 +65,7 @@ class CraftingRecipesTest {
             "craftingToolHandDrill", GTTools.HAND_DRILL.get(),
             "craftingToolKnife", GTTools.KNIFE.get(),
             "craftingToolRollingPin", GTTools.ROLLING_PIN.get());
+    private static final int THERMOMETER_ID = 10_000;
     private static final List<String> TREES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     private static final List<MaterialForm> LONGEST_NAMES_FIRST = MaterialCatalog.get().forms().stream()
             .sorted(Comparator.comparing((MaterialForm form) -> form.name().length()).reversed())
@@ -96,9 +99,9 @@ class CraftingRecipesTest {
         }
         // Known gaps, see docs/PARITY.md: rings of wax and rubber, sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
-        // Mostly wood that does not exist yet.
-        assertEquals(249 + 68, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947 + 24 + 6, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        // Mostly wood that does not exist yet. Wooden barrels also take glue, and taps and funnels a small bending cylinder.
+        assertEquals(249 + 68 + 7 + 5 + 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(14_947 + 24 + 6 + 342, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -110,7 +113,7 @@ class CraftingRecipesTest {
         Map<String, Integer> generated = new TreeMap<>();
         files.forEach((file, content) -> {
             if (!file.getPath().startsWith("recipe/") || !content.contains("minecraft:crafting_shaped")) return;
-            String kind = file.getPath().split("/")[1];
+            String kind = file.getPath().split("/")[1].replace(".json", "");
             if (!kind.contains("_from_")) generated.merge(kind, 1, Integer::sum);
         });
         generated.computeIfPresent("knife", (kind, count) -> count + 2 * 4); // Flint and obsidian on four handles.
@@ -176,7 +179,14 @@ class CraftingRecipesTest {
         }
         Optional<Item> clayware = GTClayware.findOriginal(output.get("item").getAsString(), output.get("meta").getAsInt());
         if (clayware.isPresent()) return clayware.map(ItemStack::new);
+        if (output.get("item").getAsString().equals("gregtech:gt.multiitem.randomtools")) {
+            int id = output.get("meta").getAsInt();
+            if (id == THERMOMETER_ID) return Optional.of(GTTools.THERMOMETER.toStack());
+            return Optional.ofNullable(GTTanks.clayPartsById().get(id)).map(clay -> clay.toStack());
+        }
         if (output.get("item").getAsString().equals("gregtech:gt.multitileentity")) {
+            var tank = GTTanks.byId().get(output.get("meta").getAsInt());
+            if (tank != null) return Optional.of(tank.toStack());
             for (MortarType type : MortarType.values()) {
                 if (type.definition().id() == output.get("meta").getAsInt()) return Optional.of(GTMortars.get(type).toStack());
             }
@@ -219,6 +229,8 @@ class CraftingRecipesTest {
         MaterialToolItem tool = TOOLS.get(name);
         if (tool != null) return tool.create(ToolMaterials.of("Steel", "Wood"));
         if (name.equals("itemClay")) return new ItemStack(Items.CLAY_BALL);
+        if (name.equals("itemQuicksilver")) return GTTanks.MERCURY_BOTTLE.toStack();
+        if (name.equals("dyeRed")) return new ItemStack(Items.RED_DYE);
         if (name.equals("itemFlint")) return new ItemStack(Items.FLINT);
         if (name.equals("craftingFirestarter")) return new ItemStack(Items.FLINT_AND_STEEL);
         if (groups.containsKey(name)) return groups.get(name);

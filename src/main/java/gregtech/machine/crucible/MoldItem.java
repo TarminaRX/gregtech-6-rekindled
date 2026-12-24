@@ -1,6 +1,5 @@
 package gregtech.machine.crucible;
 
-import gregtech.machine.melting.MoldProcess;
 import gregtech.machine.melting.MoldShapes;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTDataComponents;
@@ -36,7 +35,9 @@ public final class MoldItem extends BlockItem {
         lines.add(CrucibleItem.line("click", ChatFormatting.GOLD));
         if (block.isAcidProof()) lines.add(CrucibleItem.line("acid_proof", ChatFormatting.GOLD));
         lines.add(CrucibleItem.line("melts_down", ChatFormatting.DARK_RED,
-                new MoldProcess(block.material(), block.isAcidProof()).maximumTemperature()));
+                block.maximumTemperature()));
         lines.add(CrucibleItem.line("contact", ChatFormatting.DARK_RED));
+        lines.add(CrucibleItem.line("monkey_wrench", ChatFormatting.DARK_GRAY));
+        lines.add(CrucibleItem.line("soft_hammer", ChatFormatting.DARK_GRAY));
     }
 }

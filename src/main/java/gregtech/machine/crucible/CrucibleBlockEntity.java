@@ -154,13 +154,13 @@ public final class CrucibleBlockEntity extends BlockEntity implements EnergyRece
         }
     }
 
-    /** Pours as much into a mold as it needs. Only metal that is completely molten can be poured. */
-    boolean pourInto(MoldBlockEntity mold) {
+    /** Pours as much as a mold needs. Only metal that is completely molten can be poured. */
+    boolean pourInto(MetalTaker taker) {
         MaterialMix contents = process.contents();
         for (Material material : contents.materials()) {
             boolean isFinal = material.resultOf(ProcessingStep.SMELTING).material().equals(material.name());
             if (!process.isMolten(material) || !isFinal) continue;
-            long taken = mold.fill(material, contents.amountOf(material), process.temperature());
+            long taken = taker.fill(material, contents.amountOf(material), process.temperature());
             if (taken > 0) {
                 contents.remove(material, taken);
                 setChanged();
@@ -168,6 +168,17 @@ public final class CrucibleBlockEntity extends BlockEntity implements EnergyRece
             }
         }
         return false;
+    }
+
+    /** Metal from another crucible above. If not all of it fits in, a single unit still might. */
+    long fill(Material material, long available, long temperature) {
+        for (long amount : available > MaterialUnits.UNIT ? new long[] {available, MaterialUnits.UNIT} : new long[] {available}) {
+            if (process.add(List.of(new MaterialAmount(material.name(), amount)), temperature)) {
+                setChanged();
+                return amount;
+            }
+        }
+        return 0;
     }
 
     /** Heat adds up. Strokes of an engine blow in air, but only while they push. */
