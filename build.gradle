@@ -79,7 +79,7 @@ neoForge.ideSyncTask generateModMetadata
 tasks.named('processResources') {
     // The data exported from the original mod is the single source of truth, so it ships as is.
     from('reference') {
-        include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json'
+        include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json'
         into 'gregtech/reference'
     }
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }
@@ -92,6 +92,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test') {
     useJUnitPlatform()
+    maxHeapSize = '2g'
     if (!with_optional_mods.toBoolean()) exclude 'gregtech/integration/**'
     // A test that hangs should fail, not block the build.
     systemProperty 'junit.jupiter.execution.timeout.default', '60s'

@@ -7,10 +7,13 @@ import gregtech.recipe.HammerRecipes;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTDataComponents;
+import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
+import gregtech.registry.GTLoot;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTOreBlocks;
+import gregtech.registry.GTRocks;
 import gregtech.registry.GTTools;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +32,9 @@ public final class GregTech {
     public GregTech(IEventBus modBus) {
         GTMaterialItems.register(modBus);
         GTOreBlocks.register(modBus);
+        GTRocks.register(modBus);
+        GTLoot.register(modBus);
+        GTFeatures.register(modBus);
         GTCreativeTabs.register(modBus);
         GTDataComponents.register(modBus);
         GTTools.register(modBus);

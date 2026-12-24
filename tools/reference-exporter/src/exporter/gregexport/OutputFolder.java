@@ -45,6 +45,23 @@ public final class OutputFolder {
 		recordCounts.put(path, records.size());
 	}
 
+	/** A top-level object of arrays, with one element per line. */
+	public void writeObjectOfArrays(String path, Map<String, ? extends Collection<?>> arrays) throws IOException {
+		int records = 0;
+		try (Writer writer = open(path)) {
+			writer.write("{\n");
+			for (Iterator<? extends Map.Entry<String, ? extends Collection<?>>> remaining = arrays.entrySet().iterator(); remaining.hasNext(); ) {
+				Map.Entry<String, ? extends Collection<?>> array = remaining.next();
+				writer.write(Json.write(array.getKey()) + ":[\n");
+				writeLines(writer, array.getValue());
+				writer.write(remaining.hasNext() ? "],\n" : "]\n");
+				records += array.getValue().size();
+			}
+			writer.write("}\n");
+		}
+		recordCounts.put(path, records);
+	}
+
 	/** A top-level object of objects, with one innermost entry per line. */
 	public void writeNestedObject(String path, Map<String, Map<String, String>> groups) throws IOException {
 		int records = 0;

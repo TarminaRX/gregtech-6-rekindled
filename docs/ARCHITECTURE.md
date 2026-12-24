@@ -19,6 +19,7 @@ src/main/java/gregtech/
     processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
     basic/                 Machines that turn items into items, such as ovens
     burningbox/            Burning boxes for solid fuel
+  worldgen/                Layers of rock, ores and veins in new chunks
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
@@ -28,7 +29,7 @@ src/main/resources/        Textures and other files that ship unchanged
 src/test/java/             Unit tests, in the same packages as the code they test
 ```
 
-New systems get their own package next to these, such as `machine` and `worldgen`. Add a package when its first real class arrives, not before.
+New systems get their own package next to these. Add a package when its first real class arrives, not before.
 
 ## Ideas behind it
 
@@ -38,7 +39,7 @@ New systems get their own package next to these, such as `machine` and `worldgen
 
 **One item per combination.** The original packed all materials of a form into one item and told them apart by damage value. That no longer exists. Separate items also let tags, recipes and other mods work normally.
 
-**One block per ore.** `OreBlockTypes` lists the grounds that ores exist in, one line each. `GTOreBlocks` registers a block for every material in each of them, and textures, drops and tags follow from that. None of these blocks has a block entity.
+**One block per ore.** `OreBlockTypes` lists the grounds that ores exist in, one line each. `GTOreBlocks` registers a block for every material in each of them, normal, small and as rubble, and textures, drops and tags follow from that. None of these blocks has a block entity.
 
 **Generated resources stay in memory.** Models, names and tags follow from the catalog, so `resource` creates them at startup instead of filling the repository with files. Any resource pack or data pack can override them.
 
@@ -49,6 +50,8 @@ New systems get their own package next to these, such as `machine` and `worldgen
 **Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs a `BasicMachineType` with its `RecipeMap`, textures and slot positions.
 
 **Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`.
+
+**World generation is one feature per dimension.** `OreFeature` runs once in every new chunk, as the last step, and only changes that chunk. It reads all numbers from `worldgen.json` and takes its random numbers from the world seed like the original, so the same seed gives the same layers and veins. The exporter let the original's code fill some chunks in memory, and `OriginalSamplesTest` compares them block by block. `WorldgenResources` hooks the features into the biomes with biome modifiers.
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
 
@@ -63,6 +66,10 @@ New systems get their own package next to these, such as `machine` and `worldgen
 | `TextureSet` | texture folders `textures/item/material/<set>` and `textures/block/material/<set>` |
 | `gt.meta.ore.normal.default`, `gt.meta.ore.broken.default` | `gregtech:ore/stone/<material>`, `gregtech:broken_ore/stone/<material>` |
 | `gt.meta.plate` with damage 8610 | `gregtech:plate/bronze` |
+| `gt.meta.ore.small.default` | `gregtech:small_ore/stone/<material>` |
+| `gt.stone.basalt` with damage 0, 1 and 2 | `gregtech:stone/basalt`, `gregtech:cobblestone/basalt`, `gregtech:mossy_cobblestone/basalt` |
+| `gt.block.rockores` | `gregtech:rock_ore/<material>` |
+| `WorldgenObject`, `StoneLayer` | `OreGenerator`, `StoneLayerGenerator` |
 | OreDictionary `plateBronze` | tag `c:plates/bronze` |
 
 Identifiers are the original names in snake_case. They are stored in worlds, so the rule in `ResourceNames` must not change.

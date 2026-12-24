@@ -5,6 +5,8 @@ import gregexport.data.MaterialExporter;
 import gregexport.data.NameExporter;
 import gregexport.data.OreDictionaryExporter;
 import gregexport.data.PrefixExporter;
+import gregexport.worldgen.WorldgenExporter;
+import gregexport.worldgen.WorldgenSamples;
 import gregexport.recipes.CraftingExporter;
 import gregexport.recipes.RecipeMapExporter;
 import gregexport.recipes.SmeltingExporter;
@@ -29,6 +31,9 @@ public final class ExportMain {
 			RecipeMapExporter.export(output).write(output);
 			MaterialExporter.export(output);
 			SummaryWriter.write(output);
+			// Last, so that it cannot change any of the other files.
+			WorldgenExporter.export(output);
+			WorldgenSamples.export(output);
 			exitCode = 0;
 		} catch (Throwable error) {
 			error.printStackTrace();

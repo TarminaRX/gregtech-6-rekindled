@@ -30,7 +30,7 @@ class SmeltingRecipesTest {
         SmeltingRecipes.Summary summary = SmeltingRecipes.create().summary();
         assertEquals(ORIGINAL_RECIPES, summary.created() + summary.alreadyInMinecraft()
                 + summary.duplicates() + summary.missingItems());
-        assertTrue(summary.created() >= 715, summary.toString());
+        assertTrue(summary.created() >= 745, summary.toString());
     }
 
     @Test
