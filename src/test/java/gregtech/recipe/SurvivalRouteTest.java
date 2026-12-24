@@ -1,6 +1,8 @@
 package gregtech.recipe;
 
 import gregtech.GregTech;
+import gregtech.energy.EnergyType;
+import gregtech.machine.basic.BasicMachineBlock;
 import gregtech.machine.crucible.FoundryBlock;
 import gregtech.machine.crucible.ItemContents;
 import gregtech.machine.melting.CrucibleProcess;
@@ -12,9 +14,12 @@ import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
 import gregtech.material.ProcessingStep;
 import gregtech.registry.GTCrucibles;
+import gregtech.registry.GTExtruderShapes;
+import gregtech.registry.GTFluids;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTPipes;
+import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
@@ -30,11 +35,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -64,7 +73,10 @@ class SurvivalRouteTest {
     private static final Set<String> WITH_CRUCIBLES = Set.of(
             "burning_box/solid/brick", "burning_box/solid/lead", "burning_box/solid/bismuth", "burning_box/solid/bronze",
             "burning_box/solid/arsenic_copper", "burning_box/solid/arsenic_bronze", "burning_box/solid/invar",
-            "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel");
+            "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel",
+            "melter", "fermenter", "dryer/steel", "dryer/invar", "roaster/steel", "roaster/invar", "laminator/steel", "laminator/invar",
+            "steam_cracker/steel", "steam_cracker/invar", "catalytic_cracker/steel", "catalytic_cracker/invar",
+            "crystallisation_crucible/steel", "crystallisation_crucible/invar");
 
     /** All the others are of metals that need later machines, or of dense plates. */
     private static final Set<String> STEAM_MACHINES = Set.of(
@@ -93,6 +105,7 @@ class SurvivalRouteTest {
 
     private final Set<Item> owned = new HashSet<>();
     private final Set<Material> molten = new HashSet<>();
+    private final Set<Fluid> fluids = new HashSet<>();
     private boolean canBuildEngines = true;
 
     @Test
@@ -162,18 +175,95 @@ class SurvivalRouteTest {
                 .collect(Collectors.toSet());
     }
 
+    /** Machines run with their real recipes. What they make goes into the next ones. */
+    @Test
+    void heatMachinesLeadFurther(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        runAndCraftEverything(server);
+        for (String fluid : List.of("ic2biomass", "molten.bronze", "ic2distilledwater", "sulfurdioxide")) assertTrue(fluids.contains(GTFluids.get(fluid)), fluid);
+        assertEquals(new TreeSet<>(WITH_CRUCIBLES), craftedMachines());
+
+        // Extruders only wait for diamond dust: small piles come off an anvil, but nothing joins them yet.
+        assertTrue(owns("dustSmall", "Diamond"));
+        assertFalse(owns("dust", "Diamond"));
+        add(MaterialItemLookup.stack("dust", MaterialCatalog.get().material("Diamond"), 1));
+        assertFalse(owns("chemtube", "Empty"));
+        runAndCraftEverything(server);
+        assertTrue(owns("chemtube", "Empty"), "The low heat extruder makes glass tubes");
+        // The better extruders take tungsten carbide, which is out of reach.
+        Set<String> withExtruder = new TreeSet<>(WITH_CRUCIBLES);
+        withExtruder.add("extruder/steel");
+        assertEquals(withExtruder, craftedMachines());
+    }
+
+    private void runAndCraftEverything(MinecraftServer server) {
+        int before;
+        do {
+            before = owned.size() + fluids.size();
+            runHeatMachines();
+            craftAndCastEverything(server);
+        } while (owned.size() + fluids.size() > before);
+    }
+
+    /** Every machine that can be crafted, with everything there is. */
+    private void runHeatMachines() {
+        fluids.addAll(List.of(GTFluids.get("water"), GTFluids.get("lava")));
+        if (canBuildEngines) fluids.addAll(List.of(GTFluids.get("steam"), GTFluids.get("air")));
+        GTMachines.basicMachines().stream().map(DeferredBlock::get)
+                .filter(machine -> machine.processSettings().energyType() == EnergyType.HEAT && owned.contains(machine.asItem()))
+                .filter(machine -> !machine.type().path().equals("oven")) // Vanilla's furnace is part of the crafting.
+                .forEach(this::run);
+    }
+
+    private void run(BasicMachineBlock machine) {
+        RecipeMap recipes = machine.type().recipes();
+        long power = machine.processSettings().limits().maximum();
+        List<ItemStack> tools = Stream.concat(GTSelectorTags.all().stream(),
+                        GTExtruderShapes.all().values().stream().flatMap(shapes -> shapes.values().stream()))
+                .filter(item -> owned.contains(item.get())).map(DeferredItem::toStack)
+                .filter(tool -> recipes.accepts(null, tool)).toList();
+        List<List<FluidStack>> tanks = new ArrayList<>(List.of(List.of()));
+        List<FluidStack> useful = fluids.stream().map(fluid -> new FluidStack(fluid, 1_000_000)).filter(fluid -> recipes.accepts(null, fluid)).toList();
+        useful.forEach(fluid -> tanks.add(List.of(fluid)));
+        if (recipes.settings().fluidInputSlots() > 1) useful.forEach(first -> useful.forEach(second -> tanks.add(List.of(first, second))));
+
+        List<MachineInputs> inputs = new ArrayList<>();
+        for (List<FluidStack> tank : tanks) {
+            inputs.add(new MachineInputs(List.of(), tank));
+            tools.forEach(tool -> inputs.add(new MachineInputs(List.of(tool), tank)));
+        }
+        for (Item item : List.copyOf(owned)) {
+            ItemStack stack = new ItemStack(item, 64);
+            if (!recipes.accepts(null, stack) || tools.stream().anyMatch(tool -> tool.is(item))) continue;
+            for (List<FluidStack> tank : tanks) inputs.add(new MachineInputs(List.of(stack), tank));
+            if (recipes.settings().inputSlots() > 1) tools.forEach(tool -> inputs.add(new MachineInputs(List.of(stack, tool), List.of())));
+        }
+        for (MachineInputs input : inputs) {
+            recipes.find(null, input).filter(recipe -> recipe.energyPerTick() <= power).ifPresent(recipe -> {
+                recipe.outputs().forEach(output -> add(output.item()));
+                recipe.fluidOutputs().forEach(fluid -> fluids.add(fluid.getFluid()));
+            });
+        }
+    }
+
     /** Dense plates only come from machines that do not exist yet. */
     @Test
     void ingotsAreEnoughForEverythingButDenseBurningBoxes(MinecraftServer server) {
         startWithOres();
         addAll("ingot");
         craftEverything(server);
-        assertEquals(1 + 13 + 4, craftedMachines().size());
+        // The gears come from a mold or an extruder, and distilleries also need wires.
+        assertEquals(new TreeSet<>(Set.of("distillery/steel", "distillery/invar", "distillery/titanium", "distillery/tungsten_carbide",
+                "extruder/steel", "extruder/invar", "extruder/titanium", "extruder/tungsten_carbide",
+                "laminator/steel", "laminator/invar", "laminator/titanium", "laminator/tungsten_carbide",
+                "smelter/invar", "smelter/titanium")), missingHeatMachines());
+        assertEquals(1 + 13 + 4, boxesAndOvens());
         assertTrue(craftedMachines().stream().noneMatch(machine -> machine.startsWith("burning_box/solid_dense/")));
 
         addAll("plateDense");
         craftEverything(server);
-        assertEquals(1 + 2 * 13 + 4, craftedMachines().size());
+        assertEquals(1 + 2 * 13 + 4, boxesAndOvens());
     }
 
     private void startWithOres() {
@@ -340,6 +430,16 @@ class SurvivalRouteTest {
         return GTSteamMachines.all().filter(machine -> owned.contains(machine.asItem()))
                 .map(machine -> machine.getId().getPath())
                 .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private long boxesAndOvens() {
+        return craftedMachines().stream().filter(machine -> machine.startsWith("burning_box/") || machine.startsWith("oven/")).count();
+    }
+
+    private Set<String> missingHeatMachines() {
+        return GTMachines.basicMachines().stream()
+                .filter(machine -> machine.get().processSettings().energyType() == EnergyType.HEAT && !owned.contains(machine.asItem()))
+                .map(machine -> machine.getId().getPath()).collect(Collectors.toCollection(TreeSet::new));
     }
 
     private Set<String> craftedMachines() {

@@ -107,6 +107,12 @@ public final class ToolTypes {
             .wear(50, 100, 100, 200, 100).damage(2)
             .drawnWith(ofPicture(HEAD, "bending_cylinder"));
 
+    /** For wires, which do not exist yet, and for crafting the shapes of extruders. */
+    public static final ToolProperties WIRE_CUTTER = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "wire_cutter")
+            .wear(100, 100, 400, 200, 100).damage(1.25F)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ofPicture(HEAD, "wire_cutter"));
+
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));

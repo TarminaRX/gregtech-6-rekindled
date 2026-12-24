@@ -81,7 +81,9 @@ tasks.named('processResources') {
     from('reference') {
         include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json', 'fluids.json', 'material-fluids.json', 'recipe-maps.json',
                 'alloys.json', 'molds.json', 'item-contents.json'
-        include 'recipes/gt.recipe.fermenter.json.gz'
+        ['catalyticcracking', 'crystallisationcrucible', 'distillery', 'drying', 'extruder', 'fermenter', 'laminator', 'roaster'].each {
+            include "recipes/gt.recipe.${it}.json.gz"
+        }
         into 'gregtech/reference'
     }
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }

@@ -26,6 +26,7 @@ final class MachineCrafting {
                 .with('C', part("plateDouble", COPPER))
                 .with('B', BRICKS)
                 .makes(oven.getId(), 1)));
+        HeatMachineCrafting.addTo(files);
     }
 
     private static void addBurningBox(Map<ResourceLocation, String> files, DeferredBlock<? extends MachineBlock> box) {

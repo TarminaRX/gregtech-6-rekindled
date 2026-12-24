@@ -3,6 +3,7 @@ package gregtech.recipe;
 import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.MaterialItemLookup;
+import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
@@ -13,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Finds the items of the port that stand for an item in the exported recipes. */
 final class OriginalItems {
@@ -35,6 +37,7 @@ final class OriginalItems {
             Map.entry("brick_block:32767", List.of("bricks")),
             Map.entry("double_stone_slab:4", List.of("bricks")),
             Map.entry("double_stone_slab:6", List.of("nether_bricks")),
+            Map.entry("double_stone_slab:8", List.of("smooth_stone")),
             Map.entry("double_stone_slab:7", List.of("quartz_block")),
             Map.entry("hardened_clay:32767", List.of("terracotta")),
             Map.entry("nether_brick:32767", List.of("nether_bricks")),
@@ -59,11 +62,16 @@ final class OriginalItems {
         String id = old.get("item").getAsString();
         if (id.startsWith("minecraft:")) {
             String name = id.substring("minecraft:".length());
-            return NEW_NAMES.getOrDefault(name + ":" + old.get("meta").getAsInt(), List.of(name)).stream()
+            List<String> newNames = NEW_NAMES.get(name + ":" + old.get("meta").getAsInt());
+            // What is not in the list above has either kept its name or is in the conversion table of vanilla.
+            if (newNames == null) return List.copyOf(OldItems.find(id, old.get("meta").getAsInt()));
+            return newNames.stream()
                     .map(ResourceLocation::withDefaultNamespace)
                     .map(location -> BuiltInRegistries.ITEM.getOptional(location).orElseThrow())
                     .toList();
         }
+        Set<Item> own = OldItems.find(id, old.get("meta").getAsInt());
+        if (!own.isEmpty()) return List.copyOf(own);
         if (!old.has("prefix")) return List.of();
         MaterialCatalog catalog = MaterialCatalog.get();
         return MaterialItemLookup.find(

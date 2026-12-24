@@ -48,5 +48,23 @@ public final class MaterialTags {
     /** Plates of it are cut like gems when they cool down in a mold. */
     public static final String COOLS_TO_CRYSTAL = "PROCESSING.COOL2CRYSTAL";
 
+    /** Too precious or useless to melt down in a smelter. */
+    public static final String NOT_FOR_SMELTERS = "PROCESSING.BLACKLISTED_SMELTER";
+    /** Melts in a furnace, and also in a melter. */
+    public static final String FURNACE = "PROCESSING.FURNACE";
+    public static final String EXTRUDABLE = "PROCESSING.EXTRUDABLE";
+    /** Gets soft enough for the shapes of steel. */
+    public static final String EXTRUDABLE_EASILY = "PROCESSING.EXTRUDABLE_SIMPLE";
+
+    /** Forms that can be put into an extruder. */
+    public static final String EXTRUDABLE_FORM = "PREFIX.EXTRUDER_FODDER";
+    public static final String INGOT_BASED_FORM = "PREFIX.INGOT_BASED";
+    public static final String GEM_BASED_FORM = "PREFIX.GEM_BASED";
+    public static final String DUST_BASED_FORM = "PREFIX.DUST_BASED";
+    /** Forms that melt down to what they are made of. */
+    public static final String RECYCLABLE_FORM = "PREFIX.RECYCLABLE";
+    /** Ores on their way through the machines that are not clean yet. */
+    public static final String DIRTY_ORE_FORM = "PREFIX.ORE_PROCESSING_DIRTY";
+
     private MaterialTags() {}
 }

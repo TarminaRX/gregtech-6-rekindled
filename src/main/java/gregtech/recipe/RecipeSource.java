@@ -44,6 +44,9 @@ public interface RecipeSource {
         return find(level, List.of(input)).isPresent();
     }
 
+    /** Prepares everything at startup, so that mistakes in the data stop the game right away. Happens once all items exist. */
+    default void load() {}
+
     /** Whether a fluid is part of any recipe. */
     default boolean accepts(Level level, FluidStack input) {
         return false;

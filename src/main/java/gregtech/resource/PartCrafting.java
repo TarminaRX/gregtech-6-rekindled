@@ -41,6 +41,9 @@ final class PartCrafting {
     /** The materials that are good enough for more than flint tools. */
     private static final Predicate<Material> ADVANCED = material -> material.toolTypes() >= 2;
 
+    /** Thin enough to cut arrow heads out of them. */
+    private static final Set<String> LEAVES_OF_METAL = Set.of("Steeleaf", "Fireleaf");
+
     /** Nothing sticks to a rolling pin of these. */
     private static final Set<String> SMOOTH = Set.of("Syrmorite", "Gold", "Aluminium", "Chromium", "StainlessSteel",
             "Netherite", "NetherizedDiamond", "Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
@@ -83,6 +86,7 @@ final class PartCrafting {
 
             part("toolHeadArrow", 2, SOLID, 'X', "gemChipped", "X ", " f"),
             part("toolHeadArrow", 8, STONE, 'X', "rockGt", "X ", " f"),
+            part("toolHeadArrow", 8, material -> LEAVES_OF_METAL.contains(material.name()), 'X', "ingot", "X ", " x"),
             sharpening("Arrow"), sharpening("Saw"), sharpening("Chisel"), sharpening("Sword"), sharpening("Pickaxe"),
             sharpening("Shovel"), sharpening("Axe"), sharpening("Hoe"),
 
@@ -93,6 +97,8 @@ final class PartCrafting {
             part("toolHeadScrewdriver", 1, TOOL_HEAD.and(ADVANCED), 'S', "stick", "hS", "Sf"),
             part("toolHeadSaw", 1, TOOL_HEAD.and(ADVANCED), 'P', "plate", "PP", "fh"),
             part("toolHeadSaw", 1, TOOL_HEAD.and(ADVANCED), 'C', "plateGem", "CC", "f "),
+            part("toolHeadBuzzSaw", 1, SOLID, 'P', "plate", "wPh", "P P", "fPx"),
+            part("toolHeadBuzzSaw", 1, SOLID, 'C', "plateGem", "wCh", "C C", "fCx"),
             part("toolHeadChisel", TOOL_HEAD.and(ADVANCED), Map.of('P', "plate", 'S', "stick"), "hPf", " S "),
             part("toolHeadChisel", TOOL_HEAD.and(ADVANCED), Map.of('C', "plateGem", 'S', "stick"), "Cf", "S "),
             part("toolHeadSword", 1, TOOL_HEAD, 'P', "plate", " P ", "fPh"),
@@ -114,6 +120,8 @@ final class PartCrafting {
             wrench(Map.of('C', "plateGem"), "CfC", " C ", " C "),
             monkeyWrench(Map.of('P', "plate", 'T', "screw"), "PPd", "hPT", " P "),
             monkeyWrench(Map.of('C', "plateGem", 'T', "screw"), "CCd", "fCT", " C "),
+            wireCutter(Map.of('P', "plate", 'S', "stick", 'T', "screw"), "PfP", "hPd", "STS"),
+            wireCutter(Map.of('C', "plateGem", 'S', "stick", 'T', "screw"), "CfC", "hCd", "STS"),
             knife(Map.of('P', "plate", 'S', "stick"), "fP", "hS"),
             knife(Map.of('C', "plateGem", 'S', "stick"), "fC", "hS"),
             new ToolRecipe(GTTools.BENDING_CYLINDER, "toolHeadWrench", false, List.of("sfh", "III", "III"),
@@ -196,6 +204,11 @@ final class PartCrafting {
     private static ToolRecipe monkeyWrench(Map<Character, String> ingredients, String... pattern) {
         return new ToolRecipe(GTTools.MONKEY_WRENCH, "toolHeadWrench", false, List.of(pattern), ingredients,
                 TOOL.and(ADVANCED).and(material -> material.toolQuality() >= 1));
+    }
+
+    private static ToolRecipe wireCutter(Map<Character, String> ingredients, String... pattern) {
+        return new ToolRecipe(GTTools.WIRE_CUTTER, "toolHeadSword", false, List.of(pattern), ingredients,
+                TOOL.and(ADVANCED).and(material -> !material.hasTag(MaterialTags.BOUNCY) && !material.hasTag(MaterialTags.STRETCHY)));
     }
 
     private static ToolRecipe knife(Map<Character, String> ingredients, String... pattern) {

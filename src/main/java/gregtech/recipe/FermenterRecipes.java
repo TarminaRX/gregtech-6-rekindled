@@ -1,10 +1,14 @@
 package gregtech.recipe;
 
-import com.google.gson.reflect.TypeToken;
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
-import gregtech.material.ReferenceDataLoader;
+import gregtech.recipe.exported.ExportedRecipe;
+import gregtech.recipe.exported.ExportedRecipes;
 import gregtech.registry.GTFluids;
+import gregtech.registry.GTSelectorTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -13,16 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * What fluids turn into by themselves if they are left alone, such as juice into cider.
- *
- * <p>These are the exported recipes of the Fermenter that need nothing but its selector on 0, which is what a sealed
- * barrel stands for in the original. There is no Fermenter yet, so its other recipes are not read.
- */
+/** What a fermenter does, and what fluids turn into by themselves in a sealed barrel, such as juice into cider. */
 public final class FermenterRecipes {
-    private static final String SELECTOR = "gregapi:gt.integrated_circuit";
-
-    /** One fluid that becomes another. */
+    /** One fluid that becomes another without any machine. */
     public record Fermenting(Fluid input, int inputAmount, Fluid output, int outputAmount, long energy) {
         /** Without a machine, every unit of energy takes a tick. */
         public long ticksFor(long amount) {
@@ -34,48 +31,47 @@ public final class FermenterRecipes {
         }
     }
 
-    private record OldRecipeMap(List<OldRecipe> recipes) {}
+    private static final ExportedRecipes EXPORTED = ExportedRecipes.of("gt.recipe.fermenter", recipe -> !makesBiomass(recipe));
 
-    private record OldRecipe(List<OldItem> inputs, List<OldFluid> fluidInputs, List<OldFluid> fluidOutputs,
-                             long eut, long duration, boolean enabled) {
-        boolean needsOnlyFluid() {
-            return enabled && inputs.size() == 1 && inputs.getFirst().equals(new OldItem(SELECTOR, 0))
-                    && fluidInputs.size() == 1 && fluidOutputs.size() == 1;
-        }
-    }
+    public static final RecipeMap FERMENTER = RecipeMap.of("gt.recipe.fermenter", List.of(EXPORTED, new BiomassRecipes()));
 
-    private record OldItem(String item, int meta) {}
-
-    private record OldFluid(String fluid, int amount) {}
-
-    private static final Map<Fluid, Fermenting> BY_INPUT = read();
+    /** Barrels ask every tick, so these are ready to use. */
+    private static final Supplier<Map<Fluid, Fermenting>> IN_BARRELS = Suppliers.memoize(FermenterRecipes::findForBarrels);
 
     private FermenterRecipes() {}
 
     /** Reads the data, if that has not happened yet. */
-    public static void load() {}
+    public static void load() {
+        IN_BARRELS.get();
+    }
 
+    /** What a sealed barrel does with a fluid. */
     public static Optional<Fermenting> find(FluidStack fluid) {
-        return Optional.ofNullable(BY_INPUT.get(fluid.getFluid()));
+        return Optional.ofNullable(IN_BARRELS.get().get(fluid.getFluid()));
     }
 
     static int size() {
-        return BY_INPUT.size();
+        return IN_BARRELS.get().size();
     }
 
-    private static Map<Fluid, Fermenting> read() {
-        Map<Fluid, Fermenting> recipes = new HashMap<>();
-        for (OldRecipe old : ReferenceDataLoader.read(
-                "recipes/gt.recipe.fermenter.json.gz", new TypeToken<OldRecipeMap>() {}).recipes()) {
-            if (!old.needsOnlyFluid()) continue;
-            OldFluid input = old.fluidInputs().getFirst();
-            OldFluid output = old.fluidOutputs().getFirst();
-            Fermenting recipe = new Fermenting(GTFluids.get(input.fluid()), input.amount(),
-                    GTFluids.get(output.fluid()), output.amount(), Math.abs(old.eut() * old.duration()));
+    private static boolean makesBiomass(ExportedRecipe recipe) {
+        return recipe.fluidOutputs().stream().anyMatch(fluid -> fluid.fluid().equals(BiomassRecipes.BIOMASS));
+    }
+
+    /** In the original, a sealed barrel stands for a selector tag with the number 0. */
+    private static Map<Fluid, Fermenting> findForBarrels() {
+        Item selector = GTSelectorTags.all().getFirst().get();
+        Map<Fluid, Fermenting> found = new HashMap<>();
+        for (MachineRecipe recipe : EXPORTED.recipes()) {
+            if (recipe.inputs().size() != 1 || !recipe.inputs().getFirst().item().is(selector)
+                    || recipe.fluidInputs().size() != 1 || recipe.fluidOutputs().size() != 1) continue;
+            FluidStack input = recipe.fluidInputs().getFirst();
+            FluidStack output = recipe.fluidOutputs().getFirst();
             // A barrel cannot hold on to gas while it works.
-            if (GTFluids.isGas(new FluidStack(recipe.input(), 1)) || GTFluids.isGas(new FluidStack(recipe.output(), 1))) continue;
-            recipes.putIfAbsent(recipe.input(), recipe);
+            if (GTFluids.isGas(input) || GTFluids.isGas(output)) continue;
+            found.putIfAbsent(input.getFluid(), new Fermenting(
+                    input.getFluid(), input.getAmount(), output.getFluid(), output.getAmount(), Math.abs(recipe.totalEnergy())));
         }
-        return Map.copyOf(recipes);
+        return Map.copyOf(found);
     }
 }

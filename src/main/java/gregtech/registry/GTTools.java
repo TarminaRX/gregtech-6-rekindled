@@ -1,6 +1,7 @@
 package gregtech.registry;
 
 import gregtech.GregTech;
+import gregtech.recipe.ExactShapedRecipe;
 import gregtech.tool.AxeItem;
 import gregtech.tool.BladeItem;
 import gregtech.tool.ChiselItem;
@@ -54,6 +55,8 @@ public final class GTTools {
     public static final DeferredItem<MaterialToolItem> FILE = register("file", () -> new MaterialToolItem(ToolTypes.FILE));
     public static final DeferredItem<MaterialToolItem> SCREWDRIVER =
             register("screwdriver", () -> new MaterialToolItem(ToolTypes.SCREWDRIVER));
+    public static final DeferredItem<MaterialToolItem> WIRE_CUTTER =
+            register("wire_cutter", () -> new MaterialToolItem(ToolTypes.WIRE_CUTTER));
     public static final DeferredItem<BladeItem> KNIFE = register("knife", () -> new BladeItem(ToolTypes.KNIFE));
     public static final DeferredItem<MaterialToolItem> ROLLING_PIN =
             register("rolling_pin", () -> new MaterialToolItem(ToolTypes.ROLLING_PIN));
@@ -77,6 +80,8 @@ public final class GTTools {
             SERIALIZERS.register("tool_assembly", ToolAssemblyRecipe.Serializer::new);
     public static final DeferredHolder<RecipeSerializer<?>, RockToolRecipe.Serializer> ROCK_TOOL_SERIALIZER =
             SERIALIZERS.register("rock_tool", RockToolRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, ExactShapedRecipe.Serializer> EXACT_SHAPED_SERIALIZER =
+            SERIALIZERS.register("exact_shaped", ExactShapedRecipe.Serializer::new);
 
     private GTTools() {}
 

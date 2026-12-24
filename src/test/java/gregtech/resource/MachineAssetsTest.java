@@ -81,7 +81,7 @@ class MachineAssetsTest {
         assertTrue(GTMachines.basicMachines("oven").getFirst().get().defaultBlockState().is(BlockTags.NEEDS_IRON_TOOL));
         assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.get(GregTech.id("burning_boxes")).getIconItem().getDescriptionId()
                 .endsWith("burning_box.solid.steel"));
-        assertEquals(31, GTMachines.all().count());
+        assertEquals(1 + 2 * 13 + 42, GTMachines.all().count());
     }
 
     private static InputStream resource(String path) {

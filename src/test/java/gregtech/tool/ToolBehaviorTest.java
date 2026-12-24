@@ -58,8 +58,8 @@ class ToolBehaviorTest {
             assertFalse(steel(tool).isCorrectToolForDrops(Blocks.BEDROCK.defaultBlockState()), tool.getId().toString());
         });
         // Nothing in the original needs a hand drill. Rolling pins only shape clay, bending cylinders pipes, and
-        // magnifying glasses only look.
-        assertEquals(GTTools.all().size() - 4, blocks.size());
+        // magnifying glasses only look. Wire cutters wait for wires.
+        assertEquals(GTTools.all().size() - 5, blocks.size());
     }
 
     @Test
@@ -76,7 +76,7 @@ class ToolBehaviorTest {
     @Test
     void differentToolsWearDifferentlyInTheGrid(MinecraftServer server) {
         Map.of(GTTools.HARD_HAMMER, 400L, GTTools.WRENCH, 800L, GTTools.FILE, 400L, GTTools.SAW, 100L,
-                GTTools.SCREWDRIVER, 400L, GTTools.CHISEL, 400L, GTTools.HAND_DRILL, 100L, GTTools.KNIFE, 100L).forEach(
+                GTTools.SCREWDRIVER, 400L, GTTools.CHISEL, 400L, GTTools.HAND_DRILL, 100L, GTTools.KNIFE, 100L, GTTools.WIRE_CUTTER, 400L).forEach(
                 (tool, wear) -> assertEquals(wear, ToolWear.current(steel(tool).getCraftingRemainingItem()), tool.getId().toString()));
     }
 

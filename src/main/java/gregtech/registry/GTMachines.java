@@ -12,7 +12,13 @@ import gregtech.machine.basic.BasicMachineType;
 import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
+import gregtech.recipe.ExtruderRecipes;
+import gregtech.recipe.FermenterRecipes;
 import gregtech.recipe.RecipeMap;
+import gregtech.recipe.RecipeSource;
+import gregtech.recipe.SmelterRecipes;
+import gregtech.recipe.SteamCrackerRecipes;
+import gregtech.recipe.exported.ExportedRecipes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
@@ -22,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -50,7 +57,18 @@ public final class GTMachines {
 
     /** Every kind of basic machine. A new one needs a line here and its textures, see import_machine_textures.py. */
     private static final List<BasicMachineType> BASIC_MACHINE_TYPES = List.of(
-            new BasicMachineType("oven", RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()))));
+            new BasicMachineType("oven", RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()))),
+            new BasicMachineType("roaster", ExportedRecipes.map("gt.recipe.roaster")),
+            new BasicMachineType("distillery", ExportedRecipes.map("gt.recipe.distillery")),
+            new BasicMachineType("extruder", ExtruderRecipes.EXTRUDER),
+            new BasicMachineType("smelter", SmelterRecipes.SMELTER),
+            new BasicMachineType("crystallisation_crucible", ExportedRecipes.map("gt.recipe.crystallisationcrucible")),
+            new BasicMachineType("dryer", ExportedRecipes.map("gt.recipe.drying")),
+            new BasicMachineType("laminator", ExportedRecipes.map("gt.recipe.laminator")),
+            new BasicMachineType("catalytic_cracker", ExportedRecipes.map("gt.recipe.catalyticcracking")),
+            new BasicMachineType("steam_cracker", SteamCrackerRecipes.STEAM_CRACKER),
+            new BasicMachineType("fermenter", FermenterRecipes.FERMENTER),
+            new BasicMachineType("melter", SmelterRecipes.MELTER));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
@@ -79,6 +97,12 @@ public final class GTMachines {
         MENUS.register(modBus);
         TABS.register(modBus);
         modBus.addListener(GTMachines::registerCapabilities);
+        modBus.addListener(GTMachines::loadAtStartup);
+    }
+
+    /** Finds mistakes in recipes now instead of when the first machine runs. */
+    private static void loadAtStartup(FMLCommonSetupEvent event) {
+        BASIC_MACHINE_TYPES.forEach(type -> type.recipes().sources().forEach(RecipeSource::load));
     }
 
     public static List<DeferredBlock<SolidBurningBoxBlock>> solidBurningBoxes() {
@@ -102,7 +126,8 @@ public final class GTMachines {
         List<DeferredBlock<BasicMachineBlock>> tiers = registerAll(
                 MachineDefinitions.ofClass("MultiTileEntityBasicMachine", machine ->
                         machine.parameters().getString("gt.recipemap").equals(type.recipes().settings().name())),
-                machine -> type.path() + "/" + machine.materialPath(),
+                // Machines with a single tier do not name their material.
+                machine -> machine.displayName().endsWith(")") ? type.path() + "/" + machine.materialPath() : type.path(),
                 machine -> new BasicMachineBlock(machine, type));
         if (tiers.isEmpty()) throw new IllegalStateException("The export has no machine for " + type.recipes().settings().name());
         return tiers;
