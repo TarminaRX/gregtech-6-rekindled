@@ -12,6 +12,10 @@ src/main/java/gregtech/
   material/                Materials, forms and amounts. No Minecraft classes allowed.
   item/                    Item classes
   recipe/                  Machine recipes and the rules that produce them
+  machine/                 Machine blocks and what they do
+    processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
+    basic/                 Machines that turn items into items, such as ovens
+    burningbox/            Burning boxes for solid fuel
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
@@ -35,6 +39,8 @@ New systems get their own package next to these, such as `machine` and `worldgen
 **Shared models.** All metallic plates use the same model and differ only in tint. `MaterialItemRendering` makes the items share one baked copy.
 
 **Recipes follow from rules.** Most of the original's 700,000 machine recipes are one rule applied to every material. A `RecipeSource` works out the recipe that is needed, and tests compare the results with the export.
+
+**Machines come from the export.** `GTMachines` registers one block per tier listed in `machines.json`, and the block reads its own numbers from there. All tiers of a machine share a block entity type and models; only tint and numbers differ. A new basic machine needs a `BasicMachineType` with its `RecipeMap`, textures and slot positions.
 
 **Energy comes in packets.** `EnergyReceiver` takes a packet size and a count, like the original. Forge Energy has no packet size, so it can only be an adapter at the edges.
 

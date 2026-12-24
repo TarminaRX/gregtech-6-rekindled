@@ -29,6 +29,13 @@ public final class GeneratedPacks {
             case CLIENT_RESOURCES -> MaterialAssets.create();
             case SERVER_DATA -> MaterialItemTags.create();
         };
+        switch (type) {
+            case CLIENT_RESOURCES -> MachineAssets.addTo(files);
+            case SERVER_DATA -> {
+                MachineData.addTo(files);
+                SmeltingRecipes.addTo(files);
+            }
+        }
         event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
     }
 

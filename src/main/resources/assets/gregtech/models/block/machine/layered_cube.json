@@ -1,0 +1,91 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#colored_left"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#colored_bottom",
+          "cullface": "down",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#colored_top",
+          "cullface": "up",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#colored_left",
+          "cullface": "east",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#colored_front",
+          "cullface": "north",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#colored_right",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#colored_back",
+          "cullface": "south",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#overlay_bottom",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#overlay_top",
+          "cullface": "up"
+        },
+        "east": {
+          "texture": "#overlay_left",
+          "cullface": "east"
+        },
+        "north": {
+          "texture": "#overlay_front",
+          "cullface": "north"
+        },
+        "west": {
+          "texture": "#overlay_right",
+          "cullface": "west"
+        },
+        "south": {
+          "texture": "#overlay_back",
+          "cullface": "south"
+        }
+      }
+    }
+  ]
+}

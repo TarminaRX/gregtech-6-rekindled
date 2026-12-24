@@ -1,0 +1,83 @@
+package gregtech.resource;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import gregtech.GregTech;
+import gregtech.registry.GTMachines;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.neoforged.testframework.junit.EphemeralTestServerProvider;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@ExtendWith(EphemeralTestServerProvider.class)
+class MachineAssetsTest {
+    @Test
+    void everyModelAndTextureExists(MinecraftServer server) {
+        Map<ResourceLocation, String> files = new HashMap<>();
+        MachineAssets.addTo(files);
+        Set<String> missing = new TreeSet<>();
+        files.forEach((file, text) -> {
+            JsonObject json = JsonParser.parseString(text).getAsJsonObject();
+            if (json.has("textures")) {
+                for (JsonElement texture : json.getAsJsonObject("textures").asMap().values()) {
+                    ResourceLocation id = ResourceLocation.parse(texture.getAsString());
+                    if (resource("textures/" + id.getPath() + ".png") == null) missing.add(id.toString());
+                }
+            }
+            if (json.has("variants")) {
+                for (JsonElement variant : json.getAsJsonObject("variants").asMap().values()) {
+                    ResourceLocation model = ResourceLocation.parse(variant.getAsJsonObject().get("model").getAsString());
+                    if (!files.containsKey(model.withPrefix("models/").withSuffix(".json"))) missing.add(model.toString());
+                }
+            }
+        });
+        assertEquals(Set.of(), missing);
+        GTMachines.ovens().forEach(oven -> assertNotNull(resource(oven.get().type().screenTexture().getPath())));
+    }
+
+    @Test
+    void namesAreThoseOfTheOriginal(MinecraftServer server) {
+        JsonObject names = JsonParser.parseReader(
+                new InputStreamReader(resource("lang/en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        GTMachines.all().forEach(block -> assertEquals(block.get().definition().displayName(),
+                names.get(block.get().getDescriptionId()).getAsString()));
+    }
+
+    @Test
+    void everyMachineDropsItselfAndNeedsAPickaxe(MinecraftServer server) {
+        GTMachines.all().forEach(block -> {
+            var table = server.reloadableRegistries().getLootTable(
+                    ResourceKey.create(Registries.LOOT_TABLE, block.getId().withPrefix("blocks/")));
+            assertNotSame(LootTable.EMPTY, table);
+            assertTrue(block.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE));
+        });
+        assertTrue(GTMachines.ovens().getFirst().get().defaultBlockState().is(BlockTags.NEEDS_IRON_TOOL));
+        assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.get(GregTech.id("burning_boxes")).getIconItem().getDescriptionId()
+                .endsWith("burning_box.solid.steel"));
+        assertEquals(31, GTMachines.all().count());
+    }
+
+    private static InputStream resource(String path) {
+        return MachineAssets.class.getResourceAsStream("/assets/gregtech/" + path);
+    }
+}

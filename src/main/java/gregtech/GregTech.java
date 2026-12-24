@@ -2,6 +2,7 @@ package gregtech;
 
 import com.mojang.logging.LogUtils;
 import gregtech.registry.GTCreativeTabs;
+import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,7 @@ public final class GregTech {
     public GregTech(IEventBus modBus) {
         GTMaterialItems.register(modBus);
         GTCreativeTabs.register(modBus);
+        GTMachines.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
     }
 

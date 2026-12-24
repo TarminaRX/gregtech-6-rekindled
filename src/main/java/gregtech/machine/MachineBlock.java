@@ -1,0 +1,93 @@
+package gregtech.machine;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.MapColor;
+
+/** What all machines have in common: a front, a colour and a strength taken from the exported data. */
+public abstract class MachineBlock extends BaseEntityBlock {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    private final MachineDefinition definition;
+    private final int color;
+
+    protected MachineBlock(MachineDefinition definition) {
+        super(propertiesOf(definition));
+        this.definition = definition;
+        this.color = definition.parameters().getInt("gt.color");
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    public final MachineDefinition definition() {
+        return definition;
+    }
+
+    /** The colour of the material as RGB. */
+    public final int color() {
+        return color;
+    }
+
+    private static Properties propertiesOf(MachineDefinition definition) {
+        // The original gives its resistance to explosions directly, on the scale that Minecraft still uses today.
+        // Ordinary 1.7.10 blocks need a conversion (setResistance), but these do not go through it.
+        return Properties.of()
+                .mapColor(MapColor.METAL)
+                .sound(SoundType.STONE)
+                .strength(definition.parameters().getFloat("gt.hardness"), definition.parameters().getFloat("gt.resistance"))
+                .requiresCorrectToolForDrops()
+                .isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false);
+    }
+
+    /** Only needed to define blocks in data files, which Minecraft does not support yet. */
+    @Override
+    protected final MapCodec<? extends BaseEntityBlock> codec() {
+        throw new UnsupportedOperationException("Machines are only created from the exported data");
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return rotate(state, mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof MachineBlockEntity machine) {
+            machine.dropContents();
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+}

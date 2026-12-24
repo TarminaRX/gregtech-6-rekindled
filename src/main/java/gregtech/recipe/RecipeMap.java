@@ -22,4 +22,9 @@ public record RecipeMap(String name, int inputSlots, int outputSlots, List<Recip
     public Optional<MachineRecipe> find(Level level, List<ItemStack> inputs) {
         return sources.stream().flatMap(source -> source.find(level, inputs).stream()).findFirst();
     }
+
+    /** Whether an item is part of any recipe. */
+    public boolean accepts(Level level, ItemStack input) {
+        return sources.stream().anyMatch(source -> source.accepts(level, input));
+    }
 }

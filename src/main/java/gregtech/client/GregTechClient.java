@@ -12,5 +12,8 @@ public final class GregTechClient {
         modBus.addListener(MaterialItemRendering::addSharedModels);
         modBus.addListener(MaterialItemRendering::useSharedModels);
         modBus.addListener(MaterialItemRendering::addTints);
+        modBus.addListener(MachineRendering::addBlockTints);
+        modBus.addListener(MachineRendering::addItemTints);
+        modBus.addListener(MachineRendering::addScreens);
     }
 }

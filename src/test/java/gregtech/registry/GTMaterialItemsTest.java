@@ -1,6 +1,6 @@
 package gregtech.registry;
 
-import gregtech.GregTech;
+import gregtech.item.MaterialItem;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,9 +29,7 @@ class GTMaterialItemsTest {
                 .filter(MaterialForm::hasItem)
                 .mapToLong(form -> catalog.materialsWithItem(form).count())
                 .sum();
-        long registered = BuiltInRegistries.ITEM.keySet().stream()
-                .filter(id -> id.getNamespace().equals(GregTech.MOD_ID))
-                .count();
+        long registered = BuiltInRegistries.ITEM.stream().filter(item -> item instanceof MaterialItem).count();
         assertTrue(expected > 0);
         assertEquals(expected, registered);
     }

@@ -1,0 +1,148 @@
+package gregtech.registry;
+
+import gregtech.GregTech;
+import gregtech.energy.GTCapabilities;
+import gregtech.machine.MachineBlock;
+import gregtech.machine.MachineDefinition;
+import gregtech.machine.MachineDefinitions;
+import gregtech.machine.basic.BasicMachineBlock;
+import gregtech.machine.basic.BasicMachineBlockEntity;
+import gregtech.machine.basic.BasicMachineMenu;
+import gregtech.machine.basic.BasicMachineType;
+import gregtech.machine.basic.BasicMachineType.SlotPosition;
+import gregtech.machine.basic.FurnaceRecipeSource;
+import gregtech.machine.burningbox.SolidBurningBoxBlock;
+import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
+import gregtech.recipe.RecipeMap;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Stream;
+
+/**
+ * Registers machines, one block for every tier in the exported data.
+ *
+ * <p>The identifiers end up in saved worlds. Changing them breaks those worlds.
+ */
+public final class GTMachines {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(GregTech.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, GregTech.MOD_ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, GregTech.MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GregTech.MOD_ID);
+
+    private static final BasicMachineType OVEN = new BasicMachineType(
+            new RecipeMap("furnace", 1, 1, List.of(new FurnaceRecipeSource())),
+            "oven", GregTech.id("textures/gui/machine/oven.png"), "container.gregtech.furnace",
+            List.of(new SlotPosition(53, 25)), List.of(new SlotPosition(107, 25)));
+
+    private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
+    private static final List<DeferredBlock<BasicMachineBlock>> OVENS = registerAll(
+            MachineDefinitions.ofClass("MultiTileEntityBasicMachine",
+                    machine -> machine.parameters().getString("gt.recipemap").equals("mc.recipe.furnace")),
+            machine -> "oven/" + machine.materialPath(),
+            machine -> new BasicMachineBlock(machine, OVEN));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolidBurningBoxBlockEntity>> SOLID_BURNING_BOX_ENTITY =
+            BLOCK_ENTITIES.register("solid_burning_box", () -> BlockEntityType.Builder
+                    .of(SolidBurningBoxBlockEntity::new, toArray(SOLID_BURNING_BOXES)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicMachineBlockEntity>> BASIC_MACHINE_ENTITY =
+            BLOCK_ENTITIES.register("basic_machine", () -> BlockEntityType.Builder
+                    .of(BasicMachineBlockEntity::new, toArray(OVENS)).build(null));
+    public static final DeferredHolder<MenuType<?>, MenuType<BasicMachineMenu>> BASIC_MACHINE_MENU =
+            MENUS.register("basic_machine", () -> IMenuTypeExtension.create(BasicMachineMenu::onClient));
+
+    static {
+        registerTab("burning_boxes", SOLID_BURNING_BOXES);
+        registerTab("basic_machines", OVENS);
+    }
+
+    private GTMachines() {}
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        MENUS.register(modBus);
+        TABS.register(modBus);
+        modBus.addListener(GTMachines::registerCapabilities);
+    }
+
+    public static List<DeferredBlock<SolidBurningBoxBlock>> solidBurningBoxes() {
+        return SOLID_BURNING_BOXES;
+    }
+
+    public static List<DeferredBlock<BasicMachineBlock>> ovens() {
+        return OVENS;
+    }
+
+    public static Stream<DeferredBlock<? extends MachineBlock>> all() {
+        return Stream.concat(SOLID_BURNING_BOXES.stream(), OVENS.stream());
+    }
+
+    private static List<DeferredBlock<SolidBurningBoxBlock>> registerSolidBurningBoxes() {
+        List<DeferredBlock<SolidBurningBoxBlock>> boxes = new ArrayList<>(registerAll(
+                MachineDefinitions.ofClass("MultiTileEntityGeneratorBrick", machine -> true),
+                machine -> "burning_box/solid/brick",
+                SolidBurningBoxBlock::new));
+        boxes.addAll(registerAll(
+                MachineDefinitions.ofClass("MultiTileEntityGeneratorMetal", machine -> true),
+                machine -> (machine.displayName().startsWith("Dense") ? "burning_box/solid_dense/" : "burning_box/solid/")
+                        + machine.materialPath(),
+                SolidBurningBoxBlock::new));
+        return List.copyOf(boxes);
+    }
+
+    private static <T extends Block> List<DeferredBlock<T>> registerAll(
+            List<MachineDefinition> machines, Function<MachineDefinition, String> path, Function<MachineDefinition, T> factory) {
+        return machines.stream().map(machine -> {
+            DeferredBlock<T> block = BLOCKS.register(path.apply(machine), () -> factory.apply(machine));
+            ITEMS.register(path.apply(machine),
+                    () -> new BlockItem(block.get(), new Item.Properties().stacksTo(machine.stackSize())));
+            return block;
+        }).toList();
+    }
+
+    private static void registerTab(String name, List<? extends DeferredBlock<? extends MachineBlock>> blocks) {
+        TABS.register(name, () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup." + GregTech.MOD_ID + "." + name))
+                .icon(() -> blocks.stream().filter(GTMachines::isTabIcon).findFirst().orElseThrow().toStack())
+                .displayItems((parameters, output) -> blocks.forEach(output::accept))
+                .build());
+    }
+
+    private static boolean isTabIcon(DeferredBlock<? extends MachineBlock> block) {
+        return block.get().definition().id() == block.get().definition().creativeTab();
+    }
+
+    private static Block[] toArray(List<? extends DeferredBlock<?>> blocks) {
+        return blocks.stream().map(DeferredBlock::get).toArray(Block[]::new);
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SOLID_BURNING_BOX_ENTITY.get(),
+                SolidBurningBoxBlockEntity::automationAccess);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BASIC_MACHINE_ENTITY.get(),
+                BasicMachineBlockEntity::automationAccess);
+        event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, BASIC_MACHINE_ENTITY.get(),
+                BasicMachineBlockEntity::energyReceiver);
+    }
+}
