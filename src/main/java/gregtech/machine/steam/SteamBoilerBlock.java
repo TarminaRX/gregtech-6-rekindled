@@ -2,17 +2,14 @@ package gregtech.machine.steam;
 
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
-import gregtech.registry.GTFluids;
 import gregtech.registry.GTSteamMachines;
+import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
@@ -25,11 +22,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 /** Boils water with the heat of a burning box below and gives off steam upwards. The gauge on its front shows the pressure. */
@@ -88,22 +83,14 @@ public final class SteamBoilerBlock extends MachineBlock implements ToolTarget {
 
     @Override
     public long useTool(ToolProperties tool, UseOnContext context) {
-        return tool == ToolTypes.CHISEL && context.getPlayer() != null
-                && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof SteamBoilerBlockEntity boiler
-                ? boiler.scrapeOut(context.getPlayer()) : 0;
-    }
-
-    /** Buckets and other containers of water. The original needs a funnel for this, which does not exist yet. */
-    @Override
-    protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hit) {
-        boolean holdsWater = FluidUtil.getFluidContained(held).filter(fluid -> GTFluids.is(fluid.getFluid(), "WATER")).isPresent();
-        if (!holdsWater) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof SteamBoilerBlockEntity boiler) {
-            FluidUtil.interactWithFluidHandler(player, hand, boiler.waterInput());
+        if (context.getPlayer() == null
+                || !(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof SteamBoilerBlockEntity boiler)) return 0;
+        if (tool == ToolTypes.CHISEL) return boiler.scrapeOut(context.getPlayer());
+        if (tool == ToolTypes.THERMOMETER) {
+            ToolTarget.tell(context, "boiler.heat", boiler.process().heat(), boiler.process().capacity());
+            return Hammerable.NORMAL_EFFORT;
         }
-        // Even if it is full, the water must not end up on the floor.
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return tool == ToolTypes.MAGNIFYING_GLASS ? boiler.inspect(context) : 0;
     }
 
     /** Taking away a boiler under pressure is the last mistake one makes with it. */

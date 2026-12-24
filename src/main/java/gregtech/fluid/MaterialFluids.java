@@ -35,20 +35,22 @@ public final class MaterialFluids {
     }
 
     private static final Map<String, Entry> BY_MATERIAL = new HashMap<>();
+    /** What a fluid is a state of. */
+    private record Source(Material material, State state) {}
+
     /** Several materials can share a fluid. The first one in the export counts. */
-    private static final Map<String, MaterialAmount> CONTENTS_OF_ONE_BUCKET = new HashMap<>();
+    private static final Map<String, Source> SOURCES = new HashMap<>();
     private static final int BUCKET = 1000;
 
     static {
         for (Entry entry : ReferenceDataLoader.read("material-fluids.json", new TypeToken<List<Entry>>() {})) {
-            MaterialCatalog.get().material(entry.material);
+            Material material = MaterialCatalog.get().material(entry.material);
             BY_MATERIAL.put(entry.material, entry);
             for (MatterState matter : MatterState.values()) {
                 State state = entry.in(matter);
                 if (state == null) continue;
                 GTFluids.get(state.fluid);
-                long perBucket = MaterialUnits.convert(BUCKET, state.amount, state.materialAmount, Rounding.DOWN);
-                CONTENTS_OF_ONE_BUCKET.putIfAbsent(state.fluid, new MaterialAmount(entry.material, perBucket));
+                SOURCES.putIfAbsent(state.fluid, new Source(material, state));
             }
         }
     }
@@ -67,8 +69,31 @@ public final class MaterialFluids {
         return fluidAmount == 0 ? FluidStack.EMPTY : new FluidStack(GTFluids.get(state.fluid), fluidAmount);
     }
 
+    /** The other way round: the material that makes an amount of its fluid. */
+    public static long materialIn(Material material, MatterState matter, int fluidAmount, Rounding rounding) {
+        State state = BY_MATERIAL.get(material.name()).in(matter);
+        if (state == null) throw new IllegalArgumentException(material.name() + " has no fluid as " + matter);
+        return MaterialUnits.convert(fluidAmount, state.amount, state.materialAmount, rounding);
+    }
+
     /** The material in 1000 units of a fluid, or empty if it is not a state of any material. */
     public static Optional<MaterialAmount> contentsOfBucket(Fluid fluid) {
-        return GTFluids.definitionOf(fluid).map(definition -> CONTENTS_OF_ONE_BUCKET.get(definition.name()));
+        return contentsOf(fluid, BUCKET);
+    }
+
+    /** The material in an amount of a fluid, or empty if it is not a state of any material. */
+    public static Optional<MaterialAmount> contentsOf(Fluid fluid, int amount) {
+        return sourceOf(fluid).map(source -> new MaterialAmount(source.material.name(),
+                MaterialUnits.convert(amount, source.state.amount, source.state.materialAmount, Rounding.DOWN)));
+    }
+
+    /** The other way round: how much of this very fluid holds an amount of its material, rounded up. */
+    public static int amountHolding(Fluid fluid, long materialAmount) {
+        State state = sourceOf(fluid).orElseThrow().state;
+        return Math.toIntExact(MaterialUnits.convert(materialAmount, state.materialAmount, state.amount, Rounding.UP));
+    }
+
+    private static Optional<Source> sourceOf(Fluid fluid) {
+        return GTFluids.definitionOf(fluid).map(definition -> SOURCES.get(definition.name()));
     }
 }

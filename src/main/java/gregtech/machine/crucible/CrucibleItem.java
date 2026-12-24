@@ -28,6 +28,7 @@ public final class CrucibleItem extends BlockItem {
         if (block.isAcidProof()) lines.add(line("acid_proof", ChatFormatting.GOLD));
         lines.add(line("fire", ChatFormatting.DARK_RED));
         lines.add(line("contact", ChatFormatting.DARK_RED));
+        lines.add(line("thermometer", ChatFormatting.DARK_GRAY));
         lines.add(line("shovel", ChatFormatting.DARK_GRAY));
     }
 

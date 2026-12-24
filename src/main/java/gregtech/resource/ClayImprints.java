@@ -58,6 +58,7 @@ final class ClayImprints {
     private static final Map<String, List<JsonObject>> OTHER_SAMPLES = Map.of(
             "ingot", List.of(item("brick")),
             "plate", List.of(PANE, PLANKS),
+            "toolHeadHammer", List.of(ShapedRecipe.item(GTTools.SOFT_HAMMER.getId())),
             "toolHeadRawArrow", List.of(item("flint"), item("arrow"), form("arrowGtWood"), form("arrowGtPlastic")));
     private static final Map<String, DeferredItem<?>> TOOLS = Map.of(
             "toolHeadRawSword", GTTools.SWORD, "toolHeadRawPickaxe", GTTools.PICKAXE, "toolHeadRawShovel", GTTools.SHOVEL,

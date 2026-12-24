@@ -16,6 +16,7 @@ import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTSteamMachines;
+import gregtech.registry.GTTanks;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.MaterialItemLookup.Content;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -74,7 +75,8 @@ public final class ItemContents {
     static {
         MaterialCatalog catalog = MaterialCatalog.get();
         Map<Integer, Item> machines = machinesById();
-        Map<Integer, Item> clayParts = GTCrucibles.clayPartsById();
+        Map<Integer, Item> clayParts = new HashMap<>(GTCrucibles.clayPartsById());
+        GTTanks.clayPartsById().forEach((id, item) -> clayParts.put(id, item.get()));
         List<Entry> entries = ReferenceDataLoader.read("item-contents.json", new TypeToken<List<Entry>>() {});
         entries.forEach(entry -> entry.contents().forEach(part -> catalog.material(part.material())));
         // Records for a certain damage value go before those for any.
@@ -143,6 +145,7 @@ public final class ItemContents {
         GTMachines.all().forEach(block -> machines.put(block.get().definition().id(), block.asItem()));
         GTSteamMachines.all().forEach(block -> machines.put(block.get().definition().id(), block.asItem()));
         GTCrucibles.all().forEach(block -> machines.put(block.get().definition().id(), block.asItem()));
+        GTTanks.byId().forEach((id, block) -> machines.put(id, block.asItem()));
         for (AnvilType type : AnvilType.ALL) machines.put(type.originalId(), GTAnvils.byType().get(type).asItem());
         return machines;
     }

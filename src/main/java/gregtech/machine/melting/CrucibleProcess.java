@@ -72,7 +72,7 @@ public final class CrucibleProcess {
     }
 
     /** How hot anything made of a material can get before it melts itself. Molds have the same limit. */
-    static long maximumTemperatureOf(Material material) {
+    public static long maximumTemperatureOf(Material material) {
         return (long) (material.meltingPoint() * HEAT_RESISTANCE);
     }
 

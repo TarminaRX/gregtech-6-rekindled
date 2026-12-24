@@ -8,6 +8,7 @@ import gregtech.material.MaterialCatalog;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTDataComponents;
+import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
@@ -42,15 +43,15 @@ class ToolAssemblyTest {
             assertEquals(OriginalTools.durability(original), ToolWear.maximum(tool), original.toString());
             compared++;
         }
-        // Five tools that need no advanced material, the hammer, and four that do.
-        assertEquals(5 * 773 + 625 + 4 * 521, compared);
+        // Five tools that need no advanced material, both hammers, four that do, and the magnifying glass.
+        assertEquals(5 * 773 + 625 + 138 + 4 * 521 + 184, compared);
     }
 
     @Test
-    void refusesOtherRodsAndSoftHeads(MinecraftServer server) {
+    void refusesOtherRodsAndMakesSoftHammersOfSoftHeads(MinecraftServer server) {
         ItemStack head = stack("toolHeadHammer", "Bronze");
         assertTrue(Crafting.craft(server, 2, 1, head, stack("stick", "Bronze")).isEmpty());
-        assertTrue(Crafting.craft(server, 2, 1, stack("toolHeadHammer", "Rubber"), new ItemStack(Items.STICK)).isEmpty());
+        assertTrue(Crafting.craft(server, 2, 1, stack("toolHeadHammer", "Rubber"), new ItemStack(Items.STICK)).is(GTTools.SOFT_HAMMER));
     }
 
     @Test

@@ -22,6 +22,7 @@ import gregtech.registry.GTPipes;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSounds;
 import gregtech.registry.GTSteamMachines;
+import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
@@ -56,6 +57,7 @@ public final class GregTech {
         GTSteamMachines.register(modBus);
         GTFluids.register(modBus);
         GTPipes.register(modBus);
+        GTTanks.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);
         modBus.addListener(MortarRecipes::loadAtStartup);

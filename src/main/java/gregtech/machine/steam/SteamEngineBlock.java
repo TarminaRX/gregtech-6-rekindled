@@ -3,9 +3,14 @@ package gregtech.machine.steam;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.registry.GTSteamMachines;
+import gregtech.tool.Hammerable;
+import gregtech.tool.ToolProperties;
+import gregtech.tool.ToolTarget;
+import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /** Takes in steam from behind and strikes whatever is in front of it. It can face in all six directions. */
-public final class SteamEngineBlock extends MachineBlock {
+public final class SteamEngineBlock extends MachineBlock implements ToolTarget {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     /** Looking further down or up than this places it upright. */
@@ -63,6 +68,20 @@ public final class SteamEngineBlock extends MachineBlock {
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, GTSteamMachines.STEAM_ENGINE_ENTITY.get(),
                 (tickLevel, pos, tickState, engine) -> engine.tick(tickLevel, pos));
+    }
+
+    /** A soft hammer stops it, or starts it again after it has overheated. */
+    @Override
+    public long useTool(ToolProperties tool, UseOnContext context) {
+        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof SteamEngineBlockEntity engine)) return 0;
+        if (tool == ToolTypes.SOFT_HAMMER) {
+            engine.toggle();
+            return Hammerable.NORMAL_EFFORT;
+        }
+        if (tool != ToolTypes.MAGNIFYING_GLASS) return 0;
+        String state = engine.process().isStopped() ? "stopped" : engine.process().isActive() ? "running" : "ready";
+        ToolTarget.tell(context, "engine." + state);
+        return LOOKING;
     }
 
     @Override

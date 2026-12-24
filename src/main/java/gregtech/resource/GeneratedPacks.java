@@ -39,6 +39,7 @@ public final class GeneratedPacks {
                 MortarAssets.addTo(files);
                 CasingAssets.addTo(files);
                 CrucibleAssets.addTo(files);
+                TankAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
             }
@@ -52,6 +53,7 @@ public final class GeneratedPacks {
                 MortarData.addTo(files);
                 CasingData.addTo(files);
                 CrucibleData.addTo(files);
+                TankData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 PipeData.addTo(files);
                 SmeltingRecipes.addTo(files);

@@ -112,6 +112,8 @@ final class PartCrafting {
                     Map.of('S', "stick", 'I', "ingot"), material -> SMOOTH.contains(material.name())),
             wrench(Map.of('P', "plate"), "PhP", " P ", " P "),
             wrench(Map.of('C', "plateGem"), "CfC", " C ", " C "),
+            monkeyWrench(Map.of('P', "plate", 'T', "screw"), "PPd", "hPT", " P "),
+            monkeyWrench(Map.of('C', "plateGem", 'T', "screw"), "CCd", "fCT", " C "),
             knife(Map.of('P', "plate", 'S', "stick"), "fP", "hS"),
             knife(Map.of('C', "plateGem", 'S', "stick"), "fC", "hS"),
             new ToolRecipe(GTTools.BENDING_CYLINDER, "toolHeadWrench", false, List.of("sfh", "III", "III"),
@@ -188,6 +190,11 @@ final class PartCrafting {
 
     private static ToolRecipe wrench(Map<Character, String> ingredients, String... pattern) {
         return new ToolRecipe(GTTools.WRENCH, "toolHeadWrench", false, List.of(pattern), ingredients,
+                TOOL.and(ADVANCED).and(material -> material.toolQuality() >= 1));
+    }
+
+    private static ToolRecipe monkeyWrench(Map<Character, String> ingredients, String... pattern) {
+        return new ToolRecipe(GTTools.MONKEY_WRENCH, "toolHeadWrench", false, List.of(pattern), ingredients,
                 TOOL.and(ADVANCED).and(material -> material.toolQuality() >= 1));
     }
 

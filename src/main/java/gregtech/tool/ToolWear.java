@@ -4,6 +4,7 @@ import gregtech.material.Material;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.MaterialItemLookup;
+import gregtech.tool.ToolProperties.Effect;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -69,12 +70,14 @@ public final class ToolWear {
     private static void breakTool(ItemStack tool, LivingEntity user) {
         user.level().playSound(null, user.blockPosition(), SoundEvents.ANVIL_BREAK, SoundSource.PLAYERS, 1, 1);
         ItemStack scrap = scrapOf(tool, user.getRandom());
+        boolean isHarmless = tool.getItem() instanceof MaterialToolItem item && item.properties().has(Effect.BREAKS_HARMLESSLY);
         tool.shrink(1);
         if (user instanceof Player player) {
             if (!player.getInventory().add(scrap)) player.drop(scrap, false);
         } else {
             user.spawnAtLocation(scrap);
         }
+        if (isHarmless) return;
         // "If you work so hard that your Tool breaks, you should probably take a break yourself."
         user.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, EFFECT_LEVEL));
         user.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, MINING_FATIGUE_TICKS, EFFECT_LEVEL));

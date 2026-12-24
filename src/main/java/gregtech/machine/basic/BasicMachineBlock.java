@@ -4,9 +4,13 @@ import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.processing.ProcessSettings;
 import gregtech.registry.GTMachines;
+import gregtech.tool.ToolProperties;
+import gregtech.tool.ToolTarget;
+import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /** One tier of a single-block machine that uses energy to turn items into other items. */
-public final class BasicMachineBlock extends MachineBlock {
+public final class BasicMachineBlock extends MachineBlock implements ToolTarget {
     public static final EnumProperty<MachineActivity> ACTIVITY = EnumProperty.create("activity", MachineActivity.class);
 
     private final BasicMachineType type;
@@ -67,6 +71,19 @@ public final class BasicMachineBlock extends MachineBlock {
             Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, GTMachines.BASIC_MACHINE_ENTITY.get(),
                 (tickLevel, pos, tickState, machine) -> machine.tick());
+    }
+
+    /** Nothing can switch these modes yet, so they are what every machine starts out with. */
+    @Override
+    public long useTool(ToolProperties tool, UseOnContext context) {
+        if (tool != ToolTypes.MAGNIFYING_GLASS) return 0;
+        ToolTarget.tell(context, "machine.output_any");
+        ToolTarget.tell(context, "machine.input_any");
+        if (sides.autoInput() != null) ToolTarget.tell(context, "machine.auto_item_input");
+        if (sides.autoOutput() != null) ToolTarget.tell(context, "machine.auto_item_output");
+        if (definition().parameters().contains("gt.tanksideautoin")) ToolTarget.tell(context, "machine.auto_fluid_input");
+        if (definition().parameters().contains("gt.tanksideautoout")) ToolTarget.tell(context, "machine.auto_fluid_output");
+        return LOOKING;
     }
 
     @Override

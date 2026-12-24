@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -98,6 +99,19 @@ class SteamEngineTest {
             }
             assertEquals(engine, site.level.getBlockEntity(site.center()));
             assertEquals(100, engine.process().energy());
+        });
+    }
+
+    @Test
+    void aSoftHammerRestartsItAfterOverheating(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            SteamEngineBlockEntity engine = engine(site, Direction.EAST);
+            engine.process().load(0, 0, 0, 0, false, true);
+            assertEquals(0, fill(site, Direction.WEST, "steam", 50));
+            ServerPlayer player = TestPlayers.holding(site.level, GTTools.SOFT_HAMMER.get().create(ToolMaterials.of("Rubber", "Wood")));
+            player.getMainHandItem().onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(site.center(), Direction.UP)));
+            assertFalse(engine.process().isStopped());
+            assertEquals(50, fill(site, Direction.WEST, "steam", 50));
         });
     }
 

@@ -2,13 +2,15 @@
 """Copies the machine and screen textures of the original mod into this project, under new names.
 
 Needs the original source in old_ver/upstream.
-Run from anywhere: python3 tools/asset-importer/import_machine_textures.py
+Run from anywhere: python3 tools/asset-importer/import_machine_textures.py [folder of the original source]
 """
 import shutil
+import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-SOURCE = PROJECT / "old_ver/upstream/src/main/resources/assets/gregtech/textures"
+UPSTREAM = Path(sys.argv[1]) if len(sys.argv) > 1 else PROJECT / "old_ver/upstream"
+SOURCE = UPSTREAM / "src/main/resources/assets/gregtech/textures"
 TARGET = PROJECT / "src/main/resources/assets/gregtech/textures"
 
 FOLDERS = {
@@ -18,6 +20,12 @@ FOLDERS = {
     # Their overlays are left out, because those are completely transparent.
     "blocks/machines/tools/mortar/colored": "block/machine/mortar",
     "blocks/machines/tools/mixing_bowl/colored": "block/machine/mixing_bowl",
+    "blocks/machines/tanks/drum": "block/machine/drum",
+    "blocks/machines/tanks/barrel": "block/machine/barrel",
+    "blocks/machines/tanks/plasticcan": "block/machine/plastic_canister",
+    "blocks/machines/tanks/measuring_pot": "block/machine/measuring_pot",
+    "blocks/machines/tools/tap": "block/machine/tap",
+    "blocks/machines/tools/funnel": "block/machine/funnel",
 }
 SCREENS = {"gui/machines/Oven.png": "gui/machine/oven.png"}
 

@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GTCasingsTest {
     @Test
     void casingsAreMaterialItemsWithTheStackSizeOfTheirForm(MinecraftServer server) {
-        assertEquals(4, GTCasings.all().size());
+        assertEquals(4 + 1, GTCasings.all().size(), "Four hulls and the cast blocks");
         GTCasings.all().forEach((form, casings) -> casings.forEach((material, casing) -> {
             ItemStack stack = casing.toStack();
             assertEquals(form.stackSize(), stack.getMaxStackSize());
@@ -45,6 +45,16 @@ class GTCasingsTest {
         BlockState adamantium = casing("casingMachine", "Adamantium");
         assertFalse(wrench("Steel").isCorrectToolForDrops(adamantium));
         assertTrue(wrench("Adamantium").isCorrectToolForDrops(adamantium));
+    }
+
+    /** Basins cast these. They are no hulls, so a wrench does not take them down. */
+    @Test
+    void castBlocksNeedAPickaxe(MinecraftServer server) {
+        BlockState steel = casing("blockSolid", "Steel");
+        assertEquals(1.7F * 3, steel.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+        assertTrue(steel.is(BlockTags.MINEABLE_WITH_PICKAXE));
+        assertTrue(steel.is(BlockTags.BEACON_BASE_BLOCKS));
+        assertFalse(wrench("Steel").isCorrectToolForDrops(steel));
     }
 
     private static BlockState casing(String form, String material) {

@@ -55,6 +55,12 @@ public final class SteamEngineBlockEntity extends BlockEntity {
         }
     }
 
+    /** Stops it, or lets it run again. */
+    void toggle() {
+        process.toggle();
+        setChanged();
+    }
+
     private void sendToClients() {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }

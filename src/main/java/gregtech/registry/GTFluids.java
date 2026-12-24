@@ -13,6 +13,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -78,6 +79,12 @@ public final class GTFluids {
     /** Whether a fluid is in one of the original's groups, such as {@code ACID}, {@code GAS} or {@code STEAM}. */
     public static boolean is(Fluid fluid, String tag) {
         return definitionOf(fluid).filter(definition -> definition.is(tag)).isPresent();
+    }
+
+    /** Whether it is a gas rather than a liquid. Those of other mods are if they are lighter than air. */
+    public static boolean isGas(FluidStack fluid) {
+        return definitionOf(fluid.getFluid()).map(FluidDefinition::gaseous)
+                .orElseGet(() -> !fluid.isEmpty() && fluid.getFluidType().isLighterThanAir());
     }
 
     /** All fluids that this mod adds. */

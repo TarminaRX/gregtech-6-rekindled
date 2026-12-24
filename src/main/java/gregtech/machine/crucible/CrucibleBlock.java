@@ -1,8 +1,11 @@
 package gregtech.machine.crucible;
 
 import gregtech.machine.MachineDefinition;
+import gregtech.material.Material;
 import gregtech.registry.GTCrucibles;
+import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
+import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +20,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -31,16 +35,18 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
+
 /**
  * A pot that melts and mixes whatever falls into it, as long as something heats it. It has no screen: solid content is
- * taken out by clicking the top, and molten content by placing a mold next to it.
+ * taken out by clicking the top, and molten content by placing a mold or faucet next to it, or with a bucket.
  */
-public final class CrucibleBlock extends FoundryBlock {
+public final class CrucibleBlock extends FoundryBlock implements EntityBlock, MetalSource, MetalReceiver {
     /** Whether it is about to melt itself. It glows as a warning. */
     public static final BooleanProperty OVERHEATING = BooleanProperty.create("overheating");
 
     /** Slightly smaller than the block, so that whoever leans against a hot crucible gets burnt. */
-    private static final VoxelShape WALLS = Shapes.or(
+    static final VoxelShape WALLS = Shapes.or(
             box(1, 1, 1, 15, 2, 15), box(1, 1, 1, 2, 15, 15), box(14, 1, 1, 15, 15, 15),
             box(1, 1, 1, 15, 15, 2), box(1, 1, 14, 15, 15, 15));
     private static final int FULL_HARDNESS_FACTOR = 100;
@@ -63,7 +69,7 @@ public final class CrucibleBlock extends FoundryBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, GTCrucibles.CRUCIBLE_ENTITY.get(),
+        return serverTicker(level, type, GTCrucibles.CRUCIBLE_ENTITY.get(),
                 (tickLevel, pos, tickState, crucible) -> crucible.tick(tickLevel, pos));
     }
 
@@ -106,11 +112,23 @@ public final class CrucibleBlock extends FoundryBlock {
     }
 
     @Override
+    public boolean pour(Level level, BlockPos pos, Direction side, MetalTaker taker, Set<BlockPos> visited) {
+        return level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible && crucible.pourInto(taker);
+    }
+
+    @Override
+    public long catchMetal(Level level, BlockPos pos, Material material, long available, long temperature) {
+        return level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible ? crucible.fill(material, available, temperature) : 0;
+    }
+
+    @Override
     public long useTool(ToolProperties tool, UseOnContext context) {
-        if (tool != ToolTypes.SHOVEL || context.getClickedFace() != Direction.UP || context.getPlayer() == null
-                || !(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof CrucibleBlockEntity crucible)) {
-            return 0;
+        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof CrucibleBlockEntity crucible)) return 0;
+        if (tool == ToolTypes.THERMOMETER) {
+            ToolTarget.tell(context, crucible.isTooHotToMove() ? "temperature.too_hot_to_move" : "temperature", crucible.process().temperature());
+            return Hammerable.NORMAL_EFFORT;
         }
+        if (tool != ToolTypes.SHOVEL || context.getClickedFace() != Direction.UP || context.getPlayer() == null) return 0;
         return new CrucibleScooping(crucible, context.getPlayer()).withShovel();
     }
 
@@ -119,7 +137,7 @@ public final class CrucibleBlock extends FoundryBlock {
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (hit.getDirection() != Direction.UP) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
-            new CrucibleScooping(crucible, player).byHand(hand);
+            if (!new CrucibleScooping(crucible, player).byHand(hand)) new CrucibleFluids(crucible, player).useContainer(hand);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -17,28 +17,30 @@ record CrucibleScooping(CrucibleBlockEntity crucible, Player player) {
     private static final long EFFORT_FOR_REMAINS = 500;
     private static final float TIRING = 0.1F;
 
-    void byHand(InteractionHand hand) {
+    /** @return whether the hand did anything. A container in it may still be good for something else */
+    boolean byHand(InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         ItemStack waiting = crucible.inventory().getStackInSlot(0);
         if (!waiting.isEmpty()) {
-            if (!held.isEmpty()) return;
+            if (!held.isEmpty()) return false;
             player.setItemInHand(hand, crucible.inventory().extractItem(0, waiting.getCount(), false));
             burnFingers();
-            return;
+            return true;
         }
         Material top = solidOnTop();
-        if (top == null) return;
+        if (top == null) return false;
         ItemStack scrap = scrapOf(top, 1);
         if (isTooLittle(top) || scrap.isEmpty()) {
             contents().remove(top, contents().amountOf(top));
         } else {
             if (held.isEmpty()) player.setItemInHand(hand, scrap);
             else if (ItemStack.isSameItemSameComponents(held, scrap) && held.getCount() < held.getMaxStackSize()) held.grow(1);
-            else return;
+            else return false;
             contents().remove(top, AMOUNT_PER_SCRAP);
         }
         player.causeFoodExhaustion(TIRING);
         burnFingers();
+        return true;
     }
 
     /** @return the effort, as for all tools */

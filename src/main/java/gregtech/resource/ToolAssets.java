@@ -42,6 +42,9 @@ public final class ToolAssets {
                 GeneratedPack.addJson(files, model.withPrefix("models/"), MaterialAssets.tintedModel(model)));
         GTTools.all().forEach(tool -> GeneratedPack.addJson(
                 files, tool.getId().withPrefix("models/item/"), withoutMaterials(tool.get().properties().layers())));
+        ResourceLocation thermometer = GTTools.THERMOMETER.getId();
+        GeneratedPack.addJson(files, thermometer.withPrefix("models/item/"),
+                GeneratedPack.flatItemModel(thermometer.withPrefix("item/tool/")));
         return files;
     }
 

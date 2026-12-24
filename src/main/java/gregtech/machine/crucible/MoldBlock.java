@@ -2,9 +2,11 @@ package gregtech.machine.crucible;
 
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.melting.MoldShapes;
+import gregtech.material.Material;
 import gregtech.registry.GTCrucibles;
 import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
+import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import gregtech.tool.WrenchItem;
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -33,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * A flat mold next to a crucible. A chisel carves its shape, a click on the top lets metal flow in, and another click
  * takes the finished piece out.
  */
-public final class MoldBlock extends FoundryBlock {
+public final class MoldBlock extends FoundryBlock implements EntityBlock, MetalReceiver {
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 3, 16);
     /** Lower than it looks, so that whoever steps on it touches the metal. */
     private static final VoxelShape COLLISION_SHAPE = box(2, 0, 2, 14, 2, 14);
@@ -54,7 +58,7 @@ public final class MoldBlock extends FoundryBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, GTCrucibles.MOLD_ENTITY.get(),
+        return serverTicker(level, type, GTCrucibles.MOLD_ENTITY.get(),
                 (tickLevel, pos, tickState, mold) -> mold.tick(tickLevel, pos));
     }
 
@@ -89,6 +93,16 @@ public final class MoldBlock extends FoundryBlock {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof MoldBlockEntity mold) mold.touch(entity);
     }
 
+    @Override
+    public long catchMetal(Level level, BlockPos pos, Material material, long available, long temperature) {
+        return level.getBlockEntity(pos) instanceof MoldBlockEntity mold ? mold.fill(material, available, temperature) : 0;
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos neighbourPos, boolean movedByPiston) {
+        if (level.getBlockEntity(pos) instanceof MoldBlockEntity mold) mold.onNeighbourChanged();
+    }
+
     /** A chisel carves the square it hits. A wrench or screwdriver turns the whole pattern. */
     @Override
     public long useTool(ToolProperties tool, UseOnContext context) {
@@ -97,6 +111,10 @@ public final class MoldBlock extends FoundryBlock {
             mold.setShape(MoldShapes.rotate(mold.shape()));
             return Hammerable.NORMAL_EFFORT;
         }
+        if (tool == ToolTypes.THERMOMETER) return ToolTarget.tellTemperature(context, mold.temperature());
+        if (tool == ToolTypes.MAGNIFYING_GLASS) return mold.inspect(context);
+        if (tool == ToolTypes.SOFT_HAMMER) return mold.useSoftHammer(context);
+        if (tool == ToolTypes.MONKEY_WRENCH) return mold.useMonkeyWrench(context);
         if (tool != ToolTypes.CHISEL || !mold.isEmpty()) return 0;
         Vec3 hit = context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos()));
         if (isOnRim(hit.x) || isOnRim(hit.z)) return 0;
@@ -129,12 +147,12 @@ public final class MoldBlock extends FoundryBlock {
     private static void fillFromClickedSide(Level level, BlockPos pos, MoldBlockEntity mold, BlockHitResult hit) {
         Direction side = WrenchItem.targetSide(Direction.UP, hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
         if (side.getAxis().isHorizontal()) {
-            if (level.getBlockEntity(pos.relative(side)) instanceof CrucibleBlockEntity crucible) crucible.pourInto(mold);
+            MetalSource.pourFrom(level, pos, side, mold);
             return;
         }
-        for (Direction candidate : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
-            if (level.getBlockEntity(pos.relative(candidate)) instanceof CrucibleBlockEntity crucible) {
-                crucible.pourInto(mold);
+        for (Direction candidate : CrossingBlock.SIDES) {
+            if (MetalSource.isSource(level, pos.relative(candidate))) {
+                MetalSource.pourFrom(level, pos, candidate, mold);
                 return;
             }
         }

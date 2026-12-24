@@ -116,6 +116,10 @@ public final class EngineProcess {
         steam += amount;
     }
 
+    void toggle() {
+        stopped = !stopped;
+    }
+
     void tick(Surroundings surroundings) {
         if (active && ticks % (HOTTEST + 1 - temperature) == 0) stroke = (stroke + 1) % STROKE_PHASES;
         if (!stopped) useSteam(surroundings);

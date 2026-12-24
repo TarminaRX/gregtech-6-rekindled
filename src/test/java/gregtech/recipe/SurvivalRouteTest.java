@@ -16,6 +16,7 @@ import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTPipes;
 import gregtech.registry.GTSteamMachines;
+import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.RockToolRecipe;
@@ -98,7 +99,9 @@ class SurvivalRouteTest {
     void oresAreEnoughForAllToolsAndTheFirstBurningBoxes(MinecraftServer server) {
         startWithOres();
         craftEverything(server);
-        GTTools.all().forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
+        // Lenses only come from machines that do not exist yet.
+        GTTools.all().stream().filter(tool -> tool != GTTools.MAGNIFYING_GLASS)
+                .forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
         assertTrue(craftedMachines().containsAll(MACHINES_WITHOUT_ALLOYS));
     }
 
@@ -107,7 +110,8 @@ class SurvivalRouteTest {
     void cruciblesLeadToBronzeAndTheFirstOvens(MinecraftServer server) {
         startWithOres();
         craftAndCastEverything(server);
-        for (String block : List.of("crucible/stone", "mold/stone", "crucible/ceramic", "mold/ceramic", "crucible/bronze", "mold/bronze")) {
+        for (String block : List.of("crucible/stone", "mold/stone", "crucible/ceramic", "mold/ceramic", "crucible/bronze", "mold/bronze",
+                "basin/bronze", "faucet/bronze", "crossing/bronze", "drum/bronze", "tap/ceramic", "funnel/ceramic", "measuring_pot/ceramic", "thermometer")) {
             assertTrue(owned.contains(BuiltInRegistries.ITEM.get(GregTech.id(block))), block);
         }
         assertTrue(owns("ingot", "Bronze"));
@@ -245,6 +249,7 @@ class SurvivalRouteTest {
             Material solid = MaterialCatalog.get().material(metal.resultOf(ProcessingStep.SOLIDIFYING).material());
             MoldShapes.formsFor(solid).forEach(form -> add(MaterialItemLookup.stack(form.name(), solid, 1)));
         }
+        if (molten.contains(MaterialCatalog.get().material("Mercury"))) add(GTTanks.MERCURY_BOTTLE.toStack());
     }
 
     /** Takes a boiler, an engine and a pipe between them. */

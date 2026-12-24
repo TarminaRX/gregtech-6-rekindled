@@ -1,20 +1,23 @@
 package gregtech.machine.crucible;
 
-import com.mojang.serialization.MapCodec;
 import gregtech.machine.MachineDefinition;
+import gregtech.machine.melting.CrucibleProcess;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.tool.ToolTarget;
-import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import org.jetbrains.annotations.Nullable;
 
-/** What crucibles and molds have in common: they look like their material, which also decides how much heat they stand. */
-public abstract class FoundryBlock extends BaseEntityBlock implements ToolTarget {
+/** What crucibles, molds and everything between them have in common: they look like their material, which also decides how much heat they stand. */
+public abstract class FoundryBlock extends Block implements ToolTarget {
     private final MachineDefinition definition;
     private final Material material;
     private final int color;
@@ -51,14 +54,15 @@ public abstract class FoundryBlock extends BaseEntityBlock implements ToolTarget
         return acidProof;
     }
 
-    /** Only needed to define blocks in data files, which Minecraft does not support yet. */
-    @Override
-    protected final MapCodec<? extends BaseEntityBlock> codec() {
-        throw new UnsupportedOperationException("Crucibles and molds are only created from the exported data");
+    /** How hot it gets before it melts itself. */
+    public final long maximumTemperature() {
+        return CrucibleProcess.maximumTemperatureOf(material);
     }
 
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+    /** The ticker of a block entity that only does something on the server. */
+    @SuppressWarnings("unchecked") // The types are the same, which the compiler cannot know.
+    protected static <E extends BlockEntity, T extends BlockEntity> @Nullable BlockEntityTicker<T> serverTicker(
+            Level level, BlockEntityType<T> actual, BlockEntityType<E> expected, BlockEntityTicker<? super E> ticker) {
+        return !level.isClientSide && actual == expected ? (BlockEntityTicker<T>) ticker : null;
     }
 }

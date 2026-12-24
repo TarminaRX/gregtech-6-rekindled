@@ -7,6 +7,7 @@ import gregtech.machine.crucible.MoldBlockEntity;
 import gregtech.machine.steam.SteamBoilerBlockEntity;
 import gregtech.machine.steam.SteamEngineBlock;
 import gregtech.machine.steam.SteamEngineBlockEntity;
+import gregtech.machine.tank.FunnelBlock;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialUnits;
@@ -229,8 +230,11 @@ class OreToSteelTest {
             site.level.getBlockEntity(pos).onLoad();
         }
 
+        /** Through a funnel on its back, because a bucket alone does nothing on a boiler. */
         void fillWithWater() {
-            BlockPos pos = boiler.getBlockPos();
+            BlockPos pos = boiler.getBlockPos().south();
+            var funnel = BuiltInRegistries.BLOCK.get(GregTech.id("funnel/ceramic")).defaultBlockState();
+            site.level.setBlockAndUpdate(pos, funnel.setValue(FunnelBlock.FACING, Direction.NORTH));
             for (int bucket = 0; bucket < 4; bucket++) {
                 ServerPlayer player = TestPlayers.holding(site.level, new ItemStack(Items.WATER_BUCKET));
                 player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND,

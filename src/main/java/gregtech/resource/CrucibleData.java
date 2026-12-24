@@ -19,12 +19,15 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
-/** Creates the drops, recipes and mining tags of crucibles and molds. */
+/** Creates the drops, recipes and mining tags of crucibles, molds and what connects them. */
 final class CrucibleData {
     /** The dropped item keeps the shape of a mold. Crucibles have none, so nothing is copied for them. */
     private static final String LOOT_TABLE = """
@@ -48,7 +51,6 @@ final class CrucibleData {
     /** Stones that are not named after their material. */
     private static final Map<String, String> VANILLA_STONES = Map.of("Stone", "stone", "NetherBrick", "nether_bricks");
     private static final String CLAY = "clay_ball";
-    private static final int CLAY_FOR_CRUCIBLE = 7;
     private static final int CLAY_FOR_MOLD = 5;
     private static final int SMELTING_TICKS = 200;
 
@@ -65,34 +67,30 @@ final class CrucibleData {
         GeneratedPack.addToTag(files, BlockTags.MINEABLE_WITH_PICKAXE.location().withPrefix("tags/block/"), mineable);
         addHarvestLevels(files);
 
-        GTCrucibles.crucibles().forEach(block -> addRecipe(files, block, "BtB", "BBB"));
-        GTCrucibles.molds().forEach(block -> addRecipe(files, block, "B B", "BBB"));
+        GTCrucibles.crucibles().forEach(block -> {
+            String tool = isChiselled(block.get().material()) ? "y" : "w";
+            addRecipe(files, block, "BhB", "B" + tool + "B", "BBB");
+        });
+        GTCrucibles.molds().forEach(block -> addRecipe(files, block, "h y", "B B", "BBB"));
+        GTCrucibles.basins().forEach(block -> addRecipe(files, block, "BhB", "ByB", " B "));
+        GTCrucibles.crossings().forEach(block -> addRecipe(files, block, "hBy", "BBB", " B "));
+        GTCrucibles.faucets().forEach(block -> addRecipe(files, block, "h y", "B B", " B "));
         addClay(files);
     }
 
-    /** Molds can be picked up by hand, so only crucibles ask for a good pickaxe. */
+    /** Molds and faucets can be picked up by hand. The others ask for a good pickaxe. */
     private static void addHarvestLevels(Map<ResourceLocation, String> files) {
         Map<ResourceLocation, JsonArray> tags = new HashMap<>();
-        GTCrucibles.crucibles().forEach(block -> ToolLevels.tagOf(block.get().definition().harvestLevel()).ifPresent(level ->
-                tags.computeIfAbsent(level.location(), name -> new JsonArray()).add(block.getId().toString())));
+        Stream.of(GTCrucibles.crucibles(), GTCrucibles.basins(), GTCrucibles.crossings()).flatMap(List::stream).forEach(block ->
+                ToolLevels.tagOf(block.get().definition().harvestLevel()).ifPresent(level ->
+                        tags.computeIfAbsent(level.location(), name -> new JsonArray()).add(block.getId().toString())));
         tags.forEach((tag, blocks) -> GeneratedPack.addToTag(files, tag.withPrefix("tags/block/"), blocks));
     }
 
-    /**
-     * Crucibles are hammered into shape from seven pieces, molds from five.
-     *
-     * @param middle the second row, where a crucible has a tool for the letter {@code t}
-     */
-    private static void addRecipe(Map<ResourceLocation, String> files, DeferredBlock<? extends FoundryBlock> block, String middle, String bottom) {
-        Material material = block.get().material();
-        ingredient(block).ifPresent(ingredient -> {
-            boolean isCrucible = middle.contains("t");
-            boolean isMetal = !isChiselled(material);
-            ShapedRecipe.add(files, block.getId(), new ShapedRecipe(
-                    isCrucible ? "BhB" : "h y", middle.replace('t', isMetal ? 'w' : 'y'), bottom)
-                    .with('B', ingredient)
-                    .makes(block.getId(), 1));
-        });
+    /** Everything is hammered into shape from the same pieces, which the letter {@code B} stands for. */
+    private static void addRecipe(Map<ResourceLocation, String> files, DeferredBlock<? extends FoundryBlock> block, String... pattern) {
+        ingredient(block).ifPresent(ingredient -> ShapedRecipe.add(files, block.getId(),
+                new ShapedRecipe(pattern).with('B', ingredient).makes(block.getId(), 1)));
     }
 
     private static boolean isChiselled(Material material) {
@@ -122,19 +120,25 @@ final class CrucibleData {
     }
 
     private static void addClay(Map<ResourceLocation, String> files) {
-        ResourceLocation crucible = GTCrucibles.CLAY_CRUCIBLE.getId();
-        ResourceLocation mold = GTCrucibles.CLAY_MOLD.getId();
-        ShapedRecipe.add(files, crucible, clayRecipe("CkC", "CRC", "CCC").makes(crucible, 1));
-        ShapedRecipe.add(files, mold, clayRecipe("C C", "CCC", "k R").makes(mold, 1));
-        addFiring(files, crucible, GregTech.id("crucible/ceramic"), 0);
-        addFiring(files, mold, GregTech.id("mold/ceramic"), 0);
-        addRecycling(files, crucible, CLAY_FOR_CRUCIBLE);
-        addRecycling(files, mold, CLAY_FOR_MOLD);
+        addClayPart(files, GTCrucibles.CLAY_CRUCIBLE, "crucible/ceramic", "CkC", "CRC", "CCC");
+        addClayPart(files, GTCrucibles.CLAY_MOLD, "mold/ceramic", "C C", "CCC", "k R");
+        addClayPart(files, GTCrucibles.CLAY_BASIN, "basin/ceramic", "CkC", "CRC", " C ");
+        addClayPart(files, GTCrucibles.CLAY_FAUCET, "faucet/ceramic", "C C", "kCR");
+        addClayPart(files, GTCrucibles.CLAY_CROSSING, "crossing/ceramic", "kCR", "CCC", " C ");
+        ResourceLocation crossing = GTCrucibles.CLAY_CROSSING.getId();
+        ShapedRecipe.add(files, crossing.withSuffix("_from_below"), clayRecipe(" C ", "CCC", "kCR").makes(crossing, 1));
         GTCrucibles.shapedClayMolds().forEach(shaped -> {
             addFiring(files, shaped.item().getId(), GregTech.id("mold/ceramic"), shaped.shape());
             addRecycling(files, shaped.item().getId(), CLAY_FOR_MOLD);
         });
         ClayImprints.addTo(files);
+    }
+
+    /** Clay is shaped by hand and fired in a furnace. As long as it is soft, all of it can be used again. */
+    static void addClayPart(Map<ResourceLocation, String> files, DeferredItem<?> clay, String ceramic, String... pattern) {
+        ShapedRecipe.add(files, clay.getId(), clayRecipe(pattern).makes(clay.getId(), 1));
+        addFiring(files, clay.getId(), GregTech.id(ceramic), 0);
+        addRecycling(files, clay.getId(), (int) String.join("", pattern).chars().filter(letter -> letter == 'C').count());
     }
 
     private static ShapedRecipe clayRecipe(String... pattern) {

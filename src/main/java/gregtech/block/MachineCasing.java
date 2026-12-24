@@ -12,18 +12,20 @@ import net.minecraft.world.level.material.PushReaction;
 import java.util.List;
 
 /**
- * The hulls that machines are built from. They are blocks, but hardly anyone places them.
+ * Blocks that are a form of a material: the hulls that machines are built from, and what basins cast.
  *
  * @param formName       the original's name for the form
  * @param baseHardness   hardness for a material that any tool can mine; each mining level adds as much again
  * @param baseResistance the same for resistance to explosions
+ * @param isHull         whether it is for machines, which a wrench takes down
  */
-public record MachineCasing(String formName, float baseHardness, float baseResistance) {
+public record MachineCasing(String formName, float baseHardness, float baseResistance, boolean isHull) {
     public static final List<MachineCasing> ALL = List.of(
-            new MachineCasing("casingMachine", 1, 3),
-            new MachineCasing("casingMachineDouble", 2, 6),
-            new MachineCasing("casingMachineQuadruple", 4, 12),
-            new MachineCasing("casingMachineDense", 9, 18));
+            new MachineCasing("casingMachine", 1, 3, true),
+            new MachineCasing("casingMachineDouble", 2, 6, true),
+            new MachineCasing("casingMachineQuadruple", 4, 12, true),
+            new MachineCasing("casingMachineDense", 9, 18, true),
+            new MachineCasing("blockSolid", 1.7F, 5, false));
 
     public MaterialForm form() {
         return MaterialCatalog.get().form(formName);

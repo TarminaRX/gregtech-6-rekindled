@@ -3,6 +3,9 @@ package gregtech.block.anvil;
 import gregtech.recipe.AnvilRecipes;
 import gregtech.recipe.RecipeMap;
 import gregtech.tool.Hammerable;
+import gregtech.tool.ToolProperties;
+import gregtech.tool.ToolTarget;
+import gregtech.tool.ToolTypes;
 import gregtech.tool.Turnable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,7 +38,7 @@ import net.neoforged.neoforge.common.util.DeferredSoundType;
 import java.util.Optional;
 
 /** An anvil to hammer things on. Clicking its top places and takes items, and a hard hammer works on them. */
-public final class AnvilBlock extends Block implements EntityBlock, Hammerable, Turnable {
+public final class AnvilBlock extends Block implements EntityBlock, Hammerable, Turnable, ToolTarget {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     private static final VoxelShape LONG_IN_X = box(0, 0, 4, 16, 12, 12);
@@ -128,6 +131,14 @@ public final class AnvilBlock extends Block implements EntityBlock, Hammerable, 
         return recipesFor(level.getBlockState(pos), context.getClickedFace(), location)
                 .map(recipes -> new AnvilHammering(anvil, context.getPlayer()).perform(recipes))
                 .orElse(0L);
+    }
+
+    @Override
+    public long useTool(ToolProperties tool, UseOnContext context) {
+        if (tool != ToolTypes.MAGNIFYING_GLASS
+                || !(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof AnvilBlockEntity anvil)) return 0;
+        ToolTarget.tell(context, "anvil.durability", String.format("%,d", Math.ceilDiv(anvil.durability(), Hammerable.NORMAL_EFFORT)));
+        return LOOKING;
     }
 
     /**

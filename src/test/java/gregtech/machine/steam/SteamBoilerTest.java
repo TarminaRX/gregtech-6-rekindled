@@ -1,5 +1,8 @@
 package gregtech.machine.steam;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import gregtech.machine.tank.FunnelBlock;
+import gregtech.GregTech;
 import gregtech.TestPlayers;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
@@ -73,20 +76,24 @@ class SteamBoilerTest {
         });
     }
 
+    /** As in the original, a bucket alone does nothing. */
     @Test
-    void bucketsFillItUntilItIsFull(MinecraftServer server) {
+    void aFunnelFillsItUntilItIsFull(MinecraftServer server) {
         TestSite.on(server, site -> {
             SteamBoilerBlockEntity boiler = boiler(site);
+            ServerPlayer player = TestPlayers.holding(site.level, new ItemStack(Items.WATER_BUCKET));
+            click(player, site.center());
+            assertTrue(boiler.water().isEmpty());
+
+            BlockPos back = site.center().south();
+            var funnel = BuiltInRegistries.BLOCK.get(GregTech.id("funnel/ceramic")).defaultBlockState();
+            site.level.setBlockAndUpdate(back, funnel.setValue(FunnelBlock.FACING, Direction.NORTH));
             for (int bucket = 1; bucket <= 5; bucket++) {
-                ServerPlayer player = TestPlayers.holding(site.level, new ItemStack(Items.WATER_BUCKET));
-                click(player, site.center());
+                player = TestPlayers.holding(site.level, new ItemStack(Items.WATER_BUCKET));
+                click(player, back);
                 assertEquals(Math.min(4, bucket) * 1_000, boiler.water().getAmount());
                 assertTrue(player.getMainHandItem().is(bucket <= 4 ? Items.BUCKET : Items.WATER_BUCKET));
             }
-            assertTrue(site.level.getBlockState(site.center().north()).isAir(), "The water of the last bucket stays in it");
-            ServerPlayer player = TestPlayers.holding(site.level, new ItemStack(Items.BUCKET));
-            click(player, site.center());
-            assertTrue(player.getMainHandItem().is(Items.BUCKET));
         });
     }
 

@@ -20,7 +20,8 @@ src/main/java/gregtech/
     basic/                 Machines that turn items into items, such as ovens
     burningbox/            Burning boxes for solid fuel
     melting/               Temperature, alloys and casting. No Minecraft classes either
-    crucible/              Smelting crucibles and molds
+    crucible/              Smelting crucibles, molds, basins, and the faucets and crossings between them
+    tank/                  Drums and barrels, taps and funnels to use them with, measuring pots
     steam/                 Steam boilers and steam engines. Their two "Process" classes need no game
   worldgen/                Layers of rock, ores and veins in new chunks
   fluid/                   Fluids and which material they are a state of
@@ -57,9 +58,11 @@ New systems get their own package next to these. Add a package when its first re
 
 **Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.
 
+**Metal is offered, not pushed.** A `MetalSource` (a crucible, or a crossing that leads to one) offers what is molten, and a `MetalTaker` says how much it takes. Molds ask their neighbours, and a faucet hands the offer to the first `MetalReceiver` below.
+
 **Tools are declarations.** `ToolTypes` has the numbers, pictures and special effects of every kind of tool, and a block tag in `data/gregtech/tags/block/mineable` says what it mines. `GTTools` registers it; models, tags and the recipe for its head and handle follow. Only tools that do something of their own, such as felling trees, need a class.
 
-**Blocks say what tools do to them.** `Turnable`, `Hammerable` and `ToolTarget` are for blocks that react to a wrench, a hammer or any other tool.
+**Blocks say what tools do to them.** `Turnable`, `Hammerable` and `ToolTarget` are for blocks that react to a wrench, a hammer or any other tool. `ToolTarget` also covers the thermometer and the magnifying glass: a block checks for `ToolTypes.THERMOMETER` and answers with `ToolTarget.tell`.
 
 **Crafting recipes are rules as well.** `PartCrafting` lists patterns that hold for every material, with the original's letters: small ones are tools, which stay in the grid and wear. Tests craft everything the export contains.
 
@@ -75,7 +78,7 @@ New systems get their own package next to these. Add a package when its first re
 
 **Pipes draw themselves.** `PipeModel` puts the arms of a pipe together at runtime, so the files only contain one model for each size and texture set.
 
-**Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability.
+**Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability. `FluidContainers` fills and empties whatever a hand can hold, also milk and potions, which are not fluids in vanilla.
 
 ## Names
 
@@ -95,6 +98,7 @@ New systems get their own package next to these. Add a package when its first re
 | `MultiTileEntityPipeFluid`, `FluidTankGT` | `FluidPipeBlock` and `FluidPipeBlockEntity`, `PipeTank` |
 | `WorldgenObject`, `StoneLayer` | `OreGenerator`, `StoneLayerGenerator` |
 | `MultiTileEntitySmeltery`, `MultiTileEntityMold` | `CrucibleBlock` and `CrucibleProcess`, `MoldBlock` and `MoldProcess` |
+| `TileEntityBase08Barrel`, `FluidTankGT` | `BarrelBlock`, `LargeTank` |
 | OreDictionary `plateBronze` | tag `c:plates/bronze` |
 | `ANY.Steel`, `plateAnyIronSteel` | `MaterialGroup.STEEL`, tag `c:plates/any_iron_steel` |
 

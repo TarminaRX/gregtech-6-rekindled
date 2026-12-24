@@ -85,6 +85,9 @@ class CrucibleResourcesTest {
         assertEquals(Set.of(), missing);
         assertEquals(39, GTCrucibles.crucibles().size());
         assertEquals(39, GTCrucibles.molds().size());
+        assertEquals(39, GTCrucibles.basins().size());
+        assertEquals(39, GTCrucibles.faucets().size());
+        assertEquals(39, GTCrucibles.crossings().size());
     }
 
     @Test
@@ -94,7 +97,7 @@ class CrucibleResourcesTest {
         GTCrucibles.all().forEach(block -> assertEquals(block.get().definition().displayName(),
                 names.get(block.get().getDescriptionId()).getAsString()));
         CLAY_PARTS.values().forEach(clay -> assertTrue(names.has(clay.getDescriptionId()), clay.toString()));
-        assertEquals(32, CLAY_PARTS.size());
+        assertEquals(35, CLAY_PARTS.size());
     }
 
     @Test
@@ -133,8 +136,8 @@ class CrucibleResourcesTest {
         assertEquals(List.of(), different.stream().limit(20).toList(), different.size() + " are different");
         // Tools and arrows that do not exist yet.
         missingItems.forEach(line -> assertTrue(line.contains("gt.metatool") || line.contains("itemMudBrick"), line));
-        assertEquals(9, missingItems.size());
-        assertEquals(3_694, same);
+        assertEquals(8, missingItems.size());
+        assertEquals(3_694 + 173, same);
     }
 
     @Test
@@ -153,7 +156,7 @@ class CrucibleResourcesTest {
             assertEquals(shape.find() ? Integer.parseInt(shape.group(1)) : 0, MoldItem.shapeOf(result));
             fired++;
         }
-        assertEquals(32, fired);
+        assertEquals(35, fired);
     }
 
     private static boolean isCovered(JsonObject recipe) {
@@ -194,6 +197,7 @@ class CrucibleResourcesTest {
             String name = input.get("ore").getAsString();
             return switch (name) {
                 case "craftingToolHardHammer" -> tool(GTTools.HARD_HAMMER.get());
+                case "craftingToolSoftHammer" -> tool(GTTools.SOFT_HAMMER.get());
                 case "craftingToolChisel" -> tool(GTTools.CHISEL.get());
                 case "craftingToolWrench" -> tool(GTTools.WRENCH.get());
                 case "craftingToolKnife" -> tool(GTTools.KNIFE.get());

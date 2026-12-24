@@ -18,7 +18,7 @@ SOURCE = UPSTREAM / "src/main/resources/assets/gregtech/textures"
 TARGET = PROJECT / "src/main/resources/assets/gregtech/textures"
 ANIMATION = ".mcmeta"
 CLAY = "gregtech:gt.multiitem.randomtools"
-CLAY_PARTS = {989: "clay_crucible", 991: "clay_mold"}
+CLAY_PARTS = {989: "clay_crucible", 990: "clay_basin", 991: "clay_mold", 992: "clay_faucet", 993: "clay_crossing"}
 
 
 def copy(source: Path, target: Path) -> None:

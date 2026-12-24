@@ -3,14 +3,17 @@ package gregtech.machine.steam;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.machine.HeatDamage;
+import gregtech.machine.tank.LargeTank;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTSteamMachines;
+import gregtech.tool.ToolTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -113,6 +116,16 @@ public final class SteamBoilerBlockEntity extends BlockEntity implements EnergyR
         return process.removeLimescale();
     }
 
+    /** What a magnifying glass shows. */
+    long inspect(UseOnContext context) {
+        int limescale = BoilerProcess.FULL_EFFICIENCY - process.efficiency();
+        if (limescale == 0) ToolTarget.tell(context, "boiler.no_limescale");
+        else ToolTarget.tell(context, "boiler.limescale", String.format("%.2f", limescale / 100.0));
+        if (water.isEmpty()) ToolTarget.tell(context, "boiler.no_water");
+        else ToolTarget.tell(context, LargeTank.describe(water.getFluid(), water.getFluidAmount(), water.getCapacity()));
+        return ToolTarget.LOOKING;
+    }
+
     /** Takes any amount of heat, even more than is good for it. */
     @Override
     public long insert(EnergyType type, long packetSize, long packets, boolean simulate) {
@@ -122,11 +135,6 @@ public final class SteamBoilerBlockEntity extends BlockEntity implements EnergyR
             setChanged();
         }
         return packets;
-    }
-
-    /** What somebody with a bucket uses. The side does not matter. */
-    IFluidHandler waterInput() {
-        return new Tanks(true);
     }
 
     /** Water goes in through every side except the top, which is for steam. */
