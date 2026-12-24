@@ -33,10 +33,10 @@
 | Steam boilers | Partly | All 26 boiler tanks, tested tick by tick against the original's code, and all their recipes. See below |
 | Steam engines | Partly | All 28, tested the same way, and all their recipes. See below |
 | Steam turbines | Partly | All 15, tested tick by tick against the original's code, and all their recipes. See below |
-| Axles | Partly | All 52, with connections, limits, breaking and moving pictures. 51 of 52 recipes match. How they look has not been checked in the game yet. See below |
+| Axles | Partly | All 52, with connections, limits, breaking and moving pictures. 51 of 52 recipes match. Seen in the game. See below |
 | Gearboxes | Partly | All 13. All 256 ways to put gears and an axle into one are tested against the original's code. 12 of 13 recipes match. See below |
 | Rotation transformers, rotation engines | Partly | All 13 of each, tested the same way. 12 of 13 recipes match for each. See below |
-| Electric wires and cables | Partly | All 620. How current spreads, loses voltage and burns wires was compared with the original's own code in 3,000 random networks. All recipes for a crafting grid match. How they look has not been checked in the game yet |
+| Electric wires and cables | Partly | All 620. How current spreads, loses voltage and burns wires was compared with the original's own code in 3,000 random networks. All recipes for a crafting grid match. Seen in the game |
 | Electric dynamos, motors, heaters, engines, coolers, magnets, lasers | Partly | All 35, tested tick by tick against the original's code. All 30 recipes match, except those of lasers, which take circuits. Nothing uses cold, magnetism or light yet. See below |
 | Electric transformers | Partly | All 9, tested the same way, and all their recipes |
 | Batteries, battery boxes | Partly | All 37 batteries and energium crystals, as items and as blocks, and all 20 boxes, tested the same way. None can be crafted yet, see below |
@@ -45,11 +45,11 @@
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match |
 | Their recipes | Partly | Compressor 1,123 of 1,472, crusher 11,220 of 12,941, sifter 2,252 of 2,877, squeezer 5,252 of 5,322, press 8,028 of 8,160. No recipe differs, the others wait for their items. See below |
-| Machines that turn, cut, roll and bend | Partly | All 32: lathe, buzzsaw, rolling mill, roll bender, roll former, cluster mill, wiremill and sanding machine in four tiers each. Three were tested with a real turbine and axles, one of them around a corner with a gearbox, and one with a crank. All crafting recipes match. How they look has not been checked in the game yet |
+| Machines that turn, cut, roll and bend | Partly | All 32: lathe, buzzsaw, rolling mill, roll bender, roll former, cluster mill, wiremill and sanding machine in four tiers each. Three were tested with a real turbine and axles, one of them around a corner with a gearbox, and one with a crank. All crafting recipes match. Seen in the game |
 | Their recipes | Partly | Lathe 2,425 of 2,528, buzzsaw 23,749 of 27,454, rolling mill 2,431 of 2,438, roll bender 939 of 940, roll former all 28, cluster mill all 307, wiremill 452 of 455, sanding machine all 7,637. No recipe differs and nothing else works, the others wait for their items. See below |
 | Molds, circuit parts | Partly | Everything that a press takes or makes. See below for those without a recipe |
-| Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. How they look has not been checked in the game yet. See below |
-| Machines that shred, wash, mix and weave | Partly | All 28: shredder, centrifuge, mixer, burner mixer, pressure washer, sluice and loom in four tiers each. A mixer was tested tick by tick on a steam turbine and a centrifuge on a crank. All 28 crafting recipes match. How they look has not been checked in the game yet. See below |
+| Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. Seen in the game. See below |
+| Machines that shred, wash, mix and weave | Partly | All 28: shredder, centrifuge, mixer, burner mixer, pressure washer, sluice and loom in four tiers each. A mixer was tested tick by tick on a steam turbine and a centrifuge on a crank. All 28 crafting recipes match. Seen in the game. See below |
 | Their recipes | Partly | Mixer 59,092 of 64,245, shredder 39,428 of 41,246, centrifuge 1,227 of 1,296, burner mixer all 29, pressure washer 68 of 312, sluice all 4,840, loom 1,306 of 1,334. No recipe differs, the others wait for their items. See below |
 | Extruder shapes, selector tags | Partly | All 64 shapes and 25 tags, with names, pictures and recipes. Selector tags do not work as covers yet |
 | Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
