@@ -76,6 +76,11 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         recipeSelector = selector;
     }
 
+    /** For tests, which have to put it back. */
+    static RecipeSelector recipeSelector() {
+        return recipeSelector;
+    }
+
     public MachineProcess process() {
         return process;
     }
@@ -187,7 +192,8 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         runs = new RecipeInputs(inventory(), recipe).consume(runs);
         if (runs == 0) return false;
 
-        for (ItemStack output : recipe.outputs()) pendingOutputs.add(output.copyWithCount(output.getCount() * runs));
+        // Luck is decided now and not at the end, so waiting or reloading cannot change it.
+        pendingOutputs.addAll(recipe.roll(level.random, runs));
         process.start(recipe.energyPerTick(), recipe.duration(), runs);
         wakeNeighbours(block.sides().inputs());
         return true;
@@ -199,14 +205,14 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         findRecipe().ifPresent(this::possibleRuns);
     }
 
-    /** How often the results of a recipe fit into the output slots. */
+    /** How often the results of a recipe fit into the output slots, even if all of its random ones come out. */
     private int possibleRuns(MachineRecipe recipe) {
         // Without tanks, the fluids would be lost.
         if (!recipe.fluidOutputs().isEmpty()) return 0;
         pushItems();
         int runs = process.runsWithinBatchLimit(recipe.energyPerTick(), recipe.duration());
         for (int i = 0; i < recipe.outputs().size(); i++) {
-            ItemStack output = recipe.outputs().get(i);
+            ItemStack output = recipe.outputs().get(i).item();
             ItemStack present = inventory().getStackInSlot(inventory().outputSlot(i));
             if (present.isEmpty()) {
                 runs = Math.min(runs, Math.max(1, 64 / output.getCount()));

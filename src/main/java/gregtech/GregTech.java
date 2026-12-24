@@ -3,6 +3,7 @@ package gregtech;
 import com.mojang.logging.LogUtils;
 import gregtech.block.OreExperience;
 import gregtech.integration.Integrations;
+import gregtech.recipe.HammerRecipes;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTDataComponents;
@@ -35,6 +36,7 @@ public final class GregTech {
         GTMachines.register(modBus);
         GTFluids.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
+        modBus.addListener(HammerRecipes::loadAtStartup);
         Integrations.register(modBus);
         // First in line, so that other mods can still change the result.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, OreExperience::ignoreEnchantments);

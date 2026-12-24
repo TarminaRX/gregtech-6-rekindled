@@ -14,8 +14,9 @@
 | Ore blocks | Partly | All 6,798 ores in vanilla stone, sandstone, netherrack, end stone, gravel, sand and red sand, including the rubble ("broken") ones. Other stones and small ores are missing, see below for the rest |
 | Storage blocks | Missing | Can use the design of the ore blocks |
 | Fluids | Missing | Only the fluid display item, the icon for recipes that make nothing but fluids |
-| Anvil recipes | Partly | All 7,536 recipes without random results match, as do 515 for bending on the wide end. 12 for Energium crystals wait for batteries. The 1,680 + 208 with a chance for scrap and all bending on the thin end are missing |
-| Hammer recipes | Partly | Crushing ore is checked by hand. The 309 fixed recipes for stone, glass and other blocks are missing |
+| Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
+| Hammer recipes | Partly | Crushing ore is checked by hand. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
+| Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, but no recipe of the current machines needs it yet |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 715 of 1101 recipes, 15 more are vanilla's own. See below |
 | Crafting | Partly | Only hammers, anvils and the brick burning box, see below. Exported |
@@ -52,6 +53,7 @@
 - Blocking with right click, prospecting, the death message, and the sound when used in a crafting grid
 - Hammer heads from gems need a file, and wooden ones a saw and a drill. None of these tools exist yet
 - Mined vanilla ores are only crushed once `MaterialItemLookup` knows what they are made of
+- Obsidian, netherrack, end stone and nether bricks of other mods are not smashed. The original accepts anything registered under those names
 - Special cases for other mods and dimensions
 
 ## Known gaps in anvils
@@ -103,6 +105,7 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Amount conversions that would overflow stop with an error instead of giving a wrong number.
 - Shaped crafting recipes also work mirrored, as always in current Minecraft. The original only allowed that for some.
 - A tool that breaks while hitting a creature breaks at once, not on the next use.
+- Hammers smash only blocks that 1.7.10 had. Newer ones, such as red sandstone, tinted glass, blue ice and vanilla's andesite, are harvested normally. So are mushroom stems, because one block replaced the brown and the red one, which gave different mushrooms.
 - Attacks have the short cooldown of an empty hand, because current Minecraft has no attacks without one.
 - The steel, black steel, blue steel, red steel and tungsten anvils are named after that material, not after the group of similar ones. Both look and work the same.
 - With the Polymorph mod installed, a button in ovens chooses between recipes that use the same item. Without it, the first recipe wins as before. Polymorph can only show results as items, and recipes with the same main result as one option.

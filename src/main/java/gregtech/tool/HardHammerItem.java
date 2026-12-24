@@ -5,7 +5,8 @@ import gregtech.material.Material;
 import gregtech.material.MaterialTags;
 import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
-import gregtech.recipe.OreCrushing;
+import gregtech.recipe.HammerRecipes;
+import gregtech.recipe.MachineRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Crushes ores instead of harvesting them, and does the work on an anvil. */
+/** Crushes ores and smashes stone instead of harvesting them, and does the work on an anvil. */
 public final class HardHammerItem extends MaterialToolItem {
     private static final ToolProperties PROPERTIES =
             new ToolProperties("toolHeadHammer", 25, 50, 400, 200, 100, 5, 0.75F, 0.5F);
@@ -49,7 +50,8 @@ public final class HardHammerItem extends MaterialToolItem {
                 || state.is(Tags.Blocks.GLASS_PANES)
                 || state.is(BlockTags.ICE)
                 || state.is(Blocks.SPAWNER)
-                || state.getBlock() instanceof InfestedBlock;
+                || state.getBlock() instanceof InfestedBlock
+                || HammerRecipes.canSmash(state);
     }
 
     @Override
@@ -60,32 +62,36 @@ public final class HardHammerItem extends MaterialToolItem {
 
     @Override
     protected int convertDrops(Level level, BlockState state, List<ItemStack> drops) {
-        // A foreign ore block is crushed whole, whatever it would have dropped. In the original this does not apply to
+        // A foreign block is crushed whole, whatever it would have dropped. In the original this does not apply to
         // blocks with a block entity, which included all of its own ores. Those crush what they drop.
         boolean dropsFirst = state.hasBlockEntity() || isOwnBlock(state);
-        Optional<List<ItemStack>> crushedBlock =
-                dropsFirst ? Optional.empty() : crush(level, new ItemStack(state.getBlock()));
-        if (crushedBlock.isPresent()) {
+        Optional<MachineRecipe> blockRecipe =
+                dropsFirst ? Optional.empty() : findRecipe(level, HammerRecipes.itemFor(state));
+        if (blockRecipe.isPresent()) {
             drops.clear();
-            drops.addAll(crushedBlock.get());
+            addResults(blockRecipe.get(), level, drops);
             return 1;
         }
 
         int conversions = 0;
         List<ItemStack> crushed = new ArrayList<>();
         for (ItemStack drop : List.copyOf(drops)) {
-            Optional<List<ItemStack>> outputs = crush(level, drop);
-            if (outputs.isEmpty()) continue;
+            Optional<MachineRecipe> recipe = findRecipe(level, drop);
+            if (recipe.isEmpty()) continue;
             drops.remove(drop);
             conversions += drop.getCount();
-            for (int i = 0; i < drop.getCount(); i++) outputs.get().forEach(output -> crushed.add(output.copy()));
+            for (int i = 0; i < drop.getCount(); i++) addResults(recipe.get(), level, crushed);
         }
         drops.addAll(crushed);
         return conversions;
     }
 
-    private static Optional<List<ItemStack>> crush(Level level, ItemStack ore) {
-        return OreCrushing.HAMMER.find(level, List.of(ore)).map(recipe -> recipe.outputs());
+    private static Optional<MachineRecipe> findRecipe(Level level, ItemStack stack) {
+        return HammerRecipes.HAMMER.find(level, List.of(stack));
+    }
+
+    private static void addResults(MachineRecipe recipe, Level level, List<ItemStack> results) {
+        recipe.roll(level.random, 1).stream().filter(result -> !result.isEmpty()).forEach(results::add);
     }
 
     private static boolean isOwnBlock(BlockState state) {

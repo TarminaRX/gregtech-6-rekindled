@@ -24,12 +24,12 @@ import java.util.function.Predicate;
  * <p>Only the listed inputs may be present. The original expresses this with an "empty slot" item among the inputs.
  *
  * @param inputs          forms used up, all of the same material and in any order
- * @param outputs         forms that come out
+ * @param outputs         forms that come out, and how likely
  * @param outputMaterial  whether the outputs keep the material of the inputs or are what it becomes when ground
  * @param energyPerTick   see {@link MachineRecipe}
  * @param durationPerUnit ticks for one unit of a material with tool quality 0; each quality level adds as much again
  */
-public record FormRecipe(List<Portion> inputs, List<Portion> outputs, OutputMaterial outputMaterial,
+public record FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMaterial outputMaterial,
                          long energyPerTick, long durationPerUnit, Predicate<Material> condition)
         implements RecipeSource {
 
@@ -37,6 +37,16 @@ public record FormRecipe(List<Portion> inputs, List<Portion> outputs, OutputMate
     public record Portion(MaterialForm form, int count) {
         public static Portion of(String form, int count) {
             return new Portion(MaterialCatalog.get().form(form), count);
+        }
+
+        /** This portion as an output that always comes out. */
+        public Product certain() {
+            return withChance(RecipeOutput.CERTAIN);
+        }
+
+        /** @param chance see {@link RecipeOutput} */
+        public Product withChance(int chance) {
+            return new Product(this, chance);
         }
 
         private long amount() {
@@ -47,6 +57,9 @@ public record FormRecipe(List<Portion> inputs, List<Portion> outputs, OutputMate
             return MaterialItemLookup.stack(form.name(), material, count);
         }
     }
+
+    /** A portion that comes out with some luck. */
+    public record Product(Portion portion, int chance) {}
 
     public enum OutputMaterial { SAME, GROUND }
 
@@ -71,7 +84,7 @@ public record FormRecipe(List<Portion> inputs, List<Portion> outputs, OutputMate
             used.add(match.get().copyWithCount(input.count));
         }
         return outputsFor(material.get())
-                .map(results -> new MachineRecipe(used, results, energyPerTick, duration(material.get())));
+                .map(results -> new MachineRecipe(used, results, List.of(), energyPerTick, duration(material.get())));
     }
 
     /** Whether the item is one of the inputs of a recipe that exists, no matter how many there are. */
@@ -88,7 +101,7 @@ public record FormRecipe(List<Portion> inputs, List<Portion> outputs, OutputMate
     }
 
     /** The results, or empty if there is no recipe for the material. A recipe needs all of its items to exist. */
-    private Optional<List<ItemStack>> outputsFor(Material material) {
+    private Optional<List<RecipeOutput>> outputsFor(Material material) {
         if (material.hasTag(MaterialTags.INVALID) || !condition.test(material)) return Optional.empty();
         if (inputs.stream().anyMatch(input -> input.stackOf(material).isEmpty())) return Optional.empty();
 
@@ -96,12 +109,17 @@ public record FormRecipe(List<Portion> inputs, List<Portion> outputs, OutputMate
             case SAME -> material;
             case GROUND -> MaterialCatalog.get().material(material.resultOf(ProcessingStep.PULVERIZING).material());
         };
-        List<ItemStack> stacks = outputs.stream().map(output -> output.stackOf(result)).toList();
-        return stacks.stream().anyMatch(ItemStack::isEmpty) ? Optional.empty() : Optional.of(stacks);
+        List<RecipeOutput> results = new ArrayList<>();
+        for (Product output : outputs) {
+            ItemStack stack = output.portion.stackOf(result);
+            if (stack.isEmpty()) return Optional.empty();
+            results.add(new RecipeOutput(stack, output.chance));
+        }
+        return Optional.of(results);
     }
 
     private long duration(Material material) {
-        long amount = Math.max(totalAmount(inputs), totalAmount(outputs));
+        long amount = Math.max(totalAmount(inputs), totalAmount(outputs.stream().map(Product::portion).toList()));
         long durationPerUnitOfMaterial = durationPerUnit * (1 + material.toolQuality());
         return Math.max(1, MaterialUnits.convert(
                 amount, MaterialUnits.UNIT, durationPerUnitOfMaterial, Rounding.UP));

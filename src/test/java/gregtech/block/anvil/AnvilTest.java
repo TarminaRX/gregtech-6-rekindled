@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -126,18 +127,49 @@ class AnvilTest {
     }
 
     @Test
-    void onlyTheThickEndBendsPlates(MinecraftServer server) {
+    void theEndsBendPlatesDifferently(MinecraftServer server) {
         clear(server);
         AnvilBlockEntity anvil = place("Bronze", Direction.NORTH);
         anvil.setItem(0, stack("plate", "Copper", 1));
         ServerPlayer player = TestPlayers.holding(level, hammer());
-        click(player, Direction.WEST, new Vec3(0, 0.6, 0.5)); // the thin end, which has no recipes yet
-        assertEquals(0, ToolWear.current(player.getMainHandItem()));
+        click(player, Direction.WEST, new Vec3(0, 0.6, 0.5)); // the thin end
+        assertEquals(2, count(player, "foil", "Copper"));
+        assertEquals(0, count(player, "plateCurved", "Copper"));
 
-        // The other click shared out the plate, because the hammer had nothing to do.
         anvil.setItem(0, stack("plate", "Copper", 1));
         click(player, Direction.EAST, new Vec3(1, 0.6, 0.5));
         assertEquals(1, count(player, "plateCurved", "Copper"));
+    }
+
+    @Test
+    void theThinEndTurnsWithTheAnvil(MinecraftServer server) {
+        clear(server);
+        // Which end is thin comes from onToolClick2 in the original. The sides next to an end belong to it as well.
+        Map<Direction, Vec3> thinEnds = Map.of(
+                Direction.NORTH, new Vec3(0.2, 0.6, 0.25), Direction.SOUTH, new Vec3(0.8, 0.6, 0.25),
+                Direction.WEST, new Vec3(0.25, 0.6, 0.2), Direction.EAST, new Vec3(0.25, 0.6, 0.8));
+        thinEnds.forEach((facing, location) -> {
+            level.removeBlock(POS, false);
+            place("Bronze", facing).setItem(0, stack("stick", "Copper", 1));
+            ServerPlayer player = TestPlayers.holding(level, hammer());
+            click(player, facing.getAxis() == Direction.Axis.Z ? Direction.NORTH : Direction.WEST, location);
+            assertEquals(1, count(player, "ring", "Copper"), facing.toString());
+        });
+    }
+
+    @Test
+    void someScrapGetsLost(MinecraftServer server) {
+        clear(server);
+        AnvilBlockEntity anvil = place("Bronze");
+        anvil.setItem(0, stack("ingotDouble", "Copper", 50));
+        ServerPlayer player = TestPlayers.holding(level, hammer());
+        level.random.setSeed(1);
+        for (int i = 0; i < 50; i++) clickTop(player, 0.25);
+        assertTrue(anvil.isEmpty());
+        assertEquals(50, count(player, "plate", "Copper"));
+        // 450 pieces with a chance of 90% each: 405 on average, with a standard deviation of 6.4.
+        int scrap = count(player, "scrapGt", "Copper");
+        assertTrue(scrap > 370 && scrap < 440, "Got " + scrap);
     }
 
     @Test

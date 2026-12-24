@@ -138,8 +138,7 @@ public final class AnvilBlock extends Block implements EntityBlock, Hammerable {
         if (face == Direction.DOWN) return Optional.empty();
         boolean firstHalf = positionAlongAnvil(state, location) < 0.5;
         boolean thinEndFirst = state.getValue(FACING).getAxisDirection() == Direction.AxisDirection.NEGATIVE;
-        // Everything the thin end can do has random results, see AnvilRecipes.
-        return firstHalf == thinEndFirst ? Optional.empty() : Optional.of(AnvilRecipes.BEND_BIG);
+        return Optional.of(firstHalf == thinEndFirst ? AnvilRecipes.BEND_SMALL : AnvilRecipes.BEND_BIG);
     }
 
     /** From 0 to 1, measured along the long side. The first slot is on the lower half. */
