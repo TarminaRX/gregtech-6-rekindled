@@ -92,7 +92,15 @@ final class RecipeComparison {
         return comparison;
     }
 
-    void compare(JsonObject recipe, Function<JsonObject, String> groupOf) {
+    /** The same with the recipes that the original makes when they are needed. */
+    static RecipeComparison withRules(RecipeMap map, Function<JsonObject, String> groupOf) {
+        RecipeComparison comparison = of(map, groupOf);
+        String name = map.settings().name().replace("gt.recipe.", "");
+        ReferenceRecipes.fromRules(name).forEach(recipe -> comparison.compare(recipe, groupOf));
+        return comparison;
+    }
+
+    private void compare(JsonObject recipe, Function<JsonObject, String> groupOf) {
         List<Expected> expected = convert(recipe);
         if (expected.isEmpty()) {
             missing.merge(groupOf.apply(firstMissing(recipe)), 1, Integer::sum);
@@ -123,7 +131,7 @@ final class RecipeComparison {
         List<List<RecipeInput>> combinations = List.of(List.of());
         for (JsonElement old : recipe.getAsJsonArray("inputs")) {
             int count = old.getAsJsonObject().get("count").getAsInt();
-            List<Item> items = OriginalItems.itemsFor(old.getAsJsonObject());
+            List<Item> items = PushRecipeComparison.itemsFor(old.getAsJsonObject());
             combinations = combinations.stream().flatMap(combination -> items.stream().map(item -> Stream.concat(combination.stream(),
                     Stream.of(count == 0 ? RecipeInput.kept(new ItemStack(item)) : RecipeInput.used(new ItemStack(item, count)))).toList())).toList();
         }
@@ -142,7 +150,7 @@ final class RecipeComparison {
     private static JsonObject firstMissing(JsonObject recipe) {
         return Stream.of("inputs", "outputs").flatMap(side -> ReferenceRecipes.stream(recipe.getAsJsonArray(side)))
                 .filter(stack -> !stack.isJsonNull()).map(JsonElement::getAsJsonObject)
-                .filter(stack -> OriginalItems.itemsFor(stack).isEmpty()).findFirst().orElseThrow();
+                .filter(stack -> PushRecipeComparison.itemsFor(stack).isEmpty()).findFirst().orElseThrow();
     }
 
     /** Fails if anything was different. Returns how many exported recipes were compared. */
@@ -184,6 +192,13 @@ final class RecipeComparison {
             for (String partner : List.of("steam", "hydrogen")) if (!GTFluids.get(partner).isSame(fluid)) fluids.add(new FluidStack(GTFluids.get(partner), 1_000_000));
         }
         return fluids;
+    }
+
+    /** Whether everything that works with these inputs is in the export. */
+    void assertKnown(MachineInputs inputs) {
+        Set<String> unknown = new LinkedHashSet<>();
+        check(inputs, unknown);
+        assertEquals(Set.of(), unknown);
     }
 
     private void check(MachineInputs inputs, Set<String> unknown) {

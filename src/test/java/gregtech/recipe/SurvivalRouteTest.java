@@ -13,6 +13,7 @@ import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
 import gregtech.material.ProcessingStep;
+import gregtech.recipe.exported.ExportedRecipes;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTExtruderShapes;
@@ -29,6 +30,7 @@ import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.RockToolRecipe;
 import gregtech.tool.ToolAssemblyRecipe;
 import gregtech.worldgen.WorldgenData;
+import com.google.common.base.Suppliers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
@@ -49,10 +51,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
@@ -112,6 +116,16 @@ class SurvivalRouteTest {
     private static final Set<String> GREASED = Stream.of("gearbox/", "transformer/rotation/", "engine/rotation/")
             .flatMap(kind -> EARLY_METALS.stream().map(metal -> kind + metal)).collect(Collectors.toSet());
 
+    private static final List<String> SPINNING_MACHINES =
+            List.of("shredder", "centrifuge", "mixer", "burner_mixer", "pressure_washer", "sluice", "loom");
+    /** The better tiers are of titanium and tungstensteel. */
+    private static final Set<String> SPINNING = SPINNING_MACHINES.stream().filter(machine -> !machine.equals("shredder"))
+            .flatMap(machine -> Stream.of(machine + "/bronze", machine + "/steel")).collect(Collectors.toSet());
+    /** The recipes of machines with so many slots that trying every combination would take too long. Foam is of no use yet. */
+    private static final Supplier<Map<String, List<MachineRecipe>>> LISTED_RECIPES = Suppliers.memoize(() -> Map.of(
+            "mixer", MixerRecipes.exported().recipes(), "burner_mixer", ExportedRecipes.of("gt.recipe.burnmixer").recipes(),
+            "loom", ExportedRecipes.of("gt.recipe.loom").recipes()));
+
     private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
         @Override
         public void fizz() {}
@@ -133,6 +147,7 @@ class SurvivalRouteTest {
     private final Set<Material> molten = new HashSet<>();
     private final Set<Fluid> fluids = new HashSet<>();
     private boolean canBuildEngines = true;
+    private boolean canSpin;
 
     @Test
     void oresAreEnoughForAllToolsAndTheFirstBurningBoxes(MinecraftServer server) {
@@ -162,6 +177,7 @@ class SurvivalRouteTest {
         Set<String> machines = withVariants(WITH_CRUCIBLES, "burning_box/solid/", "burning_box/solid_dense/");
         machines.remove("burning_box/solid_dense/brick");
         machines.addAll(PUSH_MACHINES);
+        machines.addAll(SPINNING);
         return machines;
     }
 
@@ -267,11 +283,88 @@ class SurvivalRouteTest {
         assertEquals(withExtruder, craftedMachines());
     }
 
+    /**
+     * Shredders, mixers and the like run on a crank or a turbine. Sluices and centrifuges get what is hidden in ores, and
+     * mixers make lubricant for the better gearboxes.
+     */
+    @Test
+    void spinningMachinesLeadFurther(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        runAndCraftEverything(server);
+        assertEquals(new TreeSet<>(SPINNING), craftedSpinningMachines());
+        Set<String> turning = craftedOf(GTRotation.all().values().stream());
+        assertFalse(owns("dust", "Molybdenum"));
+
+        canSpin = true;
+        runAndCraftEverything(server);
+        // Seed oil comes from a squeezer, and a mixer stirs redstone into it.
+        assertTrue(owned.contains(GTBottles.lubricant().get()));
+        Set<String> greased = craftedOf(GTRotation.all().values().stream());
+        greased.removeAll(turning);
+        assertTrue(greased.containsAll(GREASED), greased.toString());
+        assertTrue(greased.containsAll(Set.of("gearbox/steel", "transformer/rotation/steel", "engine/rotation/steel")), greased.toString());
+
+        // A sluice and a centrifuge get out of ores what does not generate by itself, and chemistry begins.
+        for (String metal : List.of("Cadmium", "Gallium", "Germanium", "Indium", "Lithium", "Neodymium", "Rhodium", "Ruthenium")) {
+            assertTrue(owns("ingot", metal), metal);
+        }
+        for (String form : List.of("crushedPurified", "crushedCentrifugedTiny")) assertTrue(owns(form, "Galena"));
+        for (String fluid : List.of("sluicejuice", "lubricant", "sulfuricacid", "hydrochloricacid", "glue", "chlorine")) {
+            assertTrue(fluids.contains(GTFluids.get(fluid)), fluid);
+        }
+        // Shredders wait for plates of diamond. A saw cuts them from flawless ones, which only come from a sifter.
+        assertFalse(owns("plateGem", "Diamond"));
+        assertEquals(new TreeSet<>(SPINNING), craftedSpinningMachines());
+        assertEquals(firstMachines(), craftedMachines());
+    }
+
+    private Set<String> craftedSpinningMachines() {
+        return craftedOf(GTMachines.basicMachines().stream().filter(machine -> SPINNING_MACHINES.contains(machine.get().type().path())));
+    }
+
+    /** Every machine that can be crafted and turned, with everything there is. */
+    private void runSpinningMachines() {
+        long power = rotation();
+        for (String name : SPINNING_MACHINES) {
+            for (DeferredBlock<BasicMachineBlock> tier : GTMachines.basicMachines(name)) {
+                if (!owned.contains(tier.asItem()) || power < tier.get().processSettings().limits().minimum()) continue;
+                long limit = Math.min(power, tier.get().processSettings().limits().maximum());
+                List<MachineRecipe> listed = LISTED_RECIPES.get().get(name);
+                if (listed == null) run(tier.get(), limit);
+                else listed.stream().filter(recipe -> recipe.energyPerTick() <= limit && hasIngredientsOf(recipe)).forEach(this::addResults);
+            }
+        }
+        // Bottles are filled by hand.
+        GTBottles.byFluid().forEach((fluid, bottle) -> {
+            if (fluids.contains(GTFluids.get(fluid))) owned.add(bottle.get());
+        });
+    }
+
+    /** What the best turbine gives, or a player at a crank. */
+    private long rotation() {
+        long crank = owned.contains(GTRotation.crank().asItem()) ? 16 : 0;
+        return !hasSteam() ? crank : GTRotation.steamTurbines().stream()
+                .filter(turbine -> owned.contains(turbine.asItem()))
+                .mapToLong(turbine -> turbine.get().definition().parameters().getLong("gt.output")).reduce(crank, Math::max);
+    }
+
+    private boolean hasIngredientsOf(MachineRecipe recipe) {
+        return recipe.inputs().stream().allMatch(input -> owned.contains(input.item().getItem()))
+                && recipe.fluidInputs().stream().allMatch(fluid -> fluids.contains(fluid.getFluid()));
+    }
+
+    private void addResults(MachineRecipe recipe) {
+        recipe.outputs().forEach(output -> add(output.item()));
+        recipe.fluidOutputs().forEach(fluid -> fluids.add(fluid.getFluid()));
+    }
+
     private void runAndCraftEverything(MinecraftServer server) {
         int before;
         do {
             before = owned.size() + fluids.size();
             runHeatMachines();
+            if (canSpin) runSpinningMachines();
             craftAndCastEverything(server);
         } while (owned.size() + fluids.size() > before);
     }
@@ -283,12 +376,12 @@ class SurvivalRouteTest {
         GTMachines.basicMachines().stream().map(DeferredBlock::get)
                 .filter(machine -> machine.processSettings().energyType() == EnergyType.HEAT && owned.contains(machine.asItem()))
                 .filter(machine -> !machine.type().path().equals("oven")) // Vanilla's furnace is part of the crafting.
-                .forEach(this::run);
+                .forEach(machine -> run(machine, machine.processSettings().limits().maximum()));
     }
 
-    private void run(BasicMachineBlock machine) {
+    /** @param power the most energy per tick that a recipe may need */
+    private void run(BasicMachineBlock machine, long power) {
         RecipeMap recipes = machine.type().recipes();
-        long power = machine.processSettings().limits().maximum();
         List<ItemStack> tools = Stream.concat(GTSelectorTags.all().stream(),
                         GTExtruderShapes.all().values().stream().flatMap(shapes -> shapes.values().stream()))
                 .filter(item -> owned.contains(item.get())).map(DeferredItem::toStack)
@@ -310,10 +403,7 @@ class SurvivalRouteTest {
             if (recipes.settings().inputSlots() > 1) tools.forEach(tool -> inputs.add(new MachineInputs(List.of(stack, tool), List.of())));
         }
         for (MachineInputs input : inputs) {
-            recipes.find(null, input).filter(recipe -> recipe.energyPerTick() <= power).ifPresent(recipe -> {
-                recipe.outputs().forEach(output -> add(output.item()));
-                recipe.fluidOutputs().forEach(fluid -> fluids.add(fluid.getFluid()));
-            });
+            recipes.find(null, input).filter(recipe -> recipe.energyPerTick() <= power).ifPresent(this::addResults);
         }
     }
 
@@ -436,8 +526,13 @@ class SurvivalRouteTest {
 
     /** Takes a boiler, an engine and a pipe between them. The strokes also blow air. */
     private boolean hasPower() {
-        return canBuildEngines && GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
-                && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()))
+        return canBuildEngines && hasSteam()
+                && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()));
+    }
+
+    /** From a boiler, through a pipe. */
+    private boolean hasSteam() {
+        return GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
                 && GTPipes.fluidPipes().anyMatch(pipe -> owned.contains(pipe.asItem()));
     }
 

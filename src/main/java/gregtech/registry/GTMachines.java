@@ -12,14 +12,20 @@ import gregtech.machine.basic.BasicMachineType;
 import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
+import gregtech.recipe.CentrifugeRecipes;
+import gregtech.recipe.ClashingRecipes;
 import gregtech.recipe.CompressorRecipes;
 import gregtech.recipe.CrusherRecipes;
 import gregtech.recipe.ExtruderRecipes;
 import gregtech.recipe.FermenterRecipes;
+import gregtech.recipe.LoomRecipes;
+import gregtech.recipe.MixerRecipes;
 import gregtech.recipe.PressRecipes;
 import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeSource;
+import gregtech.recipe.ShredderRecipes;
 import gregtech.recipe.SifterRecipes;
+import gregtech.recipe.SluiceRecipes;
 import gregtech.recipe.SmelterRecipes;
 import gregtech.recipe.SqueezerRecipes;
 import gregtech.recipe.SteamCrackerRecipes;
@@ -78,7 +84,15 @@ public final class GTMachines {
             new BasicMachineType("catalytic_cracker", ExportedRecipes.map("gt.recipe.catalyticcracking")),
             new BasicMachineType("steam_cracker", SteamCrackerRecipes.STEAM_CRACKER),
             new BasicMachineType("fermenter", FermenterRecipes.FERMENTER),
-            new BasicMachineType("melter", SmelterRecipes.MELTER));
+            new BasicMachineType("melter", SmelterRecipes.MELTER),
+            new BasicMachineType("shredder", ShredderRecipes.SHREDDER),
+            new BasicMachineType("centrifuge", CentrifugeRecipes.CENTRIFUGE),
+            new BasicMachineType("mixer", MixerRecipes.MIXER),
+            new BasicMachineType("burner_mixer",
+                    RecipeMap.of("gt.recipe.burnmixer", List.of(new ClashingRecipes(ExportedRecipes.of("gt.recipe.burnmixer"))))),
+            new BasicMachineType("pressure_washer", ExportedRecipes.map("gt.recipe.pressurewasher")),
+            new BasicMachineType("sluice", SluiceRecipes.SLUICE),
+            new BasicMachineType("loom", LoomRecipes.LOOM));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =

@@ -111,7 +111,7 @@ public final class SteamCrackerRecipes implements FluidRecipeSource {
         for (int i = 0; i < BYPRODUCTS; i++) {
             Material byproduct = i < ore.material().byproducts().size()
                     ? MaterialCatalog.get().material(ore.material().byproducts().get(i)) : ore.material();
-            FluidStack fluid = atRoomTemperature(byproduct);
+            FluidStack fluid = atRoomTemperature(byproduct, MaterialUnits.UNIT / 18);
             if (!fluid.isEmpty()) {
                 fluids.add(fluid.copyWithAmount(fluid.getAmount() * pieces));
                 continue;
@@ -129,11 +129,11 @@ public final class SteamCrackerRecipes implements FluidRecipeSource {
         return MaterialItemLookup.stack("dustTiny", material, count);
     }
 
-    /** What a byproduct runs off as, or an empty stack if it is solid. */
-    private static FluidStack atRoomTemperature(Material material) {
+    /** What an amount of a byproduct runs off as, or an empty stack if it is solid. */
+    static FluidStack atRoomTemperature(Material material, long amount) {
         MatterState state = ROOM_TEMPERATURE >= material.plasmaPoint() ? MatterState.PLASMA
                 : ROOM_TEMPERATURE >= material.boilingPoint() ? MatterState.GAS
                 : ROOM_TEMPERATURE >= material.meltingPoint() ? MatterState.LIQUID : MatterState.SOLID;
-        return MaterialFluids.stack(material, state, MaterialUnits.UNIT / 18, Rounding.UP);
+        return MaterialFluids.stack(material, state, amount, Rounding.UP);
     }
 }

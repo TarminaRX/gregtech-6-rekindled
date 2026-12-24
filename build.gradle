@@ -83,7 +83,8 @@ tasks.named('processResources') {
                 'alloys.json', 'molds.json', 'item-contents.json'
         // The ones that gregtech.recipe.exported reads.
         ['catalyticcracking', 'compressor', 'crusher', 'crystallisationcrucible', 'distillery', 'drying', 'extruder', 'fermenter',
-         'laminator', 'press', 'roaster', 'sifter', 'squeezer'].each { include "recipes/gt.recipe.${it}.json.gz" }
+         'laminator', 'press', 'roaster', 'sifter', 'squeezer',
+         'burnmixer', 'centrifuge', 'loom', 'mixer', 'pressurewasher', 'shredder'].each { include "recipes/gt.recipe.${it}.json.gz" }
         into 'gregtech/reference'
     }
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }

@@ -10,6 +10,7 @@ import gregtech.machine.processing.MachineProcess;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeMap;
+import gregtech.recipe.RecipeMemory;
 import gregtech.registry.GTMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -62,6 +63,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private final BasicMachineBlock block;
     private final MachineProcess process;
     private final MachineTanks tanks;
+    private final RecipeMemory memory = new RecipeMemory();
     /** Results of the current job. They stay here until there is room for them. */
     private final List<ItemStack> pendingOutputs = new ArrayList<>();
     private final List<FluidStack> pendingFluids = new ArrayList<>();
@@ -144,7 +146,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     /** One tick without energy. */
     private void idle() {
         if (activity() == MachineActivity.ACTIVE) {
-            playSound(SoundEvents.UI_BUTTON_CLICK.value());
+            playSound(block.needsIgnition() ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.UI_BUTTON_CLICK.value());
             pushItems();
         }
         process.interrupt();
@@ -184,7 +186,19 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private Optional<MachineRecipe> findRecipe() {
         MachineInputs inputs = inputs();
         if (inputs.isEmpty()) return Optional.empty();
-        return recipeSelector.select(this, inputs);
+        // Whatever needs more than the machine can take in would never get done.
+        return recipeSelector.select(this, inputs)
+                .filter(recipe -> recipe.energyPerTick() <= block.processSettings().limits().maximum());
+    }
+
+    /** The recipe that runs with these inputs if nobody chooses another one. */
+    public Optional<MachineRecipe> usualRecipe(MachineInputs inputs) {
+        return recipes().find(level, inputs, memory);
+    }
+
+    /** The recipe that the machine found last. */
+    public RecipeMemory memory() {
+        return memory;
     }
 
     public RecipeMap recipes() {
@@ -196,6 +210,11 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         inventoryChanged = true;
     }
 
+    /** A machine with a flame starts if it is lit, or has been running just before. */
+    void ignite() {
+        attentiveTicks = ATTENTIVE_TICKS;
+    }
+
     /** Uses up the inputs of a recipe and starts working on it, if everything it needs is there. */
     private boolean startRecipe() {
         pullItems();
@@ -205,6 +224,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         MachineRecipe recipe = found.get();
 
         int runs = process.runsWithinPower(possibleRuns(recipe), recipe.energyPerTick());
+        if (block.needsIgnition() && attentiveTicks == 0 && activity() != MachineActivity.ACTIVE) return false;
         runs = new RecipeInputs(inventory(), tanks, recipe).consume(runs);
         if (runs == 0) return false;
 

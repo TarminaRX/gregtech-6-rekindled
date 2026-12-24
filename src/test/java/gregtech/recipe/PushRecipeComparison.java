@@ -144,7 +144,7 @@ final class PushRecipeComparison {
     }
 
     /** All items of today for an old one. Ores were blocks for each ground, and rubble had the same recipes. */
-    private static List<Item> itemsFor(JsonObject old) {
+    static List<Item> itemsFor(JsonObject old) {
         String form = old.has("prefix") ? old.get("prefix").getAsString() : "";
         if (!form.startsWith("ore") || form.equals("oreRaw")) return OriginalItems.itemsFor(old);
         // The export only names the ore of vanilla where there is one.

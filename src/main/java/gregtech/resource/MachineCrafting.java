@@ -37,6 +37,7 @@ final class MachineCrafting {
         GTMachines.basicMachines("press").forEach(press -> addSprung(files, press, "casingMachine",
                 platesAndRod(press, "plateDouble", "RS", "PM", "Pw")));
         HeatMachineCrafting.addTo(files);
+        SpinningMachineCrafting.addTo(files);
     }
 
     /** Machines that work with strokes have a spring in their casing. */

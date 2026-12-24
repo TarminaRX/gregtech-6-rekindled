@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.block.RockShape;
 import gregtech.block.anvil.AnvilType;
 import gregtech.block.mortar.MortarType;
+import gregtech.material.MaterialCatalog;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.fixes.ItemStackTheFlatteningFix;
@@ -19,7 +20,7 @@ import java.util.Set;
 /**
  * Finds the items of today by the names and damage values that they had in the original, for exported data.
  *
- * <p>Items that are a form of a material are not in here, see {@link MaterialItemLookup}.
+ * <p>Items that are a form of a certain material are not in here, see {@link MaterialItemLookup}.
  */
 public final class OldItems {
     /** The damage value that stands for all of them, also in the exported data. */
@@ -30,6 +31,7 @@ public final class OldItems {
 
     private static final int VARIANTS = 16;
     private static final int SMOOTH_STONE = 8;
+    private static final String MATERIAL_ITEMS = GregTech.MOD_ID + ":gt.meta.";
     private static final String VANILLA = "minecraft:";
     /** Items that got yet another name after the one that Minecraft's own conversion of old worlds gives. */
     private static final Map<String, String> RENAMED = Map.ofEntries(
@@ -58,10 +60,19 @@ public final class OldItems {
      */
     public static Set<Item> find(String oldName, int meta) {
         if (oldName.startsWith(VANILLA)) return findVanilla(oldName, meta);
+        if (meta == ANY_META && oldName.startsWith(MATERIAL_ITEMS)) return findAnyMaterial(oldName.substring(MATERIAL_ITEMS.length()));
         Map<Integer, Item> variants = OWN.getOrDefault(oldName, Map.of());
         if (meta == ANY_META) return new LinkedHashSet<>(variants.values());
         Item item = variants.get(meta);
         return item == null ? Set.of() : Set.of(item);
+    }
+
+    /** Such as fiber of any plant. */
+    private static Set<Item> findAnyMaterial(String form) {
+        Set<Item> items = new LinkedHashSet<>();
+        MaterialCatalog.get().forms().stream().filter(candidate -> candidate.name().equals(form))
+                .forEach(found -> GTMaterialItems.ofForm(found).forEach(item -> items.add(item.get())));
+        return items;
     }
 
     private static Set<Item> findVanilla(String oldName, int meta) {

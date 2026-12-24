@@ -45,6 +45,12 @@ public record RecipeMap(RecipeMapSettings settings, List<RecipeSource> sources) 
         return settings.areTooFew(inputs) ? Optional.empty() : search(level, inputs);
     }
 
+    /** What a machine does with these inputs. It can depend on what it did before. */
+    public Optional<MachineRecipe> find(Level level, MachineInputs inputs, RecipeMemory memory) {
+        if (settings.areTooFew(inputs)) return Optional.empty();
+        return sources.stream().flatMap(source -> source.find(level, inputs, memory).stream()).findFirst();
+    }
+
     private Optional<MachineRecipe> search(Level level, MachineInputs inputs) {
         return sources.stream().flatMap(source -> source.find(level, inputs).stream()).findFirst();
     }

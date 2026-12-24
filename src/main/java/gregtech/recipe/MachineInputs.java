@@ -27,6 +27,53 @@ public record MachineInputs(List<ItemStack> items, List<FluidStack> fluids) {
         return (int) fluids.stream().filter(fluid -> !fluid.isEmpty()).count();
     }
 
+    /** Whether there is enough of everything a recipe needs. Whatever else is there does not matter. */
+    boolean areEnoughFor(MachineRecipe recipe) {
+        return haveIngredientsOf(recipe, true);
+    }
+
+    /** The same, but a single piece or drop of each ingredient will do. */
+    boolean haveSomeOfEach(MachineRecipe recipe) {
+        return haveIngredientsOf(recipe, false);
+    }
+
+    private boolean haveIngredientsOf(MachineRecipe recipe, boolean enough) {
+        for (FluidStack needed : recipe.fluidInputs()) if (!haveFluid(needed, enough)) return false;
+        // If a recipe needs the same item twice, it has to be in two slots.
+        int taken = 0;
+        for (RecipeInput needed : recipe.inputs()) {
+            int slot = 0;
+            while (slot < items.size() && ((taken >> slot & 1) == 1 || !isIn(items.get(slot), needed, enough))) slot++;
+            if (slot == items.size()) return false;
+            taken |= 1 << slot;
+        }
+        return true;
+    }
+
+    private boolean haveFluid(FluidStack needed, boolean enough) {
+        for (FluidStack present : fluids) {
+            if (FluidStack.isSameFluidSameComponents(present, needed) && (!enough || present.getAmount() >= needed.getAmount())) return true;
+        }
+        return false;
+    }
+
+    private static boolean isIn(ItemStack stack, RecipeInput needed, boolean enough) {
+        return enough ? needed.isIn(stack) : ItemStack.isSameItemSameComponents(stack, needed.item());
+    }
+
+    /** The number of the first slot, or of the first tank after all slots, that has something a recipe needs. */
+    int firstPlaceOf(MachineRecipe recipe) {
+        for (int slot = 0; slot < items.size(); slot++) {
+            for (RecipeInput needed : recipe.inputs()) if (ItemStack.isSameItemSameComponents(items.get(slot), needed.item())) return slot;
+        }
+        for (int tank = 0; tank < fluids.size(); tank++) {
+            for (FluidStack needed : recipe.fluidInputs()) {
+                if (FluidStack.isSameFluidSameComponents(fluids.get(tank), needed)) return items.size() + tank;
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
+
     public MachineInputs copy() {
         return new MachineInputs(items.stream().map(ItemStack::copy).toList(), fluids.stream().map(FluidStack::copy).toList());
     }

@@ -26,6 +26,11 @@ public interface RecipeSource {
         return find(level, inputs.items());
     }
 
+    /** The same for a machine that remembers its last recipe, which only matters to {@link ClashingRecipes}. */
+    default Optional<MachineRecipe> find(Level level, MachineInputs inputs, RecipeMemory memory) {
+        return find(level, inputs);
+    }
+
     /**
      * All recipes that these inputs are enough for, starting with the one {@link #find} returns.
      *

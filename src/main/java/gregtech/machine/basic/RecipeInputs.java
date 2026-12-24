@@ -4,32 +4,36 @@ import gregtech.machine.MachineInventory;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeInput;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 /** Takes the ingredients of a recipe out of the input slots and tanks. They may be in any order. */
 record RecipeInputs(MachineInventory inventory, MachineTanks tanks, MachineRecipe recipe) {
 
     /** Uses up the ingredients as often as possible, at most {@code runs} times. Returns how often it worked. */
     int consume(int runs) {
-        int done = 0;
-        while (done < runs && hasEverything()) {
-            for (RecipeInput input : recipe.inputs()) {
-                if (!input.isKept()) inventory.extractItem(slotWith(input), input.usedCount(), false);
+        for (int done = 0; done < runs; done++) {
+            int[] slots = findSlots();
+            if (slots == null || !recipe.fluidInputs().stream().allMatch(tanks::hasInput)) return done;
+            for (int i = 0; i < slots.length; i++) {
+                RecipeInput input = recipe.inputs().get(i);
+                if (!input.isKept()) inventory.extractItem(slots[i], input.usedCount(), false);
             }
             for (FluidStack fluid : recipe.fluidInputs()) tanks.use(fluid);
-            done++;
         }
-        return done;
+        return runs;
     }
 
-    boolean hasEverything() {
-        return recipe.inputs().stream().allMatch(input -> slotWith(input) >= 0)
-                && recipe.fluidInputs().stream().allMatch(tanks::hasInput);
-    }
-
-    private int slotWith(RecipeInput input) {
-        for (int slot = 0; slot < inventory.inputSlots(); slot++) {
-            if (input.isIn(inventory.getStackInSlot(slot))) return slot;
+    /** A slot for each ingredient, or null if something is missing. Two ingredients of the same item need two slots. */
+    private int @Nullable [] findSlots() {
+        int[] slots = new int[recipe.inputs().size()];
+        boolean[] taken = new boolean[inventory.inputSlots()];
+        for (int i = 0; i < slots.length; i++) {
+            int slot = 0;
+            while (slot < taken.length && (taken[slot] || !recipe.inputs().get(i).isIn(inventory.getStackInSlot(slot)))) slot++;
+            if (slot == taken.length) return null;
+            taken[slot] = true;
+            slots[i] = slot;
         }
-        return -1;
+        return slots;
     }
 }
