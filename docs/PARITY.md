@@ -47,7 +47,7 @@ Only internals may differ. Anything a player could notice belongs in this list.
 
 - Item ids are new (`gregtech:plate/bronze` instead of `gt.meta.plate:8610`). Worlds from 1.7.10 cannot be converted.
 - Every ore is a block of its own, without a block entity. Pistons still cannot move ores, as in the original.
-- Creative tabs show the ores of every ground. The original hid all but those in stone, unless the `OreBlocks` setting was on.
+- The `OreBlocks` setting, which shows the ores of every ground in creative tabs, is missing. Its default (stone only) applies.
 - Mining level 4 is netherite, a material that 1.7.10 did not have. Higher levels have the tags `gregtech:needs_level_5_tool` and so on, and no vanilla tool can mine them.
 - Falling ores also break through what vanilla sand breaks through today, such as tall grass, and shed dust particles.
 - Amount conversions that would overflow stop with an error instead of giving a wrong number.

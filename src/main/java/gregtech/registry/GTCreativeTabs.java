@@ -1,6 +1,8 @@
 package gregtech.registry;
 
 import gregtech.GregTech;
+import gregtech.block.OreBlockType;
+import gregtech.block.OreBlockTypes;
 import gregtech.material.Material;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialTags;
@@ -13,10 +15,8 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /** One creative tab per material form, as in the original mod. */
 public final class GTCreativeTabs {
@@ -28,11 +28,10 @@ public final class GTCreativeTabs {
     public static void register(IEventBus modBus) {
         GTMaterialItems.all().keySet().stream()
                 .filter(form -> !form.hasTag(MaterialTags.HIDDEN_FORM))
-                .forEach(form -> addTab(form, List.of(GTMaterialItems.all().get(form))));
-        GTOreBlocks.all().entrySet().stream()
-                .collect(Collectors.groupingBy(entry -> entry.getKey().form(), LinkedHashMap::new,
-                        Collectors.mapping(Map.Entry::getValue, Collectors.toList())))
-                .forEach(GTCreativeTabs::addTab);
+                .forEach(form -> addTab(form, GTMaterialItems.all().get(form)));
+        // As in the original, the ores in stone stand for those in all other grounds.
+        OreBlockType stoneOre = OreBlockTypes.all().getFirst();
+        addTab(stoneOre.form(), GTOreBlocks.all().get(stoneOre));
         TABS.register(modBus);
     }
 
@@ -41,10 +40,8 @@ public final class GTCreativeTabs {
         return "itemGroup." + GregTech.MOD_ID + "." + ResourceNames.toSnakeCase(form.name());
     }
 
-    /** @param contents one or more sets of items, which the tab shows one after the other */
-    private static void addTab(MaterialForm form, List<? extends Map<Material, ? extends ItemLike>> contents) {
-        List<? extends ItemLike> visibleItems = contents.stream()
-                .flatMap(items -> items.entrySet().stream())
+    private static void addTab(MaterialForm form, Map<Material, ? extends ItemLike> items) {
+        List<? extends ItemLike> visibleItems = items.entrySet().stream()
                 .filter(entry -> !entry.getKey().hidden())
                 .map(Map.Entry::getValue)
                 .toList();
