@@ -2,6 +2,7 @@ package gregtech.registry;
 
 import gregtech.GregTech;
 import gregtech.recipe.ExactShapedRecipe;
+import gregtech.recipe.pieces.PieceRecipe;
 import gregtech.tool.AxeItem;
 import gregtech.tool.BladeItem;
 import gregtech.tool.ChiselItem;
@@ -21,6 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -82,6 +84,8 @@ public final class GTTools {
             SERIALIZERS.register("rock_tool", RockToolRecipe.Serializer::new);
     public static final DeferredHolder<RecipeSerializer<?>, ExactShapedRecipe.Serializer> EXACT_SHAPED_SERIALIZER =
             SERIALIZERS.register("exact_shaped", ExactShapedRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<PieceRecipe>> PIECES_SERIALIZER =
+            SERIALIZERS.register("pieces", () -> new SimpleCraftingRecipeSerializer<>(PieceRecipe::new));
 
     private GTTools() {}
 

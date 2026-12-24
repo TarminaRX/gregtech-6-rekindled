@@ -12,17 +12,25 @@ import gregtech.machine.basic.BasicMachineType;
 import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
+import gregtech.recipe.ClusterMillRecipes;
 import gregtech.recipe.CompressorRecipes;
 import gregtech.recipe.CrusherRecipes;
+import gregtech.recipe.CutterRecipes;
 import gregtech.recipe.ExtruderRecipes;
 import gregtech.recipe.FermenterRecipes;
+import gregtech.recipe.LatheRecipes;
 import gregtech.recipe.PressRecipes;
 import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeSource;
+import gregtech.recipe.RollBenderRecipes;
+import gregtech.recipe.RollFormerRecipes;
+import gregtech.recipe.RollingMillRecipes;
+import gregtech.recipe.SharpenerRecipes;
 import gregtech.recipe.SifterRecipes;
 import gregtech.recipe.SmelterRecipes;
 import gregtech.recipe.SqueezerRecipes;
 import gregtech.recipe.SteamCrackerRecipes;
+import gregtech.recipe.WiremillRecipes;
 import gregtech.recipe.exported.ExportedRecipes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -78,7 +86,15 @@ public final class GTMachines {
             new BasicMachineType("catalytic_cracker", ExportedRecipes.map("gt.recipe.catalyticcracking")),
             new BasicMachineType("steam_cracker", SteamCrackerRecipes.STEAM_CRACKER),
             new BasicMachineType("fermenter", FermenterRecipes.FERMENTER),
-            new BasicMachineType("melter", SmelterRecipes.MELTER));
+            new BasicMachineType("melter", SmelterRecipes.MELTER),
+            new BasicMachineType("lathe", LatheRecipes.LATHE),
+            new BasicMachineType("buzzsaw", CutterRecipes.CUTTER),
+            new BasicMachineType("rolling_mill", RollingMillRecipes.ROLLING_MILL),
+            new BasicMachineType("roll_bender", RollBenderRecipes.ROLL_BENDER),
+            new BasicMachineType("roll_former", RollFormerRecipes.ROLL_FORMER),
+            new BasicMachineType("cluster_mill", ClusterMillRecipes.CLUSTER_MILL),
+            new BasicMachineType("wiremill", WiremillRecipes.WIREMILL),
+            new BasicMachineType("sanding_machine", SharpenerRecipes.SHARPENER));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
