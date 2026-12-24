@@ -2,9 +2,13 @@ package gregtech.recipe;
 
 import gregtech.recipe.exported.ExportedRecipes;
 
-/** Presses fluids into things. */
+import java.util.List;
+
+/** Presses fluids and dust into things. The same dust or fluid is part of several recipes, so it has to choose. */
 public final class InjectorRecipes {
-    public static final RecipeMap INJECTOR = ExportedRecipes.map("gt.recipe.injector");
+    private static final String MAP = "gt.recipe.injector";
+
+    public static final RecipeMap INJECTOR = RecipeMap.of(MAP, List.of(new ClashingRecipes(ExportedRecipes.of(MAP))));
 
     private InjectorRecipes() {}
 }
