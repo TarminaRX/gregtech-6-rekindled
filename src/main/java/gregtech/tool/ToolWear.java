@@ -1,0 +1,91 @@
+package gregtech.tool;
+
+import gregtech.material.Material;
+import gregtech.material.MaterialForm;
+import gregtech.material.MaterialUnits;
+import gregtech.registry.GTDataComponents;
+import gregtech.registry.MaterialItemLookup;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Durability of tools, in the units of {@link ToolProperties}.
+ *
+ * <p>This does not use vanilla durability, which would bring repairing, mending and unbreaking along. The original has
+ * none of them. Its numbers also get too large for vanilla.
+ *
+ * <p>A tool without materials, as shown in the creative tab, breaks on the first use that can break it and never wears.
+ */
+public final class ToolWear {
+    private static final int EFFECT_LEVEL = 2;
+    private static final int WEAKNESS_TICKS = 300;
+    private static final int MINING_FATIGUE_TICKS = 1200;
+
+    private ToolWear() {}
+
+    public static long maximum(ItemStack tool) {
+        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
+        if (materials == null) return 1;
+        // The original goes through a float here, which shows in the durability of Infinity tools.
+        return Math.max(1, (long) (float) (materials.head().toolDurability() * 100));
+    }
+
+    public static long current(ItemStack tool) {
+        return tool.getOrDefault(GTDataComponents.TOOL_WEAR, 0L);
+    }
+
+    /** Wears a tool that may only break later, because the action it is used for is not over yet. */
+    static void add(ItemStack tool, long amount, LivingEntity user) {
+        if (amount <= 0 || user.hasInfiniteMaterials() || !tool.has(GTDataComponents.TOOL_MATERIALS)) return;
+        tool.set(GTDataComponents.TOOL_WEAR, current(tool) + amount);
+    }
+
+    /** Wears a tool and breaks it if that was too much. An amount of 0 only checks. */
+    static void addAndBreak(ItemStack tool, long amount, LivingEntity user) {
+        if (user.hasInfiniteMaterials()) return;
+        boolean breaks = isTooMuch(tool, amount);
+        add(tool, amount, user);
+        if (breaks) breakTool(tool, user);
+    }
+
+    /** What is left of a tool after using it in a crafting grid: the worn tool, or scrap if it broke. */
+    static ItemStack afterCrafting(ItemStack tool, long amount) {
+        if (isTooMuch(tool, amount)) return scrapOf(tool, RandomSource.create());
+        ItemStack worn = tool.copyWithCount(1);
+        worn.set(GTDataComponents.TOOL_WEAR, current(tool) + amount);
+        return worn;
+    }
+
+    private static boolean isTooMuch(ItemStack tool, long additionalWear) {
+        return current(tool) + additionalWear >= maximum(tool);
+    }
+
+    private static void breakTool(ItemStack tool, LivingEntity user) {
+        user.level().playSound(null, user.blockPosition(), SoundEvents.ANVIL_BREAK, SoundSource.PLAYERS, 1, 1);
+        ItemStack scrap = scrapOf(tool, user.getRandom());
+        tool.shrink(1);
+        if (user instanceof Player player) {
+            if (!player.getInventory().add(scrap)) player.drop(scrap, false);
+        } else {
+            user.spawnAtLocation(scrap);
+        }
+        // "If you work so hard that your Tool breaks, you should probably take a break yourself."
+        user.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, EFFECT_LEVEL));
+        user.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, MINING_FATIGUE_TICKS, EFFECT_LEVEL));
+    }
+
+    private static ItemStack scrapOf(ItemStack tool, RandomSource random) {
+        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
+        if (materials == null || !(tool.getItem() instanceof MaterialToolItem item)) return ItemStack.EMPTY;
+        Material head = materials.head();
+        MaterialForm headForm = item.properties().head();
+        int quarterUnits = (int) (4 * headForm.amount() / MaterialUnits.UNIT);
+        return MaterialItemLookup.stack("scrapGt", head, 1 + random.nextInt(1 + quarterUnits));
+    }
+}

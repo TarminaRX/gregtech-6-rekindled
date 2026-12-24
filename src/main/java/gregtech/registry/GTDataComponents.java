@@ -1,0 +1,39 @@
+package gregtech.registry;
+
+import com.mojang.serialization.Codec;
+import gregtech.GregTech;
+import gregtech.tool.ToolMaterials;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Data that single item stacks carry. The names end up in saved worlds. */
+public final class GTDataComponents {
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, GregTech.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ToolMaterials>> TOOL_MATERIALS =
+            COMPONENTS.registerComponentType("tool_materials", builder ->
+                    builder.persistent(ToolMaterials.CODEC).networkSynchronized(ToolMaterials.STREAM_CODEC));
+
+    /** How worn a tool is, see {@link gregtech.tool.ToolWear}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> TOOL_WEAR = registerNumber("tool_wear");
+
+    /** What is left of an anvil's durability. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> ANVIL_DURABILITY =
+            registerNumber("anvil_durability");
+
+    private GTDataComponents() {}
+
+    public static void register(IEventBus modBus) {
+        COMPONENTS.register(modBus);
+    }
+
+    private static DeferredHolder<DataComponentType<?>, DataComponentType<Long>> registerNumber(String name) {
+        return COMPONENTS.registerComponentType(name, builder ->
+                builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+    }
+}

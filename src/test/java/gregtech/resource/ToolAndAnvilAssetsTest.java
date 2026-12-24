@@ -1,0 +1,59 @@
+package gregtech.resource;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.testframework.junit.EphemeralTestServerProvider;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+@ExtendWith(EphemeralTestServerProvider.class)
+class ToolAndAnvilAssetsTest {
+
+    @Test
+    void everyToolPartHasItsTextures(MinecraftServer server) {
+        assertTexturesExist(ToolAssets.create());
+    }
+
+    @Test
+    void everyAnvilHasItsTextureAndModel(MinecraftServer server) {
+        Map<ResourceLocation, String> files = AnvilAssets.create();
+        assertTexturesExist(files);
+        files.forEach((file, content) -> {
+            if (!file.getPath().startsWith("blockstates/")) return;
+            JsonObject variants = JsonParser.parseString(content).getAsJsonObject().getAsJsonObject("variants");
+            assertEquals(4, variants.size());
+            for (Map.Entry<String, JsonElement> variant : variants.entrySet()) {
+                ResourceLocation model = ResourceLocation.parse(variant.getValue().getAsJsonObject().get("model").getAsString());
+                assertNotNull(files.get(model.withPath(path -> "models/" + path + ".json")), model.toString());
+            }
+        });
+    }
+
+    private static void assertTexturesExist(Map<ResourceLocation, String> files) {
+        assertFalse(files.isEmpty());
+        Set<String> missing = new TreeSet<>();
+        files.values().forEach(content -> {
+            JsonObject textures = JsonParser.parseString(content).getAsJsonObject().getAsJsonObject("textures");
+            if (textures == null) return;
+            textures.entrySet().stream()
+                    .map(entry -> entry.getValue().getAsString())
+                    .filter(texture -> !texture.startsWith("#"))
+                    .map(ResourceLocation::parse)
+                    .map(texture -> "/assets/" + texture.getNamespace() + "/textures/" + texture.getPath() + ".png")
+                    .filter(path -> ToolAndAnvilAssetsTest.class.getResource(path) == null)
+                    .forEach(missing::add);
+        });
+        assertEquals(Set.of(), missing);
+    }
+}

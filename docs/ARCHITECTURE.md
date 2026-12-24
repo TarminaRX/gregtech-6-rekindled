@@ -11,6 +11,8 @@ src/main/java/gregtech/
   GregTech.java            Entry point; only connects the parts
   material/                Materials, forms and amounts. No Minecraft classes allowed.
   item/                    Item classes
+  tool/                    Tools made of a head and a handle, their wear and their crafting
+  block/                   Blocks with behaviour, one package for each kind
   recipe/                  Machine recipes and the rules that produce them
   energy/                  Heat, electricity and other power, and how blocks pass it on
   registry/                What gets registered with the game, and lookups for it

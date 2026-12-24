@@ -1,0 +1,23 @@
+{
+  "type": "gregtech:rock_tool",
+  "tool": "gregtech:hard_hammer",
+  "handle": "AnyWood",
+  "pattern": [
+    "XX ",
+    "XXS",
+    "XX "
+  ],
+  "key": {
+    "X": [
+      {
+        "tag": "gregtech:rock_gt/any_stone"
+      },
+      {
+        "tag": "gregtech:rock_gt/petrified_wood"
+      }
+    ],
+    "S": {
+      "tag": "c:rods/any_wood"
+    }
+  }
+}
