@@ -35,7 +35,9 @@ BASIC_MACHINES = ["oven", "crusher", "sifter", "squeezer", "compressor", "press"
                   "lathe", "buzzsaw", "rollingmill", "rollbender", "rollformer", "clustermill", "wiremill", "sander",
                   "shredder", "centrifuge", "mixer", "burnmixer", "debarker", "sluice", "loom",
                   "polarizer", "magneticseparator", "bath", "coagulator", "autoclave", "generifier",
-                  "laserengraver", "laserwelder", "canner", "injector", "electrolyzer"]
+                  "laserengraver", "laserwelder", "canner", "injector", "electrolyzer",
+                  "electricmixer", "electricloom", "electricsifter", "boxinator", "unboxinator", "autocrafter", "slicer", "lightning", "freezer",
+                  "cryomixer", "nanofab", "massfab", "replicator", "scannermolecular", "printer", "scannervisuals", "plantalyzer", "bumblelyzer"]
 
 
 def screens_of_basic_machines() -> set[str]:

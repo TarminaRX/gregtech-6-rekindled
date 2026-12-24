@@ -5,6 +5,7 @@ import gregtech.GregTech;
 import gregtech.machine.rotation.GearSet;
 import gregtech.machine.tank.BarrelContents;
 import gregtech.tool.ToolMaterials;
+import gregtech.item.UsbData;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -57,6 +58,10 @@ public final class GTDataComponents {
             COMPONENTS.registerComponentType("gears", builder ->
                     builder.persistent(GearSet.CODEC).networkSynchronized(GearSet.STREAM_CODEC));
 
+    /** What is on a USB stick or drive, see {@link gregtech.item.UsbData}. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UsbData>> USB_DATA =
+            COMPONENTS.register("usb_data", () -> DataComponentType.<UsbData>builder()
+                    .persistent(UsbData.CODEC).networkSynchronized(UsbData.STREAM_CODEC).build());
     /** What a {@link gregtech.item.FluidDisplayItem} shows. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> DISPLAYED_FLUID =
             COMPONENTS.registerComponentType("displayed_fluid", builder ->

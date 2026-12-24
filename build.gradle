@@ -82,10 +82,12 @@ tasks.named('processResources') {
         include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json', 'fluids.json', 'material-fluids.json', 'recipe-maps.json',
                 'alloys.json', 'molds.json', 'item-contents.json'
         // The ones that gregtech.recipe.exported reads.
-        ['autoclave', 'bath', 'burnmixer', 'canner', 'catalyticcracking', 'centrifuge', 'coagulator', 'compressor', 'crusher',
-         'crystallisationcrucible', 'cutter', 'distillery', 'drying', 'electrolyzer', 'extruder', 'fermenter', 'generifier',
-         'injector', 'laminator', 'laserengraver', 'lathe', 'loom', 'magneticseparator', 'mixer', 'polarizer', 'press',
-         'pressurewasher', 'roaster', 'rollbender', 'rollingmill', 'sharpener', 'shredder', 'sifter', 'squeezer', 'welder'].each { include "recipes/gt.recipe.${it}.json.gz" }
+        ['autoclave', 'autocrafting', 'bath', 'boxinator', 'bumblelyzer', 'burnmixer', 'canner', 'catalyticcracking',
+         'centrifuge', 'coagulator', 'compressor', 'crusher', 'cryomixer', 'crystallisationcrucible', 'cutter', 'distillery',
+         'drying', 'electrolyzer', 'extruder', 'fermenter', 'freezer', 'generifier', 'injector', 'laminator', 'laserengraver',
+         'lathe', 'lightning', 'loom', 'magneticseparator', 'massfab', 'mixer', 'nanofab', 'plantalyzer', 'polarizer',
+         'press', 'pressurewasher', 'printer', 'replicator', 'roaster', 'rollbender', 'rollingmill', 'scannermolecular',
+         'scannervisuals', 'sharpener', 'shredder', 'sifter', 'slicer', 'squeezer', 'unboxinator', 'welder'].each { include "recipes/gt.recipe.${it}.json.gz" }
         into 'gregtech/reference'
     }
     from(['COPYING', 'COPYING.LESSER']) { into 'META-INF' }

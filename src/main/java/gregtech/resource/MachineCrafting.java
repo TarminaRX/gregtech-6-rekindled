@@ -45,6 +45,11 @@ final class MachineCrafting {
         CircuitCrafting.addTo(files);
         CanningCrafting.addTo(files);
         ComponentCrafting.addTo(files);
+        ElectricMachineCrafting.addTo(files);
+        BoxingCrafting.addTo(files);
+        FabricatorCrafting.addTo(files);
+        ColdCrafting.addTo(files);
+        ScannerCrafting.addTo(files);
     }
 
     /** Machines that work with strokes have a spring in their casing. */

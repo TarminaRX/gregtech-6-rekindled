@@ -13,7 +13,10 @@ import gregtech.machine.basic.FurnaceRecipeSource;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
 import gregtech.recipe.AutoclaveRecipes;
+import gregtech.recipe.AutocrafterRecipes;
 import gregtech.recipe.BathRecipes;
+import gregtech.recipe.BoxinatorRecipes;
+import gregtech.recipe.BumblelyzerRecipes;
 import gregtech.recipe.CannerRecipes;
 import gregtech.recipe.CentrifugeRecipes;
 import gregtech.recipe.ClashingRecipes;
@@ -21,31 +24,43 @@ import gregtech.recipe.ClusterMillRecipes;
 import gregtech.recipe.CoagulatorRecipes;
 import gregtech.recipe.CompressorRecipes;
 import gregtech.recipe.CrusherRecipes;
+import gregtech.recipe.CryoMixerRecipes;
 import gregtech.recipe.CutterRecipes;
 import gregtech.recipe.ElectrolyzerRecipes;
 import gregtech.recipe.ExtruderRecipes;
 import gregtech.recipe.FermenterRecipes;
+import gregtech.recipe.FreezerRecipes;
 import gregtech.recipe.GenerifierRecipes;
 import gregtech.recipe.InjectorRecipes;
 import gregtech.recipe.LaserEngraverRecipes;
 import gregtech.recipe.LatheRecipes;
+import gregtech.recipe.LightningRecipes;
 import gregtech.recipe.LoomRecipes;
 import gregtech.recipe.MagneticSeparatorRecipes;
+import gregtech.recipe.MatterFabricatorRecipes;
 import gregtech.recipe.MixerRecipes;
+import gregtech.recipe.MolecularScannerRecipes;
+import gregtech.recipe.NanoFabricatorRecipes;
+import gregtech.recipe.PlantalyzerRecipes;
 import gregtech.recipe.PolarizerRecipes;
 import gregtech.recipe.PressRecipes;
+import gregtech.recipe.PrinterRecipes;
 import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeSource;
+import gregtech.recipe.ReplicatorRecipes;
 import gregtech.recipe.RollBenderRecipes;
 import gregtech.recipe.RollFormerRecipes;
 import gregtech.recipe.RollingMillRecipes;
 import gregtech.recipe.SharpenerRecipes;
 import gregtech.recipe.ShredderRecipes;
 import gregtech.recipe.SifterRecipes;
+import gregtech.recipe.SlicerRecipes;
 import gregtech.recipe.SluiceRecipes;
 import gregtech.recipe.SmelterRecipes;
 import gregtech.recipe.SqueezerRecipes;
 import gregtech.recipe.SteamCrackerRecipes;
+import gregtech.recipe.UnboxinatorRecipes;
+import gregtech.recipe.VisualScannerRecipes;
 import gregtech.recipe.WelderRecipes;
 import gregtech.recipe.WiremillRecipes;
 import gregtech.recipe.exported.ExportedRecipes;
@@ -131,7 +146,25 @@ public final class GTMachines {
             new BasicMachineType("laser_welder", WelderRecipes.WELDER),
             new BasicMachineType("canning_machine", CannerRecipes.CANNER),
             new BasicMachineType("injector", InjectorRecipes.INJECTOR),
-            new BasicMachineType("electrolyzer", ElectrolyzerRecipes.ELECTROLYZER));
+            new BasicMachineType("electrolyzer", ElectrolyzerRecipes.ELECTROLYZER),
+            new BasicMachineType("electric_mixer", MixerRecipes.MIXER),
+            new BasicMachineType("electric_loom", LoomRecipes.LOOM),
+            new BasicMachineType("electric_sifter", SifterRecipes.SIFTER),
+            new BasicMachineType("boxinator", BoxinatorRecipes.BOXINATOR),
+            new BasicMachineType("unboxinator", UnboxinatorRecipes.UNBOXINATOR),
+            new BasicMachineType("autocrafter", AutocrafterRecipes.AUTOCRAFTER),
+            new BasicMachineType("slicer", SlicerRecipes.SLICER),
+            new BasicMachineType("lightning_processor", LightningRecipes.LIGHTNING),
+            new BasicMachineType("freezer", FreezerRecipes.FREEZER),
+            new BasicMachineType("cryo_mixer", CryoMixerRecipes.CRYO_MIXER),
+            new BasicMachineType("nanoscale_fabricator", NanoFabricatorRecipes.NANO_FABRICATOR),
+            new BasicMachineType("matter_fabricator", MatterFabricatorRecipes.MATTER_FABRICATOR),
+            new BasicMachineType("matter_replicator", ReplicatorRecipes.REPLICATOR),
+            new BasicMachineType("molecular_scanner", MolecularScannerRecipes.MOLECULAR_SCANNER),
+            new BasicMachineType("printer", PrinterRecipes.PRINTER),
+            new BasicMachineType("visual_scanner", VisualScannerRecipes.VISUAL_SCANNER),
+            new BasicMachineType("plantalyzer", PlantalyzerRecipes.PLANTALYZER),
+            new BasicMachineType("bumblelyzer", BumblelyzerRecipes.BUMBLELYZER));
 
     private static final List<DeferredBlock<SolidBurningBoxBlock>> SOLID_BURNING_BOXES = registerSolidBurningBoxes();
     private static final List<DeferredBlock<BasicMachineBlock>> BASIC_MACHINES =
@@ -182,7 +215,7 @@ public final class GTMachines {
 
     private static List<DeferredBlock<BasicMachineBlock>> registerBasicMachines(BasicMachineType type) {
         List<DeferredBlock<BasicMachineBlock>> tiers = registerAll(
-                definitionsOf(type.recipes().settings().name()),
+                definitionsOf(type),
                 // Machines with a single tier do not name their material.
                 machine -> machine.displayName().endsWith(")") ? type.path() + "/" + machine.materialPath() : type.path(),
                 machine -> new BasicMachineBlock(machine, type));
@@ -190,10 +223,11 @@ public final class GTMachines {
         return tiers;
     }
 
-    /** Some recipes can also be done with electricity, but by a machine that has not been ported. Those are left out. */
-    private static List<MachineDefinition> definitionsOf(String recipes) {
-        Predicate<MachineDefinition> doesThem = machine -> machine.parameters().getString("gt.recipemap").equals(recipes);
-        List<MachineDefinition> machines = MachineDefinitions.matching(machine ->
+    /** Mixers, looms and sifters exist for rotation or strokes, and again for electricity. The names tell them apart. */
+    private static List<MachineDefinition> definitionsOf(BasicMachineType type) {
+        Predicate<MachineDefinition> doesThem = machine ->
+                machine.parameters().getString("gt.recipemap").equals(type.recipes().settings().name());
+        List<MachineDefinition> machines = type.path().startsWith("electric_") ? List.of() : MachineDefinitions.matching(machine ->
                 machine.originalClass().endsWith(".MultiTileEntityBasicMachine") && doesThem.test(machine));
         return !machines.isEmpty() ? machines : MachineDefinitions.ofClass("MultiTileEntityBasicMachineElectric", doesThem);
     }
