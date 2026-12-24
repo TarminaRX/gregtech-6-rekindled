@@ -8,8 +8,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.Collections;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.WeakHashMap;
 
 /** Looks every half minute whether the tree is healthy enough for new resin. */
 public final class ResinHoleBlockEntity extends BlockEntity {
@@ -20,8 +21,11 @@ public final class ResinHoleBlockEntity extends BlockEntity {
     private static final int CHANCE = 260;
     private static final int HIGHEST_LOG_ABOVE = 9;
 
-    /** Everything that is loaded, on any server. Chunks are generated on other threads, which ask as well. */
-    private static final Set<ResinHoleBlockEntity> LOADED = ConcurrentHashMap.newKeySet();
+    /**
+     * Everything that is loaded, on any server. Chunks are generated on other threads, which ask as well. A server that
+     * stops does not say goodbye to its chunks, so this must not hold on to them.
+     */
+    private static final Set<ResinHoleBlockEntity> LOADED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     private int ticks;
 
@@ -31,8 +35,10 @@ public final class ResinHoleBlockEntity extends BlockEntity {
 
     /** Whether there is a hole in the loaded part of the world, less than 256 blocks away. Height does not matter. */
     static boolean isAnyNear(Level level, BlockPos pos) {
-        return LOADED.stream().anyMatch(hole -> hole.level == level
-                && Math.abs(hole.worldPosition.getX() - pos.getX()) < NEAR && Math.abs(hole.worldPosition.getZ() - pos.getZ()) < NEAR);
+        synchronized (LOADED) {
+            return LOADED.stream().anyMatch(hole -> hole.level == level
+                    && Math.abs(hole.worldPosition.getX() - pos.getX()) < NEAR && Math.abs(hole.worldPosition.getZ() - pos.getZ()) < NEAR);
+        }
     }
 
     @Override

@@ -12,11 +12,13 @@ import gregtech.worldgen.TreesOnSurfaceFeature.Configuration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +30,7 @@ import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -101,23 +104,37 @@ class TreeGenerationTest {
     void aRealTaigaHasRubberTrees(MinecraftServer server) {
         ServerLevel level = TerrainLevel.create(server, "taiga");
         try {
-            BlockPos taiga = level.findClosestBiome3d(biome -> biome.is(Biomes.TAIGA), BlockPos.ZERO, 6400, 32, 64).getFirst();
+            ChunkPos taiga = middleOfTaiga(level);
             TreeBlocks tree = GTTrees.get(TreeTypes.RUBBER);
             int logs = 0;
             int leaves = 0;
             for (int x = -2; x <= 2; x++) {
                 for (int z = -2; z <= 2; z++) {
-                    ChunkAccess chunk = level.getChunk((taiga.getX() >> 4) + x, (taiga.getZ() >> 4) + z);
+                    ChunkAccess chunk = level.getChunk(taiga.x + x, taiga.z + z);
                     for (BlockPos pos : BlockPos.betweenClosed(chunk.getPos().getBlockAt(0, 60, 0), chunk.getPos().getBlockAt(15, 160, 15))) {
                         if (tree.isTrunk(chunk.getBlockState(pos))) logs++;
                         if (chunk.getBlockState(pos).is(tree.leaves().get())) leaves++;
                     }
                 }
             }
-            assertTrue(logs >= 6 && leaves > 60, logs + " logs and " + leaves + " leaves");
+            // Five trees on average.
+            assertTrue(logs >= 12 && leaves > 150, logs + " logs and " + leaves + " leaves");
         } finally {
             TerrainLevel.close(level);
         }
+    }
+
+    /** A place with nothing but taiga for a few chunks around, so that every one of them can have a tree. */
+    private static ChunkPos middleOfTaiga(ServerLevel level) {
+        for (int distance = 0; distance < 200; distance += 4) {
+            for (int along = -distance; along <= distance; along += 4) {
+                for (ChunkPos middle : List.of(new ChunkPos(along, distance), new ChunkPos(distance, along))) {
+                    if (ChunkPos.rangeClosed(middle, 3).allMatch(chunk -> level.getUncachedNoiseBiome(
+                            QuartPos.fromSection(chunk.x), QuartPos.fromBlock(80), QuartPos.fromSection(chunk.z)).is(Biomes.TAIGA))) return middle;
+                }
+            }
+        }
+        throw new AssertionError("No taiga far and wide");
     }
 
     /** How many of so many tries put up a tree. Each one is removed again. */
