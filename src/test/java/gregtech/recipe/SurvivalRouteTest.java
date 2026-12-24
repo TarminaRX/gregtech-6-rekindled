@@ -14,6 +14,7 @@ import gregtech.material.ProcessingStep;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
+import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.RockToolRecipe;
@@ -63,6 +64,14 @@ class SurvivalRouteTest {
             "burning_box/solid/arsenic_copper", "burning_box/solid/arsenic_bronze", "burning_box/solid/invar",
             "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel");
 
+    /** All the others are of metals that need later machines, or of dense plates. */
+    private static final Set<String> STEAM_MACHINES = Set.of(
+            "boiler/steam/lead", "boiler/steam/bismuth", "boiler/steam/bronze", "boiler/steam/arsenic_copper",
+            "boiler/steam/arsenic_bronze", "boiler/steam/invar", "boiler/steam/steel", "boiler/steam/chromium",
+            "boiler/steam/netherite", "boiler/steam/ultimet", "engine/steam/lead", "engine/steam/tin_alloy",
+            "engine/steam/bronze", "engine/steam/arsenic_copper", "engine/steam/arsenic_bronze", "engine/steam/brass",
+            "engine/steam/invar", "engine/steam/steel", "engine/steam/chromium");
+
     private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
         @Override
         public void fizz() {}
@@ -82,8 +91,7 @@ class SurvivalRouteTest {
 
     private final Set<Item> owned = new HashSet<>();
     private final Set<Material> molten = new HashSet<>();
-    /** Whether something can blow air into a crucible. */
-    private boolean hasAir;
+    private boolean canBuildEngines = true;
 
     @Test
     void oresAreEnoughForAllToolsAndTheFirstBurningBoxes(MinecraftServer server) {
@@ -105,23 +113,30 @@ class SurvivalRouteTest {
         assertEquals(new TreeSet<>(WITH_CRUCIBLES), craftedMachines());
     }
 
-    /** Steel takes air, and only engines blow it in. Those, and the boilers and pipes for them, do not exist yet. */
+    /** Steel takes air, and only engines blow it in. */
     @Test
-    void onlyAnEngineIsMissingToMakeSteel(MinecraftServer server) {
+    void steamEnginesLeadToSteel(MinecraftServer server) {
         startWithOres();
         assertEquals(Set.of(Items.SADDLE, Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS,
                 Items.CHAINMAIL_BOOTS), steelLoot());
         owned.removeAll(steelLoot());
         craftAndCastEverything(server);
         assertTrue(owns("ingot", "WroughtIron"));
+        assertTrue(owns("ingot", "Steel"));
+        assertTrue(craftedMachines().contains("oven/steel"));
+        assertEquals(new TreeSet<>(STEAM_MACHINES), craftedSteamMachines());
+    }
+
+    @Test
+    void withoutAnEngineThereIsNoSteel(MinecraftServer server) {
+        startWithOres();
+        owned.removeAll(steelLoot());
+        canBuildEngines = false;
+        craftAndCastEverything(server);
+        assertTrue(owns("ingot", "WroughtIron"));
         assertFalse(owns("ingot", "Steel"));
         assertFalse(craftedMachines().contains("oven/steel"));
         assertTrue(craftedMachines().contains("oven/invar"), "Iron and nickel are enough for an oven");
-
-        hasAir = true;
-        craftAndCastEverything(server);
-        assertTrue(owns("ingot", "Steel"));
-        assertTrue(craftedMachines().contains("oven/steel"));
     }
 
     /** The original says that saddles and chain mail contain steel, and a ceramic crucible gets hot enough to melt it. */
@@ -231,8 +246,14 @@ class SurvivalRouteTest {
         }
     }
 
+    /** The pipe that connects a boiler to an engine is not part of the port yet, see {@code SteamPipeStandIn}. */
+    private boolean hasAir() {
+        return canBuildEngines && GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
+                && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()));
+    }
+
     private boolean canUse(MaterialAmount part) {
-        return part.material().equals("Air") ? hasAir : molten.contains(MaterialCatalog.get().material(part.material()));
+        return part.material().equals("Air") ? hasAir() : molten.contains(MaterialCatalog.get().material(part.material()));
     }
 
     /**
@@ -306,6 +327,12 @@ class SurvivalRouteTest {
 
     private static boolean canBeAssembled(boolean allowed, Material head) {
         return allowed && head.handleMaterial().equals("AnyWoodOrPlastic");
+    }
+
+    private Set<String> craftedSteamMachines() {
+        return GTSteamMachines.all().filter(machine -> owned.contains(machine.asItem()))
+                .map(machine -> machine.getId().getPath())
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     private Set<String> craftedMachines() {

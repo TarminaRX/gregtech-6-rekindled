@@ -21,6 +21,7 @@ src/main/java/gregtech/
     burningbox/            Burning boxes for solid fuel
     melting/               Temperature, alloys and casting. No Minecraft classes either
     crucible/              Smelting crucibles and molds
+    steam/                 Steam boilers and steam engines. Their two "Process" classes need no game
   worldgen/                Layers of rock, ores and veins in new chunks
   fluid/                   Fluids and which material they are a state of
   energy/                  Heat, electricity and other power, and how blocks pass it on

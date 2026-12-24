@@ -15,6 +15,7 @@ import gregtech.material.ReferenceDataLoader;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTMachines;
+import gregtech.registry.GTSteamMachines;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.MaterialItemLookup.Content;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -140,6 +141,7 @@ public final class ItemContents {
     private static Map<Integer, Item> machinesById() {
         Map<Integer, Item> machines = new HashMap<>();
         GTMachines.all().forEach(block -> machines.put(block.get().definition().id(), block.asItem()));
+        GTSteamMachines.all().forEach(block -> machines.put(block.get().definition().id(), block.asItem()));
         GTCrucibles.all().forEach(block -> machines.put(block.get().definition().id(), block.asItem()));
         for (AnvilType type : AnvilType.ALL) machines.put(type.originalId(), GTAnvils.byType().get(type).asItem());
         return machines;

@@ -9,7 +9,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /** Turns machines and picks them up. */
@@ -31,9 +30,9 @@ public final class WrenchItem extends MaterialToolItem {
             return super.onItemUseFirst(tool, context);
         }
         Direction target = targetSide(context.getClickedFace(), context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos)));
-        if (target.getAxis().isVertical() || !mayFace(block, state, target)) return InteractionResult.PASS;
+        if (!block.facingProperty().getPossibleValues().contains(target) || !mayFace(block, state, target)) return InteractionResult.PASS;
 
-        level.setBlock(pos, state.setValue(BlockStateProperties.HORIZONTAL_FACING, target), Block.UPDATE_ALL);
+        level.setBlock(pos, state.setValue(block.facingProperty(), target), Block.UPDATE_ALL);
         // Pipes and hoppers may use other sides now.
         level.invalidateCapabilities(pos);
         ToolWear.addAndBreak(tool, properties().wear().perUse(), context.getPlayer());
@@ -43,7 +42,7 @@ public final class WrenchItem extends MaterialToolItem {
 
     /** The side it has already is always possible. As in the original, that costs durability as well. */
     private static boolean mayFace(Turnable block, BlockState state, Direction target) {
-        return block.canTurn(state) || state.getValue(BlockStateProperties.HORIZONTAL_FACING) == target;
+        return block.canTurn(state) || state.getValue(block.facingProperty()) == target;
     }
 
     /**

@@ -1,0 +1,99 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#side",
+    "bottom": "gregtech:block/machine/boiler_steam/colored/bottom",
+    "side": "gregtech:block/machine/boiler_steam/colored/side",
+    "top": "gregtech:block/machine/boiler_steam/colored/top",
+    "outlet": "gregtech:block/machine/boiler_steam/overlay/top",
+    "gauge": "gregtech:block/machine/barometer/base"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#bottom",
+          "cullface": "down",
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#top",
+          "cullface": "up",
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#side",
+          "cullface": "north",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#side",
+          "cullface": "south",
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#side",
+          "cullface": "west",
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#side",
+          "cullface": "east",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#outlet",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#gauge",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#needle",
+          "cullface": "north",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

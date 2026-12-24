@@ -12,6 +12,7 @@ import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMortars;
+import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.MaterialToolItem;
@@ -98,7 +99,7 @@ class CraftingRecipesTest {
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet.
         assertEquals(249 + 68, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_947 + 24 + 6, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        assertEquals(14_947 + 24 + 6 + 26 + 28, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -180,7 +181,7 @@ class CraftingRecipesTest {
             for (MortarType type : MortarType.values()) {
                 if (type.definition().id() == output.get("meta").getAsInt()) return Optional.of(GTMortars.get(type).toStack());
             }
-            return GTMachines.all().filter(machine -> machine.get().definition().id() == output.get("meta").getAsInt())
+            return Stream.concat(GTMachines.all(), GTSteamMachines.all()).filter(machine -> machine.get().definition().id() == output.get("meta").getAsInt())
                     .findFirst().map(machine -> machine.toStack());
         }
         return OriginalTools.read(output);

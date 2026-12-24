@@ -47,7 +47,7 @@ final class MachineData {
         GeneratedPack.addJson(files, GregTech.id("tags/block/" + name), tag);
     }
 
-    private static JsonObject dropsItself(DeferredBlock<? extends MachineBlock> block) {
+    static JsonObject dropsItself(DeferredBlock<? extends MachineBlock> block) {
         return JsonParser.parseString("""
                 {
                   "type": "minecraft:block",
