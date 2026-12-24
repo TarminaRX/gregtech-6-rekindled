@@ -2,6 +2,7 @@ package gregtech.registry;
 
 import com.mojang.serialization.Codec;
 import gregtech.GregTech;
+import gregtech.machine.rotation.GearSet;
 import gregtech.machine.tank.BarrelContents;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.core.component.DataComponentType;
@@ -47,6 +48,11 @@ public final class GTDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FILL_LIMIT =
             COMPONENTS.registerComponentType("fill_limit", builder ->
                     builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** The gears and the axle in a gearbox. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GearSet>> GEARS =
+            COMPONENTS.registerComponentType("gears", builder ->
+                    builder.persistent(GearSet.CODEC).networkSynchronized(GearSet.STREAM_CODEC));
 
     /** What a {@link gregtech.item.FluidDisplayItem} shows. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidContent>> DISPLAYED_FLUID =

@@ -30,12 +30,17 @@ public class ConnectorItem extends MaterialBlockItem {
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        Direction placedAgainst = context.getClickedFace().getOpposite();
-        // Thin snow is like a click on the ground below, wherever it is hit.
-        if (context.replacingClickedOnBlock() && isThinSnow(level.getBlockState(pos))) placedAgainst = Direction.DOWN;
+        Direction placedAgainst = placedAgainst(context);
         if (!super.placeBlock(context, state)) return false;
         if (!level.isClientSide) connector.connectAfterPlacing(level, pos, placedAgainst);
         return true;
+    }
+
+    /** The side of the new block that touches what was clicked. Has to be called before the block is there. */
+    public static Direction placedAgainst(BlockPlaceContext context) {
+        // Thin snow is like a click on the ground below, wherever it is hit.
+        boolean isOnSnow = context.replacingClickedOnBlock() && isThinSnow(context.getLevel().getBlockState(context.getClickedPos()));
+        return isOnSnow ? Direction.DOWN : context.getClickedFace().getOpposite();
     }
 
     private static boolean isThinSnow(BlockState state) {

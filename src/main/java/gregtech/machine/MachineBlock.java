@@ -24,6 +24,9 @@ import java.util.function.UnaryOperator;
 public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
+    /** Looking further down or up than this places a machine upright. */
+    private static final float STEEP = 65;
+
     private final MachineDefinition definition;
     private final int color;
 
@@ -48,16 +51,18 @@ public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
         return color;
     }
 
-    private static Properties propertiesOf(MachineDefinition definition) {
+    /** The strength and sound of a machine. Those that an axe takes down are of wood and come off by hand as well. */
+    public static Properties propertiesOf(MachineDefinition definition) {
+        boolean isWooden = definition.harvestTool().equals("axe");
         // The original gives its resistance to explosions directly, on the scale that Minecraft still uses today.
         // Ordinary 1.7.10 blocks need a conversion (setResistance), but these do not go through it.
-        return Properties.of()
-                .mapColor(MapColor.METAL)
-                .sound(SoundType.STONE)
+        Properties properties = Properties.of()
+                .mapColor(isWooden ? MapColor.WOOD : MapColor.METAL)
+                .sound(isWooden ? SoundType.WOOD : SoundType.STONE)
                 .strength(definition.parameters().getFloat("gt.hardness"), definition.parameters().getFloat("gt.resistance"))
-                .requiresCorrectToolForDrops()
                 .isRedstoneConductor((state, level, pos) -> false)
                 .isSuffocating((state, level, pos) -> false);
+        return isWooden ? properties : properties.requiresCorrectToolForDrops();
     }
 
     /** Only needed to define blocks in data files, which Minecraft does not support yet. */
@@ -74,6 +79,14 @@ public abstract class MachineBlock extends BaseEntityBlock implements Turnable {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(facingProperty(), context.getHorizontalDirection().getOpposite());
+    }
+
+    /** The side towards the player, also if they look down or up. For machines that can face in all six directions. */
+    protected static Direction facingTowardsPlayer(BlockPlaceContext context) {
+        float pitch = context.getPlayer() == null ? 0 : context.getPlayer().getXRot();
+        if (pitch >= STEEP) return Direction.UP;
+        if (pitch <= -STEEP) return Direction.DOWN;
+        return context.getHorizontalDirection().getOpposite();
     }
 
     @Override

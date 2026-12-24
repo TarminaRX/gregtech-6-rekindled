@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 /**
- * A block that connects to its neighbours, side by side: a pipe, and later a wire or an axle.
+ * A block that connects to its neighbours, side by side: a pipe, an axle, and later a wire.
  *
  * <p>It connects to the block it is placed against, and to those that already reach for it. A tool opens and closes
  * every side by hand. A connection stays when its neighbour goes away, and then is an open end. The connections are part
@@ -74,6 +74,9 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
      */
     protected abstract boolean canConnectTo(Level level, BlockPos neighbour, Direction side);
 
+    /** Called before a side is opened, also if that turns out to be impossible. It can close others. */
+    protected void beforeConnecting(Level level, BlockPos pos, Direction side) {}
+
     /** What opens and closes connections. */
     protected abstract MaterialToolItem connectingTool();
 
@@ -98,12 +101,14 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
      */
     public final boolean connect(Level level, BlockPos pos, Direction side) {
         if (isConnected(level.getBlockState(pos), side)) return true;
+        beforeConnecting(level, pos, side);
         // A cover on this side, or on that of the neighbour, will have a say here.
         BlockPos neighbourPos = pos.relative(side);
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ConnectorBlock connector) {
             if (!joins(connector)) return false;
             setConnection(level, pos, side, true);
+            connector.beforeConnecting(level, neighbourPos, side.getOpposite());
             setConnection(level, neighbourPos, side.getOpposite(), true);
             return true;
         }
@@ -124,7 +129,7 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
     }
 
     /** Connects a block that was just placed. */
-    final void connectAfterPlacing(Level level, BlockPos pos, Direction placedAgainst) {
+    public final void connectAfterPlacing(Level level, BlockPos pos, Direction placedAgainst) {
         connect(level, pos, placedAgainst);
         for (Direction side : SIDES) {
             BlockState neighbour = level.getBlockState(pos.relative(side));

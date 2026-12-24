@@ -186,7 +186,7 @@ class MortarTest {
     private static void withMortar(MinecraftServer server, BiConsumer<TestSite, ServerPlayer> test) {
         TestSite.on(server, site -> {
             site.level.setBlockAndUpdate(site.center(), GTMortars.get(MortarType.STEEL).get().defaultBlockState());
-            ServerPlayer player = new RealPlayer(site.level);
+            ServerPlayer player = TestPlayers.leavingLater(new RealPlayer(site.level));
             player.setGameMode(GameType.SURVIVAL);
             test.accept(site, player);
         });

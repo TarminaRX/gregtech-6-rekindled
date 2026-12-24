@@ -36,6 +36,10 @@ public final class GregTechClient {
         modBus.addListener(PipeModel::addLoader);
         modBus.addListener(PipeModel::addBlockTints);
         modBus.addListener(PipeModel::addItemTints);
+        modBus.addListener(AxleModel::addLoader);
+        modBus.addListener(GearboxModel::addLoader);
+        modBus.addListener(RotationRendering::addBlockTints);
+        modBus.addListener(RotationRendering::addItemTints);
         modBus.addListener(TankRendering::addRenderer);
         modBus.addListener(TankRendering::addBlockTints);
         modBus.addListener(TankRendering::addItemTints);

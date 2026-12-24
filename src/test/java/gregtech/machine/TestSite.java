@@ -1,19 +1,23 @@
 package gregtech.machine;
 
 import gregtech.TestLevels;
+import gregtech.TestPlayers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
@@ -44,6 +48,7 @@ public final class TestSite {
             try {
                 test.accept(site);
             } finally {
+                TestPlayers.dismissAll();
                 site.clear();
             }
         }).join();
@@ -86,7 +91,10 @@ public final class TestSite {
         return dropped;
     }
 
+    /** Everyone shares this place, so blocks and creatures of one test must not disturb the next. */
     private void clear() {
+        AABB everything = AABB.ofSize(Vec3.atCenterOf(CENTER), 4 * RADIUS, 4 * RADIUS, 4 * RADIUS);
+        level.getEntities((Entity) null, everything, entity -> !(entity instanceof Player)).forEach(Entity::discard);
         BlockPos.betweenClosed(CENTER.offset(-RADIUS, -RADIUS, -RADIUS), CENTER.offset(RADIUS, RADIUS, RADIUS))
                 .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
         // Machines that catch items would find what an earlier test left behind.

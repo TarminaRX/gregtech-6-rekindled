@@ -11,10 +11,12 @@ import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
 import gregtech.material.ProcessingStep;
+import gregtech.registry.GTBottles;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTPipes;
+import gregtech.registry.GTRotation;
 import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
@@ -86,6 +88,17 @@ class SurvivalRouteTest {
     private static final List<Pressing> PRESSING = ReferenceRecipes.all("press").stream().map(recipe -> new Pressing(
             ReferenceRecipes.stream(recipe.getAsJsonArray("inputs")).map(input -> OriginalItems.itemsFor(input.getAsJsonObject())).toList(),
             OriginalItems.stackFor(recipe.getAsJsonArray("outputs").get(0).getAsJsonObject()))).toList();
+
+    private static final List<String> EARLY_METALS = List.of("arsenic_bronze", "arsenic_copper", "brass", "bronze");
+    /** Every size of axle in these metals, the crank and the turbines whose rotors are of metals within reach. */
+    private static final Set<String> TURNING = Stream.concat(
+            Stream.of("small", "medium", "large", "huge").flatMap(size -> Stream.concat(EARLY_METALS.stream(), Stream.of("iridium", "steel"))
+                    .map(metal -> "axle/" + size + "/" + metal)),
+            Stream.of("crank", "turbine/steam/brass", "turbine/steam/bronze", "turbine/steam/chromium", "turbine/steam/invar",
+                    "turbine/steam/steel")).collect(Collectors.toSet());
+    /** Those of steel need real lubricant instead of cooking oil. */
+    private static final Set<String> GREASED = Stream.of("gearbox/", "transformer/rotation/", "engine/rotation/")
+            .flatMap(kind -> EARLY_METALS.stream().map(metal -> kind + metal)).collect(Collectors.toSet());
 
     private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
         @Override
@@ -166,6 +179,23 @@ class SurvivalRouteTest {
         Set<String> all = new TreeSet<>(machines);
         machines.forEach(machine -> all.add(machine.replace(usual, strong)));
         return all;
+    }
+
+    /**
+     * Steam turbines and axles only need crucibles and an anvil. Gearboxes also take a bottle of oil, which comes from a
+     * squeezer, so this adds one.
+     */
+    @Test
+    void bronzeIsEnoughForRotation(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        assertEquals(new TreeSet<>(TURNING), craftedOf(GTRotation.all().values().stream()));
+
+        owned.add(GTBottles.byFluid().get("seedoil").get());
+        craftEverything(server);
+        Set<String> greased = craftedOf(GTRotation.all().values().stream());
+        greased.removeAll(TURNING);
+        assertEquals(new TreeSet<>(GREASED), greased);
     }
 
     @Test
@@ -395,13 +425,15 @@ class SurvivalRouteTest {
     }
 
     private Set<String> craftedSteamMachines() {
-        return GTSteamMachines.all().filter(machine -> owned.contains(machine.asItem()))
-                .map(machine -> machine.getId().getPath())
-                .collect(Collectors.toCollection(TreeSet::new));
+        return craftedOf(GTSteamMachines.all());
     }
 
     private Set<String> craftedMachines() {
-        return GTMachines.all().filter(machine -> owned.contains(machine.asItem()))
+        return craftedOf(GTMachines.all());
+    }
+
+    private Set<String> craftedOf(Stream<? extends DeferredBlock<?>> machines) {
+        return machines.filter(machine -> owned.contains(machine.asItem()))
                 .map(machine -> machine.getId().getPath())
                 .collect(Collectors.toCollection(TreeSet::new));
     }

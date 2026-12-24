@@ -8,7 +8,6 @@ import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -28,8 +27,6 @@ import org.jetbrains.annotations.Nullable;
 public final class SteamEngineBlock extends MachineBlock implements ToolTarget {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    /** Looking further down or up than this places it upright. */
-    private static final float STEEP = 65;
     /** Only the plates at its front and back hold anything. */
     private static final VoxelShape PLATES_ALONG_X = Shapes.or(box(0, 0, 0, 2, 16, 16), box(14, 0, 0, 16, 16, 16));
     private static final VoxelShape PLATES_ALONG_Y = Shapes.or(box(0, 0, 0, 16, 2, 16), box(0, 14, 0, 16, 16, 16));
@@ -50,13 +47,9 @@ public final class SteamEngineBlock extends MachineBlock implements ToolTarget {
         return FACING;
     }
 
-    /** The front turns towards the player, also if they look down or up. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        float pitch = context.getPlayer() == null ? 0 : context.getPlayer().getXRot();
-        if (pitch >= STEEP) return defaultBlockState().setValue(FACING, Direction.UP);
-        if (pitch <= -STEEP) return defaultBlockState().setValue(FACING, Direction.DOWN);
-        return super.getStateForPlacement(context);
+        return defaultBlockState().setValue(FACING, facingTowardsPlayer(context));
     }
 
     @Override

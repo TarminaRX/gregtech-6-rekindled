@@ -15,21 +15,26 @@
 | Rocks | Partly | 15 rocks as stone, cobblestone and mossy cobblestone, and the 9 rocks that are ore. The other 13 shapes are missing, see below |
 | Storage blocks | Partly | The blocks of cast metal that basins make, of every material the original has them in. Those of nine ingots, gems, dust and so on are missing |
 | Machine casings | Partly | All 836, as blocks. Material tooltips and the light of glowing materials are missing |
-| Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks, drums and the containers of vanilla: buckets, water and potion bottles, mushroom stew. The only bottle of the original is the one with mercury. Cells and drinking are missing, and so are the few that can lie in the world |
+| Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks, drums and the containers of vanilla: buckets, water and potion bottles, mushroom stew. The only bottles of the original are those with mercury, lubricant and cooking oils. Cells and drinking are missing, and so are the few that can lie in the world |
 | Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 15,877 of 16,241 shaped recipes for tools, their heads, rods, bolts, screws, rings, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, molds, selector tags, fluid pipes and drums match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Crafting | Partly | 16,716 of 17,218 shaped recipes for tools, their heads, rods, bolts, screws, rings, gears, rotors, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, molds, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
-| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, and the strokes of steam engines to crucibles |
+| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, the strokes of engines to crucibles, and rotation from turbines and cranks through axles and gearboxes |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
 | Steam boilers | Partly | All 26 boiler tanks, tested tick by tick against the original's code, and all their recipes. See below |
 | Steam engines | Partly | All 28, tested the same way, and all their recipes. See below |
+| Steam turbines | Partly | All 15, tested tick by tick against the original's code, and all their recipes. See below |
+| Axles | Partly | All 52, with connections, limits, breaking and moving pictures. 51 of 52 recipes match. How they look has not been checked in the game yet. See below |
+| Gearboxes | Partly | All 13. All 256 ways to put gears and an axle into one are tested against the original's code. 12 of 13 recipes match. See below |
+| Rotation transformers, rotation engines | Partly | All 13 of each, tested the same way. 12 of 13 recipes match for each. See below |
+| Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match except those of the 4 sifters, which take a wire cutter |
 | Their recipes | Partly | Compressor 1,123 of 1,472, crusher 11,208 of 12,941, sifter 2,248 of 2,877, squeezer 5,252 of 5,322, press 8,028 of 8,160. No recipe differs, the others wait for their items. See below |
@@ -42,7 +47,7 @@
 | Fermenting in barrels | Done | All 110 recipes that need nothing but the fluid, from the export. Two more give methane, which a barrel does not make in the original either |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
 | Fluid pipes | Partly | All 280, with connections, flow, leaks and heat, tested against the original's rules. 335 of 340 recipes match. How they look has not been checked in the game yet. See below |
-| Item pipes, wires, axles, covers | Missing | `ConnectorBlock` is ready for the first three |
+| Item pipes, wires, covers | Missing | `ConnectorBlock` is ready for the first two |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks. Everything else is missing, see below |
 | Food, crops, bumblebees, books | Missing | |
 
@@ -106,7 +111,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 346 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs and beams. 7 are wooden barrels, which take glue, 10 are taps and funnels, which take a small bending cylinder or a wire cutter, and 7 are sifters, molds and circuit parts, see below
+- 484 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are sifters, molds and circuit parts, see below as well. 7 are wooden barrels, which take glue, and 10 are taps and funnels, which take a small bending cylinder or a wire cutter
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -122,6 +127,8 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Strong boilers and engines of the same metals | Their metals. The other 10 and 9 only need a compressor |
 | 8 crushers, squeezers, compressors and presses of titanium and tungstensteel | Their metals |
 | All sifters, empty food molds and copper wiring | A wire cutter |
+
+What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer, and real lubricant, which those of steel and better need, from later machines.
 
 ### The way to the first oven
 
@@ -216,6 +223,21 @@ These recipes wait for their items. `PushMachineRecipesTest` counts them:
 
 An engine has no moving parts and no sound while it runs, as in the original. Its core changes its colour with the temperature. Neither machine keeps anything when it is picked up.
 
+## Known gaps in everything that turns
+
+`SteamToRotationTest` builds this and lets it run: a boiler on a burning box, a pipe on top of the boiler that leads into the back of a turbine, two axles from its front to a gearbox, and two more from there up to a rotation engine next to a crucible.
+
+- **Crafting:** the wooden gearbox, transformer and rotation engine take treated planks, and the huge wooden axle takes a beam and creosote. The other wooden axles only need rods of treated wood, which come from a bath
+- **Tools:** tachometer (what goes through an axle or gearbox, and which sides are inputs), plunger (emptying a turbine). The numbers for a tachometer are there, see `energyLastTick`
+- Machines that switch a turbine, transformer or engine next to them on and off, covers, and the lower output modes that a cover can set
+- Paint, custom names and construction foam
+- An axle does not reach further when the neighbour is smaller than a block
+- The grid that shows where to click with a wrench is not drawn, but the areas work
+- Diesel engines, electric motors, dynamos, and water, wind, gas and large turbines, which make or use rotation as well
+- The bottles of oil cannot be drunk and are no ingredient for food. Lubricant and oil in other containers, such as cells, buckets of wood and cans, are missing
+
+As in the original, **a turbine gives nothing at all if it gets more than about twice its recommended steam**, and an axle that turns too fast comes off as an item even if nothing is attached to it. Nothing that turns hurts or catches creatures. Only a turbine that points up turns whoever stands on it.
+
 ## Known gaps in crucibles, molds, faucets, crossings and basins
 
 - **Tools:** pincers (taking hot pieces out safely)
@@ -244,7 +266,7 @@ As in the original, **a bucket does nothing on a barrel**. A funnel fills it and
 - **Tools:** plunger, which empties tanks one bucket at a time
 - **Nozzles** for gas, in both kinds. Until there are cells for them, nothing a hand can hold takes gas, except for a drum
 - **Taps:** liquid experience, sandwiches, and items that throw a whole tank away
-- Other containers of the original: cells, gas cylinders, thermos cans, jug, cup, all bottles but the one with mercury, plant and bathing pots, juicer and mixing bowl
+- Other containers of the original: cells, gas cylinders, thermos cans, jug, cup, all bottles but those with mercury, lubricant and cooking oils, plant and bathing pots, juicer and mixing bowl
 - Milk and other food in a barrel goes bad on its own in the original, but only together with certain other mods
 - Logistics drum, covers and paint
 - Drinking the mercury bottle, which is not a good idea
@@ -304,5 +326,5 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Pipes fill cauldrons with water only, by thirds as in 1.7.10. They do not connect to cauldrons of lava or powder snow.
 - All kinds of skeletons are immune to acid, not only the two of 1.7.10.
 - A magic fluid that eats through a pipe leaves nothing behind. In the original, that is flux if Thaumcraft is installed.
-- Pipes in chunks at the edge of the loaded area stand still, like all machines in current Minecraft.
+- Pipes and axles in chunks at the edge of the loaded area stand still, like all machines in current Minecraft.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** The shapes of pipes. There are not many different ones, so all pipes share them. */
+/** The shapes of pipes and the like. There are not many different ones, so all of them share these. */
 final class ConnectorShapes {
     static final VoxelShape FULL_BLOCK = Shapes.block();
     private static final int BLOCK = 16;
@@ -40,8 +40,8 @@ final class ConnectorShapes {
     }
 
     private static VoxelShape createOutline(int diameter, int connections) {
-        int low = (BLOCK - diameter) / 2;
-        int high = BLOCK - low;
+        double low = (BLOCK - diameter) / 2.0;
+        double high = BLOCK - low;
         return box(has(connections, Direction.WEST) ? 0 : low, has(connections, Direction.DOWN) ? 0 : low,
                 has(connections, Direction.NORTH) ? 0 : low, has(connections, Direction.EAST) ? BLOCK : high,
                 has(connections, Direction.UP) ? BLOCK : high, has(connections, Direction.SOUTH) ? BLOCK : high);
@@ -71,7 +71,7 @@ final class ConnectorShapes {
         return shape;
     }
 
-    private static VoxelShape box(int fromX, int fromY, int fromZ, int toX, int toY, int toZ) {
+    private static VoxelShape box(double fromX, double fromY, double fromZ, double toX, double toY, double toZ) {
         return Block.box(fromX, fromY, fromZ, toX, toY, toZ);
     }
 }

@@ -34,6 +34,10 @@ final class PartCrafting {
 
     private static final Predicate<Material> ANY_MATTER = material -> !material.hasTag(MaterialTags.ANTIMATTER);
     private static final Predicate<Material> SOLID = ANY_MATTER.and(material -> !material.hasTag(MaterialTags.COATED));
+    private static final Predicate<Material> SMITHABLE = SOLID.and(material -> material.hasTag(MaterialTags.SMITHABLE));
+    /** Even antimatter. Wooden ones are made from planks instead. */
+    private static final Predicate<Material> SMALL_GEAR = material -> !material.hasTag(MaterialTags.COATED)
+            && !material.hasTag(MaterialTags.WOOD) && !material.hasTag(MaterialTags.INVALID);
     private static final Predicate<Material> STONE = SOLID.and(material -> material.hasTag(MaterialTags.STONE));
     /** Wooden heads are made from planks instead, see {@link WoodCrafting}. */
     private static final Predicate<Material> TOOL = ANY_MATTER.and(material -> material.toolTypes() > 0 && !material.name().equals("Wood"));
@@ -72,6 +76,10 @@ final class PartCrafting {
             part("bolt", 2, SOLID, 'X', "stick", "s ", " X"),
             part("screw", 1, SOLID, 'X', "bolt", "fX", "X "),
             part("ring", 1, SOLID, 'X', "gem", "f ", " X"),
+            part("gearGt", SMITHABLE, Map.of('P', "plate", 'S', "stick"), "SPS", "PwP", "SPS"),
+            part("gearGtSmall", 1, SMALL_GEAR.and(material -> !material.hasTag(MaterialTags.STONE)), 'P', "plate", "P ", " h"),
+            part("gearGtSmall", 1, SMALL_GEAR.and(material -> material.hasTag(MaterialTags.STONE)), 'P', "plate", "P ", " f"),
+            part("rotor", SMITHABLE, Map.of('C', "plateCurved", 'T', "screw", 'R', "ring"), "ChC", "TRf", "CdC"),
             part("plateGem", 1, SOLID, 'X', "gemFlawless", "s ", " X"),
             part("plateGem", 3, SOLID, 'X', "gemExquisite", "s ", " X"),
             part("plateGem", 7, SOLID, 'X', "gemLegendary", "s ", " X"),

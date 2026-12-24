@@ -9,12 +9,27 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
+import java.util.Queue;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
 
 /** Players for server tests. */
 public final class TestPlayers {
+    private static final Queue<ServerPlayer> PRESENT = new ConcurrentLinkedQueue<>();
+
     private TestPlayers() {}
+
+    /** Makes sure that a player leaves after the test. Needed for players that do not come from here. */
+    public static <P extends ServerPlayer> P leavingLater(P player) {
+        PRESENT.add(player);
+        return player;
+    }
+
+    /** Lets all players leave. Otherwise they would go on turning a crank in the place that they clicked last. */
+    public static void dismissAll() {
+        for (ServerPlayer player = PRESENT.poll(); player != null; player = PRESENT.poll()) player.discard();
+    }
 
     /** The same, but one that listens to what blocks and tools tell. */
     public static ServerPlayer holding(ServerLevel level, ItemStack stack, Consumer<String> messages) {
@@ -26,7 +41,7 @@ public final class TestPlayers {
         };
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        return player;
+        return leavingLater(player);
     }
 
     /** A new survival player with nothing but an item in the main hand. */

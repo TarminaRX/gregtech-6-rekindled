@@ -10,9 +10,11 @@ import gregtech.material.MaterialGroup;
 import gregtech.pipe.ConnectorItem;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
+import gregtech.registry.GTBottles;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMortars;
+import gregtech.registry.GTRotation;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTanks;
@@ -31,6 +33,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,7 +58,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CraftingRecipesTest {
     /** The forms whose recipes are generated. */
     private static final Set<String> FORMS = Set.of(
-            "stick", "stickLong", "bolt", "screw", "ring", "plateGem",
+            "stick", "stickLong", "bolt", "screw", "ring", "plateGem", "gearGt", "gearGtSmall", "rotor",
             "casingMachine", "casingMachineDouble", "casingMachineQuadruple", "casingMachineDense",
             "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadChisel",
             "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe",
@@ -80,7 +83,12 @@ class CraftingRecipesTest {
     private static final int PUSH_MACHINES = 4 * 4;
     private static final int MOLDS = 5 + 3;
     private static final int SELECTOR_TAGS = 25;
+    /** Gears, small gears and rotors. */
+    private static final int GEARS_AND_ROTORS = 212 + 318 + 206;
     private static final int THERMOMETER_ID = 10_000;
+    /** Axles, gearboxes and the like by their number in the original. */
+    private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
+            .collect(Collectors.toMap(entry -> entry.getKey().id(), Map.Entry::getValue));
     private static final List<String> TREES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak");
     private static final List<MaterialForm> LONGEST_NAMES_FIRST = MaterialCatalog.get().forms().stream()
             .sorted(Comparator.comparing((MaterialForm form) -> form.name().length()).reversed())
@@ -116,10 +124,11 @@ class CraftingRecipesTest {
         assertEquals(Map.of("ring", 9, "stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
         // taps and funnels a small bending cylinder. Sifters, empty food molds and copper wiring take a wire cutter, and
-        // crystal processors lasers.
-        assertEquals(249 + 68 + 5 + 7 + 5 + 5 + 4 + 1 + 1 + 1, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        // crystal processors lasers. Gears of stone and other wood need their blocks, and four wooden things that turn
+        // need treated planks or a beam.
+        assertEquals(249 + 68 + 5 + 7 + 5 + 5 + 4 + 1 + 1 + 1 + 80 + 54 + 4, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_947 + 24 + 6 + 26 + 28 + 342 + BENDING_CYLINDERS + PIPES
-                + PUSH_MACHINES + MOLDS + SELECTOR_TAGS, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + PUSH_MACHINES + MOLDS + SELECTOR_TAGS + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
@@ -188,13 +197,13 @@ class CraftingRecipesTest {
                 Set<Item> actual = new HashSet<>();
                 BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, MaterialItemTags.tagOf(form.get(), group)))
                         .forEach(item -> actual.add(item.value()));
-                // Vanilla copper did not exist in 1.7.10.
-                actual.removeAll(Set.of(Items.COPPER_INGOT, Items.RAW_COPPER));
+                // Vanilla copper, raw iron and iron nuggets did not exist in 1.7.10.
+                actual.removeAll(Set.of(Items.COPPER_INGOT, Items.RAW_COPPER, Items.RAW_IRON, Items.IRON_NUGGET));
                 assertEquals(expected, actual, name);
                 compared++;
             }
         }
-        assertEquals(326, compared);
+        assertEquals(428, compared);
     }
 
     /** The groups that only matter in one form are files, which could be wrong or out of date. */
@@ -239,6 +248,8 @@ class CraftingRecipesTest {
         if (output.get("item").getAsString().equals("gregtech:gt.multitileentity")) {
             var tank = GTTanks.byId().get(output.get("meta").getAsInt());
             if (tank != null) return Optional.of(tank.toStack());
+            Optional<ItemStack> turning = turningBlock(output.get("meta").getAsInt());
+            if (turning.isPresent()) return turning;
             for (MortarType type : MortarType.values()) {
                 if (type.definition().id() == output.get("meta").getAsInt()) return Optional.of(GTMortars.get(type).toStack());
             }
@@ -253,6 +264,10 @@ class CraftingRecipesTest {
         String item = stack.get("item").getAsString();
         int meta = stack.get("meta").getAsInt();
         return GTTechnology.findOriginal(item, meta).or(() -> GTSelectorTags.findOriginal(item, meta));
+    }
+
+    private static Optional<ItemStack> turningBlock(int id) {
+        return Optional.ofNullable(TURNING_BLOCKS.get(id)).map(DeferredBlock::toStack);
     }
 
     /** The ingredients as items of the port, or empty if one of them does not exist yet. */
@@ -284,7 +299,9 @@ class CraftingRecipesTest {
             case "minecraft:log2" -> vanilla(TREES.get(4 + meta) + "_log");
             case "minecraft:brick_block" -> new ItemStack(Items.BRICKS);
             case "minecraft:bone" -> new ItemStack(Items.BONE);
-            default -> GTClayware.findOriginal(input.get("item").getAsString(), meta).map(ItemStack::new).orElse(ItemStack.EMPTY);
+            default -> GTClayware.findOriginal(input.get("item").getAsString(), meta).map(ItemStack::new)
+                    .or(() -> input.get("item").getAsString().equals("gregtech:gt.multitileentity") ? turningBlock(meta) : Optional.empty())
+                    .orElse(ItemStack.EMPTY);
         };
     }
 
@@ -293,6 +310,8 @@ class CraftingRecipesTest {
         if (tool != null) return tool.create(ToolMaterials.of("Steel", "Wood"));
         if (name.equals("itemClay")) return new ItemStack(Items.CLAY_BALL);
         if (name.equals("itemQuicksilver")) return GTTanks.MERCURY_BOTTLE.toStack();
+        if (name.equals("itemLubricantEarly")) return GTBottles.byFluid().get("seedoil").toStack();
+        if (name.equals("itemLubricant")) return GTBottles.lubricant().toStack();
         if (name.equals("dyeRed")) return new ItemStack(Items.RED_DYE);
         if (name.equals("itemFlint")) return new ItemStack(Items.FLINT);
         if (name.equals("craftingFirestarter")) return new ItemStack(Items.FLINT_AND_STEEL);
