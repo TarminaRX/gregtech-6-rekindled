@@ -7,6 +7,7 @@ import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
 import gregtech.registry.GTTools;
+import gregtech.registry.GTWires;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -52,14 +53,15 @@ class ToolBehaviorTest {
                 Map.entry(GTTools.HARD_HAMMER, Blocks.STONE), Map.entry(GTTools.WRENCH, Blocks.HOPPER),
                 Map.entry(GTTools.FILE, Blocks.IRON_BARS), Map.entry(GTTools.SCREWDRIVER, Blocks.LADDER),
                 Map.entry(GTTools.KNIFE, Blocks.COBWEB), Map.entry(GTTools.CHISEL, Blocks.STONE_BRICKS),
-                Map.entry(GTTools.MONKEY_WRENCH, Blocks.HOPPER), Map.entry(GTTools.SOFT_HAMMER, Blocks.REDSTONE_LAMP));
+                Map.entry(GTTools.MONKEY_WRENCH, Blocks.HOPPER), Map.entry(GTTools.SOFT_HAMMER, Blocks.REDSTONE_LAMP),
+                Map.entry(GTTools.WIRE_CUTTER, GTWires.wires().findFirst().orElseThrow().get()));
         blocks.forEach((tool, block) -> {
             assertTrue(steel(tool).isCorrectToolForDrops(block.defaultBlockState()), tool.getId().toString());
             assertFalse(steel(tool).isCorrectToolForDrops(Blocks.BEDROCK.defaultBlockState()), tool.getId().toString());
         });
         // Nothing in the original needs a hand drill. Rolling pins only shape clay, bending cylinders pipes, and
-        // magnifying glasses only look. Wire cutters wait for wires.
-        assertEquals(GTTools.all().size() - 5, blocks.size());
+        // magnifying glasses only look.
+        assertEquals(GTTools.all().size() - 4, blocks.size());
     }
 
     @Test

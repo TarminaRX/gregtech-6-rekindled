@@ -2,6 +2,7 @@ package gregtech.machine.basic;
 
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.energy.OverchargeSounds;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.ItemMover;
 import gregtech.machine.MachineBlockEntity;
@@ -406,18 +407,10 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private long insertEnergy(EnergyType type, long packetSize, long packets, boolean simulate) {
         if (type != block.processSettings().energyType()) return 0;
         if (process.isPacketTooBig(packetSize)) {
-            if (!simulate) playSound(overchargeSound(type));
+            if (!simulate) playSound(OverchargeSounds.of(type));
             return packets;
         }
         return process.insert(packetSize, packets, simulate);
-    }
-
-    /** With the original's default settings, too much energy is wasted with a noise but destroys nothing. */
-    private static SoundEvent overchargeSound(EnergyType type) {
-        return switch (type) {
-            case HEAT, ELECTRICITY -> SoundEvents.GENERIC_EXPLODE.value();
-            case ROTATION, PISTON -> SoundEvents.ITEM_BREAK;
-        };
     }
 
     private void playSound(SoundEvent sound) {

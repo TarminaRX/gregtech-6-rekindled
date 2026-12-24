@@ -14,7 +14,7 @@ final class MachineParameters {
 
     static ProcessSettings processSettings(CompoundTag parameters) {
         return new ProcessSettings(
-                energyType(parameters.getString("gt.energy.accepted")),
+                EnergyType.ofOriginal(parameters.getString("gt.energy.accepted")),
                 packetLimits(parameters),
                 parameters.contains("gt.eff") ? Math.clamp(parameters.getInt("gt.eff"), 0, FULL_EFFICIENCY) : FULL_EFFICIENCY,
                 parameters.getBoolean("gt.cheap.overclocking"),
@@ -33,15 +33,5 @@ final class MachineParameters {
 
     private static long getLong(CompoundTag parameters, String key, long fallback) {
         return parameters.contains(key) ? parameters.getLong(key) : fallback;
-    }
-
-    private static EnergyType energyType(String originalName) {
-        return switch (originalName) {
-            case "ENERGY.HEAT" -> EnergyType.HEAT;
-            case "ENERGY.ELECTRICITY" -> EnergyType.ELECTRICITY;
-            case "ENERGY.KINETIC_ROTATION" -> EnergyType.ROTATION;
-            case "ENERGY.KINETIC_PUSH" -> EnergyType.PISTON;
-            default -> throw new IllegalArgumentException("Unsupported energy type: " + originalName);
-        };
     }
 }

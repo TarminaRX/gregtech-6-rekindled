@@ -16,18 +16,18 @@
 | Storage blocks | Partly | The blocks of cast metal that basins make, of every material the original has them in. Those of nine ingots, gems, dust and so on are missing |
 | Machine casings | Partly | All 836, as blocks. Material tooltips and the light of glowing materials are missing |
 | Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks, drums and the containers of vanilla: buckets, water and potion bottles, mushroom stew. The only bottles of the original are those with mercury, lubricant and cooking oils. Cells and drinking are missing, and so are the few that can lie in the world |
-| Anvil recipes | Partly | 9,216 of 9,228 match, including the chance for scrap. The other 12, for Energium crystals, wait for batteries. All 723 for bending on the wide end and all 507 on the thin end match |
+| Anvil recipes | Partly | All 9,228 match, including the chance for scrap. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
-| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,002 of 22,002, melter 5,839 of 6,791, extruder 278,269 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 1 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
+| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,409 of 22,002, melter 5,971 of 6,791, extruder 290,813 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 281 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 17,454 of 17,950 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, molds, extruder shapes, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Crafting | Partly | 17,765 of 18,283 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, molds, extruder shapes, selector tags, fluid pipes, drums, everything that turns, wires and electric machines match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, wire cutter, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
-| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, the strokes of engines to crucibles, and rotation from turbines and cranks through axles and gearboxes |
+| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, the strokes of engines to crucibles, rotation from turbines and cranks through axles and gearboxes, and electricity through wires |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
 | Steam boilers | Partly | All 26 boiler tanks, tested tick by tick against the original's code, and all their recipes. See below |
 | Steam engines | Partly | All 28, tested the same way, and all their recipes. See below |
@@ -35,10 +35,15 @@
 | Axles | Partly | All 52, with connections, limits, breaking and moving pictures. 51 of 52 recipes match. How they look has not been checked in the game yet. See below |
 | Gearboxes | Partly | All 13. All 256 ways to put gears and an axle into one are tested against the original's code. 12 of 13 recipes match. See below |
 | Rotation transformers, rotation engines | Partly | All 13 of each, tested the same way. 12 of 13 recipes match for each. See below |
+| Electric wires and cables | Partly | All 620. How current spreads, loses voltage and burns wires was compared with the original's own code in 3,000 random networks. All recipes for a crafting grid match but one kind, see below. How they look has not been checked in the game yet |
+| Electric dynamos, motors, heaters, engines, coolers, magnets, lasers | Partly | All 35, tested tick by tick against the original's code. All 30 recipes match, except those of lasers, which take circuits. Nothing uses cold, magnetism or light yet. See below |
+| Electric transformers | Partly | All 9, tested the same way, and all their recipes |
+| Batteries, battery boxes | Partly | All 37 batteries and energium crystals, as items and as blocks, and all 20 boxes, tested the same way. None can be crafted yet, see below |
+| Solar panels | Partly | Both. They take circuits |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match |
-| Their recipes | Partly | Compressor 1,123 of 1,472, crusher 11,208 of 12,941, sifter 2,248 of 2,877, squeezer 5,252 of 5,322, press 8,028 of 8,160. No recipe differs, the others wait for their items. See below |
+| Their recipes | Partly | Compressor 1,123 of 1,472, crusher 11,220 of 12,941, sifter 2,252 of 2,877, squeezer 5,252 of 5,322, press 8,028 of 8,160. No recipe differs, the others wait for their items. See below |
 | Molds, circuit parts | Partly | Everything that a press takes or makes. See below for those without a recipe |
 | Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. How they look has not been checked in the game yet. See below |
 | Extruder shapes, selector tags | Partly | All 64 shapes and 25 tags, with names, pictures and recipes. Selector tags do not work as covers yet |
@@ -50,7 +55,7 @@
 | Fermenting in barrels | Done | All 110 recipes that need nothing but the fluid, from the export. Two more give methane, which a barrel does not make in the original either |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
 | Fluid pipes | Partly | All 280, with connections, flow, leaks and heat, tested against the original's rules. 335 of 340 recipes match. How they look has not been checked in the game yet. See below |
-| Item pipes, wires, covers | Missing | `ConnectorBlock` is ready for the first two |
+| Item pipes, redstone wires, covers | Missing | `ConnectorBlock` is ready for the first two |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks. Everything else is missing, see below |
 | Food, crops, bumblebees, books | Missing | |
 
@@ -104,7 +109,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 - Enchantments from the material, death messages and crafting sounds, as for the hammer
 - All other tools, among them crowbar, spade, club, plunger, pincers, small bending cylinder, pocket and electric tools
 - **Wrench:** turning vanilla blocks such as pistons, chests and furnaces, taking them and workbenches apart, and the grid drawn on blocks that shows where to click. Vanilla pistons, redstone lamps, hoppers, dispensers and droppers can be mined with it
-- **Screwdriver, file, chisel, hand drill, knife and wire cutter:** using them on blocks. They mine and craft. The wire cutter has nothing to mine until there are wires, and it does not disarm tripwires
+- **Screwdriver, file, chisel, hand drill, knife and wire cutter:** using them on blocks, except for electric engines (screwdriver) and wires (wire cutter). The wire cutter does not disarm tripwires
 - **Soft hammer:** turning vanilla blocks and switching lamps and rails, blocking with right click. It works on barrels, molds and faucets
 - **Magnifying glass:** it reads anvils, ovens, molds, barrels and measuring pots, which is everything that answers it in the original so far. Burning boxes, crucibles and basins do not. **It cannot be made in survival yet**, because lenses come from a lathe or sharpener
 - **Shovel, pickaxe, axe and saw:** placing torches, saplings and workbenches from the inventory, plugging leaks, and making beams out of logs. The shovel does not scoop ashes yet
@@ -114,7 +119,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 478 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are wooden barrels, which take glue, 8 are taps and funnels, which take a small bending cylinder, 4 are distilleries, which take wires, and one is the socket of crystal processors
+- 500 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are wooden barrels, which take glue, 8 are taps and funnels, which take a small bending cylinder, 46 are batteries, battery boxes, solar panels and lasers, and one is the socket of crystal processors
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -128,11 +133,14 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Ovens of titanium and tungsten carbide | Their metals, for the same reason |
 | Boilers of titanium, tungsten and tungstensteel. Engines of these, ironwood and fiery steel | Their metals |
 | Strong boilers and engines of the same metals | Their metals. The other 10 and 9 only need a compressor |
-| 8 crushers, squeezers, compressors and presses of titanium and tungstensteel | Their metals |
-| All sifters and copper wiring | Fine wire, which only comes from later machines |
+| 10 crushers, sifters, squeezers, compressors and presses of titanium and tungstensteel | Their metals |
 | Extruders | Diamond dust. An anvil gives small piles of it, but the recipes that join small piles, nuggets and the like in a crafting grid (183 rules) do not exist. The better three also take tungsten carbide |
 | Smelters | A tungsten crucible for steel. The better ones take crucibles of carbon |
 | Machines that run on heat of titanium and tungsten carbide | Their metals |
+| The distillery of invar | Kanthal |
+| Dynamos, motors, electric engines | Magnetic rods, which only a polarizer makes. **Nothing gives electricity in survival until then** |
+| Other electric machines of the first tier | Galvanized steel, which takes a bath |
+| Cables | Rubber |
 
 What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer, and real lubricant, which those of steel and better need, from later machines.
 
@@ -202,9 +210,9 @@ These recipes wait for their items. `PushMachineRecipesTest` counts them:
 | Crusher | 986 | Ores in both kinds of prismarine |
 | | 493 | Storage blocks of raw ore |
 | | 227 | The other shapes of the original's rocks |
-| | 27 | Crystal ores, energium crystals and the three modules that generate stone |
+| | 15 | Crystal ores and the three modules that generate stone |
 | Sifter | 617 | Ores in mud |
-| | 12 | The original's turf, its clay in the ground and mineral sands, energium crystals, soul sand and coarse dirt (balls of clay) |
+| | 8 | The original's turf, its clay in the ground and mineral sands, soul sand and coarse dirt (balls of clay) |
 | Squeezer | 53 | Food and crops, and the remains of fruit, vegetables and plants that vanilla ones leave |
 | | 17 | The original's flowers, rubber leaves and saplings |
 | Press | 77 | Storage blocks of dust, for explosives and redstone lamps |
@@ -223,9 +231,9 @@ These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipe
 | What is missing | Recipes |
 |---|---|
 | Blocks for storage, of ingots, gems, plates and dust | 25,563 extruder, 780 smelter, 640 fermenter, 212 melter, 8 roaster |
-| Wires and cables | 13,214 extruder, 286 laminator, and most of the 1,336 smelter and 354 melter ones for machines, wires and bushes |
-| Item pipes | 5,033 extruder |
-| Capsule-cell-containers and other small parts | 2,930 extruder |
+| Wires for redstone | 286 extruder, 6 laminator, and some of the 929 smelter and 222 melter ones for machines, wires and bushes |
+| Item pipes | 5,273 extruder |
+| Capsule-cell-containers and other small parts | 3,074 extruder |
 | Food, among it bars of meat and chocolate | 1,102 fermenter, 144 and 96 extruder, 13 dryer |
 | Bales, flowers and other plants | 2,240 fermenter, 21 dryer |
 | Wood: logs, beams and planks | 208 laminator, 74 dryer, 74 fermenter |
@@ -260,10 +268,30 @@ An engine has no moving parts and no sound while it runs, as in the original. It
 - Paint, custom names and construction foam
 - An axle does not reach further when the neighbour is smaller than a block
 - The grid that shows where to click with a wrench is not drawn, but the areas work
-- Diesel engines, electric motors, dynamos, and water, wind, gas and large turbines, which make or use rotation as well
+- Diesel engines, Redstone Flux motors and dynamos, and water, wind, gas and large turbines, which make or use rotation as well
 - The bottles of oil cannot be drunk and are no ingredient for food. Lubricant and oil in other containers, such as cells, buckets of wood and cans, are missing
 
 As in the original, **a turbine gives nothing at all if it gets more than about twice its recommended steam**, and an axle that turns too fast comes off as an item even if nothing is attached to it. Nothing that turns hurts or catches creatures. Only a turbine that points up turns whoever stands on it.
+
+## Known gaps in everything electric
+
+`CoalToElectricityTest` builds this and lets it run: a dense bronze burning box, a strong bronze boiler on it, a pipe on top that leads into the back of an invar turbine, an axle from its front into the back of a dynamo, a cable from the front of that into any side but the front of a battery box, and cables from the front of the box to a heater under an oven.
+
+- **Crafting:** batteries take cells, which are filled in a canning machine, and all but the simplest circuits. So do battery boxes, solar panels and lasers, which also take a tube of CO2. Circuits need a bath with solder. Cables from 4x on come from a laminator, as in the original
+- **Taking bundles of wire apart** only gives single wires. In the original the slot decided whether 16x became sixteen, eight 2x, four 4x or two 8x, which today's crafting recipes cannot see (19 rules)
+- **Tools:** electrometer (what goes through a wire). The numbers are there, see `WireBlockEntity.powerLastTick`. The grid that shows where to click is not drawn, but the areas work
+- **Settings by covers:** lower output of converters, and battery boxes that give 1 to 15 amperes. Switching machines on and off
+- Tools and armour that run on batteries, power cells, crystal chargers, laser absorbers, long distance wires and transformers, and everything that runs on Redstone Flux
+- Wires for redstone (red alloy, signalum, lumium), construction foam, paint and protective suits against electricity
+- Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
+- Charging batteries that belong to other mods
+- An arm of a wire does not reach further when the neighbour is smaller than a block
+
+As in the original, **too much current burns a wire without leaving anything behind**: 16 overloads are enough, and one is forgiven every 512 ticks. Too much voltage does the same. A turbine with plenty of steam can turn a dynamo up to twice as fast as recommended, so a dynamo for 22 V can give 44 V, which burns tin (32 V) but not lead (64 V). An LV dynamo does nothing below 16 RU, which a bronze turbine does not reach once anything is lost. In a loop only the way that current tries first is used: down, up, north, south, west, east.
+
+The 75 electric machines that use electricity directly (electrolyzer, canning machine, injector, printer, scanner, autocrafter, mixer, loom, sifter, slicer, lightning processor, plantalyzer, bumblelyzer, boxinator, unboxinator) are missing. `BasicMachineBlock` already takes electricity in packets. They need `ElectricPort` or `EnergyReceiver.takes`, their recipes, their textures and circuits to craft them.
+
+**Forge Energy:** the original could convert to Redstone Flux by a setting that is off by default (`EMIT_EU_AS_RF`, 4 RF for 1 EU). An adapter would sit where a wire hands current to a machine, in `WireBlockEntity.consumerAt`, together with `WireBlock.canConnectTo`, and in `EnergyNeighbours.get` for machines without a wire in between. It has to choose the packet size itself, because Forge Energy has none.
 
 ## Known gaps in crucibles, molds, faucets, crossings and basins
 
@@ -354,4 +382,7 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - All kinds of skeletons are immune to acid, not only the two of 1.7.10.
 - A magic fluid that eats through a pipe leaves nothing behind. In the original, that is flux if Thaumcraft is installed.
 - Pipes and axles in chunks at the edge of the loaded area stand still, like all machines in current Minecraft.
+- Wires do not tick. They notice by themselves that a new tick has begun, and burn in the tick after the last overload. In chunks at the edge of the loaded area they still conduct, but what they lead to stands still.
+- Without IndustrialCraft the original's electric shocks count as heat, with the same message. Here they are a damage type of their own, `gregtech:electricity`.
+- Energium crystals glow in nine steps instead of 128.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

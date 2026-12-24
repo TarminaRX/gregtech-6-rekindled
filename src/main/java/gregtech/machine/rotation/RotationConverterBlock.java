@@ -16,6 +16,9 @@ public abstract class RotationConverterBlock extends ConverterBlock {
 
     protected RotationConverterBlock(MachineDefinition definition) {
         super(definition);
+        if (!definition.parameters().getBoolean("gt.wasteenergy")) {
+            throw new IllegalStateException(definition.displayName() + " saves its energy, which only electric ones do");
+        }
         registerDefaultState(defaultBlockState().setValue(ACTIVE, false));
     }
 

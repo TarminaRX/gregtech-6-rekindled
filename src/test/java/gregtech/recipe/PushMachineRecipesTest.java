@@ -41,17 +41,17 @@ class PushMachineRecipesTest {
     @Test
     void crushersMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(CrusherRecipes.CRUSHER, ReferenceRecipes.all("crusher"));
-        assertEquals(Map.of("ores in other grounds", 2 * 493, "storage blocks", 493, "other shapes of rocks", 227, "energy crystals", 12,
+        assertEquals(Map.of("ores in other grounds", 2 * 493, "storage blocks", 493, "other shapes of rocks", 227,
                 "crystal ores", 12, "small items", 3), compared.missing);
-        assertEquals(11208, compared.matching);
+        assertEquals(11220, compared.matching);
     }
 
     @Test
     void siftersMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(SifterRecipes.SIFTER, ReferenceRecipes.fixed("sifter"));
-        assertEquals(Map.of("ores in other grounds", 617, "soil and bales", 5, "energy crystals", 4,
+        assertEquals(Map.of("ores in other grounds", 617, "soil and bales", 5,
                 "food, crops and balls of clay", 3), compared.missing);
-        assertEquals(2248, compared.matching);
+        assertEquals(2252, compared.matching);
     }
 
     @Test

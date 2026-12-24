@@ -34,9 +34,9 @@ public final class RotationEngineBlockEntity extends RotationConverterBlockEntit
     }
 
     @Override
-    public void emit(long size, long packets) {
+    public long emit(long size, long packets) {
         Direction pushed = ticks / STROKE_TICKS % 2 == 0 ? facing().getOpposite() : facing();
-        neighbours().insert(pushed, EnergyType.PISTON, size, packets);
-        neighbours().insert(pushed.getOpposite(), EnergyType.PISTON, -size, packets);
+        return neighbours().insert(pushed, EnergyType.PISTON, size, packets)
+                + neighbours().insert(pushed.getOpposite(), EnergyType.PISTON, -size, packets);
     }
 }

@@ -20,7 +20,7 @@ public final class PipeGeometry {
      *
      * @param faces the faces that can be seen
      */
-    public record Box(int fromX, int fromY, int fromZ, int toX, int toY, int toZ, Map<Direction, Surface> faces) {
+    public record Box(float fromX, float fromY, float fromZ, float toX, float toY, float toZ, Map<Direction, Surface> faces) {
         /** The side of the block that a face lies on, so that a solid neighbour hides it, or null if it is further in. */
         public @Nullable Direction blockSideOf(Direction face) {
             boolean onSide = switch (face) {
@@ -54,8 +54,8 @@ public final class PipeGeometry {
             }
             if (width > 0 && diameter < BLOCK) boxes.add(arm(diameter, width, side, PipeArms.isEndHidden(arms, side)));
         }
-        int start = (BLOCK - diameter) / 2;
-        int end = BLOCK - start;
+        float start = (BLOCK - diameter) / 2F;
+        float end = BLOCK - start;
         boxes.add(new Box(start, start, start, end, end, end, middle));
         return boxes;
     }
@@ -66,9 +66,9 @@ public final class PipeGeometry {
             if (face.getAxis() != side.getAxis()) faces.put(face, Surface.SIDE);
         }
         if (!hiddenEnd) faces.put(side, Surface.OPEN_END);
-        int middle = (BLOCK - diameter) / 2;
-        int start = (BLOCK - width) / 2;
-        int end = BLOCK - start;
+        float middle = (BLOCK - diameter) / 2F;
+        float start = (BLOCK - width) / 2F;
+        float end = BLOCK - start;
         return new Box(
                 lower(side, Direction.WEST, Direction.EAST, start, middle), lower(side, Direction.DOWN, Direction.UP, start, middle),
                 lower(side, Direction.NORTH, Direction.SOUTH, start, middle), upper(side, Direction.WEST, Direction.EAST, end, middle),
@@ -77,12 +77,12 @@ public final class PipeGeometry {
     }
 
     /** Where an arm begins along the axis between two sides. */
-    private static int lower(Direction side, Direction low, Direction high, int across, int middle) {
+    private static float lower(Direction side, Direction low, Direction high, float across, float middle) {
         if (side == low) return 0;
         return side == high ? BLOCK - middle : across;
     }
 
-    private static int upper(Direction side, Direction low, Direction high, int across, int middle) {
+    private static float upper(Direction side, Direction low, Direction high, float across, float middle) {
         if (side == low) return middle;
         return side == high ? BLOCK : across;
     }

@@ -33,8 +33,8 @@ public final class RotationTransformerBlockEntity extends RotationConverterBlock
     }
 
     @Override
-    public void emit(long size, long packets) {
-        neighbours().insert(inputSide().getOpposite(), EnergyType.ROTATION, process().isNegative() ? -size : size, packets);
+    public long emit(long size, long packets) {
+        return neighbours().insert(inputSide().getOpposite(), EnergyType.ROTATION, process().isNegative() ? -size : size, packets);
     }
 
     void reverse() {

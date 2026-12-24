@@ -82,6 +82,7 @@ final class PartCrafting {
             part("gearGt", SMITHABLE, Map.of('P', "plate", 'S', "stick"), "SPS", "PwP", "SPS"),
             part("gearGtSmall", 1, SMALL_GEAR.and(material -> !material.hasTag(MaterialTags.STONE)), 'P', "plate", "P ", " h"),
             part("gearGtSmall", 1, SMALL_GEAR.and(material -> material.hasTag(MaterialTags.STONE)), 'P', "plate", "P ", " f"),
+            part("wireFine", 1, SOLID, 'X', "foil", "Xx"),
             part("rotor", SMITHABLE, Map.of('C', "plateCurved", 'T', "screw", 'R', "ring"), "ChC", "TRf", "CdC"),
             part("plateGem", 1, SOLID, 'X', "gemFlawless", "s ", " X"),
             part("plateGem", 3, SOLID, 'X', "gemExquisite", "s ", " X"),

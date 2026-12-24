@@ -13,16 +13,16 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /** The blocks around a machine that it can give energy to. It remembers them, because it asks for them every tick. */
-final class EnergyNeighbours {
+public final class EnergyNeighbours {
     private final BlockEntity owner;
     private final Map<Direction, BlockCapabilityCache<EnergyReceiver, @Nullable Direction>> caches = new EnumMap<>(Direction.class);
 
-    EnergyNeighbours(BlockEntity owner) {
+    public EnergyNeighbours(BlockEntity owner) {
         this.owner = owner;
     }
 
     /** What is on a side, or null if nothing there takes energy. Only on the server. */
-    @Nullable EnergyReceiver get(Direction side) {
+    public @Nullable EnergyReceiver get(Direction side) {
         BlockCapabilityCache<EnergyReceiver, @Nullable Direction> cache = caches.get(side);
         if (cache == null) {
             cache = BlockCapabilityCache.create(GTCapabilities.ENERGY_RECEIVER, (ServerLevel) owner.getLevel(),
@@ -33,13 +33,13 @@ final class EnergyNeighbours {
     }
 
     /** @return how many packets were used */
-    long insert(Direction side, EnergyType type, long size, long packets) {
+    public long insert(Direction side, EnergyType type, long size, long packets) {
         EnergyReceiver receiver = get(side);
         return receiver == null ? 0 : receiver.insert(type, size, packets, false);
     }
 
     /** They stop getting news about the blocks around once their owner is gone. */
-    void forget() {
+    public void forget() {
         caches.clear();
     }
 }

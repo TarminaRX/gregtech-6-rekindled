@@ -22,14 +22,14 @@ import java.util.function.Function;
  * <p>Boilers have one for every position of the needle, and engines one for every direction.
  */
 final class SteamMachineAssets {
-    private static final int BLOCK_SIZE = 16;
-    private static final int PLATE = 2;
+    static final int BLOCK_SIZE = 16;
+    static final int PLATE = 2;
     private static final int DEGREES_FROM_SOUTH_TO_NORTH = 180;
 
     /** Layers of the engine that the client colours. */
-    private static final int MATERIAL_TINT = 0;
-    private static final int TEMPERATURE_TINT = 1;
-    private static final int NO_TINT = -1;
+    static final int MATERIAL_TINT = 0;
+    static final int TEMPERATURE_TINT = 1;
+    static final int NO_TINT = -1;
 
     private SteamMachineAssets() {}
 
@@ -121,7 +121,7 @@ final class SteamMachineAssets {
         return model;
     }
 
-    private record Face(String texture, int tint) {}
+    record Face(String texture, int tint) {}
 
     /**
      * @param axis  the direction it lies in
@@ -131,7 +131,7 @@ final class SteamMachineAssets {
      * @param width where it ends in the two others
      * @param faces what is on each side, or null if that side is left out
      */
-    private static JsonObject box(Axis axis, int start, int inset, int end, int width, Function<Direction, Face> faces) {
+    static JsonObject box(Axis axis, int start, int inset, int end, int width, Function<Direction, Face> faces) {
         JsonArray from = new JsonArray();
         JsonArray to = new JsonArray();
         for (Axis each : List.of(Axis.X, Axis.Y, Axis.Z)) {

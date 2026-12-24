@@ -49,8 +49,8 @@ public final class SteamTurbineBlockEntity extends RotatingBlockEntity implement
     }
 
     @Override
-    public void emit(long size, long packets) {
-        neighbours().insert(facing(), EnergyType.ROTATION, process.isCounterclockwise() ? -size : size, packets);
+    public long emit(long size, long packets) {
+        return neighbours().insert(facing(), EnergyType.ROTATION, process.isCounterclockwise() ? -size : size, packets);
     }
 
     @Override

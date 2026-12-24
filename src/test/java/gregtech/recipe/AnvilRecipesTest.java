@@ -28,13 +28,13 @@ class AnvilRecipesTest {
         List<Recipe> compared = compareWithReference(server, AnvilRecipes.HAMMER);
         assertEquals(1574, compared.stream().filter(recipe -> isOreProcessing(recipe)).count());
         assertEquals(1680, compared.stream().filter(recipe -> !recipe.isCertain()).count());
-        assertEquals(9216, compared.size());
+        assertEquals(9228, compared.size());
     }
 
     @Test
     void nothingElseIsLeftOut(MinecraftServer server) {
         List<Recipe> all = ReferenceRecipes.onDemand("anvil");
-        assertEquals(12, all.stream().filter(AnvilRecipesTest::usesEnergyCrystal).count());
+        assertEquals(12, all.stream().filter(AnvilRecipesTest::usesEnergyCrystal).count(), "Those are batteries");
         assertEquals(9228, all.size());
         assertEquals(List.of(), ReferenceRecipes.orderDependent("anvil"));
     }
@@ -81,7 +81,6 @@ class AnvilRecipesTest {
     private static List<Recipe> compareWithReference(MinecraftServer server, RecipeMap map) {
         Set<Recipe> skipped = new HashSet<>(ReferenceRecipes.orderDependent(map.name()));
         List<Recipe> compared = ReferenceRecipes.onDemand(map.name()).stream()
-                .filter(recipe -> !usesEnergyCrystal(recipe))
                 .filter(recipe -> !skipped.contains(recipe))
                 .toList();
 
@@ -96,7 +95,7 @@ class AnvilRecipesTest {
         return compared;
     }
 
-    /** Energium gems are rechargeable batteries in the original, not material items. The port has no batteries yet. */
+    /** Energium gems are rechargeable batteries, not material items. */
     private static boolean usesEnergyCrystal(Recipe recipe) {
         Entry input = recipe.inputs().getFirst();
         return input.form().startsWith("gem") && input.material().startsWith("Energium");

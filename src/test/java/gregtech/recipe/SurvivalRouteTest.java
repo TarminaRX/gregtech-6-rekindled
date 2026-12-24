@@ -15,6 +15,7 @@ import gregtech.material.MaterialTags;
 import gregtech.material.ProcessingStep;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTCrucibles;
+import gregtech.registry.GTElectric;
 import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTMachines;
@@ -25,6 +26,7 @@ import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTSteamMachines;
 import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
+import gregtech.registry.GTWires;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.RockToolRecipe;
 import gregtech.tool.ToolAssemblyRecipe;
@@ -77,11 +79,11 @@ class SurvivalRouteTest {
             "burning_box/solid/brick", "burning_box/solid/lead", "burning_box/solid/bismuth", "burning_box/solid/bronze",
             "burning_box/solid/arsenic_copper", "burning_box/solid/arsenic_bronze", "burning_box/solid/invar",
             "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel",
-            "melter", "fermenter", "dryer/steel", "dryer/invar", "roaster/steel", "roaster/invar", "laminator/steel", "laminator/invar",
+            "melter", "fermenter", "distillery/steel", "dryer/steel", "dryer/invar", "roaster/steel", "roaster/invar", "laminator/steel", "laminator/invar",
             "steam_cracker/steel", "steam_cracker/invar", "catalytic_cracker/steel", "catalytic_cracker/invar",
             "crystallisation_crucible/steel", "crystallisation_crucible/invar");
 
-    /** These run on an engine. Sifters are missing, because they take fine wire, which only comes from later machines. */
+    /** These run on an engine. */
     private static final Set<String> PUSH_MACHINES = pushMachines("bronze", "steel");
     private static final Set<String> ALL_PUSH_MACHINES = pushMachines("bronze", "steel", "titanium", "tungstensteel");
 
@@ -267,6 +269,36 @@ class SurvivalRouteTest {
         assertEquals(withExtruder, craftedMachines());
     }
 
+    /**
+     * Wires need nothing but plates and a wire cutter, and those of 15 metals are within reach. What turns or strikes also
+     * needs a magnetic rod, which only a polarizer makes, and cables rubber. The rest is of metals that need later machines.
+     */
+    @Test
+    void wiresAreThereBeforeAnyElectricity(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        // There are no single steps to 11 and 13 times the thickness.
+        assertEquals(15 * 14, craftedOf(GTWires.wires()).size());
+        for (String wire : List.of("wire_gt01/tin", "wire_gt16/copper", "wire_gt02/constantan", "wire_gt08/nichrome")) {
+            assertTrue(craftedOf(GTWires.wires()).contains(wire), wire);
+        }
+        Set<String> electric = new TreeSet<>(Set.of("heater/electric/ev", "magnet/electric/hv", "magnet/electric/ev",
+                "transformer/electric/ulv_lv", "transformer/electric/hv_ev", "transformer/electric/ev_iv", "transformer/electric/luv_zpm"));
+        assertEquals(electric, craftedOf(GTElectric.machines()));
+
+        // Once there are a polarizer, a bath for galvanized steel and rubber, the whole first tier follows.
+        for (String metal : List.of("IronMagnetic", "SteelGalvanized", "Rubber")) {
+            for (String form : List.of("ingot", "plate", "plateDouble", "plateTriple", "stick", "stickLong", "screw", "gearGt")) {
+                add(MaterialItemLookup.stack(form, MaterialCatalog.get().material(metal), 1));
+            }
+        }
+        craftEverything(server);
+        electric.addAll(Set.of("dynamo/electric/lv", "motor/electric/lv", "heater/electric/lv", "engine/electric/lv", "magnet/electric/lv",
+                "transformer/electric/lv_mv"));
+        assertEquals(electric, craftedOf(GTElectric.machines()), "Coolers also take silicon, and battery boxes circuits");
+        assertTrue(craftedOf(GTWires.wires()).containsAll(Set.of("cable_gt01/tin", "cable_gt02/copper")));
+    }
+
     private void runAndCraftEverything(MinecraftServer server) {
         int before;
         do {
@@ -323,9 +355,8 @@ class SurvivalRouteTest {
         startWithOres();
         addAll("ingot");
         craftEverything(server);
-        // Some parts come from a mold or an extruder, and distilleries also need wires.
-        assertEquals(new TreeSet<>(Set.of("distillery/steel", "distillery/invar", "distillery/titanium", "distillery/tungsten_carbide",
-                "extruder/steel", "extruder/invar", "extruder/titanium", "extruder/tungsten_carbide",
+        // Some parts come from a mold or an extruder.
+        assertEquals(new TreeSet<>(Set.of("extruder/steel", "extruder/invar", "extruder/titanium", "extruder/tungsten_carbide",
                 "smelter/invar", "smelter/titanium")), missingHeatMachines());
         assertEquals(1 + 13 + 4, boxesAndOvens());
         assertEquals(new TreeSet<>(ALL_PUSH_MACHINES), craftedPushMachines());
@@ -527,7 +558,7 @@ class SurvivalRouteTest {
     }
 
     private static Set<String> pushMachines(String... metals) {
-        return Stream.of("crusher", "squeezer", "compressor", "press")
+        return Stream.of("crusher", "sifter", "squeezer", "compressor", "press")
                 .flatMap(machine -> Stream.of(metals).map(metal -> machine + "/" + metal)).collect(Collectors.toSet());
     }
 

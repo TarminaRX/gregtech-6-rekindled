@@ -6,10 +6,13 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 /** The slots of a machine: first the inputs, then the outputs. */
 public final class MachineInventory extends ItemStackHandler {
     private final int inputSlots;
+    private final int slotLimit;
     private final Runnable onChange;
 
-    public MachineInventory(int inputSlots, int outputSlots, Runnable onChange) {
+    /** @param slotLimit how many items fit into a slot, whatever they are */
+    public MachineInventory(int inputSlots, int outputSlots, int slotLimit, Runnable onChange) {
         super(inputSlots + outputSlots);
+        this.slotLimit = slotLimit;
         this.inputSlots = inputSlots;
         this.onChange = onChange;
     }
@@ -29,6 +32,11 @@ public final class MachineInventory extends ItemStackHandler {
 
     public boolean isOutput(int slot) {
         return slot >= inputSlots;
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return slotLimit;
     }
 
     /** Adds a whole stack to an output slot, or nothing if it does not fit completely. */

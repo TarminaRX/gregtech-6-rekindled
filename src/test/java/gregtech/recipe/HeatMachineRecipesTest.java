@@ -50,7 +50,7 @@ class HeatMachineRecipesTest {
 
     @Test
     void smelter(MinecraftServer server) {
-        compare("smelter", 19_002, Map.ofEntries(Map.entry("machines, wires and bushes", 1336), Map.entry("storage blocks", 780),
+        compare("smelter", 19_409, Map.ofEntries(Map.entry("machines, wires and bushes", 929), Map.entry("storage blocks", 780),
                 Map.entry("building blocks", 402), Map.entry("shapes of rocks", 400), Map.entry("technological", 23), Map.entry("randomtools", 29),
                 Map.entry("armour", 13), Map.entry("vanilla blocks without an item", 8), Map.entry("food", 4), Map.entry("books", 2),
                 Map.entry("wood", 2), Map.entry("plants", 1)));
@@ -58,7 +58,7 @@ class HeatMachineRecipesTest {
 
     @Test
     void melter(MinecraftServer server) {
-        compare("melter", 5839, Map.ofEntries(Map.entry("machines, wires and bushes", 354), Map.entry("storage blocks", 212),
+        compare("melter", 5971, Map.ofEntries(Map.entry("machines, wires and bushes", 222), Map.entry("storage blocks", 212),
                 Map.entry("shapes of rocks", 190), Map.entry("building blocks", 143), Map.entry("randomtools", 22), Map.entry("armour", 13),
                 Map.entry("technological", 4), Map.entry("vanilla blocks without an item", 8), Map.entry("food", 4), Map.entry("books", 2)));
     }
@@ -90,7 +90,7 @@ class HeatMachineRecipesTest {
 
     @Test
     void laminator(MinecraftServer server) {
-        compare("laminator", 1, Map.of("machines, wires and bushes", 286, "wood", 208, "food", 3));
+        compare("laminator", 281, Map.of("machines, wires and bushes", 6, "wood", 208, "food", 3));
     }
 
     @Test

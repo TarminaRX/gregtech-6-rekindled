@@ -29,7 +29,7 @@ class PipeGeometryTest {
     void anArmReachesTheSideOfTheBlock() {
         List<Box> boxes = PipeGeometry.boxes(8, PipeArms.arm(Direction.EAST, 8, false));
         Box arm = boxes.getFirst();
-        assertEquals(List.of(12, 4, 4, 16, 12, 12), List.of(arm.fromX(), arm.fromY(), arm.fromZ(), arm.toX(), arm.toY(), arm.toZ()));
+        assertEquals(List.of(12F, 4F, 4F, 16F, 12F, 12F), List.of(arm.fromX(), arm.fromY(), arm.fromZ(), arm.toX(), arm.toY(), arm.toZ()));
         assertEquals(Surface.OPEN_END, arm.faces().get(Direction.EAST));
         assertFalse(arm.faces().containsKey(Direction.WEST));
         assertEquals(Direction.EAST, arm.blockSideOf(Direction.EAST));
@@ -44,7 +44,7 @@ class PipeGeometryTest {
     @Test
     void thinArmsLeaveTheMiddleVisible() {
         List<Box> boxes = PipeGeometry.boxes(12, PipeArms.arm(Direction.DOWN, 4, true));
-        assertEquals(List.of(6, 0, 6), List.of(boxes.getFirst().fromX(), boxes.getFirst().fromY(), boxes.getFirst().fromZ()));
+        assertEquals(List.of(6F, 0F, 6F), List.of(boxes.getFirst().fromX(), boxes.getFirst().fromY(), boxes.getFirst().fromZ()));
         assertFalse(boxes.getFirst().faces().containsKey(Direction.DOWN));
         assertEquals(Surface.SIDE, boxes.getLast().faces().get(Direction.DOWN));
     }

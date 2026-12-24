@@ -49,6 +49,9 @@ public final class GTDataComponents {
             COMPONENTS.registerComponentType("fill_limit", builder ->
                     builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** What is in a battery, in its own unit. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> STORED_ENERGY = registerNumber("stored_energy");
+
     /** The gears and the axle in a gearbox. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GearSet>> GEARS =
             COMPONENTS.registerComponentType("gears", builder ->
