@@ -1,6 +1,7 @@
 package gregtech.registry;
 
 import gregtech.item.MaterialItem;
+import gregtech.item.OreBlockItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
@@ -71,6 +72,7 @@ public final class MaterialItemLookup {
     /** What a stack is made of, or empty if it is not a material item. */
     public static Optional<Content> contentOf(ItemStack stack) {
         if (stack.getItem() instanceof MaterialItem item) return Optional.of(new Content(item.form(), item.material()));
+        if (stack.getItem() instanceof OreBlockItem ore) return Optional.of(new Content(ore.form(), ore.material()));
         return Optional.ofNullable(VANILLA_CONTENTS.get(stack.getItem()));
     }
 

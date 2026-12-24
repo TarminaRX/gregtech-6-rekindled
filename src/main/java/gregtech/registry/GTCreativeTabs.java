@@ -1,19 +1,22 @@
 package gregtech.registry;
 
 import gregtech.GregTech;
-import gregtech.item.MaterialItem;
+import gregtech.material.Material;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialTags;
 import gregtech.material.ResourceNames;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** One creative tab per material form, as in the original mod. */
 public final class GTCreativeTabs {
@@ -25,6 +28,10 @@ public final class GTCreativeTabs {
     public static void register(IEventBus modBus) {
         GTMaterialItems.all().keySet().stream()
                 .filter(form -> !form.hasTag(MaterialTags.HIDDEN_FORM))
+                .forEach(form -> addTab(form, List.of(GTMaterialItems.all().get(form))));
+        GTOreBlocks.all().entrySet().stream()
+                .collect(Collectors.groupingBy(entry -> entry.getKey().form(), LinkedHashMap::new,
+                        Collectors.mapping(Map.Entry::getValue, Collectors.toList())))
                 .forEach(GTCreativeTabs::addTab);
         TABS.register(modBus);
     }
@@ -34,8 +41,10 @@ public final class GTCreativeTabs {
         return "itemGroup." + GregTech.MOD_ID + "." + ResourceNames.toSnakeCase(form.name());
     }
 
-    private static void addTab(MaterialForm form) {
-        List<DeferredItem<MaterialItem>> visibleItems = GTMaterialItems.all().get(form).entrySet().stream()
+    /** @param contents one or more sets of items, which the tab shows one after the other */
+    private static void addTab(MaterialForm form, List<? extends Map<Material, ? extends ItemLike>> contents) {
+        List<? extends ItemLike> visibleItems = contents.stream()
+                .flatMap(items -> items.entrySet().stream())
                 .filter(entry -> !entry.getKey().hidden())
                 .map(Map.Entry::getValue)
                 .toList();
@@ -43,7 +52,7 @@ public final class GTCreativeTabs {
 
         TABS.register(ResourceNames.toSnakeCase(form.name()), () -> CreativeModeTab.builder()
                 .title(Component.translatable(titleKey(form)))
-                .icon(() -> visibleItems.getFirst().toStack())
+                .icon(() -> new ItemStack(visibleItems.getFirst()))
                 .displayItems((parameters, output) -> visibleItems.forEach(output::accept))
                 .build());
     }

@@ -50,13 +50,22 @@ public final class MaterialCatalog {
 
     /** The materials that have an item in this form, without those that another material replaced. */
     public Stream<Material> materialsWithItem(MaterialForm form) {
-        return form.itemMaterials().stream().map(this::material).filter(material -> !material.isReplaced());
+        return withoutReplaced(form.itemMaterials());
+    }
+
+    /** The materials that have a block in this form, without those that another material replaced. */
+    public Stream<Material> materialsWithBlock(MaterialForm form) {
+        return withoutReplaced(form.blockMaterials());
     }
 
     /** The English name of an item, including the original mod's many special cases ("Ferru Leaf", not "Iron Leaf"). */
     public String englishName(MaterialForm form, Material material) {
         String name = itemNames.getOrDefault(form.name(), Map.of()).get(material.name());
         return name != null ? name : form.materialPre() + material.displayName() + form.materialPost();
+    }
+
+    private Stream<Material> withoutReplaced(List<String> names) {
+        return names.stream().map(this::material).filter(material -> !material.isReplaced());
     }
 
     private static <T> Map<String, T> indexByName(List<T> entries, Function<T, String> nameOf) {

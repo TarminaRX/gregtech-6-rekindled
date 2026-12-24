@@ -1,12 +1,16 @@
 package gregtech;
 
 import com.mojang.logging.LogUtils;
+import gregtech.block.OreExperience;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTMaterialItems;
+import gregtech.registry.GTOreBlocks;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /** Entry point of the mod. Connects each part to the mod event bus and does nothing else. */
@@ -17,8 +21,11 @@ public final class GregTech {
 
     public GregTech(IEventBus modBus) {
         GTMaterialItems.register(modBus);
+        GTOreBlocks.register(modBus);
         GTCreativeTabs.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
+        // First in line, so that other mods can still change the result.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, OreExperience::ignoreEnchantments);
     }
 
     /** Shorthand for an identifier in this mod's namespace. */

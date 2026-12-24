@@ -1,6 +1,8 @@
 package gregtech.resource;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import gregtech.GregTech;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -79,6 +81,15 @@ final class GeneratedPack implements PackResources {
     /** Collects a JSON file for a pack. */
     static void addJson(Map<ResourceLocation, String> files, ResourceLocation file, JsonObject content) {
         files.put(file.withSuffix(".json"), content.toString());
+    }
+
+    /** Adds names to the English language file, of which the pack can only have one. */
+    static void addEnglishNames(Map<ResourceLocation, String> files, JsonObject names) {
+        files.merge(GregTech.id("lang/en_us.json"), names.toString(), (existing, added) -> {
+            JsonObject all = JsonParser.parseString(existing).getAsJsonObject();
+            all.asMap().putAll(names.asMap());
+            return all.toString();
+        });
     }
 
     private static IoSupplier<InputStream> open(String content) {

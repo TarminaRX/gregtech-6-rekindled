@@ -29,6 +29,13 @@ public final class GeneratedPacks {
             case CLIENT_RESOURCES -> MaterialAssets.create();
             case SERVER_DATA -> MaterialItemTags.create();
         };
+        switch (type) {
+            case CLIENT_RESOURCES -> OreAssets.addTo(files);
+            case SERVER_DATA -> {
+                OreBlockTags.addTo(files);
+                OreLootTables.addTo(files);
+            }
+        }
         event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
     }
 

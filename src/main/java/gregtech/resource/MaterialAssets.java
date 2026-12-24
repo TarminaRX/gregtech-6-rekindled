@@ -52,8 +52,8 @@ public final class MaterialAssets {
         return files;
     }
 
-    /** Stands in until {@code MaterialItemRendering} swaps in the shared model. Without it the game logs an error. */
-    private static JsonObject placeholderModel() {
+    /** Stands in until the {@code client} package swaps in the shared model. Without it the game logs an error. */
+    static JsonObject placeholderModel() {
         JsonObject model = new JsonObject();
         model.addProperty("gui_light", "front");
         return model;

@@ -10,6 +10,7 @@ tools/
 src/main/java/gregtech/
   GregTech.java            Entry point; only connects the parts
   material/                Materials, forms and amounts. No Minecraft classes allowed.
+  block/                   Block classes, and the types of ore with their numbers
   item/                    Item classes
   recipe/                  Machine recipes and the rules that produce them
   energy/                  Heat, electricity and other power, and how blocks pass it on
@@ -30,6 +31,8 @@ New systems get their own package next to these, such as `machine` and `worldgen
 
 **One item per combination.** The original packed all materials of a form into one item and told them apart by damage value. That no longer exists. Separate items also let tags, recipes and other mods work normally.
 
+**One block per ore.** `OreBlockTypes` lists the grounds that ores exist in, one line each. `GTOreBlocks` registers a block for every material in each of them, and textures, drops and tags follow from that. None of these blocks has a block entity.
+
 **Generated resources stay in memory.** Models, names and tags follow from the catalog, so `resource` creates them at startup instead of filling the repository with files. Any resource pack or data pack can override them.
 
 **Shared models.** All metallic plates use the same model and differ only in tint. `MaterialItemRendering` makes the items share one baked copy.
@@ -46,7 +49,8 @@ New systems get their own package next to these, such as `machine` and `worldgen
 | `OreDictPrefix`, `OP` | `MaterialForm`, `MaterialCatalog.form(name)` |
 | `OreDictMaterialStack` | `MaterialAmount` |
 | `U`, `UT.Code.units` | `MaterialUnits.UNIT`, `MaterialUnits.convert` |
-| `TextureSet` | texture folder `textures/item/material/<set>` |
+| `TextureSet` | texture folders `textures/item/material/<set>` and `textures/block/material/<set>` |
+| `gt.meta.ore.normal.default`, `gt.meta.ore.broken.default` | `gregtech:ore/stone/<material>`, `gregtech:broken_ore/stone/<material>` |
 | `gt.meta.plate` with damage 8610 | `gregtech:plate/bronze` |
 | OreDictionary `plateBronze` | tag `c:plates/bronze` |
 
