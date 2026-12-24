@@ -24,6 +24,8 @@ final class WoodCrafting {
             add(files, "stick", 2, material, tree + "_planks", "s", "X");
             add(files, "ring", 4, material, tree + "_planks", "X ", " k");
             add(files, "stickLong", 2, material, tree + "_log", "sXf");
+            add(files, "plateTiny", 9, material, tree + "_planks", "s ", " X");
+            add(files, "round", 9, material, tree + "_planks", "X ", "fk");
             add(files, "gearGtSmall", 1, material, tree + "_planks", "X ", " s");
             addGear(files, material, tree + "_planks");
             addRollingPin(files, material, tree + "_planks", "file", "  S", " X ", "S f");

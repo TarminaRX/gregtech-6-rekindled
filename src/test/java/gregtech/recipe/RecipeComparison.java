@@ -92,6 +92,13 @@ final class RecipeComparison {
         return comparison;
     }
 
+    /** Also looks for the recipes that the original makes when they are needed. */
+    static RecipeComparison withRules(RecipeMap map, Function<JsonObject, String> groupOf) {
+        RecipeComparison comparison = of(map, groupOf);
+        ReferenceRecipes.fromRules(map.name()).forEach(recipe -> comparison.compare(recipe, groupOf));
+        return comparison;
+    }
+
     void compare(JsonObject recipe, Function<JsonObject, String> groupOf) {
         List<Expected> expected = convert(recipe);
         if (expected.isEmpty()) {

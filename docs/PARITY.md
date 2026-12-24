@@ -20,10 +20,11 @@
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
-| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,002 of 22,002, melter 5,839 of 6,791, extruder 278,269 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 1 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
+| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,026 of 22,002, melter 5,845 of 6,791, extruder 278,269 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,251 of 6,435, crystallisation crucible all 132, laminator 1 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
-| Crafting | Partly | 17,454 of 17,950 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, molds, extruder shapes, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Joining and splitting pieces | Partly | All 183 rules, such as nine nuggets for an ingot or four small piles for dust. They match the export for 48,087 combinations of item and place in the grid. The others wait for storage blocks, wires and ores in other grounds. See below |
+| Crafting | Partly | 19,246 of 19,815 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, molds, extruder shapes, selector tags, fluid pipes, drums and everything that turns match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, wire cutter, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
@@ -39,6 +40,8 @@
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match |
 | Their recipes | Partly | Compressor 1,123 of 1,472, crusher 11,208 of 12,941, sifter 2,248 of 2,877, squeezer 5,252 of 5,322, press 8,028 of 8,160. No recipe differs, the others wait for their items. See below |
+| Machines that turn, cut, roll and bend | Partly | All 32: lathe, buzzsaw, rolling mill, roll bender, roll former, cluster mill, wiremill and sanding machine in four tiers each. Three were tested with a real turbine and axles, one of them around a corner with a gearbox, and one with a crank. All crafting recipes match. How they look has not been checked in the game yet |
+| Their recipes | Partly | Lathe 2,419 of 2,528, buzzsaw 23,701 of 27,454, rolling mill 2,431 of 2,438, roll bender 939 of 940, roll former all 28, cluster mill all 307, wiremill 424 of 455, sanding machine 7,635 of 7,637. No recipe differs and nothing else works, the others wait for their items. See below |
 | Molds, circuit parts | Partly | Everything that a press takes or makes. See below for those without a recipe |
 | Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. How they look has not been checked in the game yet. See below |
 | Extruder shapes, selector tags | Partly | All 64 shapes and 25 tags, with names, pictures and recipes. Selector tags do not work as covers yet |
@@ -106,7 +109,7 @@ What the original generates by default, according to `reference/worldgen.json`:
 - **Wrench:** turning vanilla blocks such as pistons, chests and furnaces, taking them and workbenches apart, and the grid drawn on blocks that shows where to click. Vanilla pistons, redstone lamps, hoppers, dispensers and droppers can be mined with it
 - **Screwdriver, file, chisel, hand drill, knife and wire cutter:** using them on blocks. They mine and craft. The wire cutter has nothing to mine until there are wires, and it does not disarm tripwires
 - **Soft hammer:** turning vanilla blocks and switching lamps and rails, blocking with right click. It works on barrels, molds and faucets
-- **Magnifying glass:** it reads anvils, ovens, molds, barrels and measuring pots, which is everything that answers it in the original so far. Burning boxes, crucibles and basins do not. **It cannot be made in survival yet**, because lenses come from a lathe or sharpener
+- **Magnifying glass:** it reads anvils, ovens, molds, barrels and measuring pots, which is everything that answers it in the original so far. Burning boxes, crucibles and basins do not. Its lens is filed out of a glass pane, or comes from a lathe or sanding machine
 - **Shovel, pickaxe, axe and saw:** placing torches, saplings and workbenches from the inventory, plugging leaks, and making beams out of logs. The shovel does not scoop ashes yet
 - **Axe:** the fast decay of leaves around a felled trunk, and sticks from dead bushes
 - **Sword and knife:** grass from tall grass and sticks from dead bushes, and blocking
@@ -114,8 +117,10 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 ## Known gaps in crafting
 
-- 478 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are wooden barrels, which take glue, 8 are taps and funnels, which take a small bending cylinder, 4 are distilleries, which take wires, and one is the socket of crystal processors
+- 551 recipes for the things above need items that do not exist yet, nearly all of them GregTech's own planks, logs, beams and blocks of stone, which gears can be made of. 4 are wooden things that turn, see below. 7 are wooden barrels, which take glue, 8 are taps and funnels, which take a small bending cylinder, 4 are distilleries, which take wires, and one is the socket of crystal processors
 - 9 rings that a knife cuts from plates of wax and rubber, 9 sticks from petrified rocks, flint arrow heads
+- The heads of tools that do not exist yet, such as spades, plows and double axes. A sanding machine sharpens them, but the recipes with a file are missing
+- An ingot of coal, charcoal, lignite, one of their cokes, anthracite, prismane, lonsdaleite or netherized diamond does not turn into a gem in the grid (10 recipes)
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
 
@@ -129,8 +134,11 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Boilers of titanium, tungsten and tungstensteel. Engines of these, ironwood and fiery steel | Their metals |
 | Strong boilers and engines of the same metals | Their metals. The other 10 and 9 only need a compressor |
 | 8 crushers, squeezers, compressors and presses of titanium and tungstensteel | Their metals |
-| All sifters and copper wiring | Fine wire, which only comes from later machines |
-| Extruders | Diamond dust. An anvil gives small piles of it, but the recipes that join small piles, nuggets and the like in a crafting grid (183 rules) do not exist. The better three also take tungsten carbide |
+| Sifters of titanium and tungstensteel | Their metals |
+| Lathes, rolling mills, roll benders, roll formers, cluster mills, wiremills and sanding machines of titanium and tungstensteel | Their metals |
+| All buzzsaws but the one of bronze | A blade of cobalt brass, which takes aluminium |
+| Lenses of diamond and other gems | Gem plates, which take a buzzsaw of steel or a large gem. Those of glass are easy |
+| All extruders but the one of steel | Tungsten carbide |
 | Smelters | A tungsten crucible for steel. The better ones take crucibles of carbon |
 | Machines that run on heat of titanium and tungsten carbide | Their metals |
 
@@ -216,6 +224,38 @@ These recipes wait for their items. `PushMachineRecipesTest` counts them:
 - Electrodes are only useful with the mod Forestry, as in the original. They have recipes, but are not in the creative tab
 - The original accepts every ore block from automation, even the few that a crusher has no recipe for
 
+## Known gaps in machines that turn, cut, roll and bend
+
+These recipes wait for their items. `FormingMachineRecipesTest` counts them:
+
+| Machine | Recipes | What is missing |
+|---|---:|---|
+| Lathe | 100 | Logs, beams and planks |
+| | 6 | Energium crystals |
+| | 3 | The modules that generate stone, basalt and blackstone |
+| Buzzsaw | 2,410 | Slabs and other shapes of rocks |
+| | 710 | Logs, beams, planks, saplings, and the plank that wooden things of vanilla are cut into |
+| | 560 | Slabs of concrete, asphalt, foam and glass |
+| | 48 | Energium crystals |
+| | 20 | The modules, and bagged saplings |
+| | 5 | The double slab of vanilla, which has no item any more |
+| Rolling mill | 7 | Balls of clay in other colours, and dough |
+| Roll bender | 1 | Empty food cans |
+| Wiremill | 31 | Electric wires |
+| Sanding machine | 2 | Energium crystals |
+
+- **Tools, covers and fuel** are the same as for ovens
+- **The grindstone**, a block that does the same as a sanding machine by hand
+- Too much speed is wasted with a noise and destroys nothing, as with the settings the original comes with. The one that lets machines explode is missing, as for ovens
+
+## Known gaps in joining and splitting pieces
+
+`PieceRecipeTest` counts what waits for items: 26,866 for ores in grounds that do not exist here, 7,964 for storage blocks, 1,814 for wires. Another 2,105 are for planks and for forms that a material only has on one side, which the export lists as well.
+
+- The game only knows one recipe for all of them. Recipe viewers show nothing until they are given `PieceRules.examples()`, see ARCHITECTURE.md
+- **Crafters:** they also look at the place of a single piece, but remember the last ten kinds of contents without it. If a piece gave nothing in one place, a crafter goes on giving nothing until it has forgotten that, also when the piece lies in a better one
+- The tooltip that tells how many pieces can be joined or split, and with which numbers
+
 ## Known gaps in the other machines that run on heat
 
 These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipesTest` count them, and they appear by themselves once the items exist:
@@ -223,7 +263,7 @@ These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipe
 | What is missing | Recipes |
 |---|---|
 | Blocks for storage, of ingots, gems, plates and dust | 25,563 extruder, 780 smelter, 640 fermenter, 212 melter, 8 roaster |
-| Wires and cables | 13,214 extruder, 286 laminator, and most of the 1,336 smelter and 354 melter ones for machines, wires and bushes |
+| Wires and cables | 13,214 extruder, 286 laminator, and most of the 1,312 smelter and 348 melter ones for machines, wires and bushes |
 | Item pipes | 5,033 extruder |
 | Capsule-cell-containers and other small parts | 2,930 extruder |
 | Food, among it bars of meat and chocolate | 1,102 fermenter, 144 and 96 extruder, 13 dryer |
@@ -354,4 +394,6 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - All kinds of skeletons are immune to acid, not only the two of 1.7.10.
 - A magic fluid that eats through a pipe leaves nothing behind. In the original, that is flux if Thaumcraft is installed.
 - Pipes and axles in chunks at the edge of the loaded area stand still, like all machines in current Minecraft.
+- **Recipes of vanilla come before the rules for pieces** if both fit. Two ingots of iron or gold side by side make a pressure plate, six make bars or copper trapdoors, and bone meal makes white dye. The original had taken these out, or they are newer. Lying differently, the ingots become billets as in the original. Bone meal cannot be split in the grid at all.
+- An iron ingot becomes GregTech's iron nuggets, and each of those can be turned into vanilla's, which 1.7.10 did not have. The recipes of vanilla that turn a gold ingot into nuggets, and blocks of iron, gold and redstone into nine pieces, are replaced by the rules. They give the same, but only in some places of the grid.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.

@@ -48,6 +48,9 @@ final class PartCrafting {
     /** Thin enough to cut arrow heads out of them. */
     private static final Set<String> LEAVES_OF_METAL = Set.of("Steeleaf", "Fireleaf");
 
+    /** Plates of these are not sawn into tiny ones. */
+    private static final Set<String> NOT_SAWN = Set.of("Paper", "Wood");
+
     /** Nothing sticks to a rolling pin of these. */
     private static final Set<String> SMOOTH = Set.of("Syrmorite", "Gold", "Aluminium", "Chromium", "StainlessSteel",
             "Netherite", "NetherizedDiamond", "Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
@@ -79,6 +82,14 @@ final class PartCrafting {
             part("bolt", 2, SOLID, 'X', "stick", "s ", " X"),
             part("screw", 1, SOLID, 'X', "bolt", "fX", "X "),
             part("ring", 1, SOLID, 'X', "gem", "f ", " X"),
+            part("lens", 1, SOLID, 'X', "plateGem", "X ", " f"),
+            part("round", 1, SOLID, 'X', "chunkGt", "f ", " X"),
+            part("wireFine", 1, SOLID, 'X', "foil", "Xx"),
+            part("plateTiny", 8, SOLID.and(material -> !NOT_SAWN.contains(material.name())), 'P', "plate", "s ", " P"),
+            part("plateGemTiny", 2, SOLID, 'X', "gemChipped", "s ", " X"),
+            part("plateGemTiny", 4, SOLID, 'X', "gemFlawed", "s ", " X"),
+            part("plateGemTiny", 8, SOLID, 'X', "gem", "s ", " X"),
+            part("plateGemTiny", 8, SOLID, 'C', "plateGem", "s ", " C"),
             part("gearGt", SMITHABLE, Map.of('P', "plate", 'S', "stick"), "SPS", "PwP", "SPS"),
             part("gearGtSmall", 1, SMALL_GEAR.and(material -> !material.hasTag(MaterialTags.STONE)), 'P', "plate", "P ", " h"),
             part("gearGtSmall", 1, SMALL_GEAR.and(material -> material.hasTag(MaterialTags.STONE)), 'P', "plate", "P ", " f"),

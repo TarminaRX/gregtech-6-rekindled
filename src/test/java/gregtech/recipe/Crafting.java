@@ -1,5 +1,6 @@
 package gregtech.recipe;
 
+import gregtech.TestLevels;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +10,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -29,9 +31,10 @@ public final class Crafting {
     /** The result of a crafting grid, or an empty stack if nothing matches. */
     public static ItemStack craft(MinecraftServer server, int width, int height, ItemStack... grid) {
         CraftingInput input = CraftingInput.ofPositioned(width, height, Arrays.asList(grid)).input();
+        Level level = TestLevels.overworld(server);
         Item first = input.items().stream().filter(stack -> !stack.isEmpty()).findFirst().orElseThrow().getItem();
         return candidates(server.getRecipeManager(), first).stream()
-                .filter(recipe -> recipe.matches(input, server.overworld())).findFirst()
+                .filter(recipe -> recipe.matches(input, level)).findFirst()
                 .map(recipe -> recipe.assemble(input, server.registryAccess()))
                 .orElse(ItemStack.EMPTY);
     }

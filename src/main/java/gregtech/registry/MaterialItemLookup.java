@@ -69,6 +69,8 @@ public final class MaterialItemLookup {
         addVanilla("nugget", "Gold", Items.GOLD_NUGGET);
         addVanilla("plate", "Glass", Items.GLASS_PANE);
         addVanilla("plate", "Paper", Items.PAPER);
+        // The gem plate that a machine cuts out of glass. It counts as an ordinary plate everywhere else.
+        VANILLA_ITEMS.put(new Content(MaterialCatalog.get().form("plateGem"), MaterialCatalog.get().material("Glass")), Items.GLASS_PANE);
         addVanilla("stick", "Blaze", Items.BLAZE_ROD);
         addVanilla("stick", "Wood", Items.STICK);
         addVanillaOre("oreVanillastone", "Coal", Items.COAL_ORE);

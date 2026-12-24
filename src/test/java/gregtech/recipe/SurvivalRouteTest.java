@@ -13,6 +13,7 @@ import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
 import gregtech.material.ProcessingStep;
+import gregtech.recipe.pieces.PieceRules;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTExtruderShapes;
@@ -79,9 +80,14 @@ class SurvivalRouteTest {
             "burning_box/solid/chromium", "burning_box/solid/netherite", "burning_box/solid/steel", "oven/invar", "oven/steel",
             "melter", "fermenter", "dryer/steel", "dryer/invar", "roaster/steel", "roaster/invar", "laminator/steel", "laminator/invar",
             "steam_cracker/steel", "steam_cracker/invar", "catalytic_cracker/steel", "catalytic_cracker/invar",
-            "crystallisation_crucible/steel", "crystallisation_crucible/invar");
+            "crystallisation_crucible/steel", "crystallisation_crucible/invar", "extruder/steel");
 
-    /** These run on an engine. Sifters are missing, because they take fine wire, which only comes from later machines. */
+    /** These run on a turbine. The better buzzsaws have a blade of cobalt brass, which takes aluminium. */
+    private static final Set<String> FORMING_MACHINES = Stream.concat(Stream.of("buzzsaw/bronze"),
+            Stream.of("lathe", "rolling_mill", "roll_bender", "roll_former", "cluster_mill", "wiremill", "sanding_machine")
+                    .flatMap(machine -> Stream.of(machine + "/bronze", machine + "/steel"))).collect(Collectors.toSet());
+
+    /** These run on an engine. */
     private static final Set<String> PUSH_MACHINES = pushMachines("bronze", "steel");
     private static final Set<String> ALL_PUSH_MACHINES = pushMachines("bronze", "steel", "titanium", "tungstensteel");
 
@@ -100,6 +106,9 @@ class SurvivalRouteTest {
     private static final List<Pressing> PRESSING = ReferenceRecipes.all("press").stream().map(recipe -> new Pressing(
             ReferenceRecipes.stream(recipe.getAsJsonArray("inputs")).map(input -> OriginalItems.itemsFor(input.getAsJsonObject())).toList(),
             OriginalItems.stackFor(recipe.getAsJsonArray("outputs").get(0).getAsJsonObject()))).toList();
+
+    /** Everything that can be joined or split in a crafting grid. */
+    private static final List<PieceRules.Example> PIECES = PieceRules.examples().toList();
 
     private static final List<String> EARLY_METALS = List.of("arsenic_bronze", "arsenic_copper", "brass", "bronze");
     /** Every size of axle in these metals, the crank and the turbines whose rotors are of metals within reach. */
@@ -138,9 +147,7 @@ class SurvivalRouteTest {
     void oresAreEnoughForAllToolsAndTheFirstBurningBoxes(MinecraftServer server) {
         startWithOres();
         craftEverything(server);
-        // Lenses only come from machines that do not exist yet.
-        GTTools.all().stream().filter(tool -> tool != GTTools.MAGNIFYING_GLASS)
-                .forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
+        GTTools.all().forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
         assertTrue(craftedMachines().containsAll(MACHINES_WITHOUT_ALLOYS));
     }
 
@@ -162,6 +169,7 @@ class SurvivalRouteTest {
         Set<String> machines = withVariants(WITH_CRUCIBLES, "burning_box/solid/", "burning_box/solid_dense/");
         machines.remove("burning_box/solid_dense/brick");
         machines.addAll(PUSH_MACHINES);
+        machines.addAll(FORMING_MACHINES);
         return machines;
     }
 
@@ -254,17 +262,26 @@ class SurvivalRouteTest {
         for (String fluid : List.of("ic2biomass", "molten.bronze", "ic2distilledwater", "sulfurdioxide")) assertTrue(fluids.contains(GTFluids.get(fluid)), fluid);
         assertEquals(firstMachines(), craftedMachines());
 
-        // Extruders only wait for diamond dust: small piles come off an anvil, but nothing joins them yet.
-        assertTrue(owns("dustSmall", "Diamond"));
-        assertFalse(owns("dust", "Diamond"));
-        add(MaterialItemLookup.stack("dust", MaterialCatalog.get().material("Diamond"), 1));
-        assertFalse(owns("chemtube", "Empty"));
-        runAndCraftEverything(server);
+        // Small piles of diamond dust come off an anvil, and a crafting grid joins them. The better extruders take tungsten
+        // carbide, which is out of reach.
         assertTrue(owns("chemtube", "Empty"), "The low heat extruder makes glass tubes");
-        // The better extruders take tungsten carbide, which is out of reach.
-        Set<String> withExtruder = firstMachines();
-        withExtruder.add("extruder/steel");
-        assertEquals(withExtruder, craftedMachines());
+    }
+
+    /** What the machines on a turbine make, or what the smallest pieces of a material can be joined to. */
+    @Test
+    void turbinesLeadToFineWireAndLenses(MinecraftServer server) {
+        startWithOres();
+        craftAndCastEverything(server);
+        assertTrue(owned.contains(GTTools.MAGNIFYING_GLASS.get()));
+        assertTrue(owned.contains(BuiltInRegistries.ITEM.get(GregTech.id("circuit_wiring/copper"))));
+        assertTrue(owns("lens", "Glass"));
+        assertTrue(owns("plateGemTiny", "Diamond"));
+        assertFalse(owns("lens", "Diamond"), "It takes a better buzzsaw or a large gem");
+        for (String form : List.of("wireFine", "stick", "screw", "round", "plateTiny", "foil", "spring", "springSmall", "ring")) {
+            assertTrue(owns(form, "Copper"), form);
+        }
+        assertTrue(owns("dust", "Diamond"));
+        assertTrue(owns("railGt", "Steel"));
     }
 
     private void runAndCraftEverything(MinecraftServer server) {
@@ -280,8 +297,12 @@ class SurvivalRouteTest {
     private void runHeatMachines() {
         fluids.addAll(List.of(GTFluids.get("water"), GTFluids.get("lava")));
         if (canBuildEngines) fluids.addAll(List.of(GTFluids.get("steam"), GTFluids.get("air")));
+        runAll(EnergyType.HEAT);
+    }
+
+    private void runAll(EnergyType energy) {
         GTMachines.basicMachines().stream().map(DeferredBlock::get)
-                .filter(machine -> machine.processSettings().energyType() == EnergyType.HEAT && owned.contains(machine.asItem()))
+                .filter(machine -> machine.processSettings().energyType() == energy && owned.contains(machine.asItem()))
                 .filter(machine -> !machine.type().path().equals("oven")) // Vanilla's furnace is part of the crafting.
                 .forEach(this::run);
     }
@@ -323,9 +344,8 @@ class SurvivalRouteTest {
         startWithOres();
         addAll("ingot");
         craftEverything(server);
-        // Some parts come from a mold or an extruder, and distilleries also need wires.
+        // Some crucibles come from later machines, and distilleries also need wires.
         assertEquals(new TreeSet<>(Set.of("distillery/steel", "distillery/invar", "distillery/titanium", "distillery/tungsten_carbide",
-                "extruder/steel", "extruder/invar", "extruder/titanium", "extruder/tungsten_carbide",
                 "smelter/invar", "smelter/titanium")), missingHeatMachines());
         assertEquals(1 + 13 + 4, boxesAndOvens());
         assertEquals(new TreeSet<>(ALL_PUSH_MACHINES), craftedPushMachines());
@@ -374,6 +394,7 @@ class SurvivalRouteTest {
         do {
             before = owned.size();
             for (RecipeHolder<?> recipe : server.getRecipeManager().getRecipes()) craft(recipe.value(), server);
+            PIECES.stream().filter(piece -> owned.contains(piece.input().getItem())).forEach(piece -> add(piece.output()));
             anvilRecipes.stream()
                     .filter(recipe -> recipe.inputs().stream().allMatch(input -> owned.contains(input.toStack().getItem())))
                     .forEach(recipe -> recipe.outputs().forEach(output -> add(output.toStack())));
@@ -390,8 +411,12 @@ class SurvivalRouteTest {
         } while (owned.size() > before);
     }
 
-    /** Puts everything there is into the machines that a steam engine drives. */
+    /** Puts everything there is into the machines that a steam engine or a steam turbine drives. */
     private void runMachines() {
+        if (hasRotation()) {
+            fluids.add(GTFluids.get("water"));
+            runAll(EnergyType.ROTATION);
+        }
         if (!hasPower()) return;
         for (String name : List.of("crusher", "sifter", "squeezer", "compressor", "press")) {
             GTMachines.basicMachines(name).stream().filter(tier -> owned.contains(tier.asItem())).findFirst()
@@ -438,6 +463,13 @@ class SurvivalRouteTest {
     private boolean hasPower() {
         return canBuildEngines && GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
                 && GTSteamMachines.engines().stream().anyMatch(engine -> owned.contains(engine.asItem()))
+                && GTPipes.fluidPipes().anyMatch(pipe -> owned.contains(pipe.asItem()));
+    }
+
+    /** Takes a boiler, a pipe and a turbine. All of these machines can stand right in front of it, without an axle. */
+    private boolean hasRotation() {
+        return GTSteamMachines.boilers().stream().anyMatch(boiler -> owned.contains(boiler.asItem()))
+                && GTRotation.steamTurbines().stream().anyMatch(turbine -> owned.contains(turbine.asItem()))
                 && GTPipes.fluidPipes().anyMatch(pipe -> owned.contains(pipe.asItem()));
     }
 
@@ -527,7 +559,7 @@ class SurvivalRouteTest {
     }
 
     private static Set<String> pushMachines(String... metals) {
-        return Stream.of("crusher", "squeezer", "compressor", "press")
+        return Stream.of("crusher", "sifter", "squeezer", "compressor", "press")
                 .flatMap(machine -> Stream.of(metals).map(metal -> machine + "/" + metal)).collect(Collectors.toSet());
     }
 

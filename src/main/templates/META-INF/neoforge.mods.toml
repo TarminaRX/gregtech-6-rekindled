@@ -11,6 +11,9 @@ description = '''
 An unofficial port of GregTech 6 to modern Minecraft. Same materials, recipes and machines, rebuilt on current internals.
 '''
 
+[[mixins]]
+config = "${mod_id}.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

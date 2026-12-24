@@ -63,6 +63,7 @@ class CraftingRecipesTest {
             "casingMachine", "casingMachineDouble", "casingMachineQuadruple", "casingMachineDense",
             "toolHeadArrow", "toolHeadHammer", "toolHeadFile", "toolHeadScrewdriver", "toolHeadSaw", "toolHeadBuzzSaw", "toolHeadChisel",
             "toolHeadSword", "toolHeadShovel", "toolHeadPickaxe", "toolHeadAxe", "toolHeadHoe",
+            "lens", "round", "wireFine", "plateTiny", "plateGemTiny",
             "pipeTiny", "pipeSmall", "pipeMedium", "pipeLarge", "pipeHuge", "pipeQuadruple", "pipeNonuple");
     private static final Map<String, MaterialToolItem> TOOLS = Map.ofEntries(
             Map.entry("craftingToolHardHammer", GTTools.HARD_HAMMER.get()),
@@ -82,6 +83,13 @@ class CraftingRecipesTest {
     /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
     private static final int PIPES = 5 * 35 + 2 * 40;
     private static final int PUSH_MACHINES = 5 * 4;
+    private static final int FORMING_MACHINES = 8 * 4;
+    /** Lenses, tiny plates of gems and of everything else, rounds and fine wire. */
+    private static final int SMALL_PIECES = 120 + 623 + 443 + 345 + 219;
+    /** Tool heads and the panes themselves, which are the gem plates of glass. */
+    private static final int MADE_OF_GLASS_PANES = 6 + 4;
+    /** Tiny plates and rounds from planks and the wooden button, and tiny plates from energium crystals. */
+    private static final int SMALL_PIECES_OF_MISSING_THINGS = 38 + 35 + 6;
     /** With the empty one for food, and copper wiring. */
     private static final int MOLDS = 6 + 3 + 1;
     /** Gears, small gears and rotors. */
@@ -132,12 +140,15 @@ class CraftingRecipesTest {
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
         // taps and funnels a small bending cylinder. Distilleries wait for wires, and crystal processors for lasers. Gears of
         // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
-        assertEquals(247 + 68 + 5 + 7 + 4 + 4 + 4 + 1 + 80 + 54 + 4, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
+        assertEquals(241 + 68 + 5 + 7 + 4 + 4 + 4 + 1 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
-                + PUSH_MACHINES + MOLDS + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
-        // The other way round: nothing that the original does not have. One of our recipes makes blaze rods.
+        // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
+        // the gem plates of glass are panes, for which vanilla has a recipe as well.
         same.merge("stick", same.remove("blaze_rod"), Integer::sum);
+        assertEquals(4, same.remove("glass_pane"));
+        same.merge("plate_gem", 3, Integer::sum);
         generatedFrom(ToolData.create()).forEach((kind, count) -> assertEquals(same.get(kind), count, kind));
     }
 
@@ -238,7 +249,7 @@ class CraftingRecipesTest {
     private static Optional<ItemStack> output(JsonObject output) {
         int count = output.get("count").getAsInt();
         if (output.has("prefix") && output.has("material")) {
-            return FORMS.contains(output.get("prefix").getAsString())
+            return FORMS.contains(output.get("prefix").getAsString()) || output.get("item").getAsString().equals("minecraft:glass_pane")
                     ? Optional.of(materialItem(output).copyWithCount(count)).filter(stack -> !stack.isEmpty())
                     : Optional.empty();
         }
@@ -301,6 +312,7 @@ class CraftingRecipesTest {
             case "minecraft:log" -> vanilla(TREES.get(meta) + "_log");
             case "minecraft:log2" -> vanilla(TREES.get(4 + meta) + "_log");
             case "minecraft:brick_block" -> new ItemStack(Items.BRICKS);
+            case "minecraft:glass" -> new ItemStack(Items.GLASS);
             case "minecraft:bone" -> new ItemStack(Items.BONE);
             case OldItems.MACHINES, OldItems.TECHNOLOGICAL, GTSelectorTags.ORIGINAL_ID ->
                     OldItems.find(input.get("item").getAsString(), meta).stream().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
@@ -316,6 +328,7 @@ class CraftingRecipesTest {
         if (name.equals("itemLubricantEarly")) return GTBottles.byFluid().get("seedoil").toStack();
         if (name.equals("itemLubricant")) return GTBottles.lubricant().toStack();
         if (name.equals("dyeRed")) return new ItemStack(Items.RED_DYE);
+        if (name.equals("sandstone")) return new ItemStack(Items.SANDSTONE);
         if (name.equals("itemFlint")) return new ItemStack(Items.FLINT);
         if (name.equals("craftingFirestarter")) return new ItemStack(Items.FLINT_AND_STEEL);
         if (groups.containsKey(name)) return groups.get(name);

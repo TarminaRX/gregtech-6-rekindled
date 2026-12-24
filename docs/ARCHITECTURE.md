@@ -16,6 +16,7 @@ src/main/java/gregtech/
   block/                   Blocks with behaviour, one package for each kind
   recipe/                  Machine recipes and the rules that produce them
     exported/              Recipes that are a plain list in the original, straight from the export
+    pieces/                Joining and splitting nuggets, piles of dust and the like in a crafting grid
   machine/                 Machine blocks and what they do
     processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
     basic/                 Machines that turn items into items, such as ovens
@@ -33,6 +34,7 @@ src/main/java/gregtech/
   registry/                What gets registered with the game, and lookups for it
   resource/                Models, names and tags created in memory at startup
   integration/             Support for optional mods, one package for each
+  mixin/                   Changes to classes of Minecraft itself. Only for what no event or interface allows
   client/                  Rendering; never loaded on a dedicated server
 src/main/resources/        Textures and other files that ship unchanged
 src/test/java/             Unit tests, in the same packages as the code they test
@@ -71,6 +73,10 @@ New systems get their own package next to these. Add a package when its first re
 **Blocks say what tools do to them.** `Turnable`, `Hammerable` and `ToolTarget` are for blocks that react to a wrench, a hammer or any other tool. `ToolTarget` also covers the thermometer and the magnifying glass: a block checks for `ToolTypes.THERMOMETER` and answers with `ToolTarget.tell`.
 
 **Crafting recipes are rules as well.** `PartCrafting` lists patterns that hold for every material, with the original's letters: small ones are tools, which stay in the grid and wear. Tests craft everything the export contains.
+
+**Nuggets, piles and blocks share one recipe.** `PieceRules` says that nine nuggets are an ingot, for every material, and `PieceRecipe` works out the result from what lies in the grid. As ordinary recipes these would be 48,000 files, more than twice as many as all others together. Two things need care. Where a single piece lies decides what it becomes, as in the original, but Minecraft hides that from recipes, so `CraftingInputMixin` remembers it. And the game tries recipes in no particular order, so `PieceRecipe` steps back when `OneKindRecipes` knows another one that fits. A recipe of vanilla that turns a single piece into others has to be replaced in `data/minecraft/recipe` if there is more than one rule for that piece. A recipe viewer cannot see any of this by itself: its plugin has to turn every entry of `PieceRules.examples()` into a shapeless recipe, or into a shaped one with the piece behind `slotsBefore` empty slots.
+
+**Machines that shape things have the same two speeds.** `FormingRules` collects the rules of rolling mills, lathes and the like, and `LeftoverDust` adds the dust of what they take off.
 
 **Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`. Tests run in several processes of up to 2 GB each; `-Ptest_processes=1` limits that.
 
