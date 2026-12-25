@@ -48,6 +48,7 @@ public final class GeneratedPacks {
                 WireAssets.addTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
+                ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 TreeAssets.addTo(files);
                 PaperAssets.addTo(files);
@@ -71,6 +72,7 @@ public final class GeneratedPacks {
                 WireData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
+                ContainerData.addTo(files);
                 MultiblockData.addTo(files);
                 TreeData.addTo(files);
                 SmeltingRecipes.addTo(files);

@@ -48,6 +48,12 @@ public final class GregTechClient {
         modBus.addListener(ElectricRendering::addItemTints);
         modBus.addListener(ElectricRendering::addScreens);
         modBus.addListener(ElectricRendering::addItemProperties);
+        modBus.addListener(ContainerRendering::addRenderer);
+        modBus.addListener(ContainerRendering::addChestShape);
+        modBus.addListener(ContainerRendering::addChestItems);
+        modBus.addListener(ContainerRendering::addBlockTints);
+        modBus.addListener(ContainerRendering::addItemTints);
+        modBus.addListener(ContainerRendering::addScreens);
         modBus.addListener(MultiblockRendering::addBlockTints);
         modBus.addListener(MultiblockRendering::addItemTints);
         modBus.addListener(TankRendering::addRenderer);
