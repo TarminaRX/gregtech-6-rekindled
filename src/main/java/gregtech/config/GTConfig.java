@@ -41,6 +41,9 @@ public final class GTConfig {
         public static final Setting<Boolean> INCREASE_DUNGEON_LOOT = FILE.bool("general", "IncreaseDungeonLoot", true,
                 "Chests in dungeons, temples, mineshafts, villages, strongholds and the bonus chest hold more stacks than in vanilla.");
 
+        public static final Setting<Boolean> DRINKS_ALWAYS_DRINKABLE = FILE.bool("general", "drinks_always_drinkable", false,
+                "Every drink can be drunk even when not hungry or thirsty.");
+
         // Recipes.cfg
 
         public static final Setting<Boolean> NO_ENCHANTING_TABLE = FILE.bool("disabledrecipes", "enchantmenttable", false,
@@ -107,6 +110,11 @@ public final class GTConfig {
                 "Players in survival are put into adventure mode, so they can only break blocks with the right tools.");
         public static final Setting<Boolean> ADVENTURE_MODE_KIT = FILE.bool("general", "AdventureModeStartingKit", false,
                 "Together with forceAdventureMode: players get a few things to start with when they are put into adventure mode.");
+
+        public static final Setting<Boolean> FOOD_OVERDOSE_DEATH = FILE.bool("general", "DeathByOverdosingCertainFoods", true,
+                "Too much alcohol, caffeine, fat or sugar can kill. Off: it still hurts, but never below one heart.");
+        public static final Setting<Boolean> NUTRITION_SYSTEM = FILE.bool("general", "NutritionSystem", true,
+                "Fat and sugar in food build up and do good and then harm, like alcohol and caffeine.");
 
         // Blocks and items
 
