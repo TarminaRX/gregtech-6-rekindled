@@ -71,6 +71,7 @@ public final class GeneratedPacks {
                 PipeData.addTo(files);
                 WireData.addTo(files);
                 RedstoneWireData.addTo(files);
+                HandToolCrafting.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 MultiblockData.addTo(files);

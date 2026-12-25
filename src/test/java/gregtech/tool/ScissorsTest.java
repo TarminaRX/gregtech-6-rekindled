@@ -55,8 +55,8 @@ class ScissorsTest {
             site.level.setBlockAndUpdate(site.center(), Blocks.TRIPWIRE.defaultBlockState());
             ServerPlayer player = TestPlayers.holding(site.level, scissors());
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(site.center()), Direction.UP, site.center(), false);
-            assertEquals(1, site.itemsDroppedBy(() ->
-                    player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit)).size());
+            player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            assertEquals(1, player.getInventory().countItem(Items.STRING), "Scissors collect what they cut");
             assertTrue(site.level.getBlockState(site.center()).isAir());
             assertEquals(100, ToolWear.current(player.getMainHandItem()));
 
