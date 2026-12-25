@@ -147,6 +147,22 @@ class SafeTest {
         });
     }
 
+    /** Also where a cover hangs, which strangers cannot use while it is locked. */
+    @Test
+    void aKeyWorksThroughCovers(MinecraftServer server) {
+        StorageSite.on(server, site -> {
+            SafeBlockEntity safe = site.place(site.center(), LOCKED, SafeBlockEntity.class);
+            assertTrue(Covers.install(safe, Direction.WEST, StorageSite.item("cover/crafting")));
+            ServerPlayer guest = site.player();
+            assertFalse(site.click(guest, Direction.WEST).consumesAction());
+            ServerPlayer player = site.player(StorageSite.item("key/iron"));
+            assertTrue(site.click(player, Direction.WEST).consumesAction());
+            assertTrue(safe.mayUse(player));
+            assertTrue(site.click(player, Direction.WEST).consumesAction());
+            assertFalse(safe.mayUse(player));
+        });
+    }
+
     @Test
     void itFallsOpenWithoutLosingAnything(MinecraftServer server) {
         StorageSite.on(server, site -> {
