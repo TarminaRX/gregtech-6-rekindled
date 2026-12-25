@@ -34,7 +34,8 @@ No Minecraft server, world or network is started, and no `eula.txt` is involved.
 - `worldgen-samples.json.gz` shows what the original's ore generators make of a few chunks, and `small-ore-drops.json.gz` what small ores drop. For these, `SampleWorld` stands in for a world. They are only for tests.
 - `reactor-samples.json.gz` shows what the original's nuclear reactors do in every tick, in random groups of cores with random rods and coolants. It is only for tests.
 - `alloys.json`, `molds.json` and `item-contents.json` are what crucibles and molds need beyond that: which alloys to look for and in what order, what each carved shape makes, and what items are made of that are not simply a material in some form. The mixtures themselves are the `alloyRecipes` in `materials.json`.
-- Files about world generation and crucibles are not counted in `SUMMARY.md`.
+- `food-stats.json` and `drink-stats.json` say what eating an item and drinking a fluid does, `food-doses.json` what vanilla items add to that, `food-items.json` names, stack sizes and more of all food, cans and bottles, and `sandwich-ingredients.json` what a sandwich can hold. Effects marked `foreign` belong to other mods and do nothing without them.
+- Files about world generation, crucibles and food are not counted in `SUMMARY.md`.
 
 ## Recipes that vary in the original
 

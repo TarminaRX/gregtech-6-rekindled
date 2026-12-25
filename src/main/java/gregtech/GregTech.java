@@ -22,6 +22,7 @@ import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTFluxMachines;
+import gregtech.registry.GTFood;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTLaserWire;
 import gregtech.registry.GTLogistics;
@@ -122,6 +123,7 @@ public final class GregTech {
         GTWoods.register(modBus);
         GTBuildingBlocks.register(modBus);
         GTPaper.register(modBus);
+        GTFood.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);
         modBus.addListener(MortarRecipes::loadAtStartup);
