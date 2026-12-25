@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gregtech.registry.GTFluids;
+import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -79,6 +81,29 @@ final class RecipeComparison {
      *
      * @param groupOf what to call an item that does not exist, by its old name
      */
+    /**
+     * If there is a recipe for one damage value and another one for all of them, each launch of the original chooses anew.
+     * Those that the exporter tried do not show this for every item.
+     */
+    private void allowEitherOfRivals(JsonArray recipes) {
+        Set<String> withAny = new HashSet<>();
+        recipes.forEach(recipe -> forEachInput(recipe, input -> {
+            if (input.get("meta").getAsInt() == OldItems.ANY_META) withAny.add(input.get("item").getAsString());
+        }));
+        for (JsonElement recipe : recipes) {
+            boolean[] hasRival = {false};
+            forEachInput(recipe, input -> hasRival[0] |= withAny.contains(input.get("item").getAsString()));
+            if (hasRival[0]) convert(recipe.getAsJsonObject()).forEach(expected ->
+                    variants.computeIfAbsent(expected.facts.ingredients(), key -> new HashSet<>()).add(expected.facts));
+        }
+    }
+
+    private static void forEachInput(JsonElement recipe, Consumer<JsonObject> action) {
+        recipe.getAsJsonObject().getAsJsonArray("inputs").forEach(input -> {
+            if (!input.isJsonNull() && input.getAsJsonObject().has("item")) action.accept(input.getAsJsonObject());
+        });
+    }
+
     static RecipeComparison of(RecipeMap map, Function<JsonObject, String> groupOf) {
         RecipeComparison comparison = new RecipeComparison(map);
         String file = "recipes/" + map.settings().name() + ".json.gz";
@@ -86,6 +111,7 @@ final class RecipeComparison {
                 .filter(entry -> entry.get("file").getAsString().equals(file))
                 .flatMap(entry -> comparison.convert(entry.getAsJsonObject("record")).stream())
                 .forEach(expected -> comparison.variants.computeIfAbsent(expected.facts.ingredients(), key -> new HashSet<>()).add(expected.facts));
+        comparison.allowEitherOfRivals(ReferenceRecipes.read(file).getAsJsonObject().getAsJsonArray("recipes"));
         for (JsonElement recipe : ReferenceRecipes.read(file).getAsJsonObject().getAsJsonArray("recipes")) {
             comparison.compare(recipe.getAsJsonObject(), groupOf);
         }

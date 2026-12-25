@@ -14,6 +14,7 @@ import gregtech.material.ReferenceDataLoader;
 import gregtech.recipe.IndicatorPlants;
 import gregtech.registry.GTReactors;
 import gregtech.registry.GTPlants;
+import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSelectorTags;
@@ -111,6 +112,7 @@ public final class ItemContents {
             BY_ITEM.put(piece.get(), new Entry(null, null, true, Stream.concat(Stream.of(lead), pane.stream()).toList()));
         });
         GTWoods.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
+        GTBuildingBlocks.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
     }
 
     private ItemContents() {}
