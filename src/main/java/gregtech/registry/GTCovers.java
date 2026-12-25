@@ -7,10 +7,13 @@ import gregtech.cover.CoverLoot;
 import gregtech.cover.Covers;
 import gregtech.cover.Plates;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -48,6 +51,14 @@ public final class GTCovers {
     /** The covers on the item of a block that was broken. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> COVERS_ON_ITEM =
             COMPONENTS.registerComponentType("covers", builder -> builder.persistent(CustomData.CODEC));
+
+    /** What filters are set to. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Item>> FILTERED_ITEM =
+            COMPONENTS.registerComponentType("filtered_item", builder ->
+                    builder.persistent(BuiltInRegistries.ITEM.byNameCodec()).networkSynchronized(ByteBufCodecs.registry(Registries.ITEM)));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Fluid>> FILTERED_FLUID =
+            COMPONENTS.registerComponentType("filtered_fluid", builder ->
+                    builder.persistent(BuiltInRegistries.FLUID.byNameCodec()).networkSynchronized(ByteBufCodecs.registry(Registries.FLUID)));
 
     /** Filled one by one, because there are thousands of plates. */
     private static final Map<Item, Optional<Cover>> BY_ITEM = new ConcurrentHashMap<>();

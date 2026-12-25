@@ -78,10 +78,9 @@ public abstract class Cover {
     /**
      * Called on both sides, but only the server may change anything.
      *
-     * @param onFront whether the side of the cover itself was clicked, and not just the edge of another one next to it
      * @return whether that was all this click does
      */
-    protected boolean click(CoverSide side, Player player, boolean onFront) {
+    protected boolean click(CoverSide side, Player player, UseOnContext context) {
         return false;
     }
 

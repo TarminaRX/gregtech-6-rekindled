@@ -91,7 +91,7 @@ final class CoverClicks {
         if (cover != null && isMainHand && useTool(event, context, click, cover)) return;
         if (ignoresBlock(click.player)) return;
         if (cover != null) {
-            if (isMainHand && cover.cover().click(cover, click.player, cover.side() == click.face)) {
+            if (isMainHand && cover.cover().click(cover, click.player, context)) {
                 finish(event, InteractionResult.sidedSuccess(event.getLevel().isClientSide));
                 return;
             }

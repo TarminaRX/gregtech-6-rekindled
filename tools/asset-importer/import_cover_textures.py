@@ -18,7 +18,8 @@ TARGET = PROJECT / "src/main/resources/assets/gregtech/textures/block/cover"
 PLATES = PROJECT / "src/main/java/gregtech/cover/Plates.java"
 
 # The folders of covers that the port has.
-COVERS = ["blank", "vent"]
+COVERS = ["autoredstoneswitch", "autoswitch", "blank", "conveyor", "coverswitch", "crafting", "drain", "filterfluid", "filteritem",
+          "pump", "redstoneswitch", "robotarm", "selectortag", "shutter", "vent"]
 
 
 def copy(source: Path, target: Path) -> None:

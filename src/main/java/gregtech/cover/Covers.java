@@ -34,6 +34,7 @@ public final class Covers {
     private final BlockEntity host;
     private final CoverSide[] sides = new CoverSide[SIDES.length];
     private boolean stopped;
+    private boolean hasNews;
     /** Whether a {@link CoverTicker} has this in its list. */
     boolean isTicking;
 
@@ -88,12 +89,16 @@ public final class Covers {
 
     /** Whether an item would stay as a cover on a side. Nothing changes yet. */
     public static boolean canInstall(BlockEntity block, Direction side, ItemStack stack) {
-        return prepare(block, side, stack) != null;
+        return prepare(block, side, stack, GTCovers.find(stack)) != null;
     }
 
     /** Puts a cover on a side, if there is none and it is good for anything there. The stack stays as it is. */
     public static boolean install(BlockEntity block, Direction side, ItemStack stack) {
-        CoverSide placed = prepare(block, side, stack);
+        return install(block, side, stack, GTCovers.find(stack));
+    }
+
+    static boolean install(BlockEntity block, Direction side, ItemStack stack, @Nullable Cover cover) {
+        CoverSide placed = prepare(block, side, stack, cover);
         if (placed == null) return false;
         Covers covers = placed.covers();
         covers.sides[side.ordinal()] = placed;
@@ -103,8 +108,7 @@ public final class Covers {
         return true;
     }
 
-    private static @Nullable CoverSide prepare(BlockEntity block, Direction side, ItemStack stack) {
-        Cover cover = GTCovers.find(stack);
+    private static @Nullable CoverSide prepare(BlockEntity block, Direction side, ItemStack stack, @Nullable Cover cover) {
         if (cover == null || !CoverHosts.allows(block, side, cover)) return null;
         Covers present = of(block);
         if (present != null && present.at(side) != null) return null;
@@ -153,9 +157,16 @@ public final class Covers {
 
     void beforeBlock(long time) {
         for (CoverSide side : sides) if (side != null && side.cover().ticks()) side.cover().beforeBlock(side, time);
+        hasNews = false;
+    }
+
+    /** Whether a block next to this one has changed since the last tick. */
+    boolean hasNews() {
+        return hasNews;
     }
 
     void onNeighbourChanged() {
+        hasNews = true;
         for (CoverSide side : sides) if (side != null) side.cover().onNeighbourChanged(side);
     }
 
