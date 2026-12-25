@@ -18,7 +18,7 @@ public record CoverPicture(ResourceLocation texture, int color, boolean glowing)
     }
 
     /** @param name file below {@code textures/block/cover} */
-    static CoverPicture of(String name) {
+    public static CoverPicture of(String name) {
         return plain(GregTech.id("block/cover/" + name));
     }
 

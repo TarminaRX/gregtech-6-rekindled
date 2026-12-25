@@ -20,6 +20,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -61,6 +62,20 @@ public final class GTCovers {
     /** What an item does as a cover, or null if it is none. */
     public static @Nullable Cover find(ItemStack stack) {
         if (stack.isEmpty()) return null;
-        return BY_ITEM.computeIfAbsent(stack.getItem(), item -> Optional.ofNullable(Plates.find(new ItemStack(item)))).orElse(null);
+        return BY_ITEM.computeIfAbsent(stack.getItem(), item -> {
+            Cover special = Special.COVERS.get(item);
+            return Optional.ofNullable(special == null ? Plates.find(new ItemStack(item)) : special);
+        }).orElse(null);
+    }
+
+    /** Everything but plates. The items only exist after registration, so this has to wait until somebody asks. */
+    private static final class Special {
+        private static final Map<Item, Cover> COVERS = create();
+
+        private static Map<Item, Cover> create() {
+            Map<Item, Cover> covers = new HashMap<>();
+            CoverItems.addTo(covers);
+            return covers;
+        }
     }
 }

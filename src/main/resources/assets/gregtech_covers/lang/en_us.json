@@ -1,4 +1,5 @@
 {
   "tooltip.gregtech.cover.usable": "This Item can be used as Cover",
-  "tooltip.gregtech.cover.chisel": "Use Chisel to change Design"
+  "tooltip.gregtech.cover.chisel": "Use Chisel to change Design",
+  "tooltip.gregtech.cover.cover_controller": "Use Cover Controller Cover to toggle ON/OFF"
 }
