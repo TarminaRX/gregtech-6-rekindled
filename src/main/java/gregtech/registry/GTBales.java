@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.block.plant.BaleBlock;
 import gregtech.block.plant.BaleWeather;
 import gregtech.block.plant.DampBaleBlock;
+import gregtech.block.plant.GrassFeeding;
 import gregtech.item.FuelBlockItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -25,6 +27,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -40,6 +43,8 @@ public final class GTBales {
     private static final int VARIANTS = 16;
     private static final int PIECES = 9;
     private static final int TICKS_PER_SMELT = 200;
+    /** Grass, dry grass and the four crops. */
+    private static final Set<Integer> FEED = Set.of(12000, 12001, 12004, 12005, 12006, 12007);
 
     /** @param tooltip what the original says about it, or empty */
     public record Loose(int number, String name, String englishName, String tooltip, DeferredItem<Item> item) implements ItemLike {
@@ -98,6 +103,7 @@ public final class GTBales {
         ITEMS.register(modBus);
         modBus.addListener(GTBales::addToCreativeTab);
         NeoForge.EVENT_BUS.addListener(GTBales::onTooltip);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, event -> GrassFeeding.feed(event, GTBales::isFeed));
     }
 
     /** By name and damage value in the original. */
@@ -117,6 +123,11 @@ public final class GTBales {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) LOOSE.forEach(event::accept);
     }
 
+    /** Mold and rot are no food, but everything else is. */
+    private static boolean isFeed(ItemStack stack) {
+        return stack.getItem() instanceof LooseItem item && item.isFeed;
+    }
+
     /** Fresh grass says what the weather would do to it here and now. */
     private static void onTooltip(ItemTooltipEvent event) {
         if (!event.getItemStack().is(GRASS_BALE.asItem())) return;
@@ -130,9 +141,11 @@ public final class GTBales {
     private static final class LooseItem extends Item {
         private final int burnTime;
         private final boolean hasTooltip;
+        private final boolean isFeed;
 
-        private LooseItem(int burnTime, boolean hasTooltip) {
+        private LooseItem(int burnTime, boolean hasTooltip, boolean isFeed) {
             super(new Properties());
+            this.isFeed = isFeed;
             this.burnTime = burnTime;
             this.hasTooltip = hasTooltip;
         }
@@ -145,13 +158,14 @@ public final class GTBales {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             if (hasTooltip) lines.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+            if (isFeed) lines.add(Component.translatable("tooltip.gregtech.feed.grass").withStyle(ChatFormatting.GRAY));
         }
     }
 
     /** @param perSmelt how many of it a furnace burns for one item */
     private static Loose loose(int number, String name, String englishName, String tooltip, int perSmelt) {
         return new Loose(number, name, englishName, tooltip,
-                ITEMS.register(name, () -> new LooseItem(TICKS_PER_SMELT / perSmelt, !tooltip.isEmpty())));
+                ITEMS.register(name, () -> new LooseItem(TICKS_PER_SMELT / perSmelt, !tooltip.isEmpty(), FEED.contains(number))));
     }
 
     private static Bale damp(int kind, String name, String englishName, String dictionaryName, Loose content, MapColor color, boolean isMoldy) {

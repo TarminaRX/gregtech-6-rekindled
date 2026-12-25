@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gregtech.ServerWorldExtension;
 import gregtech.TestLevels;
+import gregtech.TestPlayers;
 import gregtech.material.MaterialCatalog;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
@@ -18,7 +19,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,6 +33,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +45,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith({EphemeralTestServerProvider.class, ServerWorldExtension.class})
@@ -72,6 +82,32 @@ class BaleTest {
         for (Bale bale : GTBales.BALES) {
             if (bale != GTBales.GRASS_BALE && bale != GTBales.MOLDY_BALE) assertEquals(Map.of(bale.block().get(), 300), weather(level, bale, true, 20));
         }
+    }
+
+    @Test
+    void animalsEatGrassButNoMold(MinecraftServer server) {
+        ServerLevel level = TestLevels.overworld(server);
+        Cow cow = EntityType.COW.create(level);
+        ServerPlayer player = TestPlayers.holding(level, new ItemStack(GTBales.MOLDY_GRASS, 2));
+        assertFalse(feed(player, cow));
+        assertFalse(cow.isInLove());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(GTBales.RYE, 2));
+        assertTrue(feed(player, cow));
+        assertTrue(cow.isInLove());
+        assertFalse(feed(player, cow));
+        assertEquals(1, player.getMainHandItem().getCount());
+
+        Horse horse = EntityType.HORSE.create(level);
+        horse.setTamed(true);
+        assertFalse(feed(player, horse));
+        horse.setHealth(horse.getMaxHealth() - 3);
+        assertTrue(feed(player, horse));
+        assertEquals(horse.getMaxHealth() - 2, horse.getHealth());
+        assertTrue(player.getMainHandItem().isEmpty());
+    }
+
+    private static boolean feed(ServerPlayer player, Entity animal) {
+        return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, InteractionHand.MAIN_HAND, animal)).isCanceled();
     }
 
     /** Whatever happens to a bale, it keeps looking at the weather. */

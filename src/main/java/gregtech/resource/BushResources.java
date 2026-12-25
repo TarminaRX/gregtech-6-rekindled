@@ -9,9 +9,11 @@ import gregtech.block.plant.BerryBushBlock;
 import gregtech.block.plant.BushPart;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialTags;
 import gregtech.registry.GTBushes;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTPlants;
+import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
@@ -31,6 +33,9 @@ import java.util.Set;
 /** Creates models, names, drops, tags and recipes of berry bushes and the plant pot. */
 final class BushResources {
     private static final ResourceLocation MINED_WITH_SENSE = GregTech.id("mineable/sense");
+    /** What the original calls {@code dustAnyStone}. */
+    private static final ResourceLocation STONE_DUSTS = GregTech.id("stone_dusts");
+    private static final Set<String> NO_ORDINARY_STONES = Set.of("Bedrock", "ConstructionFoam", "Flint", "Obsidian", "PetrifiedWood");
     private static final int CERAMIC_BASIN = 1755;
     private static final List<String> CLAYS = List.of("Clay", "ClayBrown", "ClayRed", "Bentonite", "Palygorskite", "Kaolinite");
     private static final int LEAVES_TINT = 0;
@@ -161,9 +166,15 @@ final class BushResources {
     }
 
     private static void addPotRecipe(Map<ResourceLocation, String> files, ResourceLocation pot) {
+        JsonArray stones = new JsonArray();
+        for (Material material : MaterialCatalog.get().materials()) {
+            if (!material.hasTag(MaterialTags.STONE) || NO_ORDINARY_STONES.contains(material.name())) continue;
+            MaterialItemLookup.find(MaterialCatalog.get().form("dust"), material).ifPresent(item -> stones.add(BuiltInRegistries.ITEM.getKey(item).toString()));
+        }
+        TagFiles.add(files, "tags/item/", STONE_DUSTS, stones);
         ShapedRecipe.add(files, pot, new ShapedRecipe("SEN", "GUC", "MBD")
                 .with('S', dust("Sand")).with('E', dust("Endstone")).with('N', dust("Soulsand"))
-                .with('G', ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form("dust"), "AnyStone")))
+                .with('G', ShapedRecipe.tag(STONE_DUSTS))
                 .with('U', old(OldItems.MACHINES, CERAMIC_BASIN))
                 .with('C', anyClay())
                 .with('M', items(Items.BROWN_MUSHROOM, Items.RED_MUSHROOM))

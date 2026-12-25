@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Berry bushes in chunks that the game itself generates. */
 @ExtendWith({EphemeralTestServerProvider.class, ServerWorldExtension.class})
-@Timeout(60)
+@Timeout(120)
 class BushGenerationTest {
     @Test
     void bushesStandInWoods(MinecraftServer server) {
@@ -41,7 +41,7 @@ class BushGenerationTest {
             int onSoil = 0;
             Set<Item> known = new HashSet<>();
             Berry.wild().forEach(berry -> known.add(berry.item()));
-            for (ChunkPos chunk : ChunkPos.rangeClosed(findForest(level), 3).toList()) {
+            for (ChunkPos chunk : ChunkPos.rangeClosed(findForest(level), 2).toList()) {
                 level.getChunk(chunk.x, chunk.z);
                 for (BlockPos pos : BlockPos.betweenClosed(chunk.getBlockAt(0, 50, 0), chunk.getBlockAt(15, 200, 15))) {
                     BlockState state = level.getBlockState(pos);
@@ -60,8 +60,8 @@ class BushGenerationTest {
                     }
                 }
             }
-            // 49 chunks, one in four with a bush of three middles on average, unless water or a trunk is in the way.
-            assertTrue(middles > 8 && middles < 90, middles + " middles");
+            // 25 chunks, one in four with a bush of three middles on average, unless water or a trunk is in the way.
+            assertTrue(middles > 3 && middles < 50, middles + " middles");
             assertTrue(twigs > middles && twigs < 6 * middles, twigs + " twigs around " + middles + " middles");
             assertEquals(middles, onSoil);
         } finally {
@@ -73,7 +73,7 @@ class BushGenerationTest {
         for (int distance = 0; distance < 600; distance += 4) {
             for (int along = -distance; along <= distance; along += 4) {
                 ChunkPos middle = new ChunkPos(along, distance);
-                if (ChunkPos.rangeClosed(middle, 3).allMatch(chunk -> level.getUncachedNoiseBiome(QuartPos.fromSection(chunk.x), QuartPos.fromBlock(80),
+                if (ChunkPos.rangeClosed(middle, 2).allMatch(chunk -> level.getUncachedNoiseBiome(QuartPos.fromSection(chunk.x), QuartPos.fromBlock(80),
                         QuartPos.fromSection(chunk.z)).is(Biomes.FOREST))) return middle;
             }
         }

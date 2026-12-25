@@ -34,6 +34,7 @@ final class BaleResources {
         names.addProperty("tooltip.gregtech.bale", "Bale dries or rots when placed");
         names.addProperty("tooltip.gregtech.bale.dry", "It would dry if placed here at the moment");
         names.addProperty("tooltip.gregtech.bale.rot", "It would rot if placed here at the moment");
+        names.addProperty("tooltip.gregtech.feed.grass", "Is usable as Cow, Sheep and Horse Food");
         for (Loose loose : GTBales.LOOSE) {
             ResourceLocation id = loose.item().getId();
             names.addProperty(Util.makeDescriptionId("item", id), loose.englishName());
