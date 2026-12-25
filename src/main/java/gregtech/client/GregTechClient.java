@@ -28,6 +28,7 @@ public final class GregTechClient {
         modBus.addListener(AnvilRendering::addItemTints);
         modBus.addListener(MortarRendering::addBlockTints);
         modBus.addListener(MortarRendering::addItemTints);
+        HandworkRendering.register(modBus);
         modBus.addListener(MachineRendering::addBlockTints);
         modBus.addListener(MachineRendering::addItemTints);
         modBus.addListener(MachineRendering::addScreens);
@@ -79,6 +80,8 @@ public final class GregTechClient {
         modBus.addListener(MassStorageRendering::addItemTints);
         modBus.addListener(TreeRendering::addBlockTints);
         modBus.addListener(TreeRendering::addItemTints);
+        modBus.addListener(PlantRendering::addBlockTints);
+        modBus.addListener(PlantRendering::addItemTints);
         modBus.addListener(LitterModel::addLoader);
         modBus.addListener(FluidRendering::addTextures);
         modBus.addListener(FluidRendering::showInWorld);

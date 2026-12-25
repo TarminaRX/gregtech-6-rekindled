@@ -22,7 +22,7 @@ public final class BathRecipes {
             ExportedRecipes.of(MAP, recipe -> !isOreWashing(recipe) && !isPaper(recipe) && !isDyeing(recipe)),
             new BathOreWashing(), new BathPaper(), new BathDyeing(), new BathSwaps(), new BathPlanks(true)};
 
-    public static final RecipeMap BATH = RecipeMap.of(MAP, List.of(new ClashingRecipes(ORDINARY), new ClashingRecipes(new BathPlanks(false)), new BathTreatments(List.of(ORDINARY))));
+    public static final RecipeMap BATH = RecipeMap.of(MAP, List.of(new ClashingRecipes(ORDINARY), new ClashingRecipes(new BathPlanks(false)), new BathTreatments(List.of(ORDINARY)), new BathPainting(List.of(ORDINARY))));
 
     private BathRecipes() {}
 

@@ -99,12 +99,16 @@ public final class OldItems {
 
         Map<Integer, Item> smallThings = new HashMap<>(GTCrucibles.clayPartsById());
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
+        GTSmallTanks.clayPartsById().forEach((id, item) -> add(smallThings, id, item));
         GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
         GTGadgets.smallThingsWithUsed().forEach((id, item) -> add(smallThings, id, item));
         GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
         GTStoneGenerators.byId().forEach((id, module) -> add(smallThings, id, module));
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
+        GTSensors.instrumentsById().forEach((id, instrument) -> add(smallThings, id, instrument));
         GTBuildingBlocks.cans().forEach((id, can) -> add(smallThings, id, can));
+        GTPaint.cans().forEach((id, can) -> add(smallThings, id, can));
+        GTWoodenBuckets.byId().forEach((id, bucket) -> add(smallThings, id, bucket));
         for (GTStorage.Key key : GTStorage.Key.values()) add(smallThings, key.originalId(), key.item());
         items.put(SMALL_THINGS, smallThings);
 
@@ -140,7 +144,11 @@ public final class OldItems {
         GTReactors.suitByOriginalName().forEach((name, piece) -> items.put(name, Map.of(0, piece)));
         GTGround.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTPlants.byOriginalId());
+        GTBales.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTBuildingBlocks.byOriginalId());
+        GTBees.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
+        GTBottles.byId().forEach((id, bottle) -> add(items.computeIfAbsent(GTBottles.ORIGINAL_ID, name -> new HashMap<>()), id, bottle));
+        add(items.get(GTBottles.ORIGINAL_ID), GTBottles.MERCURY, GTTanks.MERCURY_BOTTLE);
         GTWoods.byOriginalId().forEach((id, woods) -> woods.forEach((meta, item) -> add(items.computeIfAbsent(id, name -> new HashMap<>()), meta, item)));
         add(items.computeIfAbsent(PLANKS, name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.EMPTY_CRATE);
         add(items.computeIfAbsent(PLANKS + ".fireproof", name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.FIREPROOF_EMPTY_CRATE);
@@ -155,6 +163,8 @@ public final class OldItems {
         GTCrucibles.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTTanks.byId().forEach((id, block) -> add(machines, id, block));
         GTCells.byId().forEach((id, block) -> add(machines, id, block));
+        GTSmallTanks.byId().forEach((id, block) -> add(machines, id, block));
+        GTExplosives.byId().forEach((id, block) -> add(machines, id, block));
         GTMassStorage.byId().forEach((id, block) -> add(machines, id, block));
         GTRotation.all().forEach((definition, block) -> add(machines, definition.id(), block));
         GTItemPipes.pipes().forEach(pipe -> add(machines, pipe.get().type().definition().id(), pipe));
@@ -166,6 +176,8 @@ public final class OldItems {
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
         GTReactors.byId().forEach((id, block) -> add(machines, id, block));
+        GTSensors.byId().forEach((id, block) -> add(machines, id, block));
+        GTComputers.switches().forEach(block -> add(machines, block.get().definition().id(), block));
         GTFluxMachines.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTPowerItems.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTPowerItems.cells().forEach(cell -> add(machines, cell.get().type().definition().id(), cell));
@@ -174,9 +186,13 @@ public final class OldItems {
         GTMultiblocks.mains().forEach((id, main) -> add(machines, id, main));
         GTLogistics.byId().forEach((id, block) -> add(machines, id, block));
         GTExtenders.all().forEach((id, block) -> add(machines, id, block));
+        // Clayware adds those that a furnace makes.
+        GTHandwork.byId().forEach((id, block) -> { if (!GTClayware.byOriginalId().containsKey(MACHINES + ":" + id)) add(machines, id, block); });
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
+        GTBushes.byMachineId().forEach((id, item) -> add(machines, id, item));
         GTWoods.panels().forEach((id, panel) -> add(machines, id, panel.item()));
         GTBuildingBlocks.byMachineId().forEach((id, item) -> add(machines, id, item));
+        GTBees.byMachineId().forEach((id, item) -> add(machines, id, item));
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));
         return machines;

@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,7 +47,6 @@ class ScannerCraftingTest {
         Map<ResourceLocation, String> files = new HashMap<>();
         ScannerCrafting.addTo(files);
         Map<String, List<String>> expected = new TreeMap<>();
-        Set<String> waiting = new TreeSet<>();
         for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", recipe -> recipe.has("output") && recipe.get("type").getAsString().equals("shaped"))) {
             JsonObject output = recipe.getAsJsonObject("output");
             Set<Item> machine = OldItems.find(output.get("item").getAsString(), output.get("meta").getAsInt());
@@ -55,15 +54,12 @@ class ScannerCraftingTest {
             String path = BuiltInRegistries.ITEM.getKey(machine.iterator().next()).getPath();
             if (!path.matches("(printer|visual_scanner|plantalyzer|bumblelyzer)/.*")) continue;
             List<String> inputs = ReferenceRecipes.stream(recipe.getAsJsonArray("inputs")).map(JsonElement::getAsJsonObject).map(ScannerCraftingTest::ingredient).toList();
-            if (inputs.contains("honey")) waiting.add(path);
-            else expected.put(path, inputs);
+            expected.put(path, inputs);
         }
         Map<String, List<String>> actual = new TreeMap<>();
         files.forEach((file, content) -> actual.put(file.getPath().replaceAll("^recipe/|\\.json$", ""), grid(JsonParser.parseString(content).getAsJsonObject())));
         assertEquals(expected, actual);
-        assertEquals(15, expected.size());
-        assertEquals(Set.of("bumblelyzer/lv", "bumblelyzer/mv", "bumblelyzer/hv", "bumblelyzer/ev", "bumblelyzer/iv"), waiting);
-        assertTrue(OldItems.find(OldItems.SMALL_THINGS, 2008).isEmpty(), "There are canisters now");
+        assertEquals(20, expected.size());
         actual.values().stream().flatMap(List::stream).distinct().filter(name -> name.startsWith("#")).forEach(name ->
                 assertFalse(BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, ResourceLocation.parse(name.substring(1)))).isEmpty(), name));
     }
@@ -73,7 +69,14 @@ class ScannerCraftingTest {
         JsonArray rows = recipe.getAsJsonArray("pattern");
         for (JsonElement row : rows) {
             for (char letter : row.getAsString().toCharArray()) {
-                JsonObject ingredient = recipe.getAsJsonObject("key").getAsJsonObject(String.valueOf(letter));
+                JsonElement choice = recipe.getAsJsonObject("key").get(String.valueOf(letter));
+                if (choice.isJsonArray()) {
+                    // Only buckets of honey come in many kinds of wood.
+                    assertEquals(Set.of("honey"), ReferenceRecipes.stream(choice.getAsJsonArray()).map(bucket -> bucket.toString().contains("honey") ? "honey" : bucket.toString()).collect(Collectors.toSet()));
+                    inputs.add("honey");
+                    continue;
+                }
+                JsonObject ingredient = choice.getAsJsonObject();
                 inputs.add(ingredient.has("tag") ? "#" + ingredient.get("tag").getAsString() : ingredient.get("item").getAsString());
             }
         }

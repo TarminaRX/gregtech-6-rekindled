@@ -1,5 +1,7 @@
 package gregtech.machine.tank;
 
+import gregtech.cover.Gauge;
+import gregtech.cover.ProgressSource;
 import gregtech.machine.FireSpreader;
 import gregtech.recipe.FermenterRecipes;
 import gregtech.recipe.FermenterRecipes.Fermenting;
@@ -38,7 +40,7 @@ import java.util.List;
 import java.util.Optional;
 
 /** The contents of a barrel, what they do to it, and what happens to them while it is sealed. */
-public final class BarrelBlockEntity extends BlockEntity implements Plungeable {
+public final class BarrelBlockEntity extends BlockEntity implements Plungeable, ProgressSource {
     private static final String CONTENTS_TAG = "contents";
     private static final long NOT_FERMENTING = 0;
     private static final long EMPTY_TEMPERATURE = 293;
@@ -107,6 +109,12 @@ public final class BarrelBlockEntity extends BlockEntity implements Plungeable {
         tank.empty();
         level.setBlockAndUpdate(pos, leavesLava ? Blocks.LAVA.defaultBlockState() : BaseFireBlock.getState(level, pos));
         FireSpreader.lightAllSides(level, pos);
+    }
+
+    /** How far the contents have fermented. */
+    @Override
+    public Gauge progress() {
+        return new Gauge(sealedTicks, Math.max(NOT_FERMENTING, ticksUntilReady));
     }
 
     private void ferment(FluidStack fluid) {

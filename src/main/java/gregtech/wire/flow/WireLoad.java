@@ -19,6 +19,7 @@ public final class WireLoad {
     private long firstTick;
     private long lastTick;
     private long amperes;
+    private long amperesBefore;
     private long power;
     private long powerBefore;
     private int overloads;
@@ -72,9 +73,16 @@ public final class WireLoad {
         return powerBefore;
     }
 
+    /** How many packets went through in the tick before this one. */
+    public long amperesLastTick(long now) {
+        update(now);
+        return amperesBefore;
+    }
+
     private void update(long now) {
         if (now == lastTick) return;
         powerBefore = now == lastTick + 1 ? power : 0;
+        amperesBefore = now == lastTick + 1 ? amperes : 0;
         power = 0;
         amperes = 0;
         lastTick = now;

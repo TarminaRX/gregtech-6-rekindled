@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import gregtech.GregTech;
-import gregtech.machine.reactor.GeigerSensorBlock;
-import gregtech.machine.reactor.GeigerSensorBlockEntity;
-import gregtech.machine.reactor.SensorProcess;
+import gregtech.machine.sensor.SensorBlock;
+import gregtech.machine.sensor.SensorBlockEntity;
+import gregtech.machine.sensor.SensorProcess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,7 +19,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import java.util.List;
 
 /** Draws the six glowing characters on the display of a sensor. */
-final class SensorRenderer implements BlockEntityRenderer<GeigerSensorBlockEntity> {
+final class SensorRenderer implements BlockEntityRenderer<SensorBlockEntity> {
     private static final float PIXEL = 1 / 16F;
     private static final int SIZE = 2;
     private static final int LEFT = 2;
@@ -30,18 +30,17 @@ final class SensorRenderer implements BlockEntityRenderer<GeigerSensorBlockEntit
     private static final float PART_OF_TEXTURE = 0.5F;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int RED = 0xFFC00000;
-    private static final int GREEN = 0xFF00FF00;
-    private static final String SYMBOL = "neutron";
+    private static final int OPAQUE = 0xFF000000;
 
     @Override
-    public void render(GeigerSensorBlockEntity sensor, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    public void render(SensorBlockEntity sensor, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         SensorProcess process = sensor.process();
-        List<String> characters = process.characters(SYMBOL);
+        List<String> characters = process.characters(sensor.type().symbol());
         VertexConsumer buffer = buffers.getBuffer(RenderType.cutout());
         pose.pushPose();
         // From here on, the display looks to the south.
         pose.translate(0.5, 0.5, 0.5);
-        Direction front = sensor.getBlockState().getValue(GeigerSensorBlock.FACING);
+        Direction front = sensor.getBlockState().getValue(SensorBlock.FACING);
         pose.mulPose(switch (front) {
             case UP -> Axis.XP.rotationDegrees(-90);
             case DOWN -> Axis.XP.rotationDegrees(90);
@@ -49,8 +48,9 @@ final class SensorRenderer implements BlockEntityRenderer<GeigerSensorBlockEntit
         });
         pose.translate(-0.5, -0.5, FRONT - 0.5);
         for (int i = 0; i < characters.size(); i++) {
+            if (characters.get(i).isEmpty()) continue;
             boolean isSymbol = i == characters.size() - 1 && process.showsSymbol();
-            draw(characters.get(i), LEFT + i * SIZE, isSymbol ? GREEN : process.isComparedWithMaximum() ? RED : WHITE, pose, buffer);
+            draw(characters.get(i), LEFT + i * SIZE, isSymbol ? OPAQUE | sensor.type().symbolColor() : process.isComparedWithMaximum() ? RED : WHITE, pose, buffer);
         }
         pose.popPose();
     }

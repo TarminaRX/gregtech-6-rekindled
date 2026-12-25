@@ -86,7 +86,7 @@
   "tooltip.gregtech.reactor_rod.fuel.heat": "%s the Heat per Neutron",
   "tooltip.gregtech.reactor_rod.fuel.critical": "This Fuel is %s",
   "tooltip.gregtech.reactor_rod.fuel.critical_word": "Critical",
-  "tooltip.gregtech.sensor.neutrons": "Measures Neutron Energy Levels",
+  "tooltip.gregtech.sensor.geiger_counter": "Measures Neutron Energy Levels",
   "tooltip.gregtech.sensor.click": "No GUI. Click to interact!",
   "tooltip.gregtech.sensor.buttons": "Use Screwdriver on Buttons to enable Averaging Mode.",
   "tooltip.gregtech.sensor.display": "Use Screwdriver on Display toggle Hexadecimal Display.",

@@ -61,7 +61,7 @@ final class LargeCrucibleRenderer implements BlockEntityRenderer<LargeCrucibleBl
     @Override
     public void render(LargeCrucibleBlockEntity crucible, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (!crucible.isDisplayedComplete() || crucible.getLevel() == null) return;
-        int normal = ((LargeCrucibleBlock) crucible.getBlockState().getBlock()).color();
+        int normal = PaintRendering.colorOf(crucible, ((LargeCrucibleBlock) crucible.getBlockState().getBlock()).color());
         int color = 0xFF000000 | (crucible.isDisplayedOverheating() ? CrucibleRendering.glowing(normal) : normal);
         Painter painter = new Painter(pose.last(), buffers.getBuffer(RenderType.cutout()), color);
         int inside = LevelRenderer.getLightColor(crucible.getLevel(), crucible.getBlockPos().above());

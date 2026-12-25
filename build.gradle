@@ -80,13 +80,13 @@ tasks.named('processResources') {
     // The data exported from the original mod is the single source of truth, so it ships as is.
     from('reference') {
         include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json', 'fluids.json', 'material-fluids.json', 'recipe-maps.json',
-                'alloys.json', 'molds.json', 'item-contents.json'
+                'alloys.json', 'molds.json', 'item-contents.json', 'drink-stats.json'
         // The ones that gregtech.recipe.exported reads.
         ['autoclave', 'autocrafting', 'bath', 'bedrockorelist', 'boxinator', 'bumblelyzer', 'burnmixer', 'canner',
          'catalyticcracking', 'centrifuge', 'coagulator', 'cokeoven', 'compressor', 'crusher', 'cryodistillationtower',
          'cryomixer', 'crystallisationcrucible', 'cutter', 'distillationtower', 'distillery', 'drying', 'electrolyzer',
          'extruder', 'fermenter', 'freezer', 'fuels.burn', 'fuels.engine', 'fuels.gas', 'fuels.hot', 'fusionreactor', 'generifier', 'implosioncompressor',
-         'injector', 'laminator', 'laserengraver', 'lathe', 'lightning', 'loom', 'magneticseparator', 'massfab', 'mixer',
+         'injector', 'juicer', 'laminator', 'laserengraver', 'lathe', 'lightning', 'loom', 'magneticseparator', 'massfab', 'mixer', 'mortar',
          'nanofab', 'plantalyzer', 'polarizer', 'press', 'pressurewasher', 'printer', 'replicator', 'roaster', 'rollbender',
          'rollingmill', 'scannermolecular', 'scannervisuals', 'sharpener', 'shredder', 'sifter', 'slicer', 'squeezer',
          'unboxinator', 'welder'].each { include "recipes/gt.recipe.${it}.json.gz" }

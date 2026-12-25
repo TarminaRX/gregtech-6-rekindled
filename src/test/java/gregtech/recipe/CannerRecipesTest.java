@@ -7,13 +7,12 @@ import gregtech.fluid.FluidContainers;
 import gregtech.machine.tank.BarrelItem;
 import gregtech.machine.tank.MeasuringPotItem;
 import gregtech.machine.tank.cell.CellItem;
+import gregtech.machine.tank.small.SmallContainerItem;
 import gregtech.recipe.RecipeComparison.Facts;
-import gregtech.registry.GTBottles;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTSelectorTags;
 import gregtech.logistics.LogisticsDrumItem;
 import gregtech.registry.GTTanks;
-import gregtech.registry.GTWoods;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.material.MaterialCatalog;
 import net.minecraft.SharedConstants;
@@ -99,7 +98,8 @@ class CannerRecipesTest {
         List<FluidStack> everyFluid = everyFluid(CannerRecipes.CANNER);
         ItemStack emptyTube = MaterialItemLookup.stack("chemtube", MaterialCatalog.get().material("Empty"), 64);
         for (ItemStack stack : everyItem(server).toList()) {
-            if (stack.getItem() instanceof BarrelItem || stack.getItem() instanceof LogisticsDrumItem || stack.getItem() instanceof MeasuringPotItem || stack.getItem() instanceof CellItem) continue;
+            if (stack.getItem() instanceof BarrelItem || stack.getItem() instanceof LogisticsDrumItem || stack.getItem() instanceof MeasuringPotItem
+                    || stack.getItem() instanceof CellItem || stack.getItem() instanceof SmallContainerItem) continue;
             // Only containers that can be empty have a use for a fluid.
             boolean canBeFilled = CannerRecipes.CANNER.findAll(null, new MachineInputs(List.of(stack), List.of())).isEmpty()
                     && CannerRecipes.CANNER.accepts(null, stack);
@@ -133,7 +133,7 @@ class CannerRecipesTest {
         List<ItemStack> stacks = new ArrayList<>();
         for (var element : recipe.getAsJsonArray(side)) {
             JsonObject old = element.getAsJsonObject();
-            Optional<ItemStack> stack = stackFor(server, old, recipe);
+            Optional<ItemStack> stack = stackFor(server, old);
             if (stack.isEmpty()) {
                 missing.merge(groupOf(old), 1, Integer::sum);
                 return List.of();
@@ -143,15 +143,10 @@ class CannerRecipesTest {
         return stacks;
     }
 
-    private static Optional<ItemStack> stackFor(MinecraftServer server, JsonObject old, JsonObject recipe) {
+    private static Optional<ItemStack> stackFor(MinecraftServer server, JsonObject old) {
         String name = old.get("item").getAsString();
         if (name.equals("minecraft:potion")) return Optional.of(potion(server, old.get("meta").getAsInt()));
-        if (!name.equals(BOTTLES)) return OriginalItems.stackFor(old);
-        JsonArray fluids = recipe.getAsJsonArray(recipe.getAsJsonArray("fluidInputs").isEmpty() ? "fluidOutputs" : "fluidInputs");
-        String fluid = fluids.get(0).getAsJsonObject().get("fluid").getAsString();
-        if (fluid.equals("mercury")) return Optional.of(GTTanks.MERCURY_BOTTLE.toStack());
-        if (fluid.equals("glue")) return Optional.of(GTWoods.GLUE_BOTTLE.toStack());
-        return Optional.ofNullable(GTBottles.byFluid().get(fluid)).map(bottle -> bottle.toStack());
+        return OriginalItems.stackFor(old);
     }
 
     /** Minecraft itself knows what the damage value of a potion meant. */

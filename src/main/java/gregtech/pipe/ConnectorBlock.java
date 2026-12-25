@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import gregtech.block.building.Foamable;
 import gregtech.cover.CoverAccess;
 import gregtech.cover.CoverHosts;
+import gregtech.paint.Painting;
 import gregtech.registry.GTBuildingBlocks;
 import gregtech.tool.Hammerable;
 import gregtech.tool.MaterialToolItem;
@@ -262,8 +263,10 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
     /** There has to be some room around it. */
     @Override
     public final boolean applyFoam(Level level, BlockPos pos, BlockState state, Player player, DyeColor color, boolean isOwned) {
-        return diameter < BLOCK_WIDTH && !hasFoam(level, pos, state)
-                && ConnectorFoam.set(level, pos, new ConnectorFoam(color, false, isOwned, Optional.empty()).ownedBy(player));
+        if (diameter == BLOCK_WIDTH || hasFoam(level, pos, state)
+                || !ConnectorFoam.set(level, pos, new ConnectorFoam(color, false, isOwned, Optional.empty()).ownedBy(player))) return false;
+        Painting.forget(level, pos);
+        return true;
     }
 
     @Override
@@ -275,7 +278,10 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
     /** Only dry foam comes off. */
     @Override
     public final boolean removeFoam(Level level, BlockPos pos, BlockState state, Player player) {
-        return isInDryFoam(level, pos) && ConnectorFoam.mayUse(level, pos, player) && ConnectorFoam.set(level, pos, null);
+        if (!isInDryFoam(level, pos) || !ConnectorFoam.mayUse(level, pos, player) || !ConnectorFoam.set(level, pos, null)) return false;
+        // What was painted on the foam goes with it.
+        Painting.forget(level, pos);
+        return true;
     }
 
     /** A block entity keeps whatever it does not know from its item, so the foam has to be taken out of there. */

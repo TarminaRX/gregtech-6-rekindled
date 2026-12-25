@@ -46,11 +46,14 @@ public final class GeneratedPacks {
                 SteamMachineAssets.addTo(files);
                 BurnerAssets.addTo(files);
                 MortarAssets.addTo(files);
+                HandworkAssets.addTo(files);
                 CasingAssets.addTo(files);
                 StorageBlockAssets.addTo(files);
                 CrucibleAssets.addTo(files);
                 TankAssets.addTo(files);
                 CellResources.addAssetsTo(files);
+                SmallTankAssets.addTo(files);
+                DrinkAssets.addTo(files);
                 MassStorageAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
@@ -61,15 +64,19 @@ public final class GeneratedPacks {
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
                 ReactorAssets.addTo(files);
+                SensorAssets.addTo(files);
+                ComputerResources.addAssetsTo(files);
                 PowerAssets.addTo(files);
                 ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
                 PlantAssets.addTo(files);
+                BeeAssets.addTo(files);
                 LitterAssets.addTo(files);
                 WoodAssets.addTo(files);
                 BuildingAssets.addTo(files);
+                PaintAssets.addTo(files);
                 PaperAssets.addTo(files);
                 GadgetAssets.addTo(files);
                 ToolAssets.addNamesTo(files);
@@ -87,6 +94,7 @@ public final class GeneratedPacks {
                 SteamMachineData.addTo(files);
                 BurnerData.addTo(files);
                 MortarData.addTo(files);
+                HandworkData.addTo(files);
                 CasingData.addTo(files);
                 StorageBlockData.addTo(files);
                 CrucibleData.addTo(files);
@@ -107,15 +115,19 @@ public final class GeneratedPacks {
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 ReactorData.addTo(files);
+                SensorData.addTo(files);
+                ComputerResources.addDataTo(files);
                 PowerData.addTo(files);
                 ContainerData.addTo(files);
                 MultiblockData.addTo(files);
                 LogisticsData.addTo(files);
                 TreeData.addTo(files);
                 PlantData.addTo(files);
+                BeeData.addTo(files);
                 LitterAssets.addTagsTo(files);
                 WoodData.addTo(files);
                 BuildingData.addTo(files);
+                DrinkData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }
