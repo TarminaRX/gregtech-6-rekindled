@@ -13,6 +13,8 @@
   "item.gregtech.hard_hammer.tooltip": "Crushes Ores instead of harvesting them",
   "item.gregtech.crowbar": "Crowbar",
   "item.gregtech.crowbar.tooltip": "Dismounts Covers and Rotates Rails",
+  "item.gregtech.plunger": "Plunger",
+  "item.gregtech.plunger.tooltip": "For emptying clogged Pipes",
   "item.gregtech.wrench": "Wrench",
   "item.gregtech.wrench.tooltip": "Hold Leftclick to dismantle Machines",
   "item.gregtech.file": "File",

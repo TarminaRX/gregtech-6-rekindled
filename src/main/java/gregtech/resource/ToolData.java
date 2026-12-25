@@ -2,9 +2,11 @@ package gregtech.resource;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.ResourceNames;
+import gregtech.registry.GTStorageBlocks;
 import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
 import gregtech.tool.MaterialToolItem;
@@ -60,9 +62,21 @@ public final class ToolData {
 
         PRIMITIVE_TOOLS.forEach(tool -> PRIMITIVE_HANDLES.forEach((handle, rod) -> addPrimitive(files, tool, handle, rod)));
         addThermometer(files);
+        addStorageForCrowbars(files);
         PartCrafting.addTo(files);
+        PlungerCrafting.addTo(files);
         WoodCrafting.addTo(files);
         return files;
+    }
+
+    /** Crowbars open all storage blocks but cast ones, and all crates. */
+    private static void addStorageForCrowbars(Map<ResourceLocation, String> files) {
+        JsonArray blocks = new JsonArray();
+        List.of("iron", "gold", "lapis", "diamond", "emerald", "redstone", "coal").forEach(name -> blocks.add("minecraft:" + name + "_block"));
+        GTStorageBlocks.stream().forEach(block -> blocks.add(block.getId().toString()));
+        JsonObject content = new JsonObject();
+        content.add("values", blocks);
+        GeneratedPack.addJson(files, GregTech.id("tags/block/opened_with_crowbar"), content);
     }
 
     private static void addThermometer(Map<ResourceLocation, String> files) {

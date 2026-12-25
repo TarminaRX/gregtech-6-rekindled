@@ -24,6 +24,7 @@ import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTOreBlocks;
 import gregtech.registry.GTPaper;
 import gregtech.registry.GTPipes;
+import gregtech.registry.GTRedstoneWires;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTRotation;
 import gregtech.registry.GTSelectorTags;
@@ -73,6 +74,7 @@ public final class GregTech {
         GTFluids.register(modBus);
         GTPipes.register(modBus);
         GTWires.register(modBus);
+        GTRedstoneWires.register(modBus);
         GTTanks.register(modBus);
         GTRotation.register(modBus);
         GTElectric.register(modBus);

@@ -7,5 +7,8 @@ public final class GTItemAbilities {
     /** Puts out fires, as fire extinguishers do. */
     public static final ItemAbility EXTINGUISH = ItemAbility.get("gregtech_extinguish");
 
+    /** Empties tanks and pipes, as plungers do. */
+    public static final ItemAbility PLUNGE = ItemAbility.get("gregtech_plunge");
+
     private GTItemAbilities() {}
 }

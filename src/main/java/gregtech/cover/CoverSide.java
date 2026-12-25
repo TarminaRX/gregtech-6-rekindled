@@ -98,6 +98,12 @@ public final class CoverSide {
         level().playSound(null, pos(), sound, SoundSource.BLOCKS, 1, 1);
     }
 
+    /** Has to be called when the signal here changes. A strong one also reaches what is behind the block in front. */
+    void updateNeighbours() {
+        level().updateNeighborsAt(pos(), host().getBlockState().getBlock());
+        level().updateNeighborsAt(front(), host().getBlockState().getBlock());
+    }
+
     /** What comes in on this side. */
     int signalInFront() {
         return level().getSignal(front(), side);

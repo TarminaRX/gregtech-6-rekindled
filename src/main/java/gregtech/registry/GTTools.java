@@ -6,8 +6,10 @@ import gregtech.recipe.pieces.PieceRecipe;
 import gregtech.tool.AxeItem;
 import gregtech.tool.BladeItem;
 import gregtech.tool.ChiselItem;
+import gregtech.tool.CrowbarItem;
 import gregtech.tool.HardHammerItem;
 import gregtech.tool.MaterialToolItem;
+import gregtech.tool.PlungerItem;
 import gregtech.tool.RockToolRecipe;
 import gregtech.tool.SawItem;
 import gregtech.tool.ThermometerItem;
@@ -55,13 +57,13 @@ public final class GTTools {
             register("soft_hammer", () -> new MaterialToolItem(ToolTypes.SOFT_HAMMER));
     public static final DeferredItem<WrenchItem> WRENCH = register("wrench", WrenchItem::new);
     public static final DeferredItem<MaterialToolItem> FILE = register("file", () -> new MaterialToolItem(ToolTypes.FILE));
-    public static final DeferredItem<MaterialToolItem> CROWBAR =
-            register("crowbar", () -> new MaterialToolItem(ToolTypes.CROWBAR));
+    public static final DeferredItem<CrowbarItem> CROWBAR = register("crowbar", CrowbarItem::new);
     public static final DeferredItem<MaterialToolItem> SCREWDRIVER =
             register("screwdriver", () -> new MaterialToolItem(ToolTypes.SCREWDRIVER));
     public static final DeferredItem<MaterialToolItem> WIRE_CUTTER =
             register("wire_cutter", () -> new MaterialToolItem(ToolTypes.WIRE_CUTTER));
     public static final DeferredItem<BladeItem> KNIFE = register("knife", () -> new BladeItem(ToolTypes.KNIFE));
+    public static final DeferredItem<PlungerItem> PLUNGER = register("plunger", PlungerItem::new);
     public static final DeferredItem<MaterialToolItem> ROLLING_PIN =
             register("rolling_pin", () -> new MaterialToolItem(ToolTypes.ROLLING_PIN));
     public static final DeferredItem<ChiselItem> CHISEL = register("chisel", ChiselItem::new);

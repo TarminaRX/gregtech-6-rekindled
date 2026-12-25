@@ -120,6 +120,12 @@ public final class ToolTypes {
             .useSound(() -> SoundEvents.ITEM_BREAK)
             .drawnWith(ofPicture(HEAD, "crowbar"));
 
+    /** Throws away what is in a tank or pipe. See {@link PlungerItem}. */
+    public static final ToolProperties PLUNGER = ToolProperties.inOnePiece(0, "plunger")
+            .damage(1.25F).durability(0.25F)
+            .effects(Effect.COLLECTS_DROPS)
+            .useSound(() -> SoundEvents.SLIME_BLOCK_PLACE)
+            .drawnWith(ofPicture(HEAD, "plunger"));
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));
