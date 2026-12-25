@@ -9,7 +9,8 @@ import java.lang.ref.SoftReference;
 public final class IndexedRecipe {
     private final RecipeIndex index;
     private final int number;
-    private SoftReference<ShownRecipe> read = new SoftReference<>(null);
+    /** Only made once it is drawn. */
+    private SoftReference<ShownRecipe> read;
 
     IndexedRecipe(RecipeIndex index, int number) {
         this.index = index;
@@ -18,7 +19,7 @@ public final class IndexedRecipe {
 
     /** Reads it, or remembers it from the last time while there is memory to spare. */
     public synchronized ShownRecipe shown() {
-        ShownRecipe shown = read.get();
+        ShownRecipe shown = read == null ? null : read.get();
         if (shown == null) {
             shown = index.read(number);
             read = new SoftReference<>(shown);
