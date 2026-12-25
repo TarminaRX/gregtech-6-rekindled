@@ -11,6 +11,8 @@ import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
 import gregtech.material.ProcessingStep;
 import gregtech.material.ReferenceDataLoader;
+import gregtech.recipe.IndicatorPlants;
+import gregtech.registry.GTPlants;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTTrees;
@@ -75,6 +77,8 @@ public final class ItemContents {
                     "Glass", UNITS_PER_BLOCK * MaterialUnits.UNIT);
         }
         GTSelectorTags.all().forEach(tag -> add(tag.get(), "Iron", GTSelectorTags.IRON_CONTENTS));
+        MaterialAmount glowstone = IndicatorPlants.glowstoneInGlowtus();
+        GTPlants.glowtus().forEach(glowtus -> add(glowtus.asItem(), glowstone.material(), glowstone.amount()));
         GTTrees.all().forEach(tree -> {
             String wood = tree.type().material();
             List<MaterialAmount> log = List.of(new MaterialAmount(wood, 8 * MaterialUnits.UNIT), new MaterialAmount("Bark", MaterialUnits.UNIT));
