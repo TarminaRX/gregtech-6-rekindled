@@ -8,7 +8,7 @@ You will need three parts copper, one part tin and a crucible. Bronze mixes at 1
 
 This is an unofficial port of [GregTech 6](https://github.com/GregTech6/gregtech6), the tech mod that thinks a furnace is cheating. It takes the game from Minecraft 1.7.10 to **NeoForge 1.21.1** and keeps it as it was: the same materials, recipes, machines, numbers and names. Only the code underneath is new.
 
-> **It isn't released yet.** Nearly everything is in and tested, but nobody has played it from the first ore to the last reactor. Expect bugs, and keep backups.
+> **This is an early alpha.** Nearly everything is in and tested by machine, but nobody has played it from the first ore to the last reactor. Expect bugs, and keep backups.
 
 ## It starts with a hammer
 
@@ -48,15 +48,9 @@ That question has its own test suite. We ran the original mod, wrote down what i
 
 ## Playing it
 
-There is no download yet, so you build it yourself. You need **Java 21**; Gradle comes with the project.
-
-```sh
-./gradlew assemble    # puts the mod into build/libs
-./gradlew runClient   # or start the game with it right away
-./gradlew test        # runs all tests, which takes a while
-```
-
-Put the jar from `build/libs` into the `mods` folder of a NeoForge 1.21.1 game, and start a **new world**.
+1. Install [NeoForge](https://neoforged.net) 21.1.268 or newer for Minecraft 1.21.1.
+2. Download the jar from the [releases](https://github.com/TarminaRX/gregtech-6-rekindled/releases) and put it into the `mods` folder.
+3. Start a **new world**. Worlds from 1.7.10 cannot be converted.
 
 Two other mods are worth adding. Neither is required:
 
@@ -70,6 +64,16 @@ Two other mods are worth adding. Neither is required:
 3. **Machines hate rain, water and fire.** Give them a roof.
 4. **Ore lies in layers**, not in vanilla's veins. If you prefer big veins, there is a setting for that.
 5. **If something seems needlessly harsh, look in the settings.** The original let you turn a lot of it off, and so do we.
+
+## Building it yourself
+
+You need **Java 21**. Gradle comes with the project.
+
+```sh
+./gradlew assemble    # puts the mod into build/libs
+./gradlew runClient   # starts the game with it
+./gradlew test        # runs all tests, which takes a while
+```
 
 ## Looking inside
 
