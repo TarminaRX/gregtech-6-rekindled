@@ -23,6 +23,11 @@ public interface EnergyItem {
 
     long capacity();
 
+    /** For items that do not all hold the same, such as electric tools. */
+    default long capacity(ItemStack stack) {
+        return capacity();
+    }
+
     /** @return how many packets went in, from 0 to {@code packets} */
     long insert(ItemStack stack, EnergyType type, long size, long packets, boolean simulate);
 

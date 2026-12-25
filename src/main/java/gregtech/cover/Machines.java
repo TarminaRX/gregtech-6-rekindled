@@ -159,7 +159,7 @@ final class Machines {
             ItemStack stack = box.inventory().getStackInSlot(slot);
             if (!(stack.getItem() instanceof EnergyItem battery)) continue;
             stored += battery.stored(stack);
-            capacity += battery.capacity();
+            capacity += battery.capacity(stack);
         }
         return new Gauge(stored, capacity);
     }

@@ -138,7 +138,7 @@ final class CoverClicks {
     }
 
     private static @Nullable ToolProperties toolIn(ItemStack held) {
-        if (held.getItem() instanceof MaterialToolItem tool) return tool.properties();
+        if (held.getItem() instanceof MaterialToolItem tool) return tool.isUsable(held) ? tool.usedAs() : null;
         if (held.getItem() instanceof GeigerCounterItem) return GeigerCounterItem.TOOL;
         return held.getItem() instanceof ThermometerItem ? ToolTypes.THERMOMETER : null;
     }

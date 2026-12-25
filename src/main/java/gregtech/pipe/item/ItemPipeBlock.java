@@ -101,7 +101,7 @@ public final class ItemPipeBlock extends ConnectorBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return context.isHoldingItem(GTTools.MONKEY_WRENCH.get()) ? Shapes.block() : super.getShape(state, level, pos, context);
+        return isHolding(context, ToolTypes.MONKEY_WRENCH) ? Shapes.block() : super.getShape(state, level, pos, context);
     }
 
     /** Also called when a side was opened or closed, which may be good news for whatever is there. */

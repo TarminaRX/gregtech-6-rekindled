@@ -57,7 +57,7 @@ public class LockerBlockEntity extends ContainerBlockEntity implements MachineSt
         @Override
         public boolean isWorking() {
             return super.isWorking() && IntStream.range(0, PIECES.size()).mapToObj(slot -> inventory().getStackInSlot(slot))
-                    .allMatch(stack -> !(stack.getItem() instanceof EnergyItem item) || item.stored(stack) >= item.capacity());
+                    .allMatch(stack -> !(stack.getItem() instanceof EnergyItem item) || item.stored(stack) >= item.capacity(stack));
         }
     }
 
