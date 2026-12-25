@@ -135,7 +135,10 @@ public final class BookshelfBlock extends OpenShelfBlock implements ToolTarget {
 
     @Override
     public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
-        if (level.getBlockEntity(pos) instanceof BookshelfBlockEntity shelf) shelf.explode();
+        if (level.getBlockEntity(pos) instanceof BookshelfBlockEntity shelf) {
+            shelf.createLoot();
+            shelf.explode();
+        }
         super.onBlockExploded(state, level, pos, explosion);
     }
 
@@ -145,6 +148,7 @@ public final class BookshelfBlock extends OpenShelfBlock implements ToolTarget {
         boolean gaveSignal = false;
         if (isGone && level.getBlockEntity(pos) instanceof BookshelfBlockEntity shelf) {
             gaveSignal = shelf.givesSignal();
+            shelf.createLoot();
             shelf.dropAll();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

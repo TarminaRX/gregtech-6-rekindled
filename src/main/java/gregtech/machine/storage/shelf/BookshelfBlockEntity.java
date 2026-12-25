@@ -1,5 +1,6 @@
 package gregtech.machine.storage.shelf;
 
+import gregtech.machine.storage.DungeonLoot;
 import gregtech.registry.GTMassStorage;
 import gregtech.registry.GTTools;
 import gregtech.tool.ToolProperties;
@@ -8,7 +9,11 @@ import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +21,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
 
 /** Two rows of seven books on each side. Buttons and levers between them give a redstone signal. */
 public final class BookshelfBlockEntity extends OpenShelfBlockEntity {
@@ -31,6 +39,11 @@ public final class BookshelfBlockEntity extends OpenShelfBlockEntity {
     private static final int FOREVER = -1;
 
     private int signalTicks;
+    /** Treasure for the front and the back that the first visitor finds, as in the bookshelves of dungeons. */
+    private @Nullable ResourceKey<LootTable> lootFront, lootBack;
+    private static final String LOOT_FRONT_TAG = "loot_front", LOOT_BACK_TAG = "loot_back";
+    /** How often the original looks for players nearby, and how near they have to be. */
+    private static final int LOOT_CHECK_TICKS = 300, LOOT_DISTANCE = 32;
 
     public BookshelfBlockEntity(BlockPos pos, BlockState state) {
         super(GTMassStorage.BOOKSHELF_ENTITY.get(), pos, state, SLOTS, 1);
@@ -63,7 +76,33 @@ public final class BookshelfBlockEntity extends OpenShelfBlockEntity {
         return (side == facing ? 0 : SLOTS_PER_SIDE) + row + book;
     }
 
+    /** For shelves of dungeons. Either side may be null. */
+    public void setLoot(@Nullable ResourceKey<LootTable> front, @Nullable ResourceKey<LootTable> back) {
+        lootFront = front;
+        lootBack = back;
+        setChanged();
+    }
+
+    public boolean hasLoot() {
+        return lootFront != null || lootBack != null;
+    }
+
+    /** Fills both sides with their treasure, once. Where a slot has something already, it stays. */
+    void createLoot() {
+        if (!hasLoot() || !(level instanceof ServerLevel server)) return;
+        ResourceKey<LootTable> front = lootFront, back = lootBack;
+        lootFront = lootBack = null;
+        if (front != null) DungeonLoot.shelfSide(server, worldPosition, front, this::fits).forEach((slot, stack) -> {
+            if (stacks().get(slot).isEmpty()) set(slot, stack);
+        });
+        if (back != null) DungeonLoot.shelfSide(server, worldPosition, back, this::fits).forEach((slot, stack) -> {
+            if (stacks().get(SLOTS_PER_SIDE + slot).isEmpty()) set(SLOTS_PER_SIDE + slot, stack);
+        });
+        setChanged();
+    }
+
     void click(Player player, int slot) {
+        createLoot();
         ItemStack stack = stacks().get(slot);
         if (stack.isEmpty()) {
             put(player, slot);
@@ -93,6 +132,10 @@ public final class BookshelfBlockEntity extends OpenShelfBlockEntity {
 
     void tick() {
         if (signalTicks > 0 && --signalTicks == 0) updateSignal();
+        if (hasLoot() && level.getGameTime() % LOOT_CHECK_TICKS == 0
+                && level.hasNearbyAlivePlayer(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, LOOT_DISTANCE)) {
+            createLoot();
+        }
     }
 
     /** A full one has more than twice the power of a bookshelf of Minecraft, and with enchanted books twice that. */
@@ -118,11 +161,15 @@ public final class BookshelfBlockEntity extends OpenShelfBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt(SIGNAL_TAG, signalTicks);
+        if (lootFront != null) tag.putString(LOOT_FRONT_TAG, lootFront.location().toString());
+        if (lootBack != null) tag.putString(LOOT_BACK_TAG, lootBack.location().toString());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         signalTicks = tag.getInt(SIGNAL_TAG);
+        lootFront = tag.contains(LOOT_FRONT_TAG) ? ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(tag.getString(LOOT_FRONT_TAG))) : null;
+        lootBack = tag.contains(LOOT_BACK_TAG) ? ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(tag.getString(LOOT_BACK_TAG))) : null;
     }
 }

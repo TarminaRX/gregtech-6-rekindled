@@ -31,7 +31,7 @@ public final class DungeonLayout {
     /** The chunk of the grid in the cell of {@link #GRID} chunks that this one lies in. */
     public static int gridChunk(int chunkX) {
         int cell = Math.floorDiv(chunkX, GRID);
-        return cell * GRID + (cell < 0 ? GRID - 1 - GRID / 2 : GRID / 2);
+        return cell * GRID + (cell < 0 ? GRID - GRID / 2 : GRID / 2);
     }
 
     /**

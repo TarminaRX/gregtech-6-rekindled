@@ -19,6 +19,7 @@ import gregtech.registry.GTComputers;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTDataComponents;
+import gregtech.registry.GTDungeons;
 import gregtech.registry.GTElectric;
 import gregtech.registry.GTElectricTools;
 import gregtech.registry.GTExplosives;
@@ -93,6 +94,7 @@ public final class GregTech {
         GTGround.register(modBus);
         GTLoot.register(modBus);
         GTFeatures.register(modBus);
+        GTDungeons.register(modBus);
         GTCreativeTabs.register(modBus);
         GTDataComponents.register(modBus);
         GTTools.register(modBus);

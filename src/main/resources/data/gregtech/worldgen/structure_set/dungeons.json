@@ -1,0 +1,12 @@
+{
+  "structures": [
+    {
+      "structure": "gregtech:dungeon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "gregtech:dungeon_grid",
+    "salt": 1735287156
+  }
+}

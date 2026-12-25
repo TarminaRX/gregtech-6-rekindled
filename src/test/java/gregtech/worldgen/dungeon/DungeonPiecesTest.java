@@ -48,6 +48,18 @@ class DungeonPiecesTest {
     }
 
     @Test
+    void everyCellOfTheGridHasOnePlaceForADungeon() {
+        for (int chunk = -200; chunk <= 200; chunk++) {
+            int place = DungeonLayout.gridChunk(chunk);
+            assertEquals(Math.floorDiv(chunk, DungeonLayout.GRID), Math.floorDiv(place, DungeonLayout.GRID), "chunk " + chunk);
+            assertEquals(place, DungeonLayout.gridChunk(place));
+            assertEquals(Math.abs(place) % DungeonLayout.GRID, DungeonLayout.GRID / 2, "chunk " + chunk);
+            // Far from the origin, every place on the grid is one where the original accepts a dungeon.
+            assertTrue(DungeonLayout.isCandidate(place, 1000 * DungeonLayout.GRID + DungeonLayout.GRID / 2));
+        }
+    }
+
+    @Test
     void onlyMobFarmsBuildOutsideTheirChunk() throws IOException {
         for (DungeonSamplesTest.Sample sample : DungeonSamplesTest.read().dungeons()) {
             DungeonBuilder.Plan plan = DungeonBuilder.plan(sample.seed(), sample.chunkX(), sample.chunkZ(), SEPARATE_PILLARS);

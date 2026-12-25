@@ -24,6 +24,8 @@ public final class DungeonRoom {
     final int roomX, roomZ, connectionCount;
     /** The chunk's corner, with y on the floor. */
     final int x, y, z;
+    /** Of the room's own numbers. */
+    final long seed;
     final Random random;
     /** Stands in for the original's generator without a seed. */
     final Random chance;
@@ -54,6 +56,7 @@ public final class DungeonRoom {
         this.x = dungeon.originX() + roomX * 16;
         this.y = dungeon.y();
         this.z = dungeon.originZ() + roomZ * 16;
+        this.seed = seed;
         this.random = new Random(seed);
         this.chance = new Random(chanceSeed);
         this.keys = keys;
