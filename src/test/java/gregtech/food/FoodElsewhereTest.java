@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
+import gregtech.block.plant.Berry;
 import gregtech.machine.crucible.ItemContents;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.ReferenceDataLoader;
@@ -15,6 +16,7 @@ import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
@@ -74,6 +76,14 @@ class FoodElsewhereTest {
         assertEquals(266 + 57, found);
         assertEquals(Set.of(GTFood.EMPTY_CAN.get()), OldItems.find(OldItems.SMALL_THINGS, 998));
         assertEquals(Set.of(GTFood.SANDWICH_BLOCK.get().asItem()), OldItems.find(OldItems.MACHINES, 32_105));
+    }
+
+    @Test
+    void bushesGrowEightBerries() {
+        List<Item> expected = new ArrayList<>(List.of(Items.STRING));
+        for (int berry = 110; berry <= 190; berry += berry == 110 ? 20 : 10) expected.add(GTFood.food(berry).get());
+        assertEquals(expected, Berry.wild().stream().map(Berry::item).toList());
+        assertEquals(0x0000FF, Berry.of(GTFood.food(110).get()).ripe());
     }
 
     @Test

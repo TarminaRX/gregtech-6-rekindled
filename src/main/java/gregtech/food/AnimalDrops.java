@@ -5,11 +5,14 @@ import gregtech.registry.GTFood;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Donkey;
@@ -29,6 +32,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -67,8 +71,20 @@ public final class AnimalDrops {
     private static final Meat DONKEY = new Meat(1520, 1521);
     private static final int MULE_HOOF = 12_503;
     private static final int DONKEY_HOOF = 12_504;
+    private static final ItemLike[] HORSES = horses(true, true);
+    private static final ItemLike[] COOKED_HORSES = horses(true, false);
+    private static final TagKey<Item> MEAT_SUBSTITUTE = ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "foods/meat_substitute"));
 
     private AnimalDrops() {}
+
+    private static ItemLike[] horses(boolean cooked, boolean raw) {
+        List<ItemLike> all = new ArrayList<>();
+        for (Meat meat : List.of(HORSE, MULE, DONKEY)) {
+            if (raw) all.add(() -> GTFood.food(meat.raw).get());
+            if (cooked) all.add(() -> GTFood.food(meat.cooked).get());
+        }
+        return all.toArray(ItemLike[]::new);
+    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDrops(LivingDropsEvent event) {
@@ -79,9 +95,13 @@ public final class AnimalDrops {
             Holder<Enchantment> enchantment = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
             looting = EnchantmentHelper.getEnchantmentLevel(enchantment, killer);
         }
-        List<ItemStack> more = extra(dead, looting, dead.isOnFire(), level.random);
-        more.addAll(improve(event.getDrops(), dead.isOnFire(), level.random));
-        for (ItemStack stack : more) event.getDrops().add(new ItemEntity(level, dead.getX(), dead.getY(), dead.getZ(), stack));
+        // What a kind of animal adds counts as meat as well, as in the original.
+        for (ItemStack stack : extra(dead, looting, dead.isOnFire(), level.random)) event.getDrops().add(drop(dead, stack));
+        for (ItemStack scrap : improve(event.getDrops(), dead.isOnFire(), level.random)) event.getDrops().add(drop(dead, scrap));
+    }
+
+    private static ItemEntity drop(LivingEntity dead, ItemStack stack) {
+        return new ItemEntity(dead.level(), dead.getX(), dead.getY(), dead.getZ(), stack);
     }
 
     /** What a kind of animal adds. Young ones add nothing. */
@@ -97,6 +117,10 @@ public final class AnimalDrops {
             case Hoglin hoglin -> addParts(drops, HOGLIN_TUSK, 2, PERCENT, looting, random);
             case Zoglin zoglin -> addParts(drops, HOGLIN_TUSK, 2, 2 * PERCENT, looting, random);
             case AbstractHorse horse -> addHorse(drops, horse, looting, isBurning, random);
+            // The original did this for the rabbits of a mod that brought them back from newer versions.
+            case Rabbit rabbit -> {
+                if (random.nextInt(PERCENT) <= 10 + looting) drops.add(new ItemStack(Items.CARROT));
+            }
             default -> {}
         }
         return drops;
@@ -146,13 +170,13 @@ public final class AnimalDrops {
         }
     }
 
-    /** Turns some of the pork and beef into something better. @return scraps, which any meat may come with */
+    /** Turns some of the pork, beef and horse into something better. @return scraps, which any meat may come with */
     static List<ItemStack> improve(Collection<ItemEntity> drops, boolean isBurning, RandomSource random) {
         List<ItemStack> scraps = new ArrayList<>();
         int number = random.nextInt(6);
         for (ItemEntity entity : drops) {
             ItemStack stack = entity.getItem();
-            if ((stack.is(ItemTags.MEAT) || stack.is(ItemTags.FISHES)) && random.nextInt(3) == 0) scraps.add(GTFood.food(SCRAP_MEAT).toStack());
+            if (isMeat(stack) && random.nextInt(3) == 0) scraps.add(GTFood.food(SCRAP_MEAT).toStack());
             boolean isPork = isAnyOf(stack, Items.PORKCHOP, Items.COOKED_PORKCHOP);
             boolean isBeef = isAnyOf(stack, Items.BEEF, Items.COOKED_BEEF);
             boolean isCooked = isBurning || isAnyOf(stack, Items.COOKED_PORKCHOP, Items.COOKED_BEEF);
@@ -160,9 +184,18 @@ public final class AnimalDrops {
             if (isPork && number % 3 == 1) entity.setItem(BACON.create(isCooked).copyWithCount(Math.min(Item.DEFAULT_MAX_STACK_SIZE, stack.getCount() * (3 + random.nextInt(3)))));
             if (isBeef && number % 3 == 0) entity.setItem(RIBS.create(isCooked).copyWithCount(stack.getCount()));
             if (isBeef && number % 3 == 1) entity.setItem(RIB_EYE.create(isCooked).copyWithCount(stack.getCount()));
+            boolean isHorse = isAnyOf(stack, HORSES);
+            if (isHorse && number % 2 == 0) entity.setItem(RIBS.create(isBurning || isAnyOf(stack, COOKED_HORSES)).copyWithCount(stack.getCount()));
             number++;
         }
         return scraps;
+    }
+
+    /** What the original called listAllmeatraw and listAllmeatcooked. Rotten flesh is not, unlike in the tag of vanilla. */
+    private static boolean isMeat(ItemStack stack) {
+        boolean meat = stack.is(Tags.Items.FOODS_RAW_MEAT) || stack.is(Tags.Items.FOODS_COOKED_MEAT)
+                || stack.is(Tags.Items.FOODS_RAW_FISH) || stack.is(Tags.Items.FOODS_COOKED_FISH);
+        return meat && !stack.is(MEAT_SUBSTITUTE);
     }
 
     private static boolean isAnyOf(ItemStack stack, ItemLike... items) {

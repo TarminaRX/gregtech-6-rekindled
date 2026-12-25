@@ -82,6 +82,29 @@ class AnimalDropsTest {
     }
 
     @Test
+    void horsesAreRibsAsWellButRottenFleshIsNoMeat(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            Map<String, Integer> found = new TreeMap<>();
+            RandomSource random = RandomSource.create(5);
+            for (int i = 0; i < DEATHS; i++) {
+                List<ItemEntity> drops = List.of(new ItemEntity(site.level, 0, 0, 0, GTFood.food(1500).toStack()),
+                        new ItemEntity(site.level, 0, 0, 0, new ItemStack(Items.ROTTEN_FLESH)));
+                found.merge("scraps", AnimalDrops.improve(drops, true, random).size(), Integer::sum);
+                drops.forEach(drop -> found.merge(BuiltInRegistries.ITEM.getKey(drop.getItem().getItem()).getPath(), drop.getItem().getCount(), Integer::sum));
+            }
+            assertEquals(DEATHS, found.get("rotten_flesh"));
+            assertEquals(DEATHS / 2.0, found.get("food/rib_cooked"), DEATHS / 15.0);
+            assertEquals(DEATHS / 2.0, found.get("food/horse_raw"), DEATHS / 15.0);
+            assertEquals(DEATHS / 3.0, found.get("scraps"), DEATHS / 15.0);
+        });
+    }
+
+    @Test
+    void rabbitsSometimesLeaveACarrot(MinecraftServer server) {
+        TestSite.on(server, site -> assertEquals(0.11, average(site, EntityType.RABBIT, 0, false).get("carrot"), 0.03));
+    }
+
+    @Test
     void breadNeedsDough(MinecraftServer server) {
         for (String removed : List.of("bread", "cookie", "cake")) {
             assertFalse(server.getRecipeManager().byKey(ResourceLocation.withDefaultNamespace(removed)).isPresent(), removed);
