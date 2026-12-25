@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import java.util.function.BiConsumer;
 
 /** Shows the numbers on sensors, colours the advanced button and the data switches, and knows the screen of the latter. */
-@EventBusSubscriber(modid = GregTech.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = GregTech.MOD_ID, value = Dist.CLIENT)
 final class SensorRendering {
     private static final int OPAQUE = 0xFF000000;
     private static final int TINTED_LAYER = 0;
