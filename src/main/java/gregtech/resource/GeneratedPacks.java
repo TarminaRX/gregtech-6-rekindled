@@ -51,6 +51,8 @@ public final class GeneratedPacks {
                 CrucibleAssets.addTo(files);
                 TankAssets.addTo(files);
                 CellResources.addAssetsTo(files);
+                SmallTankAssets.addTo(files);
+                DrinkAssets.addTo(files);
                 MassStorageAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
@@ -111,6 +113,7 @@ public final class GeneratedPacks {
                 LitterAssets.addTagsTo(files);
                 WoodData.addTo(files);
                 BuildingData.addTo(files);
+                DrinkData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }
