@@ -1,13 +1,52 @@
 package gregtech.registry;
 
+import gregtech.energy.GTCapabilities;
+import gregtech.machine.MachineBlock;
+import gregtech.machine.MachineDefinition;
+import gregtech.machine.basic.BasicMachineType;
+import gregtech.machine.multiblock.special.FusionReactorBlock;
+import gregtech.machine.multiblock.special.FusionReactorBlockEntity;
+import gregtech.recipe.FusionRecipes;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+import java.util.function.Function;
 
 /** Registers the fusion reactor, the bedrock drill, the lightning rod, the Von da Graagg generator and the logistics core, with the help of {@link GTMultiblocks}. */
 public final class SpecialMultiblocks {
+    public static final DeferredBlock<FusionReactorBlock> FUSION_REACTOR = main(17198, definition ->
+            new FusionReactorBlock(definition, new BasicMachineType("multiblock/" + path(definition), FusionRecipes.FUSION)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FusionReactorBlockEntity>> FUSION_REACTOR_ENTITY =
+            entity("fusion_reactor", FusionReactorBlockEntity::new, FUSION_REACTOR);
+
     private SpecialMultiblocks() {}
 
     /** Loading this class registers its blocks. */
     static void load() {}
 
-    static void registerCapabilities(RegisterCapabilitiesEvent event) {}
+    private static <T extends MachineBlock> DeferredBlock<T> main(int number, Function<MachineDefinition, T> factory) {
+        return GTMultiblocks.main(number, SpecialMultiblocks::path, factory);
+    }
+
+    private static String path(MachineDefinition definition) {
+        return GTMultiblocks.toPath(definition.displayName());
+    }
+
+    private static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> entity(
+            String path, BlockEntityType.BlockEntitySupplier<T> factory, DeferredBlock<?> block) {
+        return GTMultiblocks.BLOCK_ENTITIES.register(path, () -> BlockEntityType.Builder.of(factory, block.get()).build(null));
+    }
+
+    static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // Like all other recipes, those of the reactor have to be right before somebody plays.
+        FusionRecipes.FUSION.prepare();
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FUSION_REACTOR_ENTITY.get(), FusionReactorBlockEntity::automationAccess);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FUSION_REACTOR_ENTITY.get(), FusionReactorBlockEntity::fluidAccess);
+        event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, FUSION_REACTOR_ENTITY.get(), FusionReactorBlockEntity::energyReceiver);
+    }
 }
