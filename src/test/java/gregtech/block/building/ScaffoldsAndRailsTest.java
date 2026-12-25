@@ -2,12 +2,14 @@ package gregtech.block.building;
 
 import gregtech.TestPlayers;
 import gregtech.cover.CoverHosts;
+import gregtech.cover.Covers;
 import gregtech.machine.TestSite;
 import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTBuildingBlocks.Track;
 import gregtech.registry.GTBuildingBlocks.TrackKind;
 import gregtech.registry.GTScaffolds;
 import gregtech.registry.GTTools;
+import gregtech.registry.GTWoods;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.core.BlockPos;
@@ -132,6 +134,23 @@ class ScaffoldsAndRailsTest {
         for (int design = 0; design < 4; design++) {
             assertEquals(design == ScaffoldBlock.CLOSED, scaffold.allowsCover(scaffold.defaultBlockState().setValue(ScaffoldBlock.DESIGN, design), Direction.NORTH));
         }
+    }
+
+    @Test
+    void coversFallOffWhenAScaffoldOpens(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            site.level.setBlockAndUpdate(site.center().below(), Blocks.STONE.defaultBlockState());
+            site.level.setBlockAndUpdate(site.center(), scaffold().defaultBlockState().setValue(ScaffoldBlock.DESIGN, ScaffoldBlock.CLOSED));
+            ItemStack panel = GTWoods.panels().values().iterator().next().item().toStack();
+            assertTrue(Covers.install(site.level.getBlockEntity(site.center()), Direction.NORTH, panel.copy()));
+            List<ItemEntity> dropped = site.itemsDroppedBy(() -> {
+                site.level.setBlockAndUpdate(site.center().above(), scaffold().defaultBlockState());
+                settle(site);
+                settle(site);
+            });
+            assertEquals(1, dropped.size());
+            assertTrue(ItemStack.matches(panel, dropped.getFirst().getItem()));
+        });
     }
 
     // Ropes

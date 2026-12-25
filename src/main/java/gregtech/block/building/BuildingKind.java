@@ -22,7 +22,7 @@ public enum BuildingKind {
     /** The original gives strengths as multiples of those of stone. */
     private static final float STONE_HARDNESS = 1.5F;
     private static final float STONE_RESISTANCE = 6;
-    private static final int GLASS_PER_BLOCK = 9;
+    private static final int GLASS_IN_GLOWING = 9;
     /** What a rod is worth. */
     private static final long ROD = MaterialUnits.UNIT / 2;
     /** Colours by their numbers in the original are the other way round than in vanilla. */
@@ -84,12 +84,15 @@ public enum BuildingKind {
         return this == FOAM || this == FRESH_FOAM;
     }
 
-    /** What a whole block is made of. */
+    /**
+     * What a whole block is made of. The original writes down nine units of glass for clear glass as well, but then one for
+     * each colour, which counts. So a machine gets back a ninth of what a mixer puts in.
+     */
     public List<MaterialAmount> contents() {
-        MaterialAmount main = new MaterialAmount(material, isGlass() ? GLASS_PER_BLOCK * MaterialUnits.UNIT : MaterialUnits.UNIT);
+        MaterialAmount main = new MaterialAmount(material, MaterialUnits.UNIT);
         return switch (this) {
             case REINFORCED_CONCRETE -> List.of(main, new MaterialAmount("AnyIronOrSteel", ROD));
-            case GLOWING_GLASS -> List.of(main, new MaterialAmount("Glowstone", MaterialUnits.UNIT));
+            case GLOWING_GLASS -> List.of(new MaterialAmount(material, GLASS_IN_GLOWING * MaterialUnits.UNIT), new MaterialAmount("Glowstone", MaterialUnits.UNIT));
             default -> List.of(main);
         };
     }

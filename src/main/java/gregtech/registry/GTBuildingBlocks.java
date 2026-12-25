@@ -19,6 +19,7 @@ import gregtech.block.building.RoadStripeBlock;
 import gregtech.cover.Cover;
 import gregtech.item.DescribedItem;
 import gregtech.material.MaterialAmount;
+import gregtech.material.MaterialUnits;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -64,6 +65,7 @@ public final class GTBuildingBlocks {
     private static final int FIRST_PANEL = 32_452;
     private static final List<BuildingKind> PANEL_KINDS = List.of(BuildingKind.CONCRETE, BuildingKind.FOAM, BuildingKind.ASPHALT);
     private static final int COLORS = 16;
+    private static final String SLEEPERS = "WoodTreated";
     private static final int SIDES = 6;
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(GregTech.MOD_ID);
@@ -260,7 +262,21 @@ public final class GTBuildingBlocks {
             List<MaterialAmount> half = kind.contents().stream().map(part -> new MaterialAmount(part.material(), part.amount() / 2)).toList();
             slabs.values().forEach(slab -> contents.put(slab.asItem(), half));
         });
+        TRACKS.forEach(track -> contents.put(track.block.asItem(), contentsOf(track)));
         return contents;
+    }
+
+    /** A quarter of what is crafted into four of them, but without the pressure plate, which the original forgets. */
+    private static List<MaterialAmount> contentsOf(Track track) {
+        long eighth = MaterialUnits.UNIT / 8;
+        String material = track.material.material;
+        MaterialAmount redstone = new MaterialAmount("Redstone", 2 * eighth);
+        return switch (track.kind) {
+            case PLAIN -> List.of(new MaterialAmount(material, 3 * eighth), new MaterialAmount(SLEEPERS, 3 * eighth));
+            case BOOSTER -> List.of(new MaterialAmount(material, 2 * eighth), new MaterialAmount(track.material.conductor, eighth),
+                    new MaterialAmount(SLEEPERS, 2 * eighth), redstone);
+            case DETECTOR -> List.of(new MaterialAmount(material, 3 * eighth), new MaterialAmount(SLEEPERS, eighth), redstone);
+        };
     }
 
     /** Blocks by their name and damage value in the original. Slabs on the other five sides were blocks of their own. */

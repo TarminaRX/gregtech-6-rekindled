@@ -1,5 +1,6 @@
 package gregtech.block.building;
 
+import gregtech.cover.Covers;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.storage.CoverLimits;
@@ -127,6 +128,16 @@ public final class ScaffoldBlock extends MachineBlock implements CoverLimits {
         }
         BlockState wanted = state.setValue(DESIGN, designAt(level, pos));
         if (wanted != state) level.setBlock(pos, wanted, UPDATE_ALL);
+        if (wanted.getValue(DESIGN) != CLOSED) dropCovers(level, pos);
+    }
+
+    /** There is no place for them any more once it is open. */
+    private static void dropCovers(Level level, BlockPos pos) {
+        Covers covers = Covers.of(level.getBlockEntity(pos));
+        if (covers == null) return;
+        for (Direction side : Direction.values()) {
+            if (covers.at(side) != null) popResource(level, pos.relative(side), covers.remove(side));
+        }
     }
 
     private static int designAt(BlockGetter level, BlockPos pos) {
