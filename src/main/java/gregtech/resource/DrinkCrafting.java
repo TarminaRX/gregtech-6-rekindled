@@ -13,6 +13,8 @@ import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
 import gregtech.registry.GTWoodenBuckets;
 import gregtech.registry.GTWoods;
+import gregtech.registry.MaterialItemLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.Tags;
 
@@ -42,6 +44,8 @@ final class DrinkCrafting {
             "ManaQuartz", "ElvenQuartz", "MilkyQuartz", "VoidQuartz", "Quartzite");
     /** Cap nozzles by the number of the nozzle that they are made of. The one of carbide takes one of tungsten, as in the original. */
     private static final Map<Integer, Integer> NOZZLE_IN_CAP = Map.of(32_059, 32_747, 32_058, 32_746, 32_060, 32_748, 32_061, 32_749, 32_082, 32_749, 32_062, 32_750);
+    private static final int CUP = 32_739;
+    private static final int SMELTING_TICKS = 200;
     private static final int PLASTIC_NOZZLE = 32_747;
 
     private DrinkCrafting() {}
@@ -110,11 +114,23 @@ final class DrinkCrafting {
     }
 
     private static void addClay(Map<ResourceLocation, String> files) {
-        CrucibleData.addClayPart(files, GTSmallTanks.CLAY_JUG, "jug/ceramic", "CkC", "CRC", "CCC");
-        // The original has the rolling pin in the middle on the right.
+        CrucibleData.addClayPart(files, GTSmallTanks.CLAY_JUG, "jug/ceramic", "kCR", "C C", "CCC");
         ResourceLocation cup = GTSmallTanks.CLAY_CUP.getId();
         ShapedRecipe.add(files, cup, new ShapedRecipe("kPR").with('P', part("dust", "Porcelain"))
                 .with('R', ShapedRecipe.tag(GTTools.usableAs("rolling_pin").location())).makes(cup, 1));
+        // As long as it is soft, all of it can be used again.
+        MaterialItemLookup.find(MaterialCatalog.get().form("dust"), MaterialCatalog.get().material("Porcelain")).map(BuiltInRegistries.ITEM::getKey).ifPresent(
+                dust -> ShapedRecipe.add(files, dust.withSuffix("_from_clay_cup"), ShapedRecipe.shapeless(dust, 1, ShapedRecipe.item(cup))));
+        JsonObject result = new JsonObject();
+        result.addProperty("id", GTSmallTanks.byId().get(CUP).getId().toString());
+        result.addProperty("count", 1);
+        JsonObject firing = new JsonObject();
+        firing.addProperty("type", "minecraft:smelting");
+        firing.add("ingredient", ShapedRecipe.item(cup));
+        firing.add("result", result);
+        firing.addProperty("experience", 0);
+        firing.addProperty("cookingtime", SMELTING_TICKS);
+        ShapedRecipe.add(files, cup.withPrefix("smelting/"), firing);
     }
 
     private static void addContainers(Map<ResourceLocation, String> files) {

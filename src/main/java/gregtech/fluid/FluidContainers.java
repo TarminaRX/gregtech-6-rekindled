@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Fills and empties the containers that players hold: buckets, bottles, and anything that offers NeoForge's capability.
@@ -98,6 +99,14 @@ public final class FluidContainers {
         IFluidHandlerItem tank = tankOf(stack);
         int filled = tank == null ? 0 : tank.fill(available.copy(), FluidAction.EXECUTE);
         return filled <= 0 ? Optional.empty() : Optional.of(new Filled(tank.getContainer(), filled));
+    }
+
+    /** What fits into a bottle or bucket although something else comes out again, such as the honey of other mods. */
+    public record Substitute(Item empty, ItemStack full, FluidStack fluid) {}
+
+    public static Stream<Substitute> substitutes() {
+        return FULL.values().stream().flatMap(List::stream).filter(fixed -> !findFull(fixed.full()).orElseThrow().equals(fixed))
+                .map(fixed -> new Substitute(fixed.empty(), fixed.full().copy(), fixed.contents()));
     }
 
     /** Swaps one of the held items for another. The rest of the stack stays in the hand. */
