@@ -43,6 +43,7 @@ public final class GeneratedPacks {
                 StorageBlockAssets.addTo(files);
                 CrucibleAssets.addTo(files);
                 TankAssets.addTo(files);
+                MassStorageAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
                 WireAssets.addTo(files);
@@ -66,6 +67,7 @@ public final class GeneratedPacks {
                 StorageBlockData.addTo(files);
                 CrucibleData.addTo(files);
                 TankData.addTo(files);
+                MassStorageData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 PipeData.addTo(files);
                 WireData.addTo(files);
