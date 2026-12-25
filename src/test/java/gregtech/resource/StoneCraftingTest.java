@@ -104,12 +104,12 @@ class StoneCraftingTest {
             same++;
         }
         assertEquals("", String.join("\n", different), different.size() + " differ");
-        assertEquals(Map.of("clubs", 21, "elsewhere", 20), waiting);
-        assertEquals(1020, same);
+        assertEquals(Map.of("clubs", 18, "elsewhere", 20), waiting);
+        assertEquals(1041, same);
 
-        // Nothing beyond them, but the moss of other mods: three clean shapes of 17 rocks. The others are 11 recipes of vanilla.
+        // Nothing beyond them, but the moss of other mods: three clean shapes of 17 rocks. 16 are recipes of vanilla.
         long own = files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count();
-        assertEquals(same - 11 + 3 * 17, own);
+        assertEquals(same - 16 + 3 * 17, own);
     }
 
     private static boolean isAboutStone(JsonObject recipe) {
