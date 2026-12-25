@@ -357,6 +357,24 @@ class PaintTest {
         });
     }
 
+    /** The original has one colour for both, so foam replaces the paint below it and takes all of it away in the end. */
+    @Test
+    void foamReplacesPaintAndTakesItAway(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            site.level.setBlockAndUpdate(site.center(), block("fluid_pipe/medium/bronze").defaultBlockState());
+            spray(site, can(DyeColor.BLUE));
+            click(site, GTBuildingBlocks.cans().get(1102).toStack(), site.center(), Direction.UP);
+            assertEquals(RED, color(site));
+            spray(site, can(DyeColor.BLUE));
+            assertEquals(RED_AND_BLUE, color(site));
+            click(site, GTBuildingBlocks.cans().get(1198).toStack(), site.center(), Direction.UP);
+            assertEquals(RED_AND_BLUE, color(site), "Drying changes nothing");
+            click(site, GTBuildingBlocks.cans().get(1196).toStack(), site.center(), Direction.UP);
+            assertNull(color(site));
+            assertNull(Painting.at(site.level, site.center()));
+        });
+    }
+
     @Test
     void theRemoverGoesThroughExtenders(MinecraftServer server) {
         TestSite.on(server, site -> {
