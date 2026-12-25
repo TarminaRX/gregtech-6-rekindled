@@ -2,6 +2,7 @@
   "required": true,
   "package": "gregtech.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["AnyWaterMixin", "BlockSignalMixin", "CraftingInputMixin", "EntityFluidMixin", "IngredientMixin", "StackedContentsMixin", "WaterFluidMixin"],
+  "mixins": ["AnyWaterMixin", "BlockItemMixin", "BlockSignalMixin", "CollarInvoker", "CraftingInputMixin", "EntityFluidMixin", "IngredientMixin", "StackedContentsMixin", "WaterFluidMixin"],
+  "client": ["BlockColorsAccessor", "ItemColorsAccessor", "PickBlockMixin"],
   "injectors": {"defaultRequire": 1}
 }

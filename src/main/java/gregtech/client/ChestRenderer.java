@@ -71,11 +71,14 @@ final class ChestRenderer implements BlockEntityRenderer<ChestBlockEntity> {
     @Override
     public void render(ChestBlockEntity chest, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         ChestBlock block = (ChestBlock) chest.getBlockState().getBlock();
-        draw(block, chest.getBlockState().getValue(ChestBlock.FACING), chest.getOpenNess(partialTick), pose, buffers, light, overlay);
+        draw(block, PaintRendering.colorOf(chest, block.color()), chest.getBlockState().getValue(ChestBlock.FACING), chest.getOpenNess(partialTick), pose, buffers, light, overlay);
     }
 
-    /** @param openness from 0 to 1 */
-    void draw(ChestBlock block, Direction facing, float openness, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+    /**
+     * @param material the colour below what is not coloured
+     * @param openness from 0 to 1
+     */
+    void draw(ChestBlock block, int material, Direction facing, float openness, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         float closed = 1 - openness;
         lid.xRot = -(1 - closed * closed * closed) * (float) Math.PI / 2;
         knob.xRot = lid.xRot;
@@ -88,7 +91,7 @@ final class ChestRenderer implements BlockEntityRenderer<ChestBlockEntity> {
         List<Material> layers = TEXTURES.get(block.look());
         for (int layer = 0; layer < layers.size(); layer++) {
             var buffer = layers.get(layer).buffer(buffers, RenderType::entityCutout);
-            int color = layer == 0 ? OPAQUE | block.color() : WHITE;
+            int color = layer == 0 ? OPAQUE | material : WHITE;
             lid.render(pose, buffer, light, overlay, color);
             knob.render(pose, buffer, light, overlay, color);
             bottom.render(pose, buffer, light, overlay, color);

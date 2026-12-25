@@ -45,7 +45,7 @@ final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCoreBlockE
         VertexConsumer buffer = buffers.getBuffer(RenderType.cutout());
         ReactorProcess process = core.process();
         for (int slot = 0; slot < process.slots(); slot++) {
-            if (Block.byItem(core.rodIn(slot).getItem()) instanceof ReactorRodBlock rod) drawRod(rod, boxOf(slot, process.slots()), process.isActive(slot), pose, buffer, light);
+            if (Block.byItem(core.rodIn(slot).getItem()) instanceof ReactorRodBlock rod) drawRod(rod, PaintRendering.colorOf(core.rodIn(slot), rod.color()), boxOf(slot, process.slots()), process.isActive(slot), pose, buffer, light);
         }
         FluidStack coolant = core.coolant();
         if (coolant.isEmpty()) return;
@@ -62,8 +62,8 @@ final class ReactorCoreRenderer implements BlockEntityRenderer<ReactorCoreBlockE
         return new Box(x, ROD_BOTTOM, z, x + ROD_WIDTH, ROD_TOP, z + ROD_WIDTH);
     }
 
-    private static void drawRod(ReactorRodBlock rod, Box box, boolean isActive, PoseStack pose, VertexConsumer buffer, int light) {
-        int inside = FastColor.ARGB32.opaque(rod.color());
+    private static void drawRod(ReactorRodBlock rod, int color, Box box, boolean isActive, PoseStack pose, VertexConsumer buffer, int light) {
+        int inside = FastColor.ARGB32.opaque(color);
         int glow = rod.type().kind() == Kind.FUEL ? LightTexture.FULL_BRIGHT : light;
         int frame = isActive ? WHITE : FRAME_WHEN_OFF;
         for (Direction side : Direction.values()) {
