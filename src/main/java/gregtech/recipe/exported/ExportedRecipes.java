@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * The recipes of a machine that follow no rule, straight from the exported data.
@@ -107,6 +108,11 @@ public final class ExportedRecipes implements FluidRecipeSource, CandidateSource
     @Override
     public boolean accepts(FluidStack input) {
         return loaded().recipes.accepts(input);
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return recipes().stream();
     }
 
     /** All of them. One that takes any colour of wool, for example, is in here for each of them. */

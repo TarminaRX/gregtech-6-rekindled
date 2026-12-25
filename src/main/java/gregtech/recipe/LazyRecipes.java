@@ -8,6 +8,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** A few recipes written in code. They are created when they are first needed, because items have to be registered before. */
 public final class LazyRecipes implements FluidRecipeSource {
@@ -30,6 +31,11 @@ public final class LazyRecipes implements FluidRecipeSource {
     @Override
     public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
         return recipes.get().findAll(level, inputs);
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return recipes.get().examples(level);
     }
 
     @Override

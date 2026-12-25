@@ -58,6 +58,12 @@ final class CannerSource implements FluidRecipeSource {
         return fixed.get().hasCandidate(inputs) ? fixed.get().recipes.findAll(level, inputs) : CannerContainers.find(inputs).stream().toList();
     }
 
+    /** Tanks that can be filled with anything are worked out in the machine, as in the original, and are not listed. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return fixed.get().sources.stream().flatMap(source -> source.examples(level));
+    }
+
     @Override
     public boolean accepts(Level level, ItemStack input) {
         // All potions are the same item, and some of today's are no fluid.

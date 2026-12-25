@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** What a laser engraver cuts out of foil, gem plates and stone. Each pattern needs a lens of a certain colour, which stays. */
 final class LaserEngraving implements RecipeSource {
@@ -84,6 +85,15 @@ final class LaserEngraving implements RecipeSource {
             }
         }
         return Optional.empty();
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        Patterns known = patterns();
+        return known.byLens.entrySet().stream().flatMap(byLens -> byLens.getKey().items()
+                .flatMap(lens -> byLens.getValue().values().stream().map(pattern -> new MachineRecipe(
+                        List.of(RecipeInput.used(pattern.input), RecipeInput.kept(new ItemStack(lens))),
+                        List.of(RecipeOutput.certain(pattern.output)), List.of(), List.of(), pattern.energyPerTick, pattern.duration))));
     }
 
     @Override

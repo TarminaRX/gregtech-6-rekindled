@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.world.level.Level;
 
 /** Stirs construction foam out of the dust of a rock, sand, clay and water. The rock decides about its colour. */
 final class FoamRecipes implements CandidateSource {
@@ -149,5 +151,11 @@ final class FoamRecipes implements CandidateSource {
     @Override
     public boolean accepts(FluidStack input) {
         return Waters.contain(input);
+    }
+
+    /** Every mixture at once: amounts do not matter here. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.allAtOnce(this);
     }
 }

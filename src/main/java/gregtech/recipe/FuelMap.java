@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Fluids that a generator turns into energy.
@@ -47,6 +48,8 @@ public final class FuelMap {
     /** For diesel engines. */
     public static final FuelMap ENGINE = new FuelMap("gt.recipe.fuels.engine");
 
+    private static final List<FuelMap> ALL = List.of(HOT, GAS, BURN, ENGINE);
+
     private final String name;
     private final Supplier<Map<Fluid, Fuel>> fuels;
 
@@ -66,6 +69,21 @@ public final class FuelMap {
             if (fuels.put(input.getFluid(), fuel) != null) throw new IllegalStateException("Two fuels of " + input);
         }
         return Map.copyOf(fuels);
+    }
+
+    public static List<FuelMap> all() {
+        return ALL;
+    }
+
+    /** Full name in the original, such as {@code gt.recipe.fuels.hot}. */
+    public String name() {
+        return name;
+    }
+
+    /** The fuels as the original's recipes, which give energy instead of taking it. */
+    public Stream<MachineRecipe> examples() {
+        return fuels.get().values().stream().map(fuel -> new MachineRecipe(List.of(), List.of(), List.of(fuel.input()),
+                fuel.outputs(), -fuel.power(), fuel.duration()));
     }
 
     /** What the original calls it, such as "Hot Fuels". */

@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Many {@link FormRecipe}s, of which only those for the form of the input are tried. */
 public final class FormRecipes implements RecipeSource {
@@ -28,6 +29,11 @@ public final class FormRecipes implements RecipeSource {
     public Optional<MachineRecipe> find(Level level, List<ItemStack> inputs) {
         return inputs.stream().filter(stack -> !stack.isEmpty()).findFirst()
                 .flatMap(first -> rulesFor(first).stream().flatMap(rule -> rule.find(level, inputs).stream()).findFirst());
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return byForm.values().stream().flatMap(List::stream).distinct().flatMap(rule -> rule.examples(level));
     }
 
     /** Automation may bring the pieces one by one. */

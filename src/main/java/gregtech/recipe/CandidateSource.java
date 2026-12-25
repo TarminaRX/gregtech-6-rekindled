@@ -1,9 +1,11 @@
 package gregtech.recipe;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Recipes for {@link ClashingRecipes} to choose from. */
 public interface CandidateSource {
@@ -18,4 +20,9 @@ public interface CandidateSource {
 
     /** See {@link RecipeSource#prepare}. */
     default void prepare() {}
+
+    /** See {@link RecipeSource#examples}. The default only finds recipes with a single ingredient. */
+    default Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.byTrying(this);
+    }
 }

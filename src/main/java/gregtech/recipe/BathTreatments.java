@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Soaking that keeps the item and changes something about it: dyes on leather armour, holy water or fiery blood on
@@ -111,5 +112,11 @@ final class BathTreatments implements FluidRecipeSource {
     @Override
     public boolean accepts(Level level, FluidStack input) {
         return GTFluids.is(input.getFluid(), "BATH") || BathDyes.of(input).isPresent();
+    }
+
+    /** The original works these out in the machine, and NEI never listed them. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return Stream.empty();
     }
 }

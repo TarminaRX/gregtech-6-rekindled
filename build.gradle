@@ -45,11 +45,29 @@ repositories {
     }
 }
 
+configurations {
+    jeiForTests { transitive = false }
+}
+
+// JEI itself wants mods of its own and a game client. Tests of the plugin get only the interfaces it is written against.
+def jeiApi = tasks.register('jeiApi', Jar) {
+    archiveFileName = 'jei-api.jar'
+    destinationDirectory = layout.buildDirectory.dir('jei-api')
+    from(zipTree(configurations.jeiForTests.singleFile)) { include 'mezz/jei/api/**' }
+    // So that the game loads it next to Minecraft's classes.
+    manifest.attributes('FMLModType': 'GAMELIBRARY', 'Automatic-Module-Name': 'jei.api')
+}
+
 dependencies {
     // Optional for players. Only gregtech.integration.polymorph may use it.
     compileOnly "maven.modrinth:polymorph:${polymorph_file}"
     testCompileOnly "maven.modrinth:polymorph:${polymorph_file}"
     if (with_optional_mods.toBoolean()) runtimeOnly "maven.modrinth:polymorph:${polymorph_file}"
+    // Optional for players. Only gregtech.integration.jei may use it.
+    compileOnly "maven.modrinth:jei:${jei_file}"
+    testCompileOnly "maven.modrinth:jei:${jei_file}"
+    jeiForTests "maven.modrinth:jei:${jei_file}"
+    if (with_optional_mods.toBoolean()) testRuntimeOnly files(jeiApi)
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'

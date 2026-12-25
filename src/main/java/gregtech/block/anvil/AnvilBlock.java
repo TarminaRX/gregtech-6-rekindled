@@ -2,6 +2,7 @@ package gregtech.block.anvil;
 
 import gregtech.recipe.AnvilRecipes;
 import gregtech.recipe.RecipeMap;
+import gregtech.recipe.viewer.RecipeViewerLinks;
 import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
@@ -43,7 +44,7 @@ public final class AnvilBlock extends Block implements EntityBlock, Hammerable, 
 
     private static final VoxelShape LONG_IN_X = box(0, 0, 4, 16, 12, 12);
     private static final VoxelShape LONG_IN_Z = box(4, 0, 0, 12, 12, 16);
-    /** Clicks on the foot do nothing. */
+    /** Clicks on the foot open the recipe viewer. */
     private static final double FOOT_HEIGHT = 4 / 16.0;
     private static final int LIGHT_BLOCKED = 3;
 
@@ -114,6 +115,7 @@ public final class AnvilBlock extends Block implements EntityBlock, Hammerable, 
     protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         Vec3 location = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+        if (level.isClientSide && location.y < FOOT_HEIGHT) RecipeViewerLinks.open(AnvilRecipes.HAMMER.settings().name());
         if (!level.isClientSide && location.y >= FOOT_HEIGHT
                 && level.getBlockEntity(pos) instanceof AnvilBlockEntity anvil) {
             int slot = positionAlongAnvil(state, location) < 0.5 ? 0 : 1;

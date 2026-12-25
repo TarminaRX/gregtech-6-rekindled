@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Recipes for one piece of a certain item each, for everything that does not follow a rule. */
 public final class FixedRecipes implements RecipeSource {
@@ -20,6 +21,11 @@ public final class FixedRecipes implements RecipeSource {
     @Override
     public Optional<MachineRecipe> find(Level level, List<ItemStack> inputs) {
         return Optional.ofNullable(recipes.get(inputs.getFirst().getItem()));
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return recipes.values().stream();
     }
 
     public boolean contains(Item input) {

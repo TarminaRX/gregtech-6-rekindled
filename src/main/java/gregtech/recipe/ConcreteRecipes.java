@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.world.level.Level;
 
 /** Mixes the dust of any rock with lime and ash to dry concrete, in piles or in whole blocks. */
 final class ConcreteRecipes implements CandidateSource {
@@ -115,5 +117,11 @@ final class ConcreteRecipes implements CandidateSource {
     @Override
     public boolean accepts(FluidStack input) {
         return false;
+    }
+
+    /** Every mixture at once: amounts do not matter here. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.allAtOnce(this);
     }
 }

@@ -6,6 +6,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Finds recipes for given inputs.
@@ -77,5 +78,15 @@ public interface RecipeSource {
     /** Whether a fluid is part of any recipe. */
     default boolean accepts(Level level, FluidStack input) {
         return false;
+    }
+
+    /**
+     * What a recipe viewer shows: each recipe once, made when the stream gets that far.
+     *
+     * <p>The default puts every item into the first slot on its own, and every fluid into the first tank on its own. That
+     * is enough for rules with a single input; a source with more inputs overrides it.
+     */
+    default Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.byTrying(this, level);
     }
 }

@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Puts a form of any material into something that holds it, such as an arrow head on a shaft. */
 final class PressFilling implements RecipeSource {
@@ -81,5 +82,20 @@ final class PressFilling implements RecipeSource {
     private static ItemStack resultOf(Rule rule, Material material) {
         boolean isMatter = !material.hasTag(MaterialTags.ANTIMATTER) && !material.hasTag(MaterialTags.INVALID);
         return isMatter && !material.name().equals(EMPTY) ? MaterialItemLookup.stack(rule.result, material, 1) : ItemStack.EMPTY;
+    }
+
+    /** Every filler with every holder it fits. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.allItems().flatMap(filler -> MaterialItemLookup.contentOf(filler).stream().flatMap(content ->
+                rulesFor(content).stream().flatMap(rule -> {
+                    ItemStack result = resultOf(rule, content.material());
+                    if (result.isEmpty()) return Stream.empty();
+                    return holders.get(rule).stream()
+                            .map(holder -> MaterialItemLookup.stack(holder.form().name(), holder.material(), 1))
+                            .filter(holder -> !holder.isEmpty())
+                            .map(holder -> new MachineRecipe(List.of(filler.copyWithCount(rule.count), holder), List.of(result),
+                                    ENERGY_PER_TICK, rule.duration));
+                })));
     }
 }

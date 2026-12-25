@@ -159,6 +159,11 @@ final class BoxingRules implements RecipeSource {
     }
 
     @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.allItems().flatMap(this::recipesWith);
+    }
+
+    @Override
     public boolean accepts(Level level, ItemStack input) {
         return recipesWith(input).findAny().isPresent() || byForm.values().stream().flatMap(List::stream).flatMap(rule -> rule.with.stream())
                 .distinct().anyMatch(extra -> input.is(extra.item.get().getItem()) && !input.isEmpty());

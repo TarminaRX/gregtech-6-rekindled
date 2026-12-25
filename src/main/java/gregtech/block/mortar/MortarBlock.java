@@ -1,5 +1,7 @@
 package gregtech.block.mortar;
 
+import gregtech.recipe.MortarRecipes;
+import gregtech.recipe.viewer.RecipeViewerLinks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -69,6 +71,7 @@ public final class MortarBlock extends Block {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide && hitsSymbol(pos, hit)) RecipeViewerLinks.open(MortarRecipes.MORTAR.settings().name());
         // The original turns away machines that pretend to be players.
         if (!level.isClientSide && !player.isFakePlayer() && !hitsSymbol(pos, hit)) {
             new MortarGrinding(player, pos).grind(held);

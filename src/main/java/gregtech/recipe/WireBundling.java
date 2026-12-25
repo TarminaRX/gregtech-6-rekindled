@@ -14,6 +14,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.world.level.Level;
 
 /**
  * Weaves wires of one size into a thicker one. The number on the selector tag is the thickness of the result.
@@ -71,5 +73,13 @@ final class WireBundling implements CandidateSource {
     @Override
     public boolean accepts(FluidStack input) {
         return false;
+    }
+
+    /** Every form of a material at once, and every selector tag. Amounts do not matter for candidates. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        List<ItemStack> tags = RecipeExamples.selectorTags();
+        return RecipeExamples.itemsByMaterial().values().stream().flatMap(pieces -> candidates(
+                new MachineInputs(Stream.concat(pieces.stream(), tags.stream()).toList(), List.of())).stream());
     }
 }
