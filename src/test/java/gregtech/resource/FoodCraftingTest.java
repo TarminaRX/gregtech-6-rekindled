@@ -133,7 +133,8 @@ class FoodCraftingTest {
         FoodCrafting.addTo(files);
         // Two kinds of slime make a piston sticky and a lead.
         long own = files.keySet().stream().filter(file -> file.getPath().contains("/food/")).count();
-        assertEquals(4 + 1, files.size() - own, "and the empty can");
-        assertEquals(6 + 85, own);
+        assertEquals(4 + 1 + (FoodTags.exists("foodHeavycream") ? 1 : 0), files.size() - own, "and the empty can and a cake");
+        // Sauce and cream come in bottles. Ketchup is good for up to five pizzas.
+        assertEquals(79 + (FoodTags.exists("foodKetchup") ? 5 : 0) + (FoodTags.exists("foodBarbecuesauce") ? 1 : 0), own);
     }
 }
