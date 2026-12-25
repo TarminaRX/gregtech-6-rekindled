@@ -13,10 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * What a bedrock drill can stand on: bedrock, and the ores in it.
- *
- * <p>There are no ores in bedrock yet. As soon as {@link gregtech.block.OreBlockTypes} has some with the host
- * {@value #BEDROCK}, they count.
+ * What a bedrock drill can stand on: bedrock, and the ores in it, which are the {@link gregtech.block.OreBlockTypes} with
+ * the host {@value #BEDROCK}.
  */
 final class BedrockFloor {
     static final String BEDROCK = "bedrock";
