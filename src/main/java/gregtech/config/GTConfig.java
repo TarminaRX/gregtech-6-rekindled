@@ -19,10 +19,14 @@ import java.util.List;
  * </ul>
  */
 public final class GTConfig {
+    /** Tests run in several processes that share a folder, and have to see the defaults whatever an earlier run left there. */
+    private static final String WITHOUT_FILES = "gregtech.withoutSettingsFiles";
+
     private GTConfig() {}
 
     /** Registers all files. Has to come first, because registering blocks and items already reads the startup files. */
     public static void register() {
+        if (Boolean.getBoolean(WITHOUT_FILES)) return;
         ModContainer container = ModLoadingContext.get().getActiveContainer();
         container.registerConfig(ModConfig.Type.STARTUP, Startup.FILE.spec(), "gregtech-startup.toml");
         container.registerConfig(ModConfig.Type.STARTUP, WorldgenSettings.get().spec(), WorldgenSettings.FILE);

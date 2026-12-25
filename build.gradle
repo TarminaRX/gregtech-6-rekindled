@@ -140,6 +140,8 @@ tasks.named('test') {
     systemProperty 'junit.jupiter.execution.timeout.thread.mode.default', 'SEPARATE_THREAD'
     // Finds gregtech.RestingServer.
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    // They see the default settings, not files that an earlier run left behind. See GTConfig.
+    systemProperty 'gregtech.withoutSettingsFiles', 'true'
     // Tests run inside a Minecraft folder, so they cannot find the source code by themselves.
     systemProperty 'gregtech.projectDir', projectDir.absolutePath
 }
