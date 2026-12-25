@@ -4,6 +4,7 @@ import gregtech.machine.Lighters;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.processing.ProcessSettings;
+import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
@@ -117,13 +118,15 @@ public class BasicMachineBlock extends MachineBlock implements ToolTarget {
     /** Nothing can switch these modes yet, so they are what every machine starts out with. */
     @Override
     public long useTool(ToolProperties tool, UseOnContext context) {
+        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BasicMachineBlockEntity machine)) return 0;
+        if (tool == ToolTypes.SCREWDRIVER) return machine.cycleModes(context);
+        if (tool == ToolTypes.MONKEY_WRENCH) return machine.toggleAutomation(context);
+        if (tool == ToolTypes.SOFT_HAMMER) {
+            machine.reset();
+            return Hammerable.NORMAL_EFFORT;
+        }
         if (tool != ToolTypes.MAGNIFYING_GLASS) return 0;
-        ToolTarget.tell(context, "machine.output_any");
-        ToolTarget.tell(context, "machine.input_any");
-        if (sides.autoInput() != null) ToolTarget.tell(context, "machine.auto_item_input");
-        if (sides.autoOutput() != null) ToolTarget.tell(context, "machine.auto_item_output");
-        if (sides.fluids().autoInput() != null) ToolTarget.tell(context, "machine.auto_fluid_input");
-        if (sides.fluids().autoOutput() != null) ToolTarget.tell(context, "machine.auto_fluid_output");
+        machine.tellModes(context);
         return LOOKING;
     }
 

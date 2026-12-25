@@ -36,6 +36,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -78,6 +79,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     private final MachineProcess process;
     private final MachineTanks tanks;
     private final RecipeMemory memory = new RecipeMemory();
+    private final MachineModes modes = new MachineModes();
     /** Results of the current job. They stay here until there is room for them. */
     private final List<ItemStack> pendingOutputs = new ArrayList<>();
     private final List<FluidStack> pendingFluids = new ArrayList<>();
@@ -194,7 +196,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
             if (process.isJobDone()) deliver();
         }
         process.endStroke();
-        if (block.sides().autoOutput() != null) pushOutputs();
+        if (block.sides().autoOutput() != null && modes.pushesItems()) pushOutputs();
         return hadJob;
     }
 
@@ -291,6 +293,35 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         inventoryChanged = true;
     }
 
+    // Tools
+
+    /** A screwdriver switches what the machine waits for. */
+    long cycleModes(UseOnContext context) {
+        long effort = modes.cycle(context);
+        onInventoryChanged();
+        return effort;
+    }
+
+    /** A monkey wrench switches what the machine does by itself on a side. */
+    long toggleAutomation(UseOnContext context) {
+        long effort = modes.toggle(context, block.sides(), facing());
+        if (effort > 0) onInventoryChanged();
+        return effort;
+    }
+
+    /** What a magnifying glass reads. */
+    void tellModes(UseOnContext context) {
+        modes.tell(context, block.sides());
+    }
+
+    /** A soft hammer throws away the current job, whose inputs are already used up. */
+    void reset() {
+        process.abandon();
+        pendingOutputs.clear();
+        pendingFluids.clear();
+        onInventoryChanged();
+    }
+
     /** A machine with a flame starts if it is lit, or has been running just before. */
     void ignite() {
         attentiveTicks = ATTENTIVE_TICKS;
@@ -344,6 +375,8 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
             ItemStack present = inventory().getStackInSlot(inventory().outputSlot(i));
             if (present.isEmpty()) {
                 runs = Math.min(runs, Math.max(1, 64 / output.getCount()));
+            } else if (modes.waitsForEmptyOutput()) {
+                runs = 0;
             } else {
                 int room = ItemStack.isSameItemSameComponents(present, output) ? present.getMaxStackSize() - present.getCount() : 0;
                 runs = Math.min(runs, room / output.getCount());
@@ -354,6 +387,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
             }
         }
         if (!tanks.hasRoomFor(recipe.fluidOutputs(), block.processSettings().parallelRuns())) return 0;
+        if (modes.waitsForEmptyOutput() && !recipe.fluidOutputs().isEmpty() && tanks.outputs().stream().anyMatch(tank -> !tank.isEmpty())) return 0;
         return runs;
     }
 
@@ -409,13 +443,13 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     }
 
     private void pullItems() {
-        RelativeSide side = block.sides().autoInput();
+        RelativeSide side = modes.pullsItems() ? block.sides().autoInput() : null;
         Outlet inlet = side == null ? null : inlet(side);
         if (inlet != null) ItemMover.pull(level, inlet.from(), inlet.direction(), ownSlots(side));
     }
 
     private void pushItems() {
-        RelativeSide side = block.sides().autoOutput();
+        RelativeSide side = modes.pushesItems() ? block.sides().autoOutput() : null;
         Outlet outlet = side == null ? null : itemOutlet(side);
         if (outlet != null) ItemMover.push(level, outlet.from(), outlet.direction(), ownSlots(side));
     }
@@ -480,6 +514,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
 
     /** Automation never spreads one kind of item over several slots, which would leave no room for other inputs. */
     private boolean mayInsert(int slot, ItemStack stack) {
+        if (modes.fillsEmptyInputsOnly() && !inventory().getStackInSlot(slot).isEmpty()) return false;
         for (int i = 0; i < inventory().inputSlots(); i++) {
             if (ItemStack.isSameItemSameComponents(inventory().getStackInSlot(i), stack)) return i == slot;
         }
@@ -493,7 +528,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         SideSettings.Fluids sides = block.sides().fluids();
         RelativeSide side = direction == null ? null : RelativeSide.of(facing(), direction);
         // Nothing goes in where the machine pushes something out.
-        boolean input = !tanks.inputs().isEmpty() && (side == null || sides.inputs().contains(side) && side != sides.autoOutput());
+        boolean input = !tanks.inputs().isEmpty() && (side == null || sides.inputs().contains(side) && (side != sides.autoOutput() || !modes.pushesFluids()));
         boolean output = !tanks.outputs().isEmpty() && (side == null || sides.outputs().contains(side));
         if (!input && !output) return null;
         return new MachineFluidAccess(tanks, input, output, this::isUseful, level.getGameTime() / TICKS_PER_SECOND);
@@ -515,7 +550,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
 
     private void pullFluids() {
         RelativeSide side = block.sides().fluids().autoInput();
-        if (tanks.inputs().isEmpty() || side == null) return;
+        if (tanks.inputs().isEmpty() || side == null || !modes.pullsFluids()) return;
         IFluidHandler source = tankAt(inlet(side));
         if (source == null) return;
         for (int i = 0; i < source.getTanks(); i++) {
@@ -529,7 +564,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     /** Happens every tick, whether the machine is running or not. */
     private void pushFluids() {
         RelativeSide side = block.sides().fluids().autoOutput();
-        if (side == null) return;
+        if (side == null || !modes.pushesFluids()) return;
         for (FluidTank tank : tanks.outputs()) {
             IFluidHandler target = tank.isEmpty() ? null : tankAt(fluidOutlet(side, tank.getFluid()));
             if (target != null) tank.drain(target.fill(tank.getFluid().copy(), FluidAction.EXECUTE), FluidAction.EXECUTE);
@@ -638,6 +673,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         for (FluidStack fluid : pendingFluids) fluids.add(fluid.saveOptional(registries));
         tag.put("pending_fluids", fluids);
         tanks.save(tag, registries);
+        modes.save(tag);
     }
 
     @Override
@@ -656,5 +692,6 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
             pendingFluids.add(FluidStack.parseOptional(registries, (CompoundTag) fluid));
         }
         tanks.load(tag, registries);
+        modes.load(tag);
     }
 }

@@ -12,7 +12,7 @@ import java.util.Optional;
  * knife, and a double axe as an axe.
  */
 public enum OldTool {
-    WRENCH, MONKEY_WRENCH, SOFT_HAMMER, SCREWDRIVER, CROWBAR,
+    WRENCH, MONKEY_WRENCH, SOFT_HAMMER, SCREWDRIVER,
     /** Peels in half the effort of the other blades. */
     AXE, SAW, KNIFE;
 
@@ -21,7 +21,6 @@ public enum OldTool {
         if (tool == ToolTypes.MONKEY_WRENCH) return Optional.of(MONKEY_WRENCH);
         if (tool == ToolTypes.SOFT_HAMMER) return Optional.of(SOFT_HAMMER);
         if (tool == ToolTypes.SCREWDRIVER) return Optional.of(SCREWDRIVER);
-        if (tool == ToolTypes.CROWBAR) return Optional.of(CROWBAR);
         if (tool == ToolTypes.AXE || tool == ToolTypes.DOUBLE_AXE) return Optional.of(AXE);
         if (tool == ToolTypes.SAW) return Optional.of(SAW);
         if (tool == ToolTypes.KNIFE || tool == ToolTypes.SCISSORS) return Optional.of(KNIFE);

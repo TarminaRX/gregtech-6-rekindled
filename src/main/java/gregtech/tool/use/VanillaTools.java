@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
-import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -31,7 +30,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +48,6 @@ public final class VanillaTools {
     static final long TURNING_PILLAR = 5_000;
     static final long CYCLING_PISTON = 2_000;
     static final long CYCLING_FRONT = 2_500;
-    static final long CHANGING_RAIL = 2_000;
     static final long NORMAL = Hammerable.NORMAL_EFFORT;
 
     /** In the order of the old damage values, which is also the order in which a soft hammer cycles. */
@@ -75,7 +72,6 @@ public final class VanillaTools {
             case WRENCH, MONKEY_WRENCH -> wrench(level, pos, state, context);
             case SOFT_HAMMER -> softHammer(level, pos, state);
             case SCREWDRIVER -> screwdriver(level, pos, state);
-            case CROWBAR -> crowbar(level, pos, state);
             case AXE, SAW, KNIFE -> VanillaLogs.peel(tool, context, state);
         });
     }
@@ -131,16 +127,6 @@ public final class VanillaTools {
         if (!(state.getBlock() instanceof DiodeBlock)) return null;
         Direction facing = state.getValue(DiodeBlock.FACING);
         return change(level, pos, state.setValue(DiodeBlock.FACING, facing.getClockWise()), NORMAL);
-    }
-
-    /** Changes the shape of a rail. Only the ordinary one has curves. Its neighbours are not told, so nothing undoes it. */
-    private static @Nullable Reaction crowbar(Level level, BlockPos pos, BlockState state) {
-        if (!(state.getBlock() instanceof BaseRailBlock rail)) return null;
-        Property<RailShape> property = rail.getShapeProperty();
-        int shapes = rail instanceof RailBlock ? RailShape.values().length : RailShape.ASCENDING_SOUTH.ordinal() + 1;
-        RailShape next = RailShape.values()[(state.getValue(property).ordinal() + 1) % shapes];
-        if (!property.getPossibleValues().contains(next)) return null;
-        return quietly(level, pos, state.setValue(property, next), CHANGING_RAIL);
     }
 
     // Shared steps
@@ -227,9 +213,12 @@ public final class VanillaTools {
         return new Reaction(effort, () -> level.setBlock(pos, changed, Block.UPDATE_ALL));
     }
 
-    /** The original changes these as if it were the client, so that the block does not change itself back at once. */
+    /**
+     * The original changes these as if it were the client, so that the block does not change itself back at once. Rails
+     * would look for power again unless they believe that a piston moved them.
+     */
     private static Reaction quietly(Level level, BlockPos pos, BlockState changed, long effort) {
-        return new Reaction(effort, () -> level.setBlock(pos, changed, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        return new Reaction(effort, () -> level.setBlock(pos, changed, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON));
     }
 
     /** The property of a front, if the block has one. */
