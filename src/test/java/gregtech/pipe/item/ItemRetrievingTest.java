@@ -114,6 +114,23 @@ class ItemRetrievingTest {
         });
     }
 
+    @Test
+    void movingAStackOntoItselfDoesNotCount(MinecraftServer server) {
+        on(server, site -> {
+            Row row = new Row(site, "brass/huge", "brass/huge", "brass/huge");
+            ChestBlockEntity target = row.target();
+            target.setItem(0, new ItemStack(Items.APPLE, 5));
+            // A second way to the target: a pipe above it that belongs to the same network.
+            BlockState pipe = BuiltInRegistries.BLOCK.get(GregTech.id("item_pipe/brass/huge")).defaultBlockState();
+            site.level.setBlock(row.at(0), ConnectorBlock.withConnection(site.level.getBlockState(row.at(0)), Direction.UP, true), Block.UPDATE_CLIENTS);
+            site.level.setBlock(row.at(0).above(), ConnectorBlock.withConnection(ConnectorBlock.withConnection(pipe, Direction.DOWN, true), Direction.WEST, true), Block.UPDATE_CLIENTS);
+            site.level.setBlock(row.at(0).above().west(), ConnectorBlock.withConnection(ConnectorBlock.withConnection(pipe, Direction.EAST, true), Direction.DOWN, true), Block.UPDATE_CLIENTS);
+            ChestBlockEntity far = row.source(2, new ItemStack(Items.APPLE, 7));
+            row.seconds(1);
+            assertEquals(List.of(12, 0), List.of(target.countItem(Items.APPLE), far.countItem(Items.APPLE)));
+        });
+    }
+
     /** The one that is nearer in blocks is behind a ring of steel. */
     @Test
     void restrictivePipesAreFartherAway(MinecraftServer server) {

@@ -88,6 +88,8 @@ public final class ItemRetrieverCover extends FilterCover<Item> {
             for (int slot = 0; slot < to.getSlots(); slot++) {
                 int fits = offered.getCount() - to.insertItem(slot, offered, true).getCount();
                 if (fits <= 0) continue;
+                // It has found its own target at another pipe. As in the original, the next inventory gets its turn.
+                if (to.getStackInSlot(slot) == from.getStackInSlot(source)) return false;
                 to.insertItem(slot, from.extractItem(source, fits, false), false);
                 return true;
             }
