@@ -81,9 +81,8 @@ public final class FoamSprayItem extends FoamCanItem {
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
         BlockState state = level.getBlockState(clicked);
-        if (state.getBlock() instanceof Foamable foamable && !foamable.hasFoam(level, clicked, state)) {
-            // Things without a place for foam, such as concrete, are walls like any other.
-            if (foamable.applyFoam(level, clicked, state, player, color, isOwned)) return BLOCK;
+        if (state.getBlock() instanceof Foamable foamable && foamable.takesFoam() && !foamable.hasFoam(level, clicked, state)) {
+            return foamable.applyFoam(level, clicked, state, player, color, isOwned) ? BLOCK : 0;
         }
         Direction face = context.getClickedFace();
         Direction ahead = lookingAlong(player);

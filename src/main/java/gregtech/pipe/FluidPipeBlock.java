@@ -83,19 +83,19 @@ public final class FluidPipeBlock extends ConnectorBlock {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (type.hurtsOnTouch() && !level.isClientSide && level.getBlockEntity(pos) instanceof FluidPipeBlockEntity pipe) {
+        if (type.hurtsOnTouch() && !level.isClientSide && !isInDryFoam(level, pos) && level.getBlockEntity(pos) instanceof FluidPipeBlockEntity pipe) {
             pipe.touch(entity);
         }
     }
 
     @Override
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return type.flammability();
+        return ConnectorFoam.at(level, pos) == null ? type.flammability() : 0;
     }
 
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return type.flammability();
+        return ConnectorFoam.at(level, pos) == null ? type.flammability() : 0;
     }
 
     @Override
