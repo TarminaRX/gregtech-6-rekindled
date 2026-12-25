@@ -1,5 +1,6 @@
 package gregtech.resource;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gregtech.logistics.LogisticsCovers;
 import gregtech.material.MaterialCatalog;
@@ -19,6 +20,10 @@ final class LogisticsCrafting {
     private static final String STEEL = "AnyIronSteel";
     private static final String GALVANIZED = "SteelGalvanized";
     private static final String STAINLESS = "StainlessSteel";
+
+    /** What the original calls "AnyPlastic" and "AnyEmerald". No tags exist for these forms of them. */
+    private static final List<String> PLASTICS = List.of("Plastic", "HardPlastic", "Bakelite", "PVC", "Teflon");
+    private static final List<String> EMERALDS = List.of("Emerald", "Aquamarine", "Morganite", "Emeradic", "Heliodor", "Goshenite", "Bixbite", "Maxixe");
 
     private static final int BLANK_COVER = 1000;
     private static final int ITEM_FILTER_COVER = 1023;
@@ -49,7 +54,7 @@ final class LogisticsCrafting {
         addDisplays(files);
         addBuses(files);
         find(OldItems.MACHINES, LASER_WIRE).ifPresent(laserWire -> add(files, GTLogistics.WIRE.getId(), new ShapedRecipe("PEP", "dFx", "POP")
-                .with('F', laserWire).with('O', part("wireFine", "OsmiumElemental")).with('P', part("foil", "AnyPlastic")).with('E', part("gem", "AnyEmerald"))));
+                .with('F', laserWire).with('O', part("wireFine", "OsmiumElemental")).with('P', anyOf("foil", PLASTICS)).with('E', anyOf("gem", EMERALDS))));
         add(files, GTLogistics.DRUM.getId(), new ShapedRecipe("TQT", "wFd", "TMT").with('M', machine(TUNGSTEN_DRUM)).with('T', part("screw", "AnyTungsten"))
                 .with('Q', technological(STORAGE_BUS)).with('F', technological(WEAKEST_FIELD_GENERATOR)));
         addExtenders(files);
@@ -135,6 +140,13 @@ final class LogisticsCrafting {
 
     private static JsonObject part(String form, String material) {
         return ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form(form), material));
+    }
+
+    private static JsonArray anyOf(String form, List<String> materials) {
+        JsonArray items = new JsonArray();
+        MaterialCatalog catalog = MaterialCatalog.get();
+        for (String material : materials) ShapedRecipe.materialItem(catalog.form(form), catalog.material(material)).ifPresent(items::add);
+        return items;
     }
 
     private static JsonObject technological(int number) {

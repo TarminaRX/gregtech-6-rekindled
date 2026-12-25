@@ -48,6 +48,7 @@ public final class GeneratedPacks {
                 PipeAssets.addTo(files);
                 TransportAssets.addTo(files);
                 WireAssets.addTo(files);
+                LaserWireResources.addAssetsTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
                 MultiblockAssets.addTo(files);
@@ -74,6 +75,7 @@ public final class GeneratedPacks {
                 PipeData.addTo(files);
                 TransportData.addTo(files);
                 WireData.addTo(files);
+                LaserWireResources.addDataTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 MultiblockData.addTo(files);

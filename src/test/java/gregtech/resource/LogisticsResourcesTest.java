@@ -53,8 +53,8 @@ class LogisticsResourcesTest {
     private static final Map<String, MaterialToolItem> TOOLS = Map.of("Screwdriver", GTTools.SCREWDRIVER.get(), "Wrench", GTTools.WRENCH.get(),
             "HardHammer", GTTools.HARD_HAMMER.get(), "SoftHammer", GTTools.SOFT_HAMMER.get(), "WireCutter", GTTools.WIRE_CUTTER.get());
 
-    /** Without laser wire, redstone wire of lumium, and item pipes of electrum and platinum. */
-    private static final Map<String, Integer> WAITING = Stream.of(24901, 1086, 1087, 1088, 1089, 30000, 30002, 30255, 30256, 30258, 30259, 30500, 30502, 30755)
+    /** Without redstone wire of lumium, and item pipes of electrum and platinum. */
+    private static final Map<String, Integer> WAITING = Stream.of(1086, 1087, 1088, 1089, 30000, 30002, 30255, 30256, 30258, 30259, 30500, 30502, 30755)
             .collect(Collectors.toMap(String::valueOf, number -> 1));
 
     private final Map<ResourceLocation, String> files = new HashMap<>();
@@ -126,7 +126,7 @@ class LogisticsResourcesTest {
         }
         LogisticsCrafting.addTo(files);
         assertEquals(same, files.size(), () -> "One of ours is not in the original. These wait: " + missing);
-        Growth.check(WAITING, missing, 32, same);
+        Growth.check(WAITING, missing, 33, same);
     }
 
     private static boolean isOurs(JsonObject recipe) {

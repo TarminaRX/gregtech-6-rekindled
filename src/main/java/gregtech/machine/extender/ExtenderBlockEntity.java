@@ -1,6 +1,7 @@
 package gregtech.machine.extender;
 
 import gregtech.energy.EnergyReceiver;
+import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
 import gregtech.machine.basic.ItemNeighbour;
 import gregtech.registry.GTExtenders;
@@ -37,6 +38,8 @@ public class ExtenderBlockEntity extends BlockEntity implements ItemNeighbour {
     /** What each side gets from the others. */
     private final int[] signals = new int[SIDES.length];
     private int comparatorSignal;
+    /** The sides through which energy is on its way right now, one bit for each. */
+    private int busySides;
 
     public ExtenderBlockEntity(BlockPos pos, BlockState state) {
         this(GTExtenders.EXTENDER_ENTITY.get(), pos, state);
@@ -132,6 +135,19 @@ public class ExtenderBlockEntity extends BlockEntity implements ItemNeighbour {
 
     public final @Nullable EnergyReceiver energy(@Nullable Direction side) {
         return modes().relaysEverything() && side != null ? new RelayedEnergy(this, side) : null;
+    }
+
+    /** Hands on energy. In a loop of wires it would come back here for ever, so whatever comes back is refused. */
+    final long relayEnergy(Direction side, EnergyType type, long packetSize, long packets, boolean simulate) {
+        int bit = 1 << side.ordinal();
+        EnergyReceiver receiver = (busySides & bit) != 0 ? null : energyBehind(side);
+        if (receiver == null) return 0;
+        busySides |= bit;
+        try {
+            return receiver.insert(type, packetSize, packets, simulate);
+        } finally {
+            busySides &= ~bit;
+        }
     }
 
     @Override
