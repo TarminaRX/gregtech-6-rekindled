@@ -44,6 +44,13 @@ OTHERS = {
     "blocks/iconsets/LOG_HOLE_RUBBER.png": "block/resin_hole/rubber.png",
     "blocks/iconsets/LOG_RESIN_RUBBER.png": "block/resin_hole/rubber_with_resin.png",
     "items/gt.multiitem.food/12050.png": "item/rubber_resin.png",
+    # Leaves of the seasons: maples in autumn and winter, blue spruces at Christmas.
+    "blocks/iconsets/LEAVES_MAPLE_YELLOW.png": "block/leaves/maple_yellow.png",
+    "blocks/iconsets/LEAVES_MAPLE_ORANGE.png": "block/leaves/maple_orange.png",
+    "blocks/iconsets/LEAVES_MAPLE_RED.png": "block/leaves/maple_red.png",
+    "blocks/iconsets/LEAVES_MAPLE_BROWN.png": "block/leaves/maple_brown.png",
+    "blocks/iconsets/LEAVES_BLUESPRUCE_XMAS.png": "block/leaves/blue_spruce_christmas.png",
+    "blocks/iconsets/LEAVES_BLUESPRUCE_XMAS.png.mcmeta": "block/leaves/blue_spruce_christmas.png.mcmeta",
 }
 
 
