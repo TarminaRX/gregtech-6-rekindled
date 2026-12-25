@@ -3,6 +3,9 @@ package gregtech.tool;
 import gregtech.machine.basic.BasicMachineBlockEntity;
 import gregtech.machine.multiblock.power.LargeGasTurbineBlockEntity;
 import gregtech.machine.multiblock.power.LargeSteamTurbineBlockEntity;
+import gregtech.machine.multiblock.special.BedrockDrillBlockEntity;
+import gregtech.machine.multiblock.tank.LargeTankBlockEntity;
+import gregtech.machine.tank.BarrelBlockEntity;
 import gregtech.pipe.FluidPipeBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,7 +31,10 @@ final class Plunging {
             case Plungeable plungeable -> plungeable.plunge();
             // Everything in all of its tanks.
             case FluidPipeBlockEntity pipe -> emptyAll(pipe.access(null));
+            case BedrockDrillBlockEntity drill -> emptyAll(drill.fluidAccess(null));
             // A bucket at a time, results first.
+            case LargeTankBlockEntity tank -> emptyFirst(tank.fluidAccess(null));
+            case BarrelBlockEntity barrel when barrel.fluidAccess(null) != null -> emptyFirst(barrel.fluidAccess(null));
             case BasicMachineBlockEntity machine -> emptyFirst(machine.fittingFluids(Direction.UP));
             case LargeSteamTurbineBlockEntity turbine -> turbine.process().plunge();
             case LargeGasTurbineBlockEntity turbine -> turbine.process().plunge();

@@ -84,7 +84,9 @@ class PlungerTest {
             BlockEntity drum = site.place(site.center(), "drum/bronze", BlockEntity.class);
             IFluidHandler tank = site.level.getCapability(Capabilities.FluidHandler.BLOCK, site.center(), Direction.UP);
             tank.fill(fluid("water", 1500), FluidAction.EXECUTE);
-            assertTrue(use(site, plunger()));
+            ItemStack plunger = plunger();
+            assertTrue(use(site, plunger));
+            assertEquals(10, ToolWear.current(plunger));
             assertEquals(500, tank.getFluidInTank(0).getAmount());
             assertTrue(use(site, plunger()));
             assertTrue(tank.getFluidInTank(0).isEmpty());
