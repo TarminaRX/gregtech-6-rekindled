@@ -70,6 +70,9 @@ public final class GregTechClient {
         modBus.addListener(TankRendering::addRenderer);
         modBus.addListener(TankRendering::addBlockTints);
         modBus.addListener(TankRendering::addItemTints);
+        modBus.addListener(CellFilling::fillModels);
+        modBus.addListener(CellFilling::addBlockTints);
+        modBus.addListener(CellFilling::addItemTints);
         modBus.addListener(MassStorageRendering::addRenderer);
         modBus.addListener(MassStorageRendering::fillModels);
         modBus.addListener(MassStorageRendering::addBlockTints);

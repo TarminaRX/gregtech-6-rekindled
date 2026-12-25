@@ -148,6 +148,7 @@ public final class OldItems {
         GTBurners.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTCrucibles.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTTanks.byId().forEach((id, block) -> add(machines, id, block));
+        GTCells.byId().forEach((id, block) -> add(machines, id, block));
         GTMassStorage.byId().forEach((id, block) -> add(machines, id, block));
         GTRotation.all().forEach((definition, block) -> add(machines, definition.id(), block));
         GTItemPipes.pipes().forEach(pipe -> add(machines, pipe.get().type().definition().id(), pipe));
