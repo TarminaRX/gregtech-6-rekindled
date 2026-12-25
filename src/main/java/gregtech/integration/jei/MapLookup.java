@@ -1,12 +1,13 @@
 package gregtech.integration.jei;
 
-import gregtech.recipe.viewer.RecipeIndex;
 import gregtech.recipe.viewer.IndexedRecipe;
+import gregtech.recipe.viewer.RecipeIndex;
 import gregtech.recipe.viewer.ShownRecipes;
 import gregtech.recipe.viewer.ViewedMap;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 
@@ -59,7 +60,9 @@ final class MapLookup implements ISimpleRecipeManagerPlugin<IndexedRecipe> {
         return index().map(index -> index.allUnread(map)).orElse(List.of());
     }
 
+    /** Starts the index if the world was not there yet when JEI was ready. */
     private static Optional<RecipeIndex> index() {
+        if (!ShownRecipes.isStarted() && Minecraft.getInstance().level != null) ShownRecipes.start(Minecraft.getInstance().level);
         return ShownRecipes.get();
     }
 

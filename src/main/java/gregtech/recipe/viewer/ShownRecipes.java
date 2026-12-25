@@ -34,6 +34,10 @@ public final class ShownRecipes {
         }, BUILDER);
     }
 
+    public static boolean isStarted() {
+        return index != null;
+    }
+
     public static synchronized void stop() {
         index = null;
     }

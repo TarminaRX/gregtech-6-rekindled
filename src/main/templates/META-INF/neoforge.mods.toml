@@ -36,3 +36,11 @@ type = "optional"
 versionRange = "[1.1,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Shows the recipes, and through it EMI and REI.
+[[dependencies.${mod_id}]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.21,)"
+ordering = "NONE"
+side = "CLIENT"
