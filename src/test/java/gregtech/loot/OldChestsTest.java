@@ -53,8 +53,8 @@ class OldChestsTest {
             long waiting = kind.entries().stream().filter(entry -> OldStacks.find(entry).isEmpty()).count();
             if (waiting > 0) missing.put(kind.name(), (int) waiting);
         });
-        // Books and cans of food come with other parts of the port.
-        Growth.checkMissing(Map.of("bonusChest", 1, "dungeonChest", 2, "gt.books", 17, "gt.matdicts", 844, "gt.misc", 4, "mineshaftCorridor", 1,
+        // Books come with another part of the port.
+        Growth.checkMissing(Map.of("bonusChest", 1, "dungeonChest", 2, "gt.books", 17, "gt.matdicts", 844, "mineshaftCorridor", 1,
                 "strongholdLibrary", 2, "villageBlacksmith", 2), missing);
     }
 

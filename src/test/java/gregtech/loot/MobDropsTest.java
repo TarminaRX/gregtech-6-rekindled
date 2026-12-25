@@ -35,12 +35,17 @@ class MobDropsTest {
         RandomSource random = RandomSource.create(1);
         double bags = 0;
         double flint = 0;
+        double raisins = 0;
+        Item pomeraisins = OldItems.find("gregtech:gt.multiitem.food", 101).iterator().next();
         for (int kill = 0; kill < KILLS; kill++) {
             List<ItemStack> drops = MobDrops.drops(zombie, List.of(), 0, true, random);
             bags += drops.stream().filter(stack -> stack.is(saplings)).count();
             flint += drops.stream().filter(stack -> stack.is(Items.FLINT)).count();
+            raisins += drops.stream().filter(stack -> stack.is(pomeraisins)).count();
         }
         assertEquals(1 / 50.0, bags / KILLS, 0.004);
+        // One in 144 kills has something rare, and a third of that is pomeraisins.
+        assertEquals(1 / 432.0, raisins / KILLS, 0.0015);
         assertEquals(1 / 4.0, flint / KILLS, 0.015);
         assertTrue(MobDrops.drops(zombie, List.of(), 0, false, random).isEmpty());
     }
