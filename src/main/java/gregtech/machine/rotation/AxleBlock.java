@@ -5,6 +5,7 @@ import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
 import gregtech.machine.MachineBlock;
 import gregtech.pipe.ConnectorBlock;
+import gregtech.pipe.ConnectorFoam;
 import gregtech.registry.GTRotation;
 import gregtech.registry.GTTools;
 import gregtech.tool.MaterialToolItem;
@@ -97,12 +98,12 @@ public final class AxleBlock extends ConnectorBlock {
 
     @Override
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return type.flammability();
+        return ConnectorFoam.at(level, pos) == null ? type.flammability() : 0;
     }
 
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return type.flammability();
+        return ConnectorFoam.at(level, pos) == null ? type.flammability() : 0;
     }
 
     @Override

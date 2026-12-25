@@ -25,7 +25,7 @@ public final class AxleItem extends BlockItem {
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
         Direction placedAgainst = ConnectorItem.placedAgainst(context);
         if (!super.placeBlock(context, state)) return false;
-        if (!context.getLevel().isClientSide) axle.connectAfterPlacing(context.getLevel(), context.getClickedPos(), placedAgainst);
+        if (!context.getLevel().isClientSide) axle.connectAfterPlacing(context.getLevel(), context.getClickedPos(), placedAgainst, context.getPlayer());
         return true;
     }
 }
