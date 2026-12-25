@@ -3,7 +3,7 @@ package gregtech.machine.multiblock.process;
 import gregtech.machine.processing.PacketLimits;
 
 /**
- * The power, range and speed of a logistics core. What it moves, and in what order, is not part of this.
+ * The power, range and speed of a logistics core. What it moves, and in what order, is up to {@link gregtech.logistics.LogisticsPlan}.
  *
  * <p><b>Electricity</b> goes in through the edges and corners that are neither glass nor inside, see
  * {@code MultiTileEntityLogisticsCore}, and through the main block. The original's name for their role is
