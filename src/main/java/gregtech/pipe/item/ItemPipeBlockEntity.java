@@ -51,7 +51,7 @@ public final class ItemPipeBlockEntity extends BlockEntity implements ItemRoutin
     /** Takes out what may leave through any of its open sides, to be put somewhere at the other end of the network. */
     private final IItemHandler departures;
     private final SideSwitch[] switches = new SideSwitch[SIDES.length];
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private final BlockCapabilityCache<IItemHandler, @Nullable Direction>[] neighbours = new BlockCapabilityCache[SIDES.length];
     private @Nullable Direction cameFrom;
     /** The same half a second ago. Items wait for at least that long. */

@@ -72,7 +72,7 @@ public final class PumpBlock extends MachineBlock {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(line("clears", ChatFormatting.AQUA));
-        lines.add(line("input", ChatFormatting.GREEN, number(input), number(1), number(input * 2)));
+        lines.add(line("input", ChatFormatting.GREEN, number(input), number(input / 2), number(input * 2)));
         lines.add(line("not_infinite", ChatFormatting.GOLD));
         lines.add(line("use_drain", ChatFormatting.GOLD));
         lines.add(Component.translatable("tooltip.gregtech.hopper.wrench").withStyle(ChatFormatting.DARK_GRAY));

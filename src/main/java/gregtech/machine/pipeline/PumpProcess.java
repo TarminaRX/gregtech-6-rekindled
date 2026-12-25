@@ -54,6 +54,7 @@ public final class PumpProcess {
     private static final int TICKS_BETWEEN_RECOVERIES = 600;
     private static final int FIRST_RECOVERY = 5;
 
+    private final long smallestPacket;
     private final long largestPacket;
     /** The spots at the edge of what is known of the layer. */
     private List<Spot> edge = new ArrayList<>();
@@ -69,6 +70,7 @@ public final class PumpProcess {
 
     /** @param input the size of the packets that it is made for */
     PumpProcess(long input) {
+        smallestPacket = input / 2;
         largestPacket = input * 2;
     }
 
@@ -104,6 +106,8 @@ public final class PumpProcess {
     long insert(long size, long packets, boolean simulate, Surroundings surroundings) {
         long strength = Math.abs(size);
         if (strength == 0) return 0;
+        // Too weak to move anything, but gone all the same.
+        if (strength < smallestPacket) return packets;
         if (strength > largestPacket) {
             if (!simulate) overload(surroundings);
             return packets;

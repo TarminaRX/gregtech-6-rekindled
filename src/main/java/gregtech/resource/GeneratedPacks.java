@@ -45,6 +45,7 @@ public final class GeneratedPacks {
                 TankAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
+                TransportAssets.addTo(files);
                 WireAssets.addTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
@@ -68,6 +69,7 @@ public final class GeneratedPacks {
                 TankData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 PipeData.addTo(files);
+                TransportData.addTo(files);
                 WireData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
