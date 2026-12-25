@@ -50,7 +50,8 @@ final class LargePowerAssets {
     /** As far as a model may reach beyond its block, which is one block in each direction. */
     private static final float ROTOR_START = -16;
     private static final float ROTOR_END = 32;
-    private static final float ROTOR_DISTANCE = 0.016F;
+    /** A hundredth of a block. The original has a thousandth, which flickers from afar today. */
+    private static final float ROTOR_DISTANCE = 0.16F;
 
     private LargePowerAssets() {}
 

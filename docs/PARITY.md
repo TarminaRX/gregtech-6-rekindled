@@ -54,6 +54,8 @@
 | Printer, visual scanner, plantalyzer, bumblelyzer | Partly | All 20, 15 of their crafting recipes. Books, maps, blueprints and pictures of blocks go onto USB sticks and back onto paper. The original's own books are missing. A plantalyzer has nothing to do without other mods, as in the original, and a bumblelyzer waits for bumblebees |
 | Storage blocks, crates | Partly | All 3,307 storage blocks, 483 cast ones and 6,576 crates, with the empty crates. Seen in the game. A crowbar, which opens them, is missing, and so are slabs of crates |
 | Large machines | Partly | All 45 parts and all 17 machines with recipes form, and the towers and the coke oven were tested tick by tick. Six were seen in the game |
+| Large boilers, turbines, dynamos, heat exchanger | Partly | All 18, tested tick by tick from coal to a battery box. Seen in the game, but not running. Missing: plunger, switching by covers, the tap on the hot tank of the heat exchanger |
+| Large tanks, large crucibles | Partly | All 25 tanks and 8 crucibles, tested tick by tick up to steel in a mold. Seen in the game. Missing: plunger |
 | Recipes that only large machines have | Partly | Distillation tower all 8, cryo distillation tower all 3, fusion reactor all 18, coke oven 48 of 124, implosion compressor 268 of 1,072 |
 | Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine 2,535 of 3,609, injector 80 of 638, electrolyzer all 290. With laser tubes and battery cells. Seen in the game |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
