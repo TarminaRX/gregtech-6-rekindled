@@ -290,6 +290,7 @@ class LargeCrucibleTest {
             click(site, site.center().east(), GTTools.THERMOMETER.toStack(), Direction.EAST);
             assertEquals(List.of(Component.translatable("message.gregtech.temperature", 293).getString()), site.messages());
 
+            site.site().tick(1, large); // The first click on what is left would only clear that away.
             click(site, site.center(), new ItemStack(Items.WATER_BUCKET), Direction.UP);
             assertTrue(amountOf(large, "Water") > 0);
         });
