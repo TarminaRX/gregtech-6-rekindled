@@ -1,5 +1,6 @@
 package gregtech.book;
 
+import gregtech.registry.GTBooks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -30,10 +31,18 @@ public final class LootBookItem extends Item {
     public static final String TOOLTIP = "item.gregtech.loot.tooltip";
 
     private final ResourceKey<LootTable> loot;
+    private final List<Integer> examples;
 
-    public LootBookItem(ResourceKey<LootTable> loot) {
+    /** @param examples the books that the original's recipe viewer shows for it, by their damage values */
+    public LootBookItem(ResourceKey<LootTable> loot, List<Integer> examples) {
         super(new Properties());
         this.loot = loot;
+        this.examples = List.copyOf(examples);
+    }
+
+    /** What an unboxinator shows when there is no world to draw from. */
+    public List<ItemStack> examples() {
+        return examples.stream().map(id -> new ItemStack(GTBooks.get(id))).toList();
     }
 
     @Override
@@ -51,8 +60,8 @@ public final class LootBookItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    /** One thing of a whole chest, like the original's {@code ChestGenHooks.getOneItem}. */
-    ItemStack roll(ServerLevel level, Vec3 origin) {
+    /** One thing of a whole chest, like the original's {@code ChestGenHooks.getOneItem}. Empty while there is no such treasure. */
+    public ItemStack roll(ServerLevel level, Vec3 origin) {
         LootTable table = level.getServer().reloadableRegistries().getLootTable(loot);
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, origin).create(LootContextParamSets.CHEST);
         List<ItemStack> items = new ArrayList<>(table.getRandomItems(params, level.random));

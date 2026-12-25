@@ -76,8 +76,8 @@ public final class GTBooks {
     static {
         BookLibrary.get().items().values().forEach(book -> BY_ID.put(book.meta(), ITEMS.register(pathOf(book.meta()), () -> switch (book.meta()) {
             case ASPECTONOMICON -> new DescribedItem();
-            case DUSTY_GUIDE_BOOK -> new LootBookItem(BOOK_LOOT);
-            case DUSTY_MATERIAL_DICTIONARY -> new LootBookItem(DICTIONARY_LOOT);
+            case DUSTY_GUIDE_BOOK -> new LootBookItem(BOOK_LOOT, List.of(BRONZE_EMBLEM, BRONZE_EMBLEM + 1, RADIATION_SYMBOL, RADIATION_SYMBOL + 1));
+            case DUSTY_MATERIAL_DICTIONARY -> new LootBookItem(DICTIONARY_LOOT, List.of(MATERIAL_DICTIONARY, MATERIAL_DICTIONARY + 1));
             default -> new BookItem(!book.tooltip().isEmpty());
         })));
         TABS.register("books", () -> CreativeModeTab.builder()
