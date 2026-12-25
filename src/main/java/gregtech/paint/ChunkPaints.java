@@ -6,6 +6,7 @@ import gregtech.registry.GTPaint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
@@ -81,14 +82,13 @@ public record ChunkPaints(Map<Long, Entry> entries) {
         chunk.setUnsaved(true);
     }
 
-    /** For clients that leave a chunk or a level. */
-    static void forget(@Nullable LevelChunk chunk) {
-        if (chunk == null) {
-            SHOWN.clear();
-            return;
-        }
-        ChunkPaints paints = SHOWN.isEmpty() ? null : chunk.getExistingDataOrNull(GTPaint.CHUNK_PAINTS.get());
-        if (paints != null) SHOWN.keySet().removeAll(paints.entries.keySet());
+    /** For clients that leave a chunk, or get it anew. Its paint always comes after the chunk itself. */
+    static void forget(ChunkPos chunk) {
+        if (!SHOWN.isEmpty()) SHOWN.keySet().removeIf(pos -> BlockPos.getX(pos) >> 4 == chunk.x && BlockPos.getZ(pos) >> 4 == chunk.z);
+    }
+
+    static void forgetAll() {
+        SHOWN.clear();
     }
 
     /** Clients draw what has changed anew. */

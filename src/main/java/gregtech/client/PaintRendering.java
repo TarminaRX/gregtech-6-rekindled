@@ -29,6 +29,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -92,7 +93,7 @@ final class PaintRendering {
     }
 
     /** Whether a pipe in foam without a colour looks like the pipe always does. Foam that is a block has no other colour. */
-    private static boolean isOrdinary(Paint paint, Block block) {
+    private static boolean isOrdinary(@Nullable Paint paint, Block block) {
         return paint != null && paint.isBare() && !(block instanceof OwnedFoamBlock);
     }
 

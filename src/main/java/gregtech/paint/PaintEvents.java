@@ -4,7 +4,6 @@ import gregtech.GregTech;
 import gregtech.registry.GTPaint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -67,13 +66,18 @@ final class PaintEvents {
     }
 
     @SubscribeEvent
+    static void onChunkLoaded(ChunkEvent.Load event) {
+        if (event.getLevel().isClientSide()) ChunkPaints.forget(event.getChunk().getPos());
+    }
+
+    @SubscribeEvent
     static void onChunkUnloaded(ChunkEvent.Unload event) {
-        if (event.getLevel().isClientSide() && event.getChunk() instanceof LevelChunk chunk) ChunkPaints.forget(chunk);
+        if (event.getLevel().isClientSide()) ChunkPaints.forget(event.getChunk().getPos());
     }
 
     @SubscribeEvent
     static void onLevelUnloaded(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) BY_LEVEL.remove(level);
-        else if (event.getLevel() instanceof Level) ChunkPaints.forget(null);
+        else ChunkPaints.forgetAll();
     }
 }
