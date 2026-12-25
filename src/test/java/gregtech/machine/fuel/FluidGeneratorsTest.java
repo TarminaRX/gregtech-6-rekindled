@@ -140,7 +140,8 @@ class FluidGeneratorsTest {
             assertEquals(50 * DIESEL / 32 - 1, working);
             long stored = box.process().energy();
             for (int slot = 0; slot < 4; slot++) stored += battery.stored(box.inventory().getStackInSlot(slot));
-            assertEquals(50 * DIESEL - 32, stored);
+            // The dynamo makes 22 EU of 32 RU.
+            assertEquals((50 * DIESEL / 32 - 1) * 22, stored);
             // The exhaust blew away behind it.
             assertTrue(engine.process().output().isEmpty());
             assertFalse(engine.getBlockState().getValue(DieselEngineBlock.ACTIVE));
