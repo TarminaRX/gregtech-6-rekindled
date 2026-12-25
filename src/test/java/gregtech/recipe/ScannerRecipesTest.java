@@ -7,6 +7,7 @@ import gregtech.item.Blueprint;
 import gregtech.item.CanvasPicture;
 import gregtech.item.UsbData;
 import gregtech.recipe.RecipeComparison.Facts;
+import gregtech.registry.GTBooks;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTPaper;
 import gregtech.registry.GTTechnology;
@@ -103,7 +104,8 @@ class ScannerRecipesTest {
         if (stack.is(GTPaper.BLUEPRINT.asItem())) return blueprint(level).writeTo(stack);
         if (GTPaper.isCanvas(stack)) return picture(Blocks.FURNACE).writeTo(stack);
         if (stack.is(Items.FILLED_MAP)) return map(5);
-        boolean isBook = stack.is(Items.WRITTEN_BOOK) || stack.is(GTPaper.PRINTED_PAGES.asItem()) || stack.is(GTPaper.MANY_PRINTED_PAGES.asItem());
+        boolean isBook = stack.is(Items.WRITTEN_BOOK) || stack.is(GTPaper.PRINTED_PAGES.asItem()) || stack.is(GTPaper.MANY_PRINTED_PAGES.asItem())
+                || GTBooks.isBook(stack);
         return isBook ? book(stack.getItem(), stack.is(GTPaper.MANY_PRINTED_PAGES.asItem()) ? 51 : 50) : stack;
     }
 
@@ -155,7 +157,7 @@ class ScannerRecipesTest {
             }
             same++;
         }
-        Growth.check(Map.of("multiitem.books", 28), missing, 22, same);
+        Growth.check(Map.of(), missing, 50, same);
     }
 
     @Test
@@ -167,6 +169,15 @@ class ScannerRecipesTest {
             List<ItemStack> inputs = stacks(recipe, "inputs", missing);
             List<ItemStack> outputs = stacks(recipe, "outputs", missing);
             if (outputs.isEmpty()) continue;
+            if (GTBooks.isBook(outputs.getFirst())) {
+                // The one that is real: a manual, without a stick.
+                MachineRecipe found = print(level, inputs.getFirst()).orElseThrow(() -> new AssertionError(recipe));
+                assertEquals(factsOf(recipe, inputs, outputs), Facts.of(found));
+                String nbt = recipe.getAsJsonArray("outputs").get(0).getAsJsonObject().get("nbt").getAsString();
+                assertEquals(nbt.replaceAll(".*book:\"([^\"]+)\".*", "$1"), found.outputs().getFirst().item().get(GTBooks.BOOK.get()));
+                same++;
+                continue;
+            }
             ItemStack original = filled(level, outputs.getFirst());
             ItemStack stick = scanned(level, original).writeTo(stick(1));
             MachineRecipe found = print(level, inputs.getFirst(), stick).orElseThrow(() -> new AssertionError(recipe));
@@ -177,7 +188,7 @@ class ScannerRecipesTest {
             assertTrue(ItemStack.matches(stick, found.inputs().getLast().item()), "The stick stays");
             same++;
         }
-        Growth.check(Map.of("multiitem.books", 1), missing, 21, same);
+        Growth.check(Map.of(), missing, 22, same);
     }
 
     @Test

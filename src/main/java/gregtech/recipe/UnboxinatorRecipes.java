@@ -1,5 +1,6 @@
 package gregtech.recipe;
 
+import gregtech.book.LootBookItem;
 import gregtech.drink.CloudedBottleItem;
 import gregtech.item.gadget.LootBagItem;
 import gregtech.machine.storage.DungeonLoot;
@@ -22,14 +23,15 @@ public final class UnboxinatorRecipes {
     private static final int DURATION = 16;
 
     public static final RecipeMap UNBOXINATOR = RecipeMap.of(MAP, List.of(UnboxinatorRecipes::openCrate, UnboxinatorRecipes::openBag,
-            UnboxinatorRecipes::openBottle, ExportedRecipes.of(MAP), BoxingRules.unpacking()));
+            UnboxinatorRecipes::openBottle, UnboxinatorRecipes::openBook, ExportedRecipes.of(MAP), BoxingRules.unpacking()));
 
     private UnboxinatorRecipes() {}
 
     /** Whether the result is a matter of luck. It must not depend on what is in the output slots, so those have to be empty. */
     public static boolean isLuck(MachineRecipe recipe) {
         ItemStack opened = recipe.inputs().getFirst().item();
-        return opened.is(GTStorage.LOOT_CRATE.asItem()) || opened.getItem() instanceof LootBagItem || opened.getItem() instanceof CloudedBottleItem;
+        return opened.is(GTStorage.LOOT_CRATE.asItem()) || opened.getItem() instanceof LootBagItem || opened.getItem() instanceof CloudedBottleItem
+                || opened.getItem() instanceof LootBookItem;
     }
 
     /** Different every time. Without a world, as for a recipe viewer, it only shows that something is inside. */
@@ -50,6 +52,16 @@ public final class UnboxinatorRecipes {
         if (!(level instanceof ServerLevel) && !loot.isEmpty()) loot = Stream.concat(Stream.of(new ItemStack(bag)), loot.stream()).toList();
         if (loot.isEmpty()) return Optional.empty();
         return Optional.of(new MachineRecipe(List.of(RecipeInput.used(new ItemStack(bag))), loot.stream().map(RecipeOutput::certain).toList(),
+                List.of(), List.of(), ENERGY_PER_TICK, DURATION));
+    }
+
+    /** Dusty books become one of their kind of treasure. Without a world it shows the books that may come out. */
+    private static Optional<MachineRecipe> openBook(Level level, List<ItemStack> inputs) {
+        if (inputs.isEmpty() || !(inputs.getFirst().getItem() instanceof LootBookItem book)) return Optional.empty();
+        List<ItemStack> found = level instanceof ServerLevel world ? List.of(book.roll(world, BlockPos.ZERO)) : Stream.concat(Stream.of(new ItemStack(book)),
+                book.examples().stream()).toList();
+        if (found.getFirst().isEmpty()) return Optional.empty();
+        return Optional.of(new MachineRecipe(List.of(RecipeInput.used(new ItemStack(book))), found.stream().map(RecipeOutput::certain).toList(),
                 List.of(), List.of(), ENERGY_PER_TICK, DURATION));
     }
 

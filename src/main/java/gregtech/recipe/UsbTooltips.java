@@ -1,6 +1,7 @@
 package gregtech.recipe;
 
 import gregtech.GregTech;
+import gregtech.book.BookText;
 import gregtech.energy.EnergyType;
 import gregtech.item.Blueprint;
 import gregtech.item.CanvasPicture;
@@ -13,13 +14,11 @@ import gregtech.material.MaterialTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -75,7 +74,7 @@ public final class UsbTooltips {
             }
             case UsbData.MAP -> lines.add(text("map", ChatFormatting.AQUA, content.getInt(VisualScannerSource.MAP_ID)));
             case UsbData.BOOK -> bookIn(content, registries).ifPresent(book -> {
-                lines.add(text("book", ChatFormatting.AQUA, book.title().raw()));
+                lines.add(text("book", ChatFormatting.AQUA, book.title()));
                 if (inDetail && !book.author().isEmpty()) lines.add(text("author", ChatFormatting.AQUA, book.author()));
             });
             case UsbData.BLUEPRINT -> {
@@ -87,12 +86,12 @@ public final class UsbTooltips {
         }
     }
 
-    private static Optional<WrittenBookContent> bookIn(CompoundTag content, @Nullable HolderLookup.Provider registries) {
+    /** What a player wrote, or a text of the original by its name. */
+    private static Optional<BookText.Cover> bookIn(CompoundTag content, @Nullable HolderLookup.Provider registries) {
         if (registries == null) return Optional.empty();
         DataComponentPatch components = DataComponentPatch.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE),
                 content.get(VisualScannerSource.COMPONENTS)).result().orElse(DataComponentPatch.EMPTY);
-        Optional<? extends WrittenBookContent> book = components.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        return book == null ? Optional.empty() : book.map(found -> found);
+        return BookText.coverOf(components);
     }
 
     private static void describe(Material material, List<Component> lines, boolean inDetail) {
