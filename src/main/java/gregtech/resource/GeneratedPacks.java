@@ -71,6 +71,7 @@ public final class GeneratedPacks {
                 WoodAssets.addTo(files);
                 BuildingAssets.addTo(files);
                 PaperAssets.addTo(files);
+                FoodAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 DyeTags.addTo(files);
@@ -112,6 +113,9 @@ public final class GeneratedPacks {
                 WoodData.addTo(files);
                 BuildingData.addTo(files);
                 SmeltingRecipes.addTo(files);
+                FoodTags.addTo(files);
+                FoodCrafting.addTo(files);
+                FoodSmelting.addTo(files);
             }
         }
         return files;

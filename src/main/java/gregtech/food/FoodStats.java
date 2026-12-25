@@ -4,9 +4,12 @@ import com.google.gson.reflect.TypeToken;
 import gregtech.food.FoodStat.Chance;
 import gregtech.food.FoodStat.Doses;
 import gregtech.material.ReferenceDataLoader;
+import gregtech.registry.OldItems;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.List;
@@ -47,10 +50,14 @@ public final class FoodStats {
     /** @param foreign whether it belongs to another mod, without which it does nothing */
     private record Effect(String effect, boolean foreign, int ticks, int amplifier, int percent) {}
 
+    /** What a bottle holds. */
+    private record Contained(String fluid) {}
+
     /** One line of either file. Bottles whose fluid says what they do have no {@code effects}. */
     private record Record(String item, int meta, String fluid, int food, float saturation, float hydration, float temperature,
                           int alcohol, int caffeine, int dehydration, int sugar, int fat, int radiation, boolean isDrink, boolean alwaysEdible,
-                          boolean rotten, boolean explosive, boolean milk, boolean extinguish, int rebreathe, List<Effect> effects) {
+                          boolean rotten, boolean explosive, boolean milk, boolean extinguish, int rebreathe, List<Effect> effects,
+                          FoodType.Remains emptyContainer, Contained contains) {
         FoodStat stat() {
             return new FoodStat(food, saturation, hydration, temperature, new Doses(alcohol, caffeine, dehydration, sugar, fat, radiation),
                     effects.stream().filter(Record::happens).map(Record::chance).toList(), isDrink, alwaysEdible, rotten, explosive, milk, extinguish, rebreathe);
@@ -68,16 +75,28 @@ public final class FoodStats {
         }
     }
 
+    /** Needs all items to be registered. */
+    private static final class ByItem {
+        static final Map<Item, FoodStat> ALL = new HashMap<>();
+
+        static {
+            Loaded.OF_ITEMS.forEach((oldName, stats) -> stats.forEach((meta, stat) -> OldItems.find(oldName, meta).forEach(item -> ALL.put(item, stat))));
+        }
+    }
+
     /** Read when it is needed for the first time. */
     private static final class Loaded {
         static final Map<String, Map<Integer, FoodStat>> OF_ITEMS = new HashMap<>();
         static final Map<String, FoodStat> OF_DRINKS = new HashMap<>();
+        static final Map<String, FoodType.Remains> REMAINS = new HashMap<>();
 
         static {
-            for (Record food : read(ITEMS)) {
-                if (food.effects != null) OF_ITEMS.computeIfAbsent(food.item, item -> new HashMap<>()).put(food.meta, food.stat());
-            }
             for (Record drink : read(DRINKS)) OF_DRINKS.put(drink.fluid, drink.stat());
+            for (Record food : read(ITEMS)) {
+                FoodStat stat = food.effects != null ? food.stat() : food.contains == null ? null : OF_DRINKS.get(food.contains.fluid);
+                if (stat != null) OF_ITEMS.computeIfAbsent(food.item, item -> new HashMap<>()).put(food.meta, stat);
+                if (food.emptyContainer != null) REMAINS.put(food.item + ":" + food.meta, food.emptyContainer);
+            }
         }
 
         private static List<Record> read(String file) {
@@ -88,13 +107,24 @@ public final class FoodStats {
     private FoodStats() {}
 
     /**
-     * What eating an item does, or empty if one cannot eat it. A bottle that does whatever its fluid does is empty as well.
+     * What eating an item does, or empty if one cannot eat it. A bottle does whatever its fluid does.
      *
      * @param oldName name in the original
      * @param meta    damage value in the original
      */
     public static Optional<FoodStat> ofItem(String oldName, int meta) {
         return Optional.ofNullable(Loaded.OF_ITEMS.getOrDefault(oldName, Map.of()).get(meta));
+    }
+
+    /** What eating one of the original's items does. Empty for everything of vanilla. */
+    public static Optional<FoodStat> of(ItemStack stack) {
+        return Optional.ofNullable(ByItem.ALL.get(stack.getItem()));
+    }
+
+    /** What is left for whoever eats this item, such as the core of an apple. Empty if there is nothing special. */
+    static ItemStack remainsOf(String oldName, int meta) {
+        FoodType.Remains remains = Loaded.REMAINS.get(oldName + ":" + meta);
+        return remains == null ? ItemStack.EMPTY : remains.create();
     }
 
     /** What drinking a fluid does, by its name in the original. Everything that is not in here cannot be drunk. */

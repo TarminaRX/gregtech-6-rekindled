@@ -12,6 +12,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.EffectCures;
 
+import java.util.List;
+
 /** Lets players feel what they swallow. */
 public final class Eating {
     private static final int PERCENT = 100;
@@ -25,12 +27,18 @@ public final class Eating {
         digest(player, food, true);
     }
 
-    static void fill(Player player, int hunger, float saturation) {
+    /** Eats several things in one go, which together fill the stomach as much as the first two numbers say. */
+    public static void swallowAll(ServerPlayer player, int hunger, float saturation, List<FoodStat> parts) {
+        fill(player, hunger, saturation);
+        for (int i = 0; i < parts.size(); i++) digest(player, parts.get(i), i == 0);
+    }
+
+    private static void fill(Player player, int hunger, float saturation) {
         if (hunger * saturation > 0) player.getFoodData().eat(hunger, saturation);
     }
 
     /** Everything but filling the stomach. */
-    static void digest(ServerPlayer player, FoodStat food, boolean burps) {
+    private static void digest(ServerPlayer player, FoodStat food, boolean burps) {
         Level level = player.level();
         RandomSource random = player.getRandom();
         if (burps) {

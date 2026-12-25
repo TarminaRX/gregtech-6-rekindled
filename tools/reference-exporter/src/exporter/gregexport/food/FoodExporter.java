@@ -3,6 +3,7 @@ package gregexport.food;
 import gregapi.code.ItemStackContainer;
 import gregapi.data.CS;
 import gregapi.data.FL;
+import gregapi.data.IL;
 import gregapi.data.LH;
 import gregapi.item.IItemRottable;
 import gregapi.item.multiitem.MultiItem;
@@ -13,6 +14,9 @@ import gregapi.item.multiitem.food.FoodStat;
 import gregapi.item.multiitem.food.FoodStatDrink;
 import gregapi.item.multiitem.food.FoodStatLink;
 import gregapi.item.multiitem.food.IFoodStat;
+import gregapi.oredict.OreDictItemData;
+import gregapi.oredict.OreDictMaterial;
+import gregapi.oredict.OreDictMaterialStack;
 import gregapi.util.OM;
 import gregapi.util.ST;
 import gregexport.Json;
@@ -136,15 +140,35 @@ public final class FoodExporter {
 		Collections.sort(names);
 		Short fuel = group.mBurnValues.get((short)meta);
 		return Json.fields()
-			.with("item", ST.regName(stack)).with("meta", meta)
+			.with("item", ST.regName(stack)).with("meta", meta).withOptional("key", keyOf(stack))
 			.with("name", LH.get(key)).with("tooltip", LH.get(key + ".tooltip", ""))
 			.with("stackSize", group.getItemStackLimit(stack))
 			.with("burnTime", fuel == null ? 0 : fuel)
 			.with("hidden", !group.mVisibleItems.get(meta))
 			.with("behaviors", behaviors).withOptional("turnsInto", turnsInto)
 			.with("oreNames", names)
+			.withOptional("contents", contents(stack))
 			.withOptional("leaves", Stacks.describe(ST.container(stack, false)))
 			.withOptional("rotsInto", group instanceof IItemRottable ? rotten(group, stack) : null);
+	}
+
+	/** What an item is made of, unless it is simply a material in some form. */
+	private static List<Json.Fields> contents(ItemStack stack) {
+		OreDictItemData data = OM.data(stack);
+		if (data == null || data.validPrefix()) return null;
+		List<Json.Fields> contents = new ArrayList<>();
+		for (OreDictMaterialStack part : data.getAllMaterialStacks()) {
+			// Groups such as "any wood" become the material that they solidify to.
+			OreDictMaterial material = part.mMaterial.mID < 0 ? part.mMaterial.mTargetSolidifying.mMaterial : part.mMaterial;
+			if (part.mAmount > 0) contents.add(Json.fields().with("material", material.mNameInternal).with("amount", part.mAmount));
+		}
+		return contents.isEmpty() ? null : contents;
+	}
+
+	/** What the original's code calls it. Unlike the names, no two are alike. */
+	private static String keyOf(ItemStack stack) {
+		for (IL item : IL.values()) if (item.exists() && ST.equal(item.get(1), stack)) return item.name();
+		return null;
 	}
 
 	/** Only told if it is not the same item. */
