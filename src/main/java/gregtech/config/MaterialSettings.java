@@ -32,7 +32,7 @@ public final class MaterialSettings {
         for (Material material : materials) {
             put(ORE_PROCESSING, material.name(), file.integer(ORE_PROCESSING, material.name(), 1, 1, 64));
         }
-        file.section(STACK_SIZES, "How many items of each form fit into one slot.");
+        file.section(STACK_SIZES, "How many items of each form fit into one slot, never fewer than the form allows (all 64 for ingots, dusts and plates).");
         for (MaterialForm form : forms) {
             put(STACK_SIZES, form.name(), file.integer(STACK_SIZES, form.name(), form.stackSize(), 1, 64));
         }
