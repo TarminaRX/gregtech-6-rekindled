@@ -4,6 +4,7 @@ import gregtech.cover.CoverAccess;
 import gregtech.cover.CoverSide;
 import gregtech.cover.Covers;
 import gregtech.cover.ItemFilterCover;
+import gregtech.cover.ItemNetwork;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.basic.ItemNeighbour;
 import gregtech.pipe.ConnectorBlock;
@@ -28,8 +29,10 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -39,7 +42,7 @@ import java.util.function.Consumer;
  * them, wherever those are in the network. Until it is empty it only takes more from the side that the first ones came from,
  * and never gives anything back there.
  */
-public final class ItemPipeBlockEntity extends BlockEntity implements ItemRouting.Stop<ItemPipeBlockEntity> {
+public final class ItemPipeBlockEntity extends BlockEntity implements ItemRouting.Stop<ItemPipeBlockEntity>, ItemNetwork {
     private static final Direction[] SIDES = Direction.values();
     private static final int NO_SIDE = -1;
 
@@ -176,6 +179,36 @@ public final class ItemPipeBlockEntity extends BlockEntity implements ItemRoutin
             rule = rule.only(stack -> stack.is(wanted) != isInverted);
         }
         return StackTransfer.move(from.departures, target, rule) > 0;
+    }
+
+    // Fetching items through the network
+
+    /** As in the original it is enough that a side is connected. Neither a monkey wrench nor a cover on it keeps anyone from fetching. */
+    @Override
+    public List<ItemNetwork.Stop> stops() {
+        List<ItemNetwork.Stop> stops = new ArrayList<>();
+        for (ItemPipeBlockEntity pipe : ItemRouting.byDistance(this)) {
+            for (Direction side : SIDES) {
+                IItemHandler slots = pipe.source(side);
+                if (slots != null) stops.add(new ItemNetwork.Stop(pipe, side, slots));
+            }
+        }
+        return stops;
+    }
+
+    private @Nullable IItemHandler source(Direction side) {
+        BlockPos pos = worldPosition.relative(side);
+        if (!isConnected(side) || !level.isLoaded(pos) || level.getBlockState(pos).getBlock() instanceof ItemPipeBlock) return null;
+        return neighbour((ServerLevel) level, side);
+    }
+
+    /** Like a stack that is sent, it counts for all pipes that are nearer, whether they are on the way or not. */
+    @Override
+    public void onRetrieved(ItemNetwork.Stop from) {
+        for (ItemPipeBlockEntity pipe : ItemRouting.byDistance(this)) {
+            pipe.count();
+            if (pipe == from.pipe()) return;
+        }
     }
 
     /** Hoppers and dispensers that point to a pipe want to fill it. */
