@@ -8,6 +8,8 @@ import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.WrenchItem;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.UseOnContext;
@@ -193,8 +195,14 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
      */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (diameter == BLOCK_WIDTH || context.isHoldingItem(connectingTool()) || CoverHosts.needsWholeBlock(context)) return ConnectorShapes.FULL_BLOCK;
+        if (diameter == BLOCK_WIDTH || isHolding(context, connectingTool().properties()) || CoverHosts.needsWholeBlock(context)) return ConnectorShapes.FULL_BLOCK;
         return ConnectorShapes.outline(diameter, state);
+    }
+
+    /** Whether somebody holds this tool, or an electric one that does the same. */
+    protected static boolean isHolding(CollisionContext context, ToolProperties tool) {
+        return context instanceof EntityCollisionContext user && user.getEntity() instanceof LivingEntity holder
+                && holder.getMainHandItem().getItem() instanceof MaterialToolItem held && held.usedAs() == tool;
     }
 
     @Override

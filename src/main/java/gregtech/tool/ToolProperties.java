@@ -30,6 +30,7 @@ import java.util.function.Supplier;
  * @param mineable             the blocks it is the right tool for. It cannot break any others at all
  * @param wear                 what using it costs
  * @param attackDamage         damage on top of that of a bare hand and of the material
+ * @param baseQuality          mining levels on top of that of the head, which do not make it hit harder
  * @param speedMultiplier      how fast it mines compared to a plain tool of the same material
  * @param speedRules           exceptions for some blocks; the first that applies counts
  * @param durabilityMultiplier durability compared to a plain tool of the same material
@@ -38,13 +39,14 @@ import java.util.function.Supplier;
  * @param effects              special effects that a tool either has or not
  * @param rightClicks          what a right click does to blocks
  * @param useSound             what is heard when it does something to a block
+ * @param sounds               what is heard while it works
  * @param layers               the pictures it is drawn with, from back to front
  */
 public record ToolProperties(
         Optional<MaterialForm> headForm, long materialAmount, Predicate<Material> allowsHead, TagKey<Block> mineable,
-        Wear wear, float attackDamage, float speedMultiplier, List<SpeedRule> speedRules, float durabilityMultiplier,
+        Wear wear, float attackDamage, int baseQuality, float speedMultiplier, List<SpeedRule> speedRules, float durabilityMultiplier,
         float exhaustionPerHit, float recoveryFactor, List<Effect> effects, List<RightClick> rightClicks,
-        Supplier<SoundEvent> useSound, List<ToolLayer> layers) {
+        Supplier<SoundEvent> useSound, Sounds sounds, List<ToolLayer> layers) {
 
     /**
      * @param perBlock      for a block of hardness 1; harder blocks cost more in proportion
@@ -58,6 +60,12 @@ public record ToolProperties(
     /** Changes a block into another one, such as grass into a path. */
     public record RightClick(ItemAbility ability, SoundEvent sound, long wear) {}
 
+    /** What is heard when it breaks a block, hits a creature and is used in a crafting grid. */
+    public record Sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting) {
+        private static final Supplier<SoundEvent> NOTHING = () -> SoundEvents.EMPTY;
+        static final Sounds SILENT = new Sounds(NOTHING, NOTHING, NOTHING);
+    }
+
     public enum Effect {
         /** What it mines goes straight into the inventory. */
         COLLECTS_DROPS,
@@ -66,7 +74,11 @@ public record ToolProperties(
         /** Golems take double damage. */
         BREAKS_GOLEMS,
         /** Whoever breaks it does not get tired of it. */
-        BREAKS_HARMLESSLY
+        BREAKS_HARMLESSLY,
+        /** Chops down the whole trunk above a block, see {@link Felling}. */
+        FELLS_TREES,
+        /** Creepers can be hit again three times as soon. */
+        MASSACRES_CREEPERS
     }
 
     public boolean has(Effect effect) {
@@ -79,18 +91,18 @@ public record ToolProperties(
     }
 
     /** A tool that is assembled from a head and a rod. */
-    static Builder withHead(String form, String mineable) {
+    public static Builder withHead(String form, String mineable) {
         MaterialForm head = MaterialCatalog.get().form(form);
         return new Builder(Optional.of(head), head.amount(), mineable);
     }
 
     /** A tool that is crafted in one piece. */
-    static Builder inOnePiece(long materialAmount, String mineable) {
+    public static Builder inOnePiece(long materialAmount, String mineable) {
         return new Builder(Optional.empty(), materialAmount, mineable);
     }
 
     /** Starts out with what the original gives a tool that says nothing else. */
-    static final class Builder {
+    public static final class Builder {
         private static final float VANILLA_EXHAUSTION = 0.1F;
 
         private final Optional<MaterialForm> headForm;
@@ -101,12 +113,14 @@ public record ToolProperties(
         private Predicate<Material> allowsHead = material -> true;
         private Wear wear = new Wear(100, 100, 100, 100, 100);
         private float attackDamage = 1;
+        private int baseQuality;
         private float speedMultiplier = 1;
         private float durabilityMultiplier = 1;
         private float exhaustionPerHit = 0.3F - VANILLA_EXHAUSTION;
         private float recoveryFactor = 1;
         private List<Effect> effects = List.of();
         private Supplier<SoundEvent> useSound = () -> SoundEvents.EMPTY;
+        private Sounds sounds = Sounds.SILENT;
 
         private Builder(Optional<MaterialForm> headForm, long materialAmount, String mineable) {
             this.headForm = headForm;
@@ -114,66 +128,76 @@ public record ToolProperties(
             this.mineable = TagKey.create(Registries.BLOCK, GregTech.id("mineable/" + mineable));
         }
 
-        Builder heads(Predicate<Material> allowed) {
+        public Builder heads(Predicate<Material> allowed) {
             allowsHead = allowed;
             return this;
         }
 
-        Builder wear(long perBlock, long perConversion, long perCraft, long perHit, long perUse) {
+        public Builder wear(long perBlock, long perConversion, long perCraft, long perHit, long perUse) {
             wear = new Wear(perBlock, perConversion, perCraft, perHit, perUse);
             return this;
         }
 
-        Builder damage(float damage) {
+        public Builder damage(float damage) {
             attackDamage = damage;
             return this;
         }
 
-        Builder speed(float multiplier) {
+        public Builder quality(int levels) {
+            baseQuality = levels;
+            return this;
+        }
+
+        public Builder speed(float multiplier) {
             speedMultiplier = multiplier;
             return this;
         }
 
-        Builder speedOn(Predicate<BlockState> blocks, float factor) {
+        public Builder speedOn(Predicate<BlockState> blocks, float factor) {
             speedRules.add(new SpeedRule(blocks, factor));
             return this;
         }
 
-        Builder durability(float multiplier) {
+        public Builder durability(float multiplier) {
             durabilityMultiplier = multiplier;
             return this;
         }
 
         /** @param perHit the original's number, which includes what vanilla takes */
-        Builder exhaustion(float perHit) {
+        public Builder exhaustion(float perHit) {
             exhaustionPerHit = perHit - VANILLA_EXHAUSTION;
             return this;
         }
 
-        Builder recovery(float factor) {
+        public Builder recovery(float factor) {
             recoveryFactor = factor;
             return this;
         }
 
-        Builder effects(Effect... values) {
+        public Builder effects(Effect... values) {
             effects = List.of(values);
             return this;
         }
 
-        Builder rightClick(ItemAbility ability, SoundEvent sound, long wearPerUse) {
+        public Builder rightClick(ItemAbility ability, SoundEvent sound, long wearPerUse) {
             rightClicks.add(new RightClick(ability, sound, wearPerUse));
             return this;
         }
 
-        Builder useSound(Supplier<SoundEvent> sound) {
+        public Builder useSound(Supplier<SoundEvent> sound) {
             useSound = sound;
             return this;
         }
 
-        ToolProperties drawnWith(ToolLayer... layers) {
-            return new ToolProperties(headForm, materialAmount, allowsHead, mineable, wear, attackDamage, speedMultiplier,
+        public Builder sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting) {
+            sounds = new Sounds(mining, hitting, crafting);
+            return this;
+        }
+
+        public ToolProperties drawnWith(ToolLayer... layers) {
+            return new ToolProperties(headForm, materialAmount, allowsHead, mineable, wear, attackDamage, baseQuality, speedMultiplier,
                     List.copyOf(speedRules), durabilityMultiplier, exhaustionPerHit, recoveryFactor, effects,
-                    List.copyOf(rightClicks), useSound, List.of(layers));
+                    List.copyOf(rightClicks), useSound, sounds, List.of(layers));
         }
     }
 }

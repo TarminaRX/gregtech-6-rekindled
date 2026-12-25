@@ -99,6 +99,21 @@ public class BasicMachineBlock extends MachineBlock implements ToolTarget {
         return level.isClientSide ? null : (tickLevel, pos, tickState, machine) -> ((BasicMachineBlockEntity) machine).tick();
     }
 
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos neighbourPos, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, neighbour, neighbourPos, movedByPiston);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BasicMachineBlockEntity machine) machine.onNeighbourChanged();
+    }
+
+    /** What it switched off goes on without it. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!level.isClientSide && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BasicMachineBlockEntity machine) {
+            machine.switchOn(true);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
     /** Nothing can switch these modes yet, so they are what every machine starts out with. */
     @Override
     public long useTool(ToolProperties tool, UseOnContext context) {

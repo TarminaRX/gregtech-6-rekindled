@@ -44,11 +44,13 @@ public final class GeneratedPacks {
                 TechnologyAssets.addTo(files);
                 MachineItemResources.addAssetsTo(files);
                 SteamMachineAssets.addTo(files);
+                BurnerAssets.addTo(files);
                 MortarAssets.addTo(files);
                 CasingAssets.addTo(files);
                 StorageBlockAssets.addTo(files);
                 CrucibleAssets.addTo(files);
                 TankAssets.addTo(files);
+                CellResources.addAssetsTo(files);
                 MassStorageAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
@@ -58,6 +60,8 @@ public final class GeneratedPacks {
                 RedstoneWireAssets.addTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
+                ReactorAssets.addTo(files);
+                PowerAssets.addTo(files);
                 ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 LogisticsAssets.addTo(files);
@@ -65,6 +69,7 @@ public final class GeneratedPacks {
                 PlantAssets.addTo(files);
                 LitterAssets.addTo(files);
                 WoodAssets.addTo(files);
+                BuildingAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {
@@ -78,11 +83,13 @@ public final class GeneratedPacks {
                 TechnologyData.addTo(files);
                 MachineItemResources.addDataTo(files);
                 SteamMachineData.addTo(files);
+                BurnerData.addTo(files);
                 MortarData.addTo(files);
                 CasingData.addTo(files);
                 StorageBlockData.addTo(files);
                 CrucibleData.addTo(files);
                 TankData.addTo(files);
+                CellResources.addDataTo(files);
                 MassStorageData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 PipeData.addTo(files);
@@ -91,8 +98,11 @@ public final class GeneratedPacks {
                 LaserWireResources.addDataTo(files);
                 RedstoneWireData.addTo(files);
                 HandToolCrafting.addTo(files);
+                ElectricToolData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
+                ReactorData.addTo(files);
+                PowerData.addTo(files);
                 ContainerData.addTo(files);
                 MultiblockData.addTo(files);
                 LogisticsData.addTo(files);
@@ -100,6 +110,7 @@ public final class GeneratedPacks {
                 PlantData.addTo(files);
                 LitterAssets.addTagsTo(files);
                 WoodData.addTo(files);
+                BuildingData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

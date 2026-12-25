@@ -1,9 +1,10 @@
 package gregtech.machine.electric;
 
+import gregtech.machine.flux.FluxExchange;
 import gregtech.machine.processing.PacketLimits;
 
 /**
- * Turns electricity into piston strokes. Free of Minecraft classes, so that unit tests can check the numbers.
+ * Turns electricity or flux into piston strokes. Free of Minecraft classes, so that unit tests can check the numbers.
  *
  * <p>Unlike other electric machines it wastes nothing, and it can be set to anything between a sixteenth and twice of its
  * usual strength. The stronger it is, the faster it strikes.
@@ -88,6 +89,13 @@ public final class ElectricEngineProcess {
         long room = Math.max(0, input.maximum() - energy);
         long used = Math.min(packets, Math.ceilDiv(Math.min(room, voltage * packets), voltage));
         if (!simulate) energy += used * voltage;
+        return used;
+    }
+
+    /** The same for flux, which has no packets that could be too weak. */
+    long insertFlux(long size, long packets, boolean simulate) {
+        long used = FluxExchange.accepted(energy, input.maximum(), size, packets);
+        if (!simulate) energy += used * size;
         return used;
     }
 

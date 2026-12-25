@@ -7,10 +7,13 @@ import gregtech.machine.RelativeSide;
 import gregtech.machine.basic.BasicMachineBlockEntity;
 import gregtech.machine.basic.MachineActivity;
 import gregtech.machine.basic.Outlet;
+import gregtech.machine.extender.Neighbour;
 import gregtech.machine.multiblock.structure.Front;
 import gregtech.machine.multiblock.structure.Outputs;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTMultiblocks;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -23,6 +26,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -38,12 +42,19 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
     /** The wheels of crushers and shredders turn as soon as there is energy. */
     private static final Set<Integer> TURNING = Set.of(17108, 17109);
 
+    private static final int CENTRIFUGE = 17100;
+    private static final int DISTILLATION_TOWER = 17101;
+    private static final int MIXER = 17102;
     private static final int ELECTROLYZER = 17103;
+    private static final int SLUICE = 17107;
     /** While it works, each upper part of an electrolyzer gets one of the designs from 2 to 7. */
     private static final int WORKING_DESIGN = 2;
     private static final int WORKING_DESIGNS = 6;
     private static final int CRUSHER = 17108;
+    private static final int SHREDDER = 17109;
     private static final int IMPLOSION_COMPRESSOR = 17110;
+    private static final int CRYO_DISTILLATION_TOWER = 17111;
+    private static final int SQUEEZER = 17114;
     private static final ResourceKey<DamageType> CRUSHED = damageType("crusher");
     private static final ResourceKey<DamageType> SHREDDED = damageType("shredder");
     private static final float WHEEL_DAMAGE = 5;
@@ -130,6 +141,33 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
     @Override
     protected void onActivityChanged() {
         if (CHANGING.contains(number)) formation.check();
+    }
+
+    /** Only the usual places, as in the original. The machines that are not in here leave their sources alone. */
+    @Override
+    protected Stream<Neighbour> sources() {
+        return switch (number) {
+            case CENTRIFUGE, MIXER -> Stream.of(source(0, -1, 1, Direction.UP), source(0, 2, 1, Direction.DOWN));
+            case ELECTROLYZER -> Stream.of(source(0, -1, 1, Direction.UP));
+            case DISTILLATION_TOWER, CRYO_DISTILLATION_TOWER -> IntStream.range(0, 9).mapToObj(place -> source(place % 3 - 1, -2, place / 3, Direction.UP));
+            case SLUICE -> sourcesBeside(2, 5);
+            case CRUSHER, SHREDDER, SQUEEZER -> sourcesBeside(3, 2);
+            default -> Stream.empty();
+        };
+    }
+
+    /** One on the left and one on the right, both on the level of the wheels. */
+    private Stream<Neighbour> sourcesBeside(int distance, int back) {
+        return Stream.of(-distance, distance).map(right -> {
+            BlockPos pos = formation.at(right, 1, back);
+            BlockPos inside = formation.at(right - Integer.signum(right), 1, back);
+            return Neighbour.enter(level, pos, Direction.getNearest(Vec3.atLowerCornerOf(inside.subtract(pos))));
+        });
+    }
+
+    /** @param side the side of the source that touches the machine */
+    private Neighbour source(int right, int up, int back, Direction side) {
+        return Neighbour.enter(level, formation.at(right, up, back), side);
     }
 
     // The original never lets large machines fetch anything.

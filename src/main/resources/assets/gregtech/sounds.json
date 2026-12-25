@@ -10,5 +10,45 @@
     "sounds": [
       "gregtech:wrench"
     ]
+  },
+  "chainsaw_working": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "chainsaw_hitting": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "soft_drill": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.break",
+        "type": "event",
+        "pitch": 1.5
+      }
+    ]
+  },
+  "hard_drill": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.break",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
   }
 }

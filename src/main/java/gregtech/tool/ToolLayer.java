@@ -25,12 +25,12 @@ public record ToolLayer(Part part, Optional<MaterialForm> form, Optional<Resourc
     }
 
     /** Looks like a material item, such as the stick below a pickaxe head. */
-    static ToolLayer ofForm(Part part, String form) {
+    public static ToolLayer ofForm(Part part, String form) {
         return new ToolLayer(part, Optional.of(MaterialCatalog.get().form(form)), Optional.empty());
     }
 
     /** @param name file below {@code textures/item/tool} */
-    static ToolLayer ofPicture(Part part, String name) {
+    public static ToolLayer ofPicture(Part part, String name) {
         return new ToolLayer(part, Optional.empty(), Optional.of(GregTech.id("item/tool/" + name)));
     }
 }

@@ -12,7 +12,9 @@ import gregtech.material.MaterialUnits.Rounding;
 import gregtech.material.ProcessingStep;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.recipe.IndicatorPlants;
+import gregtech.registry.GTReactors;
 import gregtech.registry.GTPlants;
+import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSelectorTags;
@@ -23,11 +25,13 @@ import gregtech.registry.MaterialItemLookup.Content;
 import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.stream.Stream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -95,7 +99,20 @@ public final class ItemContents {
             add(tree.planks().asItem(), wood, MaterialUnits.UNIT);
             add(tree.slab().asItem(), wood, MaterialUnits.UNIT / 2);
         });
+        // Worn pieces hold less.
+        GTReactors.radiationSuit().forEach((type, piece) -> {
+            int plates = switch (type) {
+                case HELMET -> 5;
+                case CHESTPLATE -> 8;
+                case LEGGINGS -> 7;
+                default -> 4;
+            };
+            MaterialAmount lead = new MaterialAmount("Lead", plates * MaterialUnits.UNIT);
+            List<MaterialAmount> pane = type == ArmorItem.Type.HELMET ? of(new ItemStack(Items.GLASS_PANE)).orElse(List.of()) : List.of();
+            BY_ITEM.put(piece.get(), new Entry(null, null, true, Stream.concat(Stream.of(lead), pane.stream()).toList()));
+        });
         GTWoods.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
+        GTBuildingBlocks.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
     }
 
     private ItemContents() {}

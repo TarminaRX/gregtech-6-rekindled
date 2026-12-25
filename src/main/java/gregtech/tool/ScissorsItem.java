@@ -31,7 +31,7 @@ public final class ScissorsItem extends MaterialToolItem {
     }
 
     @Override
-    protected ToolProperties usedAs() {
+    public ToolProperties usedAs() {
         return ToolTypes.KNIFE;
     }
 

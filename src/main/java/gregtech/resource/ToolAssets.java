@@ -2,10 +2,14 @@ package gregtech.resource;
 
 import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
+import gregtech.registry.GTElectricTools;
 import gregtech.registry.GTTools;
+import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolLayer;
 import gregtech.tool.ToolMaterials;
+import gregtech.tool.electric.ElectricToolItem;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.HashMap;
 import java.util.List;
@@ -16,8 +20,19 @@ import java.util.stream.Stream;
 public final class ToolAssets {
     /** The original draws a tool without materials like this. */
     public static final ToolMaterials FALLBACK = ToolMaterials.of("Steel", "Spruce");
+    private static final ToolMaterials ELECTRIC_FALLBACK = ToolMaterials.of("Steel", "StainlessSteel");
 
     private ToolAssets() {}
+
+    /** All tools that are drawn in layers. */
+    public static Stream<DeferredItem<? extends MaterialToolItem>> tools() {
+        return Stream.concat(GTTools.all().stream(), GTElectricTools.all().stream());
+    }
+
+    /** What a tool without materials looks like. */
+    public static ToolMaterials fallbackOf(MaterialToolItem tool) {
+        return tool instanceof ElectricToolItem ? ELECTRIC_FALLBACK : FALLBACK;
+    }
 
     /** The model of one layer, which is also the place of its texture. */
     public static ResourceLocation modelOf(ToolLayer layer, ToolMaterials materials) {
@@ -28,7 +43,7 @@ public final class ToolAssets {
 
     /** The models of all layers in all materials. */
     public static Stream<ResourceLocation> layerModels() {
-        return GTTools.all().stream()
+        return tools()
                 .flatMap(tool -> tool.get().properties().layers().stream())
                 .distinct()
                 .flatMap(layer -> layer.picture().map(Stream::of).orElseGet(() -> MaterialCatalog.get().materials().stream()
@@ -40,8 +55,8 @@ public final class ToolAssets {
         Map<ResourceLocation, String> files = new HashMap<>();
         layerModels().forEach(model ->
                 GeneratedPack.addJson(files, model.withPrefix("models/"), MaterialAssets.tintedModel(model)));
-        GTTools.all().forEach(tool -> GeneratedPack.addJson(
-                files, tool.getId().withPrefix("models/item/"), withoutMaterials(tool.get().properties().layers())));
+        tools().forEach(tool -> GeneratedPack.addJson(
+                files, tool.getId().withPrefix("models/item/"), withoutMaterials(tool.get())));
         ResourceLocation thermometer = GTTools.THERMOMETER.getId();
         GeneratedPack.addJson(files, thermometer.withPrefix("models/item/"),
                 GeneratedPack.flatItemModel(thermometer.withPrefix("item/tool/")));
@@ -49,10 +64,11 @@ public final class ToolAssets {
     }
 
     /** Shown in the creative tab. It also decides how a tool is held. */
-    private static JsonObject withoutMaterials(List<ToolLayer> layers) {
+    private static JsonObject withoutMaterials(MaterialToolItem tool) {
+        List<ToolLayer> layers = tool.properties().layers();
         JsonObject textures = new JsonObject();
         for (int i = 0; i < layers.size(); i++) {
-            ResourceLocation texture = modelOf(layers.get(i), FALLBACK);
+            ResourceLocation texture = modelOf(layers.get(i), fallbackOf(tool));
             textures.addProperty("layer" + 2 * i, texture.toString());
             textures.addProperty("layer" + (2 * i + 1), texture.withSuffix("_overlay").toString());
         }

@@ -6,6 +6,7 @@ import gregtech.machine.TestSite;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
+import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTTools;
 import gregtech.registry.GTWires;
 import net.minecraft.core.BlockPos;
@@ -136,7 +137,7 @@ class ToolBehaviorTest {
     @Test
     void shovelsAndHoesChangeTheGround(MinecraftServer server) {
         TestSite.on(server, site -> {
-            assertUse(site, GTTools.SHOVEL, Blocks.DIRT_PATH, 50);
+            assertUse(site, GTTools.SHOVEL, GTBuildingBlocks.PATH.get(), 50);
             assertUse(site, GTTools.HOE, Blocks.FARMLAND, 100);
             assertUse(site, GTTools.PICKAXE, Blocks.GRASS_BLOCK, 0);
         });

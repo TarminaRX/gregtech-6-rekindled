@@ -2,6 +2,7 @@ package gregtech.client;
 
 import gregtech.registry.GTDataComponents;
 import gregtech.resource.ToolAssets;
+import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolLayer;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -59,18 +60,25 @@ final class ToolModel extends BakedModelWrapper<BakedModel> {
             ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
             if (materials == null) return fallback;
             List<ModelResourceLocation> parts = layers.stream()
-                    .map(layer -> ModelResourceLocation.standalone(ToolAssets.modelOf(layer, materials)))
+                    .map(layer -> isVisible(tool, layer) ? ModelResourceLocation.standalone(ToolAssets.modelOf(layer, materials)) : null)
                     .toList();
             return combinations.computeIfAbsent(parts, key -> combine(fallback, key));
         }
 
+        /** An electric tool without power shows nothing but its handle, if it has one. */
+        private boolean isVisible(ItemStack tool, ToolLayer layer) {
+            return layer.part() != ToolLayer.Part.HEAD || layers.size() == 1
+                    || !(tool.getItem() instanceof MaterialToolItem item) || item.isUsable(tool);
+        }
+
+        /** @param parts null for those that cannot be seen. The last one always can */
         private BakedModel combine(BakedModel fallback, List<ModelResourceLocation> parts) {
             SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(
                     fallback.useAmbientOcclusion(), fallback.usesBlockLight(), fallback.isGui3d(),
                     fallback.getTransforms(), ItemOverrides.EMPTY);
             builder.particle(models.get(parts.getLast()).getParticleIcon());
             for (int layer = 0; layer < parts.size(); layer++) {
-                addLayer(builder, models.get(parts.get(layer)), layer * PICTURES_PER_LAYER);
+                if (parts.get(layer) != null) addLayer(builder, models.get(parts.get(layer)), layer * PICTURES_PER_LAYER);
             }
             return builder.build();
         }

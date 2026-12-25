@@ -20,7 +20,7 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /** The fluid in a measuring pot. Pipes cannot reach it, only hands, taps and rain. */
-public final class MeasuringPotBlockEntity extends BlockEntity implements Plungeable {
+public final class MeasuringPotBlockEntity extends BlockEntity implements Plungeable, TapFillable {
     private static final String FLUID_TAG = "fluid";
     private static final String LIMIT_TAG = "limit";
     private static final int TICKS_BETWEEN_RAIN = 600;
@@ -60,8 +60,8 @@ public final class MeasuringPotBlockEntity extends BlockEntity implements Plunge
         return spaceFor(added) >= added.getAmount();
     }
 
-    /** @return how much of it went in */
-    int pourIn(FluidStack added) {
+    @Override
+    public int pourIn(FluidStack added) {
         int amount = Math.min(added.getAmount(), spaceFor(added));
         if (amount > 0) setFluid(added.copyWithAmount(fluid.getAmount() + amount));
         return amount;

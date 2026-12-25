@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import gregtech.block.RockShape;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
+import gregtech.registry.GTElectricTools;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTTechnology;
 import gregtech.registry.GTTools;
@@ -103,12 +104,12 @@ class StoneCraftingTest {
             same++;
         }
         assertEquals("", String.join("\n", different), different.size() + " differ");
-        assertEquals(Map.of("clubs", 21, "elsewhere", 20, "{\"ore\":\"craftingToolDrill\"}", 17), waiting);
-        assertEquals(1003, same);
+        assertEquals(Map.of("clubs", 21, "elsewhere", 20), waiting);
+        assertEquals(1020, same);
 
         // Nothing beyond them, but the moss of other mods: three clean shapes of 17 rocks. The others are 11 recipes of vanilla.
         long own = files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count();
-        assertEquals(same - 11 + 17 + 3 * 17, own);
+        assertEquals(same - 11 + 3 * 17, own);
     }
 
     private static boolean isAboutStone(JsonObject recipe) {
@@ -126,7 +127,7 @@ class StoneCraftingTest {
     private static List<ItemStack> stacksFor(JsonObject input) {
         if (!input.has("ore")) return OldItems.find(input.get("item").getAsString(), input.get("meta").getAsInt()).stream().map(ItemStack::new).toList();
         String name = input.get("ore").getAsString();
-        if (name.equals("craftingToolDrill")) return List.of(); // Only electric ones.
+        if (name.equals("craftingToolDrill")) return List.of(new ItemStack(GTElectricTools.get("hand_drill_lv")));
         if (TOOLS.contains(name)) return List.of(tool(switch (name) {
             case "craftingToolChisel" -> GTTools.CHISEL.get();
             case "craftingToolSaw" -> GTTools.SAW.get();

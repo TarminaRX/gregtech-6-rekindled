@@ -21,6 +21,16 @@ public final class RotationTransformerBlockEntity extends RotationConverterBlock
         return side == inputSide();
     }
 
+    @Override
+    protected boolean isOutput(Direction side) {
+        return side == inputSide().getOpposite();
+    }
+
+    @Override
+    protected EnergyType output() {
+        return EnergyType.ROTATION;
+    }
+
     /** Unlike the others, it only looks active if it never stops. */
     @Override
     protected boolean looksActive(RecentActivity activity) {

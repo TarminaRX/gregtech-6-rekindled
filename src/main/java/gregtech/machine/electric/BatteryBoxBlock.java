@@ -1,6 +1,9 @@
 package gregtech.machine.electric;
 
 import gregtech.energy.ElectricPort;
+import gregtech.energy.EnergyItem;
+import gregtech.energy.EnergyType;
+import gregtech.energy.LightPort;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.registry.GTElectric;
@@ -28,18 +31,50 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Charges and empties the batteries in it. Current comes out in front, and goes in on all other sides. */
-public final class BatteryBoxBlock extends MachineBlock implements ElectricPort {
+/**
+ * Charges and empties the batteries in it. Current comes out in front, and goes in on all other sides. Crystal chargers do the
+ * same with light, and dechargers empty a ZPM.
+ */
+public class BatteryBoxBlock extends MachineBlock implements ElectricPort, LightPort {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<Activity> ACTIVITY = ElectricTransformerBlock.ACTIVITY;
+
+    private final EnergyType input;
+    private final EnergyType output;
 
     public BatteryBoxBlock(MachineDefinition definition) {
         super(definition);
         var parameters = definition.parameters();
+        output = EnergyType.ofOriginal(parameters.getString("gt.energy.emitted"));
+        input = parameters.contains("gt.energy.accepted") ? EnergyType.ofOriginal(parameters.getString("gt.energy.accepted")) : output;
         if (parameters.getLong("gt.input") != parameters.getLong("gt.output")) {
             throw new IllegalStateException(definition.displayName() + " changes the voltage, which only transformers do");
         }
         registerDefaultState(defaultBlockState().setValue(ACTIVITY, Activity.NONE));
+    }
+
+    /** The kind of energy that goes in, which is also what its batteries hold. */
+    public final EnergyType input() {
+        return input;
+    }
+
+    public final EnergyType output() {
+        return output;
+    }
+
+    /** Whether something can be put into one of its slots at all. */
+    boolean takes(ItemStack stack) {
+        return true;
+    }
+
+    /** Whether pipes and hoppers may put something in. */
+    boolean takesFromPipes(ItemStack stack) {
+        return stack.getItem() instanceof EnergyItem item && item.holds(input);
+    }
+
+    /** The state that shows what it does. */
+    BlockState show(BlockState state, Activity activity, boolean isEmpty) {
+        return state.setValue(ACTIVITY, activity);
     }
 
     /** An empty one of this kind. */
@@ -73,7 +108,12 @@ public final class BatteryBoxBlock extends MachineBlock implements ElectricPort 
 
     @Override
     public boolean hasTerminal(BlockState state, Direction side) {
-        return true;
+        return (side == state.getValue(FACING) ? output : input) == EnergyType.ELECTRICITY;
+    }
+
+    @Override
+    public boolean shines(BlockState state, Direction side) {
+        return output == EnergyType.LIGHT && side == state.getValue(FACING);
     }
 
     @Override
@@ -95,6 +135,6 @@ public final class BatteryBoxBlock extends MachineBlock implements ElectricPort 
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        ElectricTooltips.addBatteryBox(voltage(), createProcess(), lines);
+        ElectricTooltips.addBatteryBox(this, lines);
     }
 }

@@ -131,6 +131,7 @@ final class CoverItems {
             put.accept(FIRST_ROBOT_ARM + tier, new RobotArmCover(tier));
         }
         GTWoods.panels().values().forEach(panel -> covers.put(panel.item().get(), new WoodPanelCover(panel.texture())));
+        GTBuildingBlocks.addCoversTo(covers);
         for (int number = 0; number <= Adjustable.HIGHEST; number++) {
             covers.put(GTSelectorTags.all().get(number).get(), new SelectorTagCover(number));
         }

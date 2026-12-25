@@ -19,7 +19,9 @@ public enum EnergyType {
     /** Time, "TU". Nothing gives it: baths and the like get one unit per tick by themselves. */
     TIME("TU", "ENERGY.TIME"),
     /** Quantum energy, "QU", which makes matter. Quantum energizers turn light into it. */
-    QUANTUM("QU", "ENERGY.QUANTUM");
+    QUANTUM("QU", "ENERGY.QUANTUM"),
+    /** Redstone Flux, "RF", which is NeoForge's energy today. 4 of them are worth one of anything else. It has no packet size. */
+    FLUX("RF", "ENERGY.REDSTONE_FLUX");
 
     private final String unit;
     private final String originalName;
@@ -35,9 +37,9 @@ public enum EnergyType {
         throw new IllegalArgumentException("Unsupported energy type: " + originalName);
     }
 
-    /** Whether a machine can use packets below its minimum size. Heat simply adds up; other energy is wasted. */
+    /** Whether a machine can use packets below its minimum size. Heat and flux simply add up; other energy is wasted. */
     public boolean addsUpFromSmallPackets() {
-        return this == HEAT || this == COLD;
+        return this == HEAT || this == COLD || this == FLUX;
     }
 
     /** Whether the sign of a packet means something, such as the direction in which something turns. */

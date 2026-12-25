@@ -1,8 +1,11 @@
 package gregtech.machine.steam;
 
+import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
+import gregtech.machine.SwitchableSource;
+import gregtech.machine.flux.FluxNeighbours;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTSteamMachines;
 import net.minecraft.core.BlockPos;
@@ -17,13 +20,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects an {@link EngineProcess} to the world: where the steam comes from and where the strokes and the water go. */
-public final class SteamEngineBlockEntity extends BlockEntity {
+public final class SteamEngineBlockEntity extends BlockEntity implements Switchable, SwitchableSource {
     private final EngineProcess process;
     /** What the colour of the engine shows. The only thing that clients know. */
     private int displayedTemperature;
@@ -60,6 +64,27 @@ public final class SteamEngineBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    @Override
+    public boolean isSwitchedOn() {
+        return !process.isStopped();
+    }
+
+    /** As in the original, this also starts one again that has overheated. One that is off cools down. */
+    @Override
+    public void switchOn(boolean on) {
+        if (on != isSwitchedOn()) toggle();
+    }
+
+    @Override
+    public boolean gives(EnergyType type, Direction side) {
+        return type == EnergyType.PISTON && side == facing();
+    }
+
+    @Override
+    public void followMachine(boolean on) {
+        switchOn(on);
+    }
+
     private void sendToClients() {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
@@ -74,6 +99,7 @@ public final class SteamEngineBlockEntity extends BlockEntity {
         public void strike(long strength) {
             EnergyReceiver target = level.getCapability(GTCapabilities.ENERGY_RECEIVER, pos.relative(facing), facing.getOpposite());
             if (target != null) target.insert(EnergyType.PISTON, strength, 1, false);
+            else FluxNeighbours.give(level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(facing), facing.getOpposite()), EnergyType.PISTON, strength, 1);
         }
 
         @Override

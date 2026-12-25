@@ -53,6 +53,9 @@ public final class ConverterProcess {
     /** What is in a machine when its chunk loads does not count as an overload. */
     private static final int TICKS_AFTER_LOADING = 2;
 
+    /** A selector cover can lower the output in this many steps. */
+    private static final int STEPS = 16;
+
     private final Rules rules;
     private final long capacity;
     private final Conversion forwards;
@@ -66,6 +69,7 @@ public final class ConverterProcess {
     /** Whether something took any of its energy in the last tick. */
     private boolean emitting;
     private long ticks;
+    private int setting;
 
     /** One that turns rotation into something else. */
     public ConverterProcess(long input, long output, long packets) {
@@ -94,10 +98,23 @@ public final class ConverterProcess {
         this.reversed = reversed;
     }
 
+    public boolean wastesEnergy() {
+        return rules.wastesEnergy;
+    }
+
     /** Only matters for those that waste nothing. */
     public void loadStuck(boolean stuck) {
         active = stuck;
         emitting = false;
+    }
+
+    /** @param setting from 0 to 15: how many sixteenths of its maximum it should not give */
+    public void limit(int setting) {
+        this.setting = setting;
+    }
+
+    private long limited(long maximum, Rounding rounding) {
+        return MaterialUnits.convert(maximum, STEPS, STEPS - setting, rounding);
     }
 
     /** Whether it has energy that nobody takes. It is closed until somebody does. */
@@ -187,6 +204,7 @@ public final class ConverterProcess {
 
     private void convert(Surroundings surroundings) {
         long size = MaterialUnits.convert(energy, input().recommended(), output().recommended(), Rounding.DOWN);
+        if (setting > 0) size = Math.min(size, limited(output().maximum(), Rounding.DOWN));
         active = size >= output().minimum();
         fast = size > output().recommended();
         emitting = false;
@@ -199,7 +217,7 @@ public final class ConverterProcess {
             size = output().maximum();
         }
         if (active) emit(size, surroundings);
-        if (rules.wastesEnergy) energy = Math.max(0, energy - input().maximum());
+        if (rules.wastesEnergy) energy = Math.max(0, energy - limited(input().maximum(), Rounding.UP));
     }
 
     private void emit(long size, Surroundings surroundings) {

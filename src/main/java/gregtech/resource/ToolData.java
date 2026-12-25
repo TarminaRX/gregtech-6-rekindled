@@ -51,6 +51,7 @@ public final class ToolData {
 
     static Map<ResourceLocation, String> create() {
         Map<ResourceLocation, String> files = new HashMap<>();
+        Map<String, JsonArray> electric = ElectricToolData.usableTools();
         for (DeferredItem<? extends MaterialToolItem> tool : GTTools.all()) {
             // Recipes take a monkey wrench for a wrench.
             DeferredItem<?>[] usable = tool == GTTools.WRENCH ? new DeferredItem<?>[] {tool, GTTools.MONKEY_WRENCH} : new DeferredItem<?>[] {tool};
@@ -58,7 +59,10 @@ public final class ToolData {
             if (tool.get().properties().headForm().isPresent()) ShapedRecipe.add(files, tool.getId(), assembly(tool));
         }
         addTag(files, GTTools.usableAs("saw_axe").location(), GTTools.SAW, GTTools.AXE);
-        addTag(files, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"), GTTools.WRENCH, GTTools.MONKEY_WRENCH);
+        ResourceLocation wrenches = ResourceLocation.fromNamespaceAndPath("c", "tools/wrench");
+        addTag(files, wrenches, GTTools.WRENCH, GTTools.MONKEY_WRENCH);
+        TagFiles.add(files, "tags/item/", wrenches, electric.get("wrench"));
+        electric.forEach((name, tools) -> TagFiles.add(files, "tags/item/", GTTools.usableAs(name).location(), tools));
 
         PRIMITIVE_TOOLS.forEach(tool -> PRIMITIVE_HANDLES.forEach((handle, rod) -> addPrimitive(files, tool, handle, rod)));
         addThermometer(files);

@@ -73,8 +73,8 @@ public final class TapBlock extends FittingBlock implements Turnable {
 
     private static void fillBelow(Level level, BlockPos pos, IFluidHandler tank, FluidStack fluid) {
         BlockPos below = pos.below();
-        if (level.getBlockEntity(below) instanceof MeasuringPotBlockEntity pot) {
-            int poured = pot.pourIn(fluid.copyWithAmount(Math.min(fluid.getAmount(), gulpOf(fluid))));
+        if (level.getBlockEntity(below) instanceof TapFillable container) {
+            int poured = container.pourIn(fluid.copyWithAmount(Math.min(fluid.getAmount(), gulpOf(fluid))));
             if (poured <= 0) return;
             tank.drain(fluid.copyWithAmount(poured), FluidAction.EXECUTE);
             splash(level, pos);

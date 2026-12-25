@@ -33,6 +33,8 @@ public final class GregTechClient {
         modBus.addListener(MachineRendering::addScreens);
         modBus.addListener(SteamMachineRendering::addBlockTints);
         modBus.addListener(SteamMachineRendering::addItemTints);
+        modBus.addListener(BurnerRendering::addBlockTints);
+        modBus.addListener(BurnerRendering::addItemTints);
         modBus.addListener(CrucibleRendering::addRenderers);
         modBus.addListener(CrucibleRendering::useMoldModels);
         modBus.addListener(CrucibleRendering::addBlockTints);
@@ -51,6 +53,9 @@ public final class GregTechClient {
         modBus.addListener(ElectricRendering::addItemTints);
         modBus.addListener(ElectricRendering::addScreens);
         modBus.addListener(ElectricRendering::addItemProperties);
+        modBus.addListener(ReactorRendering::addRenderers);
+        modBus.addListener(ReactorRendering::addBlockTints);
+        modBus.addListener(ReactorRendering::addItemTints);
         modBus.addListener(ContainerRendering::addRenderer);
         modBus.addListener(ContainerRendering::addChestShape);
         modBus.addListener(ContainerRendering::addChestItems);
@@ -65,6 +70,9 @@ public final class GregTechClient {
         modBus.addListener(TankRendering::addRenderer);
         modBus.addListener(TankRendering::addBlockTints);
         modBus.addListener(TankRendering::addItemTints);
+        modBus.addListener(CellFilling::fillModels);
+        modBus.addListener(CellFilling::addBlockTints);
+        modBus.addListener(CellFilling::addItemTints);
         modBus.addListener(MassStorageRendering::addRenderer);
         modBus.addListener(MassStorageRendering::fillModels);
         modBus.addListener(MassStorageRendering::addBlockTints);

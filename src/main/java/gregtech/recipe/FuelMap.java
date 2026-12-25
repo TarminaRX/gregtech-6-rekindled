@@ -15,7 +15,7 @@ import java.util.Optional;
  * Fluids that a generator turns into energy.
  *
  * <p>Another kind of generator needs one line here and its file in build.gradle. Fluidized beds also take items, so they
- * need a {@link RecipeMap} instead.
+ * have a {@link RecipeMap} instead, see {@link FluidizedBedFuels}.
  */
 public final class FuelMap {
     /**
@@ -42,10 +42,16 @@ public final class FuelMap {
     public static final FuelMap HOT = new FuelMap("gt.recipe.fuels.hot");
     /** For large gas turbines. */
     public static final FuelMap GAS = new FuelMap("gt.recipe.fuels.gas");
+    /** For burning boxes, both those for liquids and those for gas. */
+    public static final FuelMap BURN = new FuelMap("gt.recipe.fuels.burn");
+    /** For diesel engines. */
+    public static final FuelMap ENGINE = new FuelMap("gt.recipe.fuels.engine");
 
+    private final String name;
     private final Supplier<Map<Fluid, Fuel>> fuels;
 
     private FuelMap(String name) {
+        this.name = name;
         fuels = Suppliers.memoize(() -> read(name));
     }
 
@@ -60,6 +66,11 @@ public final class FuelMap {
             if (fuels.put(input.getFluid(), fuel) != null) throw new IllegalStateException("Two fuels of " + input);
         }
         return Map.copyOf(fuels);
+    }
+
+    /** What the original calls it, such as "Hot Fuels". */
+    public String displayName() {
+        return RecipeMapSettings.of(name).displayName();
     }
 
     /** Has to be called once at startup, so that mistakes stop the game right away. */
