@@ -106,7 +106,7 @@ class PipelinesTest {
         TestSite.on(server, site -> {
             BlockPos start = build(site, false, 1);
             assertEquals(1943, GTPipelines.pipelines().get(1).get().maxTemperature());
-            site.place(start.east(7), "drum/steel", BlockEntity.class);
+            site.place(start.east(7), "drum/stainless_steel", BlockEntity.class);
             IFluidHandler tanks = site.level.getCapability(Capabilities.FluidHandler.BLOCK, start, Direction.UP);
             assertEquals(1000, tanks.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE));
             IFluidHandler drum = site.level.getCapability(Capabilities.FluidHandler.BLOCK, start.east(7), Direction.UP);
@@ -137,7 +137,7 @@ class PipelinesTest {
                     .setValue(StairBlock.WATERLOGGED, true), Block.UPDATE_CLIENTS);
             PumpBlockEntity pump = site.place(middle, "pump/bronze", PumpBlockEntity.class);
             site.level.setBlock(middle, pump.getBlockState().setValue(PumpBlock.FACING, Direction.DOWN), Block.UPDATE_CLIENTS);
-            site.place(middle.east(), "drum/steel", BlockEntity.class);
+            site.place(middle.east(), "drum/stainless_steel", BlockEntity.class);
             IFluidHandler drum = site.level.getCapability(Capabilities.FluidHandler.BLOCK, middle.east(), Direction.WEST);
 
             assertNull(site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, middle, Direction.EAST));

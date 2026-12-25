@@ -22,7 +22,8 @@ import java.util.Map;
 
 /** The crafting recipes of item pipes, hoppers, long distance pipelines and pumps, with the patterns of the original. */
 final class TransportCrafting {
-    private static final String PLASTIC = "AnyPlastic";
+    /** The original's group of plastics. */
+    private static final List<String> PLASTICS = List.of("Teflon", "PVC", "Bakelite", "HardPlastic", "Plastic");
     private static final String STAINLESS_STEEL = "StainlessSteel";
     /** What the five kinds of pipeline are made of. */
     private static final List<String> PIPELINE_MATERIALS =
@@ -43,12 +44,12 @@ final class TransportCrafting {
         }
         for (int kind = 0; kind < PIPELINE_MATERIALS.size(); kind++) {
             add(files, GTPipelines.pipelines().get(kind), new ShapedRecipe("SPS", "PwP", "SPS")
-                    .with('P', part("pipeMedium", PIPELINE_MATERIALS.get(kind))).with('S', part("plate", PLASTIC)));
+                    .with('P', part("pipeMedium", PIPELINE_MATERIALS.get(kind))).with('S', plasticPlates()));
         }
         for (var end : List.of(GTPipelines.itemEnd(), GTPipelines.fluidEnd())) {
             String material = materialOf(end.get().definition());
             add(files, end, new ShapedRecipe("ZPZ", "PMP", "ZPZ").with('M', part("casingMachine", material))
-                    .with('P', part("pipeMedium", material)).with('Z', part("plate", PLASTIC)));
+                    .with('P', part("pipeMedium", material)).with('Z', plasticPlates()));
         }
         for (int tier = 0; tier < PUMP_PIPES.size(); tier++) {
             var pump = GTPipelines.pumps().get(tier);
@@ -78,6 +79,12 @@ final class TransportCrafting {
         JsonArray chests = new JsonArray();
         for (Item chest : List.of(Items.CHEST, Items.TRAPPED_CHEST)) chests.add(ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(chest)));
         return chests;
+    }
+
+    private static JsonArray plasticPlates() {
+        JsonArray plates = new JsonArray();
+        PLASTICS.forEach(plastic -> plates.add(part("plate", plastic)));
+        return plates;
     }
 
     private static String materialOf(MachineDefinition definition) {
