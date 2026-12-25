@@ -14,6 +14,8 @@ import gregtech.recipe.RecipeOutput;
 import gregtech.registry.GTFluids;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -154,7 +156,9 @@ public final class ExportedRecipes implements FluidRecipeSource, CandidateSource
             ExportedRecipe.Stack output = recipe.outputs().get(i);
             if (output == null) continue;
             Item item = itemsFor(output).iterator().next();
-            outputs.add(new RecipeOutput(new ItemStack(item, output.count()), recipe.chances().get(i)));
+            ItemStack stack = new ItemStack(item, output.count());
+            output.customName().ifPresent(name -> stack.set(DataComponents.CUSTOM_NAME, Component.literal(name)));
+            outputs.add(new RecipeOutput(stack, recipe.chances().get(i)));
         }
         List<FluidStack> fluidInputs = fluids(recipe.fluidInputs());
         List<FluidStack> fluidOutputs = fluids(recipe.fluidOutputs());

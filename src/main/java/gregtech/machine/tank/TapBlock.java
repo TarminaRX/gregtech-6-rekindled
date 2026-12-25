@@ -2,6 +2,7 @@ package gregtech.machine.tank;
 
 import gregtech.block.Attachment;
 import gregtech.fluid.FluidContainers;
+import gregtech.food.sandwich.SandwichBlockEntity;
 import gregtech.fluid.MaterialFluids;
 import gregtech.machine.MachineDefinition;
 import gregtech.material.MaterialUnits;
@@ -74,7 +75,9 @@ public final class TapBlock extends FittingBlock implements Turnable {
     private static void fillBelow(Level level, BlockPos pos, IFluidHandler tank, FluidStack fluid) {
         BlockPos below = pos.below();
         if (level.getBlockEntity(below) instanceof TapFillable container) {
-            int poured = container.pourIn(fluid.copyWithAmount(Math.min(fluid.getAmount(), gulpOf(fluid))));
+            // Several sandwiches need more than one bottle of sauce at once.
+            int most = container instanceof SandwichBlockEntity ? Integer.MAX_VALUE : gulpOf(fluid);
+            int poured = container.pourIn(fluid.copyWithAmount(Math.min(fluid.getAmount(), most)));
             if (poured <= 0) return;
             tank.drain(fluid.copyWithAmount(poured), FluidAction.EXECUTE);
             splash(level, pos);

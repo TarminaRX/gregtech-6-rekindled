@@ -83,7 +83,8 @@ public final class OldItems {
         for (int variant = first; variant <= last; variant++) {
             // The upper half of the damage values of slabs means the same as the lower half.
             int kind = oldName.endsWith("_slab") ? variant % (VARIANTS / 2) : variant;
-            String flattened = ItemStackTheFlatteningFix.updateItem(oldName, kind);
+            // The game itself never understood its own misspelled name.
+            String flattened = ItemStackTheFlatteningFix.updateItem(oldName.replace("cooked_fished", "cooked_fish"), kind);
             String name = flattened == null ? oldName : flattened;
             BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(RENAMED.getOrDefault(name, name))).ifPresent(items::add);
         }
