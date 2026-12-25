@@ -44,6 +44,9 @@ public final class GTConfig {
         public static final Setting<Boolean> DRINKS_ALWAYS_DRINKABLE = FILE.bool("general", "drinks_always_drinkable", false,
                 "Every drink can be drunk even when not hungry or thirsty.");
 
+        public static final Setting<Boolean> SMALLER_VANILLA_TOOL_DURABILITY = FILE.bool("general", "SmallerVanillaToolDurability", true,
+                "Vanilla's tools wear out sooner: wood after 8 uses, stone 16, gold 32, iron 128, diamond 512.");
+
         // Recipes.cfg
 
         public static final Setting<Boolean> NO_ENCHANTING_TABLE = FILE.bool("disabledrecipes", "enchantmenttable", false,
