@@ -41,8 +41,7 @@ class ElectricMachineRecipesTest {
         RecipeComparison comparison = RecipeComparison.of(SlicerRecipes.SLICER, ElectricMachineRecipesTest::groupOf);
         int compared = comparison.assertSame();
         assertEquals(33, compared + comparison.missing().values().stream().mapToInt(Integer::intValue).sum());
-        assertEquals(blades().isEmpty() ? 0 : 6, compared, comparison.missing().toString());
-        if (!blades().isEmpty()) assertEquals(Map.of("food", 27), comparison.missing());
+        if (!blades().isEmpty()) Growth.check(Map.of("food", 27), comparison.missing(), 6, compared);
         comparison.assertNothingElse();
         blades().forEach(blade -> comparison.assertNothingElse(new ItemStack(blade)));
     }

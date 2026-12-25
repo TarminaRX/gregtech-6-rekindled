@@ -3,6 +3,9 @@ package gregtech.recipe.exported;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * One recipe as the exporter wrote it. The component names match the JSON keys.
@@ -21,8 +24,16 @@ public record ExportedRecipe(List<Stack> inputs, List<@Nullable Stack> outputs, 
      * @param prefix   its form, if it is made of one material
      * @param material its material, if it has a form
      * @param count    0 for ingredients that stay in the machine
+     * @param nbt      other data of the original
      */
-    public record Stack(String item, int meta, @Nullable String prefix, @Nullable String material, int count) {}
+    public record Stack(String item, int meta, @Nullable String prefix, @Nullable String material, int count, @Nullable String nbt) {
+        private static final Pattern NAME = Pattern.compile("\\{display:\\{Name:\"([^\"]+)\"}}");
+
+        /** The name that an item gets, such as those of canned food. */
+        Optional<String> customName() {
+            return nbt == null ? Optional.empty() : Optional.of(NAME.matcher(nbt)).filter(Matcher::matches).map(name -> name.group(1));
+        }
+    }
 
     /** @param fluid name in the original */
     public record Fluid(String fluid, int amount) {}

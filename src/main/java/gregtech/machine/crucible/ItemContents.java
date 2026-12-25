@@ -17,6 +17,7 @@ import gregtech.recipe.IndicatorPlants;
 import gregtech.registry.GTReactors;
 import gregtech.registry.GTPlants;
 import gregtech.registry.GTBuildingBlocks;
+import gregtech.registry.GTFood;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTMiscBlocks;
 import gregtech.registry.GTRocks;
@@ -120,6 +121,7 @@ public final class ItemContents {
         });
         GTSuits.contents(item -> BY_ITEM.get(item).contents()).forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, true, contents)));
         GTWoods.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
+        GTFood.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
         GTBuildingBlocks.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
         GTMiscBlocks.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
     }

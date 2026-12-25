@@ -12,6 +12,8 @@ import gregtech.block.tree.TreeType.Originals;
 import gregtech.block.tree.TreeTypes;
 import gregtech.drink.BottleItem;
 import gregtech.item.FuelBlockItem;
+import gregtech.food.FoodItem;
+import gregtech.food.FoodType;
 import gregtech.item.WoodenItem;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialUnits;
@@ -151,9 +153,9 @@ public final class GTWoods {
         addPanels();
     }
 
-    public static final DeferredItem<WoodenItem> HAZELNUT = ITEMS.register("hazelnut", () -> new WoodenItem(NO_FUEL, false));
-    public static final DeferredItem<WoodenItem> CINNAMON_BARK = ITEMS.register("cinnamon_bark", () -> new WoodenItem(NO_FUEL, true));
-    public static final DeferredItem<WoodenItem> COCONUT = ITEMS.register("coconut", () -> new WoodenItem(NO_FUEL, true));
+    public static final DeferredItem<FoodItem> HAZELNUT = ITEMS.register("hazelnut", () -> new FoodItem(FoodType.readFood(260)));
+    public static final DeferredItem<FoodItem> CINNAMON_BARK = ITEMS.register("cinnamon_bark", () -> new FoodItem(FoodType.readFood(280)));
+    public static final DeferredItem<FoodItem> COCONUT = ITEMS.register("coconut", () -> new FoodItem(FoodType.readFood(290)));
     /** What is left of a coconut. */
     public static final DeferredItem<WoodenItem> NUT_REMAINS = ITEMS.register("nut_remains", () -> new WoodenItem(REMAINS_FUEL, false));
     public static final DeferredItem<WoodenItem> DRY_BARK = ITEMS.register("dry_bark", () -> new WoodenItem(DRY_BARK_FUEL, true));
