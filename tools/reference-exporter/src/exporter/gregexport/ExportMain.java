@@ -7,6 +7,7 @@ import gregexport.data.NameExporter;
 import gregexport.data.OreDictionaryExporter;
 import gregexport.data.PrefixExporter;
 import gregexport.fluids.FluidExporter;
+import gregexport.worldgen.TreeSamples;
 import gregexport.worldgen.WorldgenExporter;
 import gregexport.worldgen.WorldgenSamples;
 import gregexport.recipes.CraftingExporter;
@@ -38,6 +39,7 @@ public final class ExportMain {
 			RecipeMapExporter.exportSettings(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
+			TreeSamples.export(output);
 			WorldgenSamples.export(output);
 			exitCode = 0;
 		} catch (Throwable error) {

@@ -87,25 +87,26 @@ class CraftingTableTest {
         StorageSite.on(server, site -> {
             Table table = open(site);
             table.grid(of(Items.OAK_LOG, 60));
+            table.set(3, of(Items.OAK_LOG, 64));
             table.menu.broadcastChanges();
             assertTrue(table.menu.getSlot(CraftingTableMenu.RESULT).getItem().is(Items.OAK_PLANKS));
 
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertEquals(4, table.menu.getCarried().getCount());
+            assertEquals(2, table.menu.getCarried().getCount(), "Two planks without a saw");
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertEquals(8, table.menu.getCarried().getCount());
+            assertEquals(4, table.menu.getCarried().getCount());
             table.click(CraftingTableMenu.RESULT, RIGHT, ClickType.PICKUP);
             assertEquals(64, table.menu.getCarried().getCount());
-            assertEquals(44, table.count(Items.OAK_LOG));
+            assertEquals(92, table.count(Items.OAK_LOG));
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertEquals(44, table.count(Items.OAK_LOG));
+            assertEquals(92, table.count(Items.OAK_LOG));
 
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.QUICK_MOVE);
-            assertEquals(28, table.count(Items.OAK_LOG));
+            assertEquals(60, table.count(Items.OAK_LOG));
             assertEquals(64, table.player.getInventory().countItem(Items.OAK_PLANKS));
             table.click(CraftingTableMenu.RESULT, RIGHT, ClickType.QUICK_MOVE);
             assertEquals(0, table.count(Items.OAK_LOG));
-            assertEquals(64 + 28 * 4, table.player.getInventory().countItem(Items.OAK_PLANKS));
+            assertEquals(64 + 60 * 2, table.player.getInventory().countItem(Items.OAK_PLANKS));
             assertTrue(table.menu.getSlot(CraftingTableMenu.RESULT).getItem().isEmpty());
         });
     }
@@ -120,9 +121,9 @@ class CraftingTableTest {
             for (int button : new int[] {LEFT, RIGHT}) table.click(CraftingTableMenu.RESULT, button, ClickType.PICKUP);
             table.click(CraftingTableMenu.RESULT, 3, ClickType.SWAP);
             table.click(CraftingTableMenu.RESULT, 0, ClickType.THROW);
-            table.menu.setCarried(of(Items.OAK_PLANKS, 61));
+            table.menu.setCarried(of(Items.OAK_PLANKS, 63));
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertEquals(61, table.menu.getCarried().getCount());
+            assertEquals(63, table.menu.getCarried().getCount());
             assertEquals(5, table.count(Items.OAK_LOG));
         });
     }
@@ -135,7 +136,7 @@ class CraftingTableTest {
             table.set(3, of(Items.OAK_LOG, 2));
             table.set(70, of(Items.OAK_LOG, 2));
             for (int i = 0; i < 4; i++) table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertEquals(16, table.menu.getCarried().getCount());
+            assertEquals(8, table.menu.getCarried().getCount());
             assertEquals(1, table.count(Items.OAK_LOG));
             assertEquals(1, table.get(TableSlots.FIRST_OF_GRID).getCount());
         });

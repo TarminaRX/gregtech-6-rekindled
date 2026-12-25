@@ -1,15 +1,13 @@
 package gregtech.resource;
 
 import gregtech.GregTech;
-import gregtech.material.MaterialCatalog;
-import gregtech.material.MaterialForm;
-import gregtech.material.ResourceNames;
-import gregtech.registry.GTTools;
+import gregtech.registry.GTWoods;
+import gregtech.registry.GTWoods.Beam;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
-/** Creates the recipes that turn the wood of vanilla trees into parts. */
+/** Creates the recipes that turn wood without a tree of ours into planks and parts. */
 final class WoodCrafting {
     /** The trees that existed in 1.7.10, by the name of their material. */
     private static final Map<String, String> VANILLA_TREES = Map.of(
@@ -18,46 +16,55 @@ final class WoodCrafting {
 
     private WoodCrafting() {}
 
+    /** Parts that tools and machines are made of, from the wood of vanilla. */
     static void addTo(Map<ResourceLocation, String> files) {
         VANILLA_TREES.forEach((material, tree) -> {
-            add(files, "toolHeadHammer", 1, material, tree + "_planks", "XX ", "XXg", "XXv");
-            add(files, "stick", 2, material, tree + "_planks", "s", "X");
-            add(files, "ring", 4, material, tree + "_planks", "X ", " k");
-            add(files, "stickLong", 2, material, tree + "_log", "sXf");
-            add(files, "plateTiny", 9, material, tree + "_planks", "s ", " X");
-            add(files, "round", 9, material, tree + "_planks", "X ", "fk");
-            add(files, "gearGtSmall", 1, material, tree + "_planks", "X ", " s");
-            addGear(files, material, tree + "_planks");
-            addRollingPin(files, material, tree + "_planks", "file", "  S", " X ", "S f");
-            addRollingPin(files, material, tree + "_planks", "knife", "  S", " X ", "S k");
+            PlankCrafting planks = planksOf(files, material, tree);
+            planks.addParts();
+            planks.addStick(material);
+            planks.addRollingPins();
+            planks.addSticksFrom(vanilla(tree + "_log"), "log", 2);
         });
     }
 
-    private static void addGear(Map<ResourceLocation, String> files, String material, String planks) {
-        MaterialCatalog catalog = MaterialCatalog.get();
-        ResourceLocation gear = GregTech.id(ResourceNames.itemPath(catalog.form("gearGt"), catalog.material(material)));
-        ShapedRecipe.add(files, gear.withSuffix("_from_" + planks), new ShapedRecipe("BXB", "XsX", "BXB")
-                .with('X', ShapedRecipe.item(ResourceLocation.withDefaultNamespace(planks)))
-                .with('B', ShapedRecipe.tag(MaterialItemTags.tagOf(catalog.form("bolt"), material)))
-                .makes(gear, 1));
+    /** Everything else from it. What a log gives without a saw is in {@code data/minecraft/recipe}, because it replaces a recipe. */
+    private static void addRestOfVanilla(Map<ResourceLocation, String> files) {
+        VANILLA_TREES.forEach((material, tree) -> {
+            PlankCrafting planks = planksOf(files, material, tree);
+            planks.addSlabsAndToolHeads(vanilla(tree + "_stairs"));
+            planks.addSawnPlanks(vanilla(tree + "_log"), "log", 4);
+            ShapedRecipe.add(files, GregTech.id(tree + "_slab_from_stairs"),
+                    new ShapedRecipe("vX").with('X', ShapedRecipe.item(vanilla(tree + "_stairs"))).makes(vanilla(tree + "_slab"), 1));
+        });
     }
 
-    private static void addRollingPin(Map<ResourceLocation, String> files, String material, String planks, String tool,
-                                      String... pattern) {
-        ResourceLocation rollingPin = GTTools.ROLLING_PIN.getId();
-        ShapedRecipe.add(files, rollingPin.withSuffix("/" + ResourceNames.toSnakeCase(material) + "_with_" + tool),
-                new ShapedRecipe(pattern)
-                        .with('X', ShapedRecipe.item(ResourceLocation.withDefaultNamespace(planks)))
-                        .with('S', ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form("stick"), "AnyWood")))
-                        .makesTool(rollingPin, material, "Wood"));
+    private static PlankCrafting planksOf(Map<ResourceLocation, String> files, String material, String tree) {
+        return new PlankCrafting(files, tree, vanilla(tree + "_planks"), vanilla(tree + "_slab"), material);
     }
 
-    private static void add(Map<ResourceLocation, String> files, String formName, int count, String material,
-                            String ingredient, String... pattern) {
-        MaterialForm form = MaterialCatalog.get().form(formName);
-        ResourceLocation part = GregTech.id(ResourceNames.itemPath(form, MaterialCatalog.get().material(material)));
-        ShapedRecipe.add(files, part.withSuffix("_from_" + ingredient), new ShapedRecipe(pattern)
-                .with('X', ShapedRecipe.item(ResourceLocation.withDefaultNamespace(ingredient)))
-                .makes(part, count));
+    /** Our own wood, as far as {@link TreeCrafting} does not have it. */
+    static void addOwnTo(Map<ResourceLocation, String> files) {
+        addRestOfVanilla(files);
+        GTWoods.planks().forEach(planks -> PlankCrafting.of(files, planks).addAll(TreeCrafting.OAK_STAIRS, planks.stick()));
+        GTWoods.fireproofTrees().forEach(tree -> TreeCrafting.addWood(files, PlankCrafting.of(files, tree.planks()),
+                tree.log().getId(), tree.bark().getId(), tree.beam().getId()));
+        GTWoods.deadLogs().forEach(log -> GTWoods.planks().stream()
+                .filter(planks -> planks.name().equals(log.wood().getSerializedName()) && planks.isFireproof() == log.isFireproof())
+                .forEach(planks -> PlankCrafting.of(files, planks).addPlanksFrom(log.block().getId(), "log", 1, 2)));
+        GTWoods.beams().stream().filter(beam -> beam.planks() != null).forEach(beam -> addBeam(files, beam));
+    }
+
+    private static void addBeam(Map<ResourceLocation, String> files, Beam beam) {
+        ResourceLocation id = beam.block().getId();
+        String from = id.getPath().replace('/', '_');
+        ResourceLocation recipe = GregTech.id(beam.planks().getPath() + "_from_" + from);
+        ShapedRecipe.add(files, recipe, ShapedRecipe.shapeless(beam.planks(), beam.planksByHand(), ShapedRecipe.item(id)));
+        ShapedRecipe.add(files, recipe.withSuffix("_with_saw"),
+                new ShapedRecipe("s", "X").with('X', ShapedRecipe.item(id)).makes(beam.planks(), beam.planksBySaw()));
+        PlankCrafting.addSticksFrom(files, id, from, beam.stickMaterial(), beam.sticks());
+    }
+
+    private static ResourceLocation vanilla(String path) {
+        return ResourceLocation.withDefaultNamespace(path);
     }
 }

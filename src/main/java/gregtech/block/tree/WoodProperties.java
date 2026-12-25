@@ -9,14 +9,18 @@ import net.minecraft.world.level.material.MapColor;
 final class WoodProperties {
     private WoodProperties() {}
 
-    /** No creature spawns on any wood of the original. */
     static BlockBehaviour.Properties of(float hardness, float resistance) {
-        return BlockBehaviour.Properties.of()
+        return of(hardness, resistance, false);
+    }
+
+    /** No creature spawns on any wood of the original. */
+    static BlockBehaviour.Properties of(float hardness, float resistance, boolean isFireproof) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD)
                 .instrument(NoteBlockInstrument.BASS)
                 .strength(hardness, resistance)
                 .sound(SoundType.WOOD)
-                .isValidSpawn((state, level, pos, entity) -> false)
-                .ignitedByLava();
+                .isValidSpawn((state, level, pos, entity) -> false);
+        return isFireproof ? properties : properties.ignitedByLava();
     }
 }

@@ -17,6 +17,7 @@ import gregtech.registry.GTGround;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTTrees;
+import gregtech.registry.GTWoods;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.MaterialItemLookup.Content;
 import gregtech.registry.OldItems;
@@ -94,6 +95,7 @@ public final class ItemContents {
             add(tree.planks().asItem(), wood, MaterialUnits.UNIT);
             add(tree.slab().asItem(), wood, MaterialUnits.UNIT / 2);
         });
+        GTWoods.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
     }
 
     private ItemContents() {}

@@ -64,9 +64,11 @@ public final class GeneratedPacks {
                 TreeAssets.addTo(files);
                 PlantAssets.addTo(files);
                 LitterAssets.addTo(files);
+                WoodAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {
+                DyeTags.addTo(files);
                 OreBlockTags.addTo(files);
                 OreLootTables.addTo(files);
                 RockData.addTo(files);
@@ -97,6 +99,7 @@ public final class GeneratedPacks {
                 TreeData.addTo(files);
                 PlantData.addTo(files);
                 LitterAssets.addTagsTo(files);
+                WoodData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

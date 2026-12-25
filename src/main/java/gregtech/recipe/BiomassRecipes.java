@@ -3,6 +3,7 @@ package gregtech.recipe;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTTrees;
+import gregtech.registry.GTWoods;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import net.minecraft.world.item.Item;
@@ -110,6 +111,7 @@ final class BiomassRecipes implements FluidRecipeSource {
         plants.put(GTTrees.RUBBER_RESIN.get(), new Plant(6, 32));
         IndicatorPlants.forEachFlower(flower -> plants.put(flower, new Plant(IndicatorPlants.FLOWERS_PER_BALE, 64)));
         IndicatorPlants.forEachGlowtus(glowtus -> plants.put(glowtus, new Plant(IndicatorPlants.GLOWTUS_PER_BALE, 64)));
+        plants.put(GTWoods.NUT_REMAINS.get(), new Plant(8, 64));
         addVariants(plants, new Plant(9, 64), "tallgrass", 1, 2);
         addVariants(plants, new Plant(16, 64), "dye", 2, 3);
         for (String crop : List.of("Wheat", "Barley", "Rye", "Rice", "Oat", "AbyssalOat", "Corn", "Potato")) addDust(plants, crop, 64);

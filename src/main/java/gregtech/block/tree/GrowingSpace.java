@@ -29,6 +29,10 @@ public record GrowingSpace(WorldGenLevel level, BlockPos origin) {
         return !level.getBlockState(pos).isSolidRender(level, pos);
     }
 
+    BlockState at(int x, int y, int z) {
+        return level.getBlockState(origin.offset(x, y, z));
+    }
+
     void placeIfFree(int x, int y, int z, BlockState state) {
         if (isFree(x, y, z)) place(x, y, z, state);
     }

@@ -1,0 +1,15 @@
+[
+{"name":"log.dry","probability":8,"amount":1,"biomes":["Plains","Desert","Forest","DesertHills","ForestHills","Birch Forest","Birch Forest Hills","Roofed Forest","Savanna","Savanna Plateau","Mesa","Mesa Plateau F","Mesa Plateau","Sunflower Plains","Desert M","Flower Forest","Birch Forest M","Birch Forest Hills M","Roofed Forest M","Savanna M","Savanna Plateau M","Mesa (Bryce)","Mesa Plateau F M","Mesa Plateau M"],"spoiledBy":[]},
+{"name":"log.rotten","probability":3,"amount":1,"biomes":["Swampland","Jungle","JungleHills","JungleEdge","Swampland M","Jungle M","JungleEdge M"],"spoiledBy":[]},
+{"name":"log.mossy","probability":8,"amount":1,"biomes":["Plains","Forest","Swampland","ForestHills","Birch Forest","Birch Forest Hills","Roofed Forest","Sunflower Plains","Flower Forest","Swampland M","Birch Forest M","Birch Forest Hills M","Roofed Forest M"],"spoiledBy":[]},
+{"name":"log.frozen","probability":8,"amount":1,"biomes":["FrozenRiver","Ice Plains","Ice Mountains","Cold Taiga","Cold Taiga Hills","Ice Plains Spikes","Cold Taiga M"],"spoiledBy":[]},
+{"name":"tree.rubber","probability":5,"amount":1,"biomes":["Taiga","TaigaHills","Cold Taiga","Cold Taiga Hills","Mega Taiga","Mega Taiga Hills","Taiga M","Cold Taiga M"],"spoiledBy":[]},
+{"name":"tree.maple","probability":5,"amount":1,"biomes":["Forest","ForestHills"],"spoiledBy":[]},
+{"name":"tree.willow","probability":4,"amount":1,"biomes":["Swampland","Swampland M"],"spoiledBy":[]},
+{"name":"tree.bluemahoe","probability":3,"amount":1,"biomes":["Jungle","JungleHills","JungleEdge","Jungle M","JungleEdge M"],"spoiledBy":[]},
+{"name":"tree.hazel","probability":32,"amount":1,"biomes":["Plains","Sunflower Plains"],"spoiledBy":[]},
+{"name":"tree.cinnamon","probability":3,"amount":1,"biomes":["Jungle","JungleHills","JungleEdge","Jungle M","JungleEdge M"],"spoiledBy":[]},
+{"name":"tree.coconut","probability":1,"amount":1,"biomes":["Beach"],"spoiledBy":["Extreme Hills","Forest","Taiga","Swampland","FrozenRiver","Ice Plains","Ice Mountains","ForestHills","TaigaHills","Extreme Hills Edge","Stone Beach","Birch Forest","Birch Forest Hills","Roofed Forest","Cold Taiga","Cold Taiga Hills","Mega Taiga","Mega Taiga Hills","Extreme Hills+","Extreme Hills M","Flower Forest","Taiga M","Swampland M","Ice Plains Spikes","Birch Forest M","Birch Forest Hills M","Roofed Forest M","Cold Taiga M","Extreme Hills+ M"]},
+{"name":"tree.rainbowood","probability":4,"amount":1,"biomes":[],"spoiledBy":[]},
+{"name":"tree.bluespruce","probability":32,"amount":1,"biomes":["Extreme Hills","Extreme Hills Edge","Stone Beach","Extreme Hills+","Extreme Hills M","Extreme Hills+ M"],"spoiledBy":[]}
+]

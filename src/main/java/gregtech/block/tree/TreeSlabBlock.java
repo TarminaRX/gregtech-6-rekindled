@@ -1,6 +1,5 @@
 package gregtech.block.tree;
 
-import gregtech.registry.GTTrees;
 import gregtech.tool.WrenchItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +22,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.function.Supplier;
+
 /**
  * Half a block of planks, against any of the six sides. Where a side is clicked decides which one it is, like with a
  * wrench. A second one on the inner side makes a whole block.
@@ -36,11 +37,14 @@ public final class TreeSlabBlock extends Block {
             Block.box(0, 0, 0, 16, 16, 8), Block.box(0, 0, 8, 16, 16, 16),
             Block.box(0, 0, 0, 8, 16, 16), Block.box(8, 0, 0, 16, 16, 16)};
 
-    private final TreeType type;
+    private final Supplier<? extends Block> planks;
+    private final boolean isFireproof;
 
-    public TreeSlabBlock(TreeType type) {
-        super(WoodProperties.of(TreePlanksBlock.HARDNESS / 2, TreePlanksBlock.RESISTANCE / 2));
-        this.type = type;
+    /** @param planks what two of them make */
+    public TreeSlabBlock(Supplier<? extends Block> planks, boolean isSoft, boolean isFireproof) {
+        super(WoodProperties.of(TreePlanksBlock.HARDNESS / (isSoft ? 4 : 2), TreePlanksBlock.RESISTANCE / 2, isFireproof));
+        this.planks = planks;
+        this.isFireproof = isFireproof;
         registerDefaultState(defaultBlockState().setValue(SIDE, Direction.DOWN));
     }
 
@@ -75,13 +79,13 @@ public final class TreeSlabBlock extends Block {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        BlockState planks = GTTrees.get(type).planks().get().defaultBlockState();
+        BlockState whole = planks.get().defaultBlockState();
         if (!held.is(asItem()) || hit.getDirection() != state.getValue(SIDE).getOpposite()
-                || !level.isUnobstructed(null, planks.getCollisionShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()))) {
+                || !level.isUnobstructed(null, whole.getCollisionShape(level, pos).move(pos.getX(), pos.getY(), pos.getZ()))) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        level.setBlock(pos, planks, Block.UPDATE_ALL);
-        SoundType sound = planks.getSoundType(level, pos, player);
+        level.setBlock(pos, whole, Block.UPDATE_ALL);
+        SoundType sound = whole.getSoundType(level, pos, player);
         level.playSound(player, pos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F);
         held.consume(1, player);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -89,11 +93,11 @@ public final class TreeSlabBlock extends Block {
 
     @Override
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return TreePlanksBlock.FLAMMABILITY;
+        return isFireproof ? 0 : TreePlanksBlock.FLAMMABILITY;
     }
 
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return TreePlanksBlock.FIRE_SPREAD_SPEED;
+        return isFireproof ? 0 : TreePlanksBlock.FIRE_SPREAD_SPEED;
     }
 }

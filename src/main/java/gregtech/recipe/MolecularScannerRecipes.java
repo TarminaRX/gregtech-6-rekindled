@@ -63,11 +63,13 @@ public final class MolecularScannerRecipes {
                 .filter(found -> found.id() > 0);
     }
 
-    /** What counts as a plate of wood in the original, by its damage value there. Fireproof ones are the same. */
+    /** What counts as a plate of wood in the original, by its damage value there. Fireproof ones are the same, except those of plain wood. */
     private static Map<Item, Material> planks() {
         Map<Item, Material> planks = new HashMap<>();
-        PLANKS.forEach((number, material) -> List.of("", ".fireproof").forEach(kind -> OldItems.find(ORIGINAL_PLANKS + kind, number)
-                .forEach(item -> planks.put(item, MaterialCatalog.get().material(material)))));
+        PLANKS.forEach((number, material) -> List.of("", ".fireproof").forEach(kind -> {
+            if (!kind.isEmpty() && material.equals("Wood")) return;
+            OldItems.find(ORIGINAL_PLANKS + kind, number).forEach(item -> planks.put(item, MaterialCatalog.get().material(material)));
+        }));
         return Map.copyOf(planks);
     }
 

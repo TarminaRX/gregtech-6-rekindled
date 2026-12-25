@@ -22,7 +22,7 @@ public final class ShredderRecipes {
 
     /** The original asks the fixed recipes first, and what an item is made of last. */
     public static final RecipeMap SHREDDER = RecipeMap.of(MAP, List.of(
-            ExportedRecipes.of(MAP), crushedOre(), leftovers(SOFT.negate(), DURATION_PER_UNIT),
+            ExportedRecipes.of(MAP), new WoodGrinding(false), crushedOre(), leftovers(SOFT.negate(), DURATION_PER_UNIT),
             leftovers(SOFT, DURATION_PER_SOFT_UNIT), new ItemShredding()));
 
     private ShredderRecipes() {}

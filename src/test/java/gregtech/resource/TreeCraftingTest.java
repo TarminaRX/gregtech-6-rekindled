@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.recipe.Crafting;
+import gregtech.recipe.Growth;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTTools;
 import gregtech.registry.GTTrees;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Crafts everything that the original makes of our own wood and of resin. */
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -55,28 +57,28 @@ class TreeCraftingTest {
             JsonObject output = recipe.getAsJsonObject("output");
             Optional<ItemStack> expected = find(output);
             if (expected.isEmpty()) {
-                missing.merge(output.get("item").getAsString() + ":" + output.get("meta").getAsInt(), 1, Integer::sum);
+                int number = output.get("meta").getAsInt();
+                missing.merge(output.get("item").getAsString() + ":" + (number < 7000 ? number : number / 1000 + "xxx"), 1, Integer::sum);
                 continue;
             }
             ItemStack result = craft(server, recipe);
             boolean matches = expected.get().getItem() instanceof MaterialToolItem
-                    ? ItemStack.matches(GTTools.ROLLING_PIN.get().create(ToolMaterials.of("WoodRubber", "Wood")), result)
+                    ? result.is(expected.get().getItem())
                     : ItemStack.matches(expected.get().copyWithCount(output.get("count").getAsInt()), result);
             if (matches) same++;
             else different.add(expected.get() + " was " + result);
         }
-        // Clubs, a bookshelf, a crate for bottles and a panel do not exist yet.
-        assertEquals(Map.of("gregtech:gt.metatool.01:24", 3, "gregtech:gt.multitileentity:7006", 1, "gregtech:gt.multitileentity:8706", 1,
-                "gregtech:gt.multitileentity:32506", 1), missing);
+        // Clubs, bookshelves and crates for bottles do not exist yet.
+        Growth.checkMissing(Map.of("gregtech:gt.metatool.01:24", 27, "gregtech:gt.multitileentity:7xxx", 9, "gregtech:gt.multitileentity:8xxx", 9), missing);
         // Two planks above each other give the sticks of vanilla, see docs/PARITY.md.
-        assertEquals(1, different.size(), different.toString());
-        assertEquals("1 gregtech:stick/wood_rubber was 4 minecraft:stick", different.getFirst());
+        assertEquals(GTTrees.all().size(), different.size(), different.toString());
+        assertTrue(different.stream().allMatch(difference -> difference.matches("1 gregtech:stick/\\w+ was 4 minecraft:stick")), different.toString());
 
         // The other way round: nothing that the original does not have.
         Map<ResourceLocation, String> files = new HashMap<>();
         TreeData.addTo(files);
         long recipes = files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count();
-        int notInTheTreeData = 3; // Torches, sticky pistons and the bag.
+        int notInTheTreeData = 3 + GTTrees.all().size(); // Torches, sticky pistons, the bag and panels.
         assertEquals(recipes, same - notInTheTreeData);
     }
 
@@ -113,6 +115,7 @@ class TreeCraftingTest {
         if (!stack.has("ore")) return find(stack).orElseThrow().copyWithCount(1);
         String name = stack.get("ore").getAsString();
         if (RESIN.contains(name)) return GTTrees.RUBBER_RESIN.toStack();
+        if (name.equals("screwAnyIronOrSteel")) return MaterialItemLookup.stack("screw", MaterialCatalog.get().material("Steel"), 1);
         if (name.equals("craftingLeather")) return new ItemStack(Items.LEATHER);
         if (name.equals("stickAnyWood")) return new ItemStack(Items.STICK);
         MaterialToolItem tool = TOOLS.get(name);

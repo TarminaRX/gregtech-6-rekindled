@@ -12,6 +12,8 @@ import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -22,6 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MixerPerformanceTest {
     private static final int SEARCHES = 5_000;
     private static final int ROUNDS = 5;
+    /** Only counts the time of this thread, so that other work on the same computer matters less. */
+    private static final ThreadMXBean CLOCK = ManagementFactory.getThreadMXBean();
     private static final long NANOSECONDS_PER_SEARCH = 50_000;
     private static final long MILLISECONDS_TO_READ = 3_000;
 
@@ -46,9 +50,9 @@ class MixerPerformanceTest {
         long best = Long.MAX_VALUE;
         for (int round = 0; round < ROUNDS; round++) {
             RecipeMemory memory = new RecipeMemory();
-            long start = System.nanoTime();
+            long start = CLOCK.getCurrentThreadCpuTime();
             for (int i = 0; i < SEARCHES; i++) MixerRecipes.MIXER.find(null, inputs, remembers ? memory : new RecipeMemory());
-            best = Math.min(best, (System.nanoTime() - start) / SEARCHES);
+            best = Math.min(best, (CLOCK.getCurrentThreadCpuTime() - start) / SEARCHES);
         }
         return best;
     }

@@ -3,6 +3,7 @@ package gregtech.fluid;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTTanks;
+import gregtech.registry.GTWoods;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +33,7 @@ public final class FluidContainers {
         FIXED.add(new FixedContainer(Items.BUCKET, new ItemStack(Items.MILK_BUCKET), GTFluids.get("milk"), 1000));
         FIXED.add(new FixedContainer(Items.BOWL, new ItemStack(Items.MUSHROOM_STEW), GTFluids.get("mushroomsoup"), 1000));
         FIXED.add(new FixedContainer(Items.GLASS_BOTTLE, GTTanks.MERCURY_BOTTLE.toStack(), GTFluids.get("mercury"), 144));
+        FIXED.add(new FixedContainer(Items.GLASS_BOTTLE, GTWoods.GLUE_BOTTLE.toStack(), GTFluids.get("glue"), GTBottles.CAPACITY));
         GTBottles.byFluid().forEach((fluid, bottle) -> FIXED.add(
                 new FixedContainer(Items.GLASS_BOTTLE, bottle.toStack(), GTFluids.get(fluid), GTBottles.CAPACITY)));
     }

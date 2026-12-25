@@ -201,7 +201,7 @@ class CraftingRecipesTest {
     private static Map<String, Integer> generatedFrom(Map<ResourceLocation, String> files) {
         Map<String, Integer> generated = new TreeMap<>();
         files.forEach((file, content) -> {
-            if (!file.getPath().startsWith("recipe/") || !content.contains("minecraft:crafting_shaped")) return;
+            if (!file.getPath().startsWith("recipe/") || !content.contains("minecraft:crafting_shaped") && !content.contains("gregtech:exact_shaped")) return;
             String kind = file.getPath().split("/")[1].replace(".json", "");
             if (!kind.contains("_from_")) generated.merge(kind, 1, Integer::sum);
         });

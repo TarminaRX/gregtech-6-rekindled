@@ -48,6 +48,7 @@ import gregtech.registry.GTTools;
 import gregtech.registry.GTTrees;
 import gregtech.registry.GTWires;
 import gregtech.registry.GTWorldFluids;
+import gregtech.registry.GTWoods;
 import gregtech.resource.GeneratedPacks;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.EventPriority;
@@ -105,6 +106,7 @@ public final class GregTech {
         GTTrees.register(modBus);
         GTPlants.register(modBus);
         GTPlacedRocks.register(modBus);
+        GTWoods.register(modBus);
         GTPaper.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);

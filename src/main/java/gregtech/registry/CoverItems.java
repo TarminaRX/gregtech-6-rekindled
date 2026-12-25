@@ -30,6 +30,7 @@ import gregtech.cover.RobotArmCover;
 import gregtech.cover.SelectorTagCover;
 import gregtech.cover.ShutterCover;
 import gregtech.cover.VentCover;
+import gregtech.cover.WoodPanelCover;
 import gregtech.cover.WorkbenchCover;
 import gregtech.registry.GTTechnology.Entry;
 import net.minecraft.world.item.DyeColor;
@@ -129,6 +130,7 @@ final class CoverItems {
             put.accept(FIRST_CONVEYOR + tier, new ConveyorCover(tier));
             put.accept(FIRST_ROBOT_ARM + tier, new RobotArmCover(tier));
         }
+        GTWoods.panels().values().forEach(panel -> covers.put(panel.item().get(), new WoodPanelCover(panel.texture())));
         for (int number = 0; number <= Adjustable.HIGHEST; number++) {
             covers.put(GTSelectorTags.all().get(number).get(), new SelectorTagCover(number));
         }

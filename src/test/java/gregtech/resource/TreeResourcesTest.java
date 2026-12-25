@@ -58,7 +58,7 @@ class TreeResourcesTest {
         Map<ResourceLocation, String> files = files();
         List<DeferredBlock<? extends Block>> blocks = Stream.concat(
                 GTTrees.all().stream().flatMap(GTTrees.TreeBlocks::all), Stream.of(GTTrees.RUBBER_RESIN_HOLE, GTTrees.SAP_BAG)).toList();
-        assertEquals(7 + 2, blocks.size());
+        assertEquals(7 * GTTrees.all().size() + 2, blocks.size());
         for (DeferredBlock<? extends Block> block : blocks) {
             Set<String> variants = JsonParser.parseString(files.get(block.getId().withPrefix("blockstates/").withSuffix(".json")))
                     .getAsJsonObject().getAsJsonObject("variants").keySet();

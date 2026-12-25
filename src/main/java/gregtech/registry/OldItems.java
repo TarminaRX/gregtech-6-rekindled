@@ -130,6 +130,7 @@ public final class OldItems {
         items.putAll(GTTrees.byOriginalId());
         GTGround.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTPlants.byOriginalId());
+        GTWoods.byOriginalId().forEach((id, woods) -> woods.forEach((meta, item) -> add(items.computeIfAbsent(id, name -> new HashMap<>()), meta, item)));
         add(items.computeIfAbsent(PLANKS, name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.EMPTY_CRATE);
         add(items.computeIfAbsent(PLANKS + ".fireproof", name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.FIREPROOF_EMPTY_CRATE);
         return Map.copyOf(items);
@@ -157,6 +158,7 @@ public final class OldItems {
         GTLogistics.byId().forEach((id, block) -> add(machines, id, block));
         GTExtenders.all().forEach((id, block) -> add(machines, id, block));
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
+        GTWoods.panels().forEach((id, panel) -> add(machines, id, panel.item()));
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));
         return machines;

@@ -144,7 +144,7 @@ class FabricatorRecipesTest {
             else different.add(sample + " was " + actual);
         }
         assertEquals("", String.join("\n", different.stream().limit(20).toList()), different.size() + " are different");
-        assertEquals(Set.of("Rainbowood", "Wood", "WoodTreated"), waiting, "Planks that do not exist yet");
+        assertEquals(Set.of(), waiting, "All planks exist");
         assertEquals(known.size() - waiting.size(), same);
         for (Material material : MaterialCatalog.get().materials()) {
             if (!known.contains(material.name())) assertTrue(ReplicatorRecipes.recipe(material, stick(3)).isEmpty(), material.name());

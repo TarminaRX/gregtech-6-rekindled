@@ -3,6 +3,7 @@ package gregtech.recipe;
 import com.google.gson.JsonObject;
 import gregtech.recipe.ReferenceRecipes.Entry;
 import gregtech.recipe.ReferenceRecipes.Recipe;
+import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
@@ -73,6 +74,8 @@ class MortarRecipesTest {
     void addsNoRecipesTheOriginalLacks(MinecraftServer server) {
         Set<Item> known = new HashSet<>();
         ReferenceRecipes.onDemand("mortar").forEach(recipe -> known.add(recipe.inputs().getFirst().toStack().getItem()));
+        // Three kinds of planks are plates of wood in the export.
+        for (int kind : new int[] {7, 9, 10}) known.addAll(OldItems.find("gregtech:gt.block.planks", kind));
         ReferenceRecipes.fixed("mortar").forEach(recipe -> known.addAll(OriginalItems.itemsFor(input(recipe))));
 
         List<Item> unknown = BuiltInRegistries.ITEM.stream()
