@@ -129,6 +129,17 @@ class DungeonGenerationTest {
             assertNotNull(found);
             assertTrue(found.isValid());
             assertEquals(DungeonPlans.get(level.getSeed(), start.x, start.z).pieces().size(), found.getPieces().size());
+            // Saved with its chunk, it comes back with every piece where it was.
+            var context = net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext.fromLevel(level);
+            CompoundTag saved = found.createTag(context, start);
+            StructureStart loaded = StructureStart.loadStaticStart(context, saved, level.getSeed());
+            assertNotNull(loaded);
+            assertEquals(found.getPieces().size(), loaded.getPieces().size());
+            for (int i = 0; i < found.getPieces().size(); i++) {
+                assertEquals(found.getPieces().get(i).getBoundingBox(), loaded.getPieces().get(i).getBoundingBox());
+                CompoundTag piece = loaded.getPieces().get(i).createTag(context);
+                assertEquals(found.getPieces().get(i).createTag(context), piece);
+            }
             // Close to the origin there are none, as in the original.
             assertFalse(DungeonLayout.isCandidate(5, 5));
             assertFalse(DungeonLayout.isCandidate(-6, 16));
