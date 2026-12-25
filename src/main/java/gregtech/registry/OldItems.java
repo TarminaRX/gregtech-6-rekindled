@@ -173,6 +173,8 @@ public final class OldItems {
         GTMultiblocks.mains().forEach((id, main) -> add(machines, id, main));
         GTLogistics.byId().forEach((id, block) -> add(machines, id, block));
         GTExtenders.all().forEach((id, block) -> add(machines, id, block));
+        // Clayware adds those that a furnace makes.
+        GTHandwork.byId().forEach((id, block) -> { if (!GTClayware.byOriginalId().containsKey(MACHINES + ":" + id)) add(machines, id, block); });
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
         GTWoods.panels().forEach((id, panel) -> add(machines, id, panel.item()));
         GTBuildingBlocks.byMachineId().forEach((id, item) -> add(machines, id, item));

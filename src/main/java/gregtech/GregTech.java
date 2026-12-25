@@ -24,6 +24,7 @@ import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTFluxMachines;
 import gregtech.registry.GTGround;
+import gregtech.registry.GTHandwork;
 import gregtech.registry.GTLaserWire;
 import gregtech.registry.GTLogistics;
 import gregtech.registry.GTLoot;
@@ -88,6 +89,7 @@ public final class GregTech {
         GTAnvils.register(modBus);
         GTMortars.register(modBus);
         GTClayware.register(modBus);
+        GTHandwork.register(modBus);
         GTTechnology.register(modBus);
         GTMachines.register(modBus);
         GTExtruderShapes.register(modBus);
