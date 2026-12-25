@@ -43,6 +43,17 @@ public record Material(
         tags = tags == null ? Set.of() : Set.copyOf(tags);
     }
 
+    /** There is only one of each name. Looking at everything else as well would make every search for an item slow. */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Material material && material.name.equals(name);
+    }
+
+    @Override
+    public int hashCode() {
+        return name.hashCode();
+    }
+
     /** Whether another material took this one's place. Replaced materials get no items of their own. */
     public boolean isReplaced() {
         return registersAs != null;

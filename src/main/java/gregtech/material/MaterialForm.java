@@ -41,6 +41,17 @@ public record MaterialForm(
         blockMaterials = copyOrEmpty(blockMaterials).stream().distinct().toList();
     }
 
+    /** There is only one of each name. Looking at everything else as well would make every search for an item slow. */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof MaterialForm form && form.name.equals(name);
+    }
+
+    @Override
+    public int hashCode() {
+        return name.hashCode();
+    }
+
     public MatterState matterState() {
         return MatterState.byIndex(state);
     }

@@ -10,6 +10,7 @@ import gregtech.recipe.Growth;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTTools;
 import gregtech.registry.GTTrees;
+import gregtech.registry.GTWoods;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import gregtech.tool.MaterialToolItem;
@@ -68,8 +69,8 @@ class TreeCraftingTest {
             if (matches) same++;
             else different.add(expected.get() + " was " + result);
         }
-        // Clubs, bookshelves and crates for bottles do not exist yet.
-        Growth.checkMissing(Map.of("gregtech:gt.metatool.01:24", 27, "gregtech:gt.multitileentity:7xxx", 9, "gregtech:gt.multitileentity:8xxx", 9), missing);
+        // Clubs do not exist yet.
+        Growth.checkMissing(Map.of("gregtech:gt.metatool.01:24", 27), missing);
         // Two planks above each other give the sticks of vanilla, see docs/PARITY.md.
         assertEquals(GTTrees.all().size(), different.size(), different.toString());
         assertTrue(different.stream().allMatch(difference -> difference.matches("1 gregtech:stick/\\w+ was 4 minecraft:stick")), different.toString());
@@ -78,7 +79,7 @@ class TreeCraftingTest {
         Map<ResourceLocation, String> files = new HashMap<>();
         TreeData.addTo(files);
         long recipes = files.keySet().stream().filter(file -> file.getPath().startsWith("recipe/")).count();
-        int notInTheTreeData = 3 + GTTrees.all().size(); // Torches, sticky pistons, the bag and panels.
+        int notInTheTreeData = 3 + 3 * GTTrees.all().size(); // Torches, sticky pistons, the bag, panels, bookshelves and crates for bottles.
         assertEquals(recipes, same - notInTheTreeData);
     }
 
@@ -116,6 +117,8 @@ class TreeCraftingTest {
         String name = stack.get("ore").getAsString();
         if (RESIN.contains(name)) return GTTrees.RUBBER_RESIN.toStack();
         if (name.equals("screwAnyIronOrSteel")) return MaterialItemLookup.stack("screw", MaterialCatalog.get().material("Steel"), 1);
+        if (name.equals("itemGlue")) return GTWoods.GLUE_BOTTLE.toStack();
+        if (name.equals("boltAnyWood")) return MaterialItemLookup.stack("bolt", MaterialCatalog.get().material("Wood"), 1);
         if (name.equals("craftingLeather")) return new ItemStack(Items.LEATHER);
         if (name.equals("stickAnyWood")) return new ItemStack(Items.STICK);
         MaterialToolItem tool = TOOLS.get(name);
