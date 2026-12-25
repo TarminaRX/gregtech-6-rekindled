@@ -5,6 +5,7 @@ import gregtech.GregTech;
 import gregtech.machine.GTItemAbilities;
 import gregtech.machine.Lighters;
 import gregtech.machine.MachineDefinition;
+import gregtech.machine.storage.CoverLimits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -52,7 +53,7 @@ import java.util.function.BiConsumer;
  * A stick of explosives. It points away from the block it was placed on, or sits in a hole that a drill made in there.
  * Then only its end looks out, and it blows up what is around the hole.
  */
-public final class DynamiteBlock extends BaseEntityBlock implements RemoteActivated {
+public final class DynamiteBlock extends BaseEntityBlock implements RemoteActivated, CoverLimits {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty SUNK = BooleanProperty.create("sunk");
@@ -270,6 +271,16 @@ public final class DynamiteBlock extends BaseEntityBlock implements RemoteActiva
     @Override
     public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
         explode(level, pos, state);
+    }
+
+    @Override
+    public boolean takesCovers() {
+        return false;
+    }
+
+    @Override
+    public boolean allowsCover(BlockState state, Direction side) {
+        return false;
     }
 
     static void explode(Level level, BlockPos pos, BlockState state) {

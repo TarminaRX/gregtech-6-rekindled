@@ -3,8 +3,11 @@ package gregtech.block.explosive;
 import gregtech.TestLevels;
 import gregtech.TestPlayers;
 import gregtech.machine.TestSite;
+import gregtech.registry.GTElectricTools;
 import gregtech.registry.GTExplosives;
 import gregtech.registry.OldItems;
+import gregtech.tool.ToolMaterials;
+import gregtech.tool.electric.ElectricToolItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -21,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -178,6 +183,32 @@ class DynamiteTest {
             site.level.setBlockAndUpdate(pos.west(), Blocks.OAK_PLANKS.defaultBlockState());
             site.level.getBlockState(pos).tick(site.level, pos, site.level.random);
             assertFalse(site.level.getBlockState(pos).getValue(DynamiteBlock.SUNK));
+        });
+    }
+
+    @Test
+    void aDrillSinksSticksFromTheInventory(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            BlockPos rock = site.center();
+            site.level.setBlockAndUpdate(rock, Blocks.STONE.defaultBlockState());
+            ElectricToolItem drill = GTElectricTools.get("hand_drill_lv");
+            ItemStack tool = drill.create(ToolMaterials.of("Steel", "StainlessSteel"), 100_000, 50_000);
+            ServerPlayer player = TestPlayers.holding(site.level, tool);
+            player.getInventory().setItem(20, GTExplosives.BOOMSTICK.toStack(5));
+            player.getInventory().setItem(30, GTExplosives.DYNAMITE.toStack(5));
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(rock).add(0.5, 0, 0), Direction.EAST, rock, false);
+            assertTrue(NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, rock, hit)).isCanceled());
+            BlockState sunk = site.level.getBlockState(rock.east());
+            assertTrue(sunk.is(GTExplosives.DYNAMITE) && sunk.getValue(DynamiteBlock.SUNK));
+            assertEquals(Direction.EAST, sunk.getValue(DynamiteBlock.FACING));
+            assertEquals(4, player.getInventory().getItem(30).getCount());
+            assertEquals(5, player.getInventory().getItem(20).getCount());
+            assertTrue(drill.stored(tool) < 50_000);
+            assertEquals(0, GTExplosives.DYNAMITE.toStack().getComponentsPatch().size());
+            // Not into wood.
+            site.level.setBlockAndUpdate(rock, Blocks.OAK_PLANKS.defaultBlockState());
+            site.level.setBlockAndUpdate(rock.east(), Blocks.AIR.defaultBlockState());
+            assertFalse(NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, rock, hit)).isCanceled());
         });
     }
 }
