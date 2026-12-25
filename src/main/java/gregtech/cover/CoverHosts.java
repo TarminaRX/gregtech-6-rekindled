@@ -5,6 +5,7 @@ import gregtech.block.anvil.AnvilBlock;
 import gregtech.block.tree.ResinHoleBlock;
 import gregtech.block.tree.SapBagBlock;
 import gregtech.machine.hopper.GTHopperBlock;
+import gregtech.machine.burningbox.FluidizedBedBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.crucible.CrucibleBlock;
 import gregtech.machine.electric.BatteryBlock;
@@ -65,7 +66,7 @@ public final class CoverHosts {
         // A mass storage does so only in front, where it takes items.
         if (entity.getBlockState().getBlock() instanceof MassStorageBlock) return entity.getBlockState().getValue(MassStorageBlock.FACING) == side;
         Block block = entity.getBlockState().getBlock();
-        return block instanceof SolidBurningBoxBlock || block instanceof AnvilBlock || block instanceof BatteryBlock
+        return block instanceof SolidBurningBoxBlock || block instanceof FluidizedBedBlock || block instanceof AnvilBlock || block instanceof BatteryBlock
                 || block instanceof MeasuringPotBlock || block instanceof SapBagBlock || block instanceof CrankBlock;
     }
 
