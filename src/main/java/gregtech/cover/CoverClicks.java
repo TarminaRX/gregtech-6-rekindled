@@ -2,6 +2,7 @@ package gregtech.cover;
 
 import gregtech.registry.GTCovers;
 import gregtech.registry.GTTools;
+import gregtech.tool.GeigerCounterItem;
 import gregtech.tool.Hammerable;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ThermometerItem;
@@ -138,6 +139,7 @@ final class CoverClicks {
 
     private static @Nullable ToolProperties toolIn(ItemStack held) {
         if (held.getItem() instanceof MaterialToolItem tool) return tool.properties();
+        if (held.getItem() instanceof GeigerCounterItem) return GeigerCounterItem.TOOL;
         return held.getItem() instanceof ThermometerItem ? ToolTypes.THERMOMETER : null;
     }
 
