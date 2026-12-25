@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -38,6 +39,7 @@ import java.util.function.Supplier;
  * @param recoveryFactor       how much longer than usual a creature is untouchable after a hit
  * @param effects              special effects that a tool either has or not
  * @param rightClicks          what a right click does to blocks
+ * @param placings             what it takes from the inventory and puts down instead of itself; the first that works counts
  * @param useSound             what is heard when it does something to a block
  * @param sounds               what is heard while it works
  * @param layers               the pictures it is drawn with, from back to front
@@ -45,7 +47,7 @@ import java.util.function.Supplier;
 public record ToolProperties(
         Optional<MaterialForm> headForm, long materialAmount, Predicate<Material> allowsHead, TagKey<Block> mineable,
         Wear wear, float attackDamage, int baseQuality, float speedMultiplier, List<SpeedRule> speedRules, float durabilityMultiplier,
-        float exhaustionPerHit, float recoveryFactor, List<Effect> effects, List<RightClick> rightClicks,
+        float exhaustionPerHit, float recoveryFactor, List<Effect> effects, List<RightClick> rightClicks, List<Predicate<UseOnContext>> placings,
         Supplier<SoundEvent> useSound, Sounds sounds, List<ToolLayer> layers) {
 
     /**
@@ -78,11 +80,21 @@ public record ToolProperties(
         /** Chops down the whole trunk above a block, see {@link Felling}. */
         FELLS_TREES,
         /** Creepers can be hit again three times as soon. */
-        MASSACRES_CREEPERS
+        MASSACRES_CREEPERS,
+        /** Whoever dies of it leaves only a head behind, see {@link Beheading}. */
+        BEHEADS,
+        /** Puts rubble from the inventory next to liquids, see {@link InventoryPlacing#plugLeak}. Goes before any other right click. */
+        PLUGS_LEAKS
     }
 
     public boolean has(Effect effect) {
         return effects.contains(effect);
+    }
+
+    /** The same tool as part of a {@link PocketToolItem}. */
+    ToolProperties inPocket(long amount, float durability, ToolLayer picture) {
+        return new ToolProperties(Optional.empty(), amount, material -> true, mineable, wear, attackDamage, baseQuality, speedMultiplier, speedRules,
+                durability, exhaustionPerHit, recoveryFactor, effects, rightClicks, placings, useSound, sounds, List.of(picture));
     }
 
     /** The speed on a block that the tool can mine, compared to its usual one. */
@@ -110,6 +122,7 @@ public record ToolProperties(
         private final TagKey<Block> mineable;
         private final List<SpeedRule> speedRules = new ArrayList<>();
         private final List<RightClick> rightClicks = new ArrayList<>();
+        private List<Predicate<UseOnContext>> placings = List.of();
         private Predicate<Material> allowsHead = material -> true;
         private Wear wear = new Wear(100, 100, 100, 100, 100);
         private float attackDamage = 1;
@@ -184,6 +197,13 @@ public record ToolProperties(
             return this;
         }
 
+        /** Called on the server only, and only with a player. */
+        @SafeVarargs
+        public final Builder places(Predicate<UseOnContext>... values) {
+            placings = List.of(values);
+            return this;
+        }
+
         public Builder useSound(Supplier<SoundEvent> sound) {
             useSound = sound;
             return this;
@@ -197,7 +217,7 @@ public record ToolProperties(
         public ToolProperties drawnWith(ToolLayer... layers) {
             return new ToolProperties(headForm, materialAmount, allowsHead, mineable, wear, attackDamage, baseQuality, speedMultiplier,
                     List.copyOf(speedRules), durabilityMultiplier, exhaustionPerHit, recoveryFactor, effects,
-                    List.copyOf(rightClicks), useSound, sounds, List.of(layers));
+                    List.copyOf(rightClicks), placings, useSound, sounds, List.of(layers));
         }
     }
 }

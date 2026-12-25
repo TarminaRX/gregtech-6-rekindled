@@ -30,6 +30,7 @@ import gregtech.registry.GTMachines;
 import gregtech.registry.GTMassStorage;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTMortars;
+import gregtech.registry.GTMoreTools;
 import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTOreBlocks;
 import gregtech.registry.GTPaper;
@@ -82,6 +83,7 @@ public final class GregTech {
         GTCreativeTabs.register(modBus);
         GTDataComponents.register(modBus);
         GTTools.register(modBus);
+        GTMoreTools.register(modBus);
         GTElectricTools.register(modBus);
         GTSounds.register(modBus);
         GTAnvils.register(modBus);

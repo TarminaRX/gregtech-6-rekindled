@@ -6,6 +6,7 @@ import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.ResourceNames;
+import gregtech.registry.GTMoreTools;
 import gregtech.registry.GTStorageBlocks;
 import gregtech.registry.GTTanks;
 import gregtech.registry.GTTools;
@@ -24,7 +25,7 @@ public final class ToolData {
     private static final MaterialForm ROD = MaterialCatalog.get().form("stick");
 
     /** What primitive tools can have for a handle, with the item that is used for it. */
-    private static final Map<String, JsonObject> PRIMITIVE_HANDLES = Map.of(
+    static final Map<String, JsonObject> PRIMITIVE_HANDLES = Map.of(
             "AnyWood", ShapedRecipe.tag(MaterialItemTags.tagOf(ROD, "AnyWood")),
             "PetrifiedWood", ShapedRecipe.tag(MaterialItemTags.tagOf(ROD, "PetrifiedWood")),
             "AnyPlastic", ShapedRecipe.tag(MaterialItemTags.tagOf(ROD, "AnyPlastic")),
@@ -41,6 +42,7 @@ public final class ToolData {
 
     private static final List<PrimitiveTool> PRIMITIVE_TOOLS = List.of(
             new PrimitiveTool(GTTools.HARD_HAMMER, List.of("AnyStone", "PetrifiedWood"), false, "XX ", "XXS", "XX "),
+            new PrimitiveTool(GTMoreTools.CLUB, List.of("AnyStone", "PetrifiedWood"), false, " XX", "XXX", "SX "),
             new PrimitiveTool(GTTools.HOE, List.of("AnyStone", "PetrifiedWood"), false, "XX", " S"),
             new PrimitiveTool(GTTools.AXE, List.of("AnyStone", "PetrifiedWood", "Obsidian"), true, "XX", "XS"),
             new PrimitiveTool(GTTools.SHOVEL, List.of("AnyStone", "PetrifiedWood", "Obsidian"), true, "X", "S"),
@@ -59,6 +61,8 @@ public final class ToolData {
             if (tool.get().properties().headForm().isPresent()) ShapedRecipe.add(files, tool.getId(), assembly(tool));
         }
         addTag(files, GTTools.usableAs("saw_axe").location(), GTTools.SAW, GTTools.AXE);
+        addTag(files, GTTools.usableAs("blade").location(), GTTools.SWORD, GTTools.KNIFE);
+        GTMoreTools.entries().forEach(entry -> addMoreTool(files, entry));
         ResourceLocation wrenches = ResourceLocation.fromNamespaceAndPath("c", "tools/wrench");
         addTag(files, wrenches, GTTools.WRENCH, GTTools.MONKEY_WRENCH);
         TagFiles.add(files, "tags/item/", wrenches, electric.get("wrench"));
@@ -70,6 +74,15 @@ public final class ToolData {
         PartCrafting.addTo(files);
         WoodCrafting.addTo(files);
         return files;
+    }
+
+    private static void addMoreTool(Map<ResourceLocation, String> files, GTMoreTools.Entry entry) {
+        ResourceLocation id = entry.item().getId();
+        if (entry.item().get().properties().headForm().isPresent()) ShapedRecipe.add(files, id, assembly(entry.item()));
+        JsonArray tool = new JsonArray();
+        tool.add(id.toString());
+        TagFiles.add(files, "tags/item/", GTTools.usableAs(id.getPath()).location(), tool);
+        entry.usableAs().forEach(name -> TagFiles.add(files, "tags/item/", GTTools.usableAs(name).location(), tool));
     }
 
     /** Crowbars open all storage blocks but cast ones, and all crates. */

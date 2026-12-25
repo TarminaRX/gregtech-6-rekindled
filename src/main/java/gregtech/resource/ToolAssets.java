@@ -3,10 +3,14 @@ package gregtech.resource;
 import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.GTElectricTools;
+import gregtech.registry.GTMoreTools;
 import gregtech.registry.GTTools;
+import gregtech.tool.BuilderWandItem;
+import gregtech.tool.GemPickaxeItem;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolLayer;
 import gregtech.tool.ToolMaterials;
+import gregtech.tool.UniversalSpadeItem;
 import gregtech.tool.electric.ElectricToolItem;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -22,16 +26,23 @@ public final class ToolAssets {
     public static final ToolMaterials FALLBACK = ToolMaterials.of("Steel", "Spruce");
     private static final ToolMaterials ELECTRIC_FALLBACK = ToolMaterials.of("Steel", "StainlessSteel");
 
+    private static final ToolMaterials GEM_PICKAXE_FALLBACK = ToolMaterials.of("Diamond", "Spruce");
+    private static final ToolMaterials WAND_FALLBACK = ToolMaterials.of("Heliodor", "Scorched");
+    private static final ToolMaterials UNIVERSAL_SPADE_FALLBACK = ToolMaterials.of("Steel", "Steel");
+
     private ToolAssets() {}
 
     /** All tools that are drawn in layers. */
     public static Stream<DeferredItem<? extends MaterialToolItem>> tools() {
-        return Stream.concat(GTTools.all().stream(), GTElectricTools.all().stream());
+        return Stream.of(GTTools.all(), GTMoreTools.all(), GTElectricTools.all()).flatMap(List::stream);
     }
 
     /** What a tool without materials looks like. */
     public static ToolMaterials fallbackOf(MaterialToolItem tool) {
-        return tool instanceof ElectricToolItem ? ELECTRIC_FALLBACK : FALLBACK;
+        if (tool instanceof ElectricToolItem) return ELECTRIC_FALLBACK;
+        if (tool instanceof GemPickaxeItem) return GEM_PICKAXE_FALLBACK;
+        if (tool instanceof BuilderWandItem) return WAND_FALLBACK;
+        return tool instanceof UniversalSpadeItem ? UNIVERSAL_SPADE_FALLBACK : FALLBACK;
     }
 
     /** The model of one layer, which is also the place of its texture. */
@@ -60,7 +71,21 @@ public final class ToolAssets {
         ResourceLocation thermometer = GTTools.THERMOMETER.getId();
         GeneratedPack.addJson(files, thermometer.withPrefix("models/item/"),
                 GeneratedPack.flatItemModel(thermometer.withPrefix("item/tool/")));
+        addNames(files);
         return files;
+    }
+
+    /** Those of the tools in {@link GTTools} are in a file. */
+    private static void addNames(Map<ResourceLocation, String> files) {
+        JsonObject names = new JsonObject();
+        GTMoreTools.entries().forEach(entry -> {
+            String key = entry.item().get().getDescriptionId();
+            names.addProperty(key, entry.name());
+            if (!entry.tooltip().isEmpty()) names.addProperty(key + ".tooltip", entry.tooltip());
+        });
+        names.addProperty("tooltip.gregtech.tool.spark_chance", "Ignites a Fire with a Chance of %s%%");
+        names.addProperty("tooltip.gregtech.sneak_to_switch", "Sneak Rightclick to switch Mode");
+        GeneratedPack.addEnglishNames(files, names);
     }
 
     /** Shown in the creative tab. It also decides how a tool is held. */

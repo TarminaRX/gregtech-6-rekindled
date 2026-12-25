@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#minecraft:mineable/shovel",
+    "#minecraft:mineable/axe",
+    "#gregtech:mineable/sword",
+    "#gregtech:mineable/crowbar",
+    "#gregtech:mineable/sense",
+    "#minecraft:fire",
+    "#minecraft:snow",
+    "minecraft:cactus"
+  ]
+}

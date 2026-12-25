@@ -51,7 +51,7 @@ public final class GTTools {
     public static final DeferredItem<BladeItem> SWORD = register("sword", () -> new BladeItem(ToolTypes.SWORD));
     public static final DeferredItem<MaterialToolItem> PICKAXE = register("pickaxe", () -> new MaterialToolItem(ToolTypes.PICKAXE));
     public static final DeferredItem<MaterialToolItem> SHOVEL = register("shovel", () -> new MaterialToolItem(ToolTypes.SHOVEL));
-    public static final DeferredItem<AxeItem> AXE = register("axe", AxeItem::new);
+    public static final DeferredItem<AxeItem> AXE = register("axe", () -> new AxeItem(ToolTypes.AXE));
     public static final DeferredItem<MaterialToolItem> HOE = register("hoe", () -> new MaterialToolItem(ToolTypes.HOE));
     public static final DeferredItem<SawItem> SAW = register("saw", SawItem::new);
     public static final DeferredItem<HardHammerItem> HARD_HAMMER = register("hard_hammer", HardHammerItem::new);

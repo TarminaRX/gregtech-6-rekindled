@@ -1,8 +1,7 @@
-package gregtech.tool.electric;
+package gregtech.tool;
 
 import gregtech.block.ToolLevels;
 import gregtech.registry.MaterialItemLookup;
-import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -27,14 +26,14 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.function.Predicate;
 
 /** Lets tools put down something from the inventory, so that nobody has to change what they hold. */
-final class InventoryPlacing {
+public final class InventoryPlacing {
     /** Nobody would waste obsidian on a leak. */
     private static final int TOO_HARD = 3;
 
     private InventoryPlacing() {}
 
     /** Next to a liquid or in it. */
-    static boolean plugLeak(UseOnContext context) {
+    public static boolean plugLeak(UseOnContext context) {
         BlockPos hole = context.getClickedPos().relative(context.getClickedFace());
         for (Direction side : Direction.values()) {
             if (isLiquid(context.getLevel(), hole.relative(side))) return placeFirst(context, InventoryPlacing::isRubble);
@@ -42,17 +41,17 @@ final class InventoryPlacing {
         return false;
     }
 
-    static boolean placeTorch(UseOnContext context) {
+    public static boolean placeTorch(UseOnContext context) {
         if (isLiquid(context.getLevel(), context.getClickedPos().relative(context.getClickedFace()))) return false;
         return placeFirst(context, stack -> Block.byItem(stack.getItem()) instanceof BaseTorchBlock torch && !(torch instanceof RedstoneTorchBlock));
     }
 
-    static boolean plantSapling(UseOnContext context) {
+    public static boolean plantSapling(UseOnContext context) {
         return context.getClickedFace() == Direction.UP && placeFirst(context, stack -> stack.is(ItemTags.SAPLINGS));
     }
 
     /** Not on wood and plants, which these tools are meant for. */
-    static boolean placeWorkbench(UseOnContext context) {
+    public static boolean placeWorkbench(UseOnContext context) {
         BlockState ground = context.getLevel().getBlockState(context.getClickedPos());
         if (ground.is(BlockTags.MINEABLE_WITH_AXE) || ground.is(BlockTags.LEAVES) || ground.is(ToolTypes.SOFT_PLANTS) || ground.is(Blocks.CACTUS)) return false;
         return placeFirst(context, stack -> stack.is(Tags.Items.PLAYER_WORKSTATIONS_CRAFTING_TABLES));
@@ -76,7 +75,7 @@ final class InventoryPlacing {
         BlockState state = Block.byItem(stack.getItem()).defaultBlockState();
         if (!state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) || state.getBlock() instanceof EntityBlock) return false;
         if (state.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) < 0 || ToolLevels.requiredBy(state) >= TOO_HARD) return false;
-        if (state.is(ElectricToolItem.INFESTED) || state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.STORAGE_BLOCKS)) return false;
+        if (state.is(ToolTypes.INFESTED) || state.is(Tags.Blocks.ORES) || state.is(Tags.Blocks.STORAGE_BLOCKS)) return false;
         if (stack.is(Tags.Items.ORES) || stack.is(Tags.Items.STORAGE_BLOCKS) || MaterialItemLookup.contentOf(stack).filter(
                 content -> content.form().name().startsWith("ore") || content.form().name().startsWith("block")).isPresent()) return false;
         // Grass is no dirt to the original.

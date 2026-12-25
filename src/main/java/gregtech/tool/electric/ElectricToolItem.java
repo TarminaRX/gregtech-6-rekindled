@@ -1,21 +1,18 @@
 package gregtech.tool.electric;
 
-import gregtech.GregTech;
 import gregtech.energy.EnergyItem;
 import gregtech.energy.EnergyType;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTElectricTools;
 import gregtech.tool.MaterialToolItem;
+import gregtech.tool.PocketToolItem;
 import gregtech.tool.ToolMaterials;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTypes;
 import gregtech.tool.WrenchItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -23,8 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
@@ -38,8 +33,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * any other tool without materials.
  */
 public final class ElectricToolItem extends MaterialToolItem implements EnergyItem {
-    static final TagKey<Block> INFESTED = TagKey.create(Registries.BLOCK, GregTech.id("infested"));
-
     private static final int LEAST_USES_PER_WEAR = 10;
     private static final int USES_PER_WEAR_AND_QUALITY = 20;
     private static final int POWER_COLOR = 0x33BBFF;
@@ -122,17 +115,9 @@ public final class ElectricToolItem extends MaterialToolItem implements EnergyIt
         if (context.getLevel().isClientSide || player == null || !isUsable(tool)) return InteractionResult.PASS;
         InteractionResult result = type.usedAs() == ToolTypes.WRENCH && WrenchItem.isForTurning(context)
                 ? WrenchItem.turn(this, tool, context) : super.onItemUseFirst(tool, context);
-        if (result != InteractionResult.PASS || type.otherMode().isEmpty() || !player.isShiftKeyDown() || !letsSwitch(context)) return result;
+        if (result != InteractionResult.PASS || type.otherMode().isEmpty() || !player.isShiftKeyDown() || !PocketToolItem.letsSwitch(context.getLevel(), context.getClickedPos())) return result;
         player.setItemInHand(context.getHand(), tool.transmuteCopy(GTElectricTools.get(type.otherMode().get()), tool.getCount()));
         return InteractionResult.SUCCESS;
-    }
-
-    /** Sneaking may mean something to the machines of other mods. */
-    private static boolean letsSwitch(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        return level.getBlockEntity(pos) == null
-                || BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getNamespace().equals(GregTech.MOD_ID);
     }
 
     @Override
