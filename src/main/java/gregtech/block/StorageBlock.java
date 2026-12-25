@@ -1,15 +1,11 @@
 package gregtech.block;
 
 import com.mojang.serialization.MapCodec;
-import gregtech.GregTech;
-import gregtech.machine.Climate;
 import gregtech.material.Material;
 import gregtech.material.MaterialTags;
-import gregtech.material.MaterialUnits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
@@ -18,9 +14,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,7 +23,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * A block or a crate full of one material. It falls if it is loose, burns, and blows up, all like what is in it.
@@ -37,21 +30,10 @@ import java.util.stream.Stream;
  * <p>There are ten thousand of these, so whatever they have in common is code and not a file for each.
  */
 public final class StorageBlock extends Block implements Fallable {
-    private static final String ALKALI_METAL = "ATOMIC.ALKALI_METAL";
-    private static final String BURNING = "PROPERTIES.BURNING";
     private static final int DELAY = 2;
-    private static final int FLAMMABILITY = 100;
-    private static final int FLAMMABILITY_WHEN_BURNING = 200;
+    private static final int CRATE_FLAMMABILITY = 100;
     private static final float DAMAGE_PER_BLOCK = 2;
     private static final int HIGHEST_DAMAGE = 40;
-    private static final int FREEZING_POINT = 273;
-    private static final int BOILING_POINT = FREEZING_POINT + 100;
-    private static final int NEXT_TO_FIRE = FREEZING_POINT + 200;
-    private static final int NEXT_TO_LAVA = FREEZING_POINT + 500;
-    /** How strong an explosion is for each unit of material, by what sets it off. */
-    private static final float POWER_IN_EXPLOSION = 0.7F;
-    private static final float POWER_OF_EXPLOSIVES = 0.5F;
-    private static final float POWER_OF_OTHERS = 0.33F;
 
     private final StorageBlockType type;
     private final Material material;
@@ -88,18 +70,7 @@ public final class StorageBlock extends Block implements Fallable {
 
     /** Antimatter needs a trap, and nothing solid stays where it would melt. A crate keeps even that together. */
     public boolean canBePlaced(Level level, BlockPos pos) {
-        return !material.hasTag(MaterialTags.ANTIMATTER) && (type.isCrate() || material.meltingPoint() > temperature(level, pos));
-    }
-
-    private static long temperature(Level level, BlockPos pos) {
-        long temperature = Climate.temperature(level, pos);
-        for (BlockPos near : Stream.concat(Stream.of(pos), Direction.stream().map(pos::relative)).toList()) {
-            if (!level.isLoaded(near)) continue;
-            BlockState state = level.getBlockState(near);
-            if (state.is(Blocks.LAVA)) temperature = Math.max(temperature, NEXT_TO_LAVA);
-            else if (state.getBlock() instanceof BaseFireBlock) temperature = Math.max(temperature, NEXT_TO_FIRE);
-        }
-        return temperature;
+        return !material.hasTag(MaterialTags.ANTIMATTER) && (type.isCrate() || material.meltingPoint() > MaterialReactions.temperature(level, pos));
     }
 
     // Falling, and reacting to heat and water
@@ -117,7 +88,7 @@ public final class StorageBlock extends Block implements Fallable {
     }
 
     private boolean reacts() {
-        return isDust() || isExplosive() || material.hasTag(MaterialTags.FLAMMABLE) || material.hasTag(ALKALI_METAL);
+        return isDust() || isExplosive() || material.hasTag(MaterialTags.FLAMMABLE) || material.hasTag(MaterialReactions.ALKALI_METAL);
     }
 
     private void scheduleTick(LevelAccessor level, BlockPos pos) {
@@ -141,24 +112,11 @@ public final class StorageBlock extends Block implements Fallable {
             FallingBlockEntity.fall(level, pos, state).setHurtsEntities(DAMAGE_PER_BLOCK, HIGHEST_DAMAGE);
             return;
         }
-        boolean ignites = (isDust() || isExplosive()) && material.hasTag(MaterialTags.FLAMMABLE) && temperature(level, pos) > BOILING_POINT;
-        if (ignites || material.hasTag(ALKALI_METAL) && drinksWater(level, pos)) {
+        boolean ignites = (isDust() || isExplosive()) && material.hasTag(MaterialTags.FLAMMABLE) && MaterialReactions.temperature(level, pos) > MaterialReactions.BOILING_POINT;
+        if (ignites || material.hasTag(MaterialReactions.ALKALI_METAL) && MaterialReactions.drinksWater(level, pos)) {
             level.removeBlock(pos, false);
-            explode(level, pos, isExplosive() ? POWER_OF_EXPLOSIVES : POWER_OF_OTHERS);
+            explode(level, pos, isExplosive() ? MaterialReactions.POWER_OF_EXPLOSIVES : MaterialReactions.POWER_OF_OTHERS);
         }
-    }
-
-    private static boolean drinksWater(Level level, BlockPos pos) {
-        boolean found = false;
-        for (Direction side : Direction.values()) {
-            BlockPos neighbour = pos.relative(side);
-            BlockState state = level.getBlockState(neighbour);
-            if (!state.is(Blocks.WATER) || !state.getFluidState().is(FluidTags.WATER)) continue;
-            // removeBlock would leave the water.
-            level.setBlockAndUpdate(neighbour, Blocks.AIR.defaultBlockState());
-            found = true;
-        }
-        return found;
     }
 
     // Fire and explosions
@@ -172,25 +130,17 @@ public final class StorageBlock extends Block implements Fallable {
     public void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
         super.onBlockExploded(state, level, pos, explosion);
         if (level.isClientSide || !blowsUp(type, material)) return;
-        try {
-            explode(level, pos, POWER_IN_EXPLOSION);
-        } catch (StackOverflowError error) {
-            // One sets off the next, and there is no limit to how many there are.
-            GregTech.LOGGER.warn("Too many explosions at once at {}", pos);
-        }
+        explode(level, pos, MaterialReactions.POWER_IN_EXPLOSION);
     }
 
     private void explode(Level level, BlockPos pos, float powerPerUnit) {
-        long amount = type.form().amount() > 0 ? type.form().amount() : MaterialUnits.UNIT;
-        level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, powerPerUnit * amount / MaterialUnits.UNIT, true,
-                Level.ExplosionInteraction.BLOCK);
+        MaterialReactions.explode(level, pos, powerPerUnit, type.form().amount());
     }
 
     /** Of a crate only the wood burns. */
     private int flammability() {
-        if (type.isCrate()) return FLAMMABILITY;
-        if (material.hasTag(MaterialTags.UNBURNABLE)) return 0;
-        return (material.hasTag(MaterialTags.FLAMMABLE) ? FLAMMABILITY : 0) + (material.hasTag(BURNING) ? FLAMMABILITY_WHEN_BURNING : 0);
+        if (type.isCrate()) return CRATE_FLAMMABILITY;
+        return MaterialReactions.flammability(material);
     }
 
     @Override
@@ -206,6 +156,6 @@ public final class StorageBlock extends Block implements Fallable {
     /** Fire on top of it never goes out if the material feeds it without being used up. */
     @Override
     public boolean isFireSource(BlockState state, LevelReader level, BlockPos pos, Direction side) {
-        return !type.isCrate() && material.hasTag(MaterialTags.FLAMMABLE) && material.hasTag(MaterialTags.UNBURNABLE);
+        return !type.isCrate() && MaterialReactions.isFireSource(material);
     }
 }

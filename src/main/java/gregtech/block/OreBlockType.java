@@ -84,6 +84,8 @@ public record OreBlockType(
                 // The original ores had block entities, which pistons cannot move.
                 .pushReaction(PushReaction.BLOCK);
         if (isUnbreakable()) properties.noLootTable().isValidSpawn((state, level, pos, entity) -> false);
-        return falls() ? new FallingOreBlock(experience, properties) : new OreBlock(experience, properties);
+        // Nothing gets at the ores in bedrock.
+        Material reacting = isUnbreakable() ? null : material;
+        return falls() ? new FallingOreBlock(experience, reacting, properties) : new OreBlock(experience, reacting, properties);
     }
 }
