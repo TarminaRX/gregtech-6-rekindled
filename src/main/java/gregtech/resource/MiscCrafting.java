@@ -1,9 +1,13 @@
 package gregtech.resource;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gregtech.block.misc.BarsType;
+import gregtech.block.misc.SpikeType;
 import gregtech.block.misc.portal.PortalKind;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialGroup;
 import gregtech.registry.GTMiscBlocks;
 import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,18 +15,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
+import java.util.List;
 import java.util.Map;
 
 /** Creates the recipes of spikes, bars, small portals, the lantern and the magic field absorber. */
 final class MiscCrafting {
     private static final int MAGIC_CIRCUIT = 30311;
     private static final int BARS = 3;
+    private static final Map<String, List<String>> GROUPS = Map.of(
+            "AnyBlueSteel", List.of("BlueSteel", "MeteoricBlueSteel", "MeteoflameBlueSteel"),
+            "AnyRedSteel", List.of("RedSteel", "MeteoricRedSteel", "MeteoflameRedSteel"));
 
     private MiscCrafting() {}
 
     static void addTo(Map<ResourceLocation, String> files) {
         GTMiscBlocks.spikes().forEach((type, spikes) -> {
-            String material = type.material().name();
+            String material = type == SpikeType.COPPER ? MaterialGroup.COPPER.originalName() : type.material().name();
             add(files, spikes.wall().getId(), spikes(material, "BTB", "TPT", "BTB"));
             add(files, spikes.block().getId(), spikes(material, "TBT", "BPB", "TBT"));
             turn(files, spikes.block().getId(), spikes.falling().getId());
@@ -53,7 +61,16 @@ final class MiscCrafting {
         ShapedRecipe.add(files, id, recipe.makesExactly(id, 1));
     }
 
-    private static JsonObject part(String form, String material) {
+    /** Groups of metals that no tag has. */
+    private static JsonElement part(String form, String material) {
+        List<String> group = GROUPS.get(material);
+        if (group == null) return tag(form, material);
+        JsonArray any = new JsonArray();
+        group.forEach(member -> any.add(tag(form, member)));
+        return any;
+    }
+
+    private static JsonObject tag(String form, String material) {
         return ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form(form), material));
     }
 

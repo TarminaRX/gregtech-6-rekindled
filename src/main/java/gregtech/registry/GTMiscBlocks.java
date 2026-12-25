@@ -11,6 +11,7 @@ import gregtech.block.misc.CoinBlock;
 import gregtech.block.misc.CoinBlockEntity;
 import gregtech.block.misc.CoinData;
 import gregtech.block.misc.CoinItem;
+import gregtech.block.misc.CoinPicture;
 import gregtech.block.misc.GregOLanternBlock;
 import gregtech.block.misc.LaidItemsBlock;
 import gregtech.block.misc.LaidItemsBlockEntity;
@@ -29,6 +30,7 @@ import gregtech.material.Material;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialUnits;
+import gregtech.material.ResourceNames;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -52,6 +54,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,7 +66,6 @@ import java.util.stream.Stream;
  * <p>The identifiers end up in saved worlds. Changing them breaks those worlds.
  */
 public final class GTMiscBlocks {
-    public static final int COIN_ID = 32_700;
     public static final int LANTERN_ID = 32_758;
     public static final int CERTIFICATE_ID = 32_764;
     /** The damage values of the original for spikes on a wall, in all directions, and falling, after that of the material. */
@@ -92,10 +94,10 @@ public final class GTMiscBlocks {
     private static final Map<PortalKind, DeferredBlock<MiniPortalBlock>> MINI_PORTALS = registerMiniPortals();
 
     public static final DeferredBlock<CoinBlock> COIN = BLOCKS.register("coin", CoinBlock::new);
-    public static final DeferredItem<CoinItem> COIN_ITEM = ITEMS.register("coin", () -> new CoinItem(COIN.get()));
-    /** What a coin is made of. Without it, a coin is worthless and cannot be placed. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CoinData>> COIN_DATA =
-            COMPONENTS.registerComponentType("coin", builder -> builder.persistent(CoinData.CODEC).networkSynchronized(CoinData.STREAM_CODEC).cacheEncoding());
+    private static final Map<Material, DeferredItem<CoinItem>> COIN_ITEMS = registerCoins();
+    /** What is embossed on a coin. Those from a mold have nothing. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CoinPicture>> COIN_PICTURE =
+            COMPONENTS.registerComponentType("coin_picture", builder -> builder.persistent(CoinPicture.CODEC).networkSynchronized(CoinPicture.STREAM_CODEC).cacheEncoding());
 
     public static final DeferredBlock<CertificateBlock> CERTIFICATE = BLOCKS.register("certificate", CertificateBlock::new);
     public static final DeferredBlock<GregOLanternBlock> GREG_O_LANTERN = BLOCKS.register("greg_o_lantern", GregOLanternBlock::new);
@@ -160,18 +162,21 @@ public final class GTMiscBlocks {
     }
 
     public static ItemStack coins(CoinData coin, int count) {
-        ItemStack stack = COIN_ITEM.toStack(count);
-        stack.set(COIN_DATA, coin);
+        DeferredItem<CoinItem> item = COIN_ITEMS.get(coin.materialUsed());
+        if (item == null) return ItemStack.EMPTY;
+        ItemStack stack = item.toStack(count);
+        if (!coin.picture().equals(CoinPicture.SMOOTH)) stack.set(COIN_PICTURE, coin.picture());
         return stack;
     }
 
     /** One coin of every metal, as they are found in old chests. */
     public static Stream<ItemStack> ancientCoins() {
-        return MaterialCatalog.get().materials().stream().filter(GTMiscBlocks::isCoined).map(material -> coins(CoinData.ancient(material), 1));
+        return COIN_ITEMS.keySet().stream().filter(material -> !material.hidden() || ALWAYS_COINED.contains(material.name())).map(material -> coins(CoinData.ancient(material), 1));
     }
 
-    private static boolean isCoined(Material material) {
-        return ALWAYS_COINED.contains(material.name()) || !material.hidden() && !MaterialItemLookup.stack("plateTiny", material, 1).isEmpty();
+    /** By what they are made of. A mold makes them of every small plate. */
+    public static Map<Material, DeferredItem<CoinItem>> coinItems() {
+        return COIN_ITEMS;
     }
 
     // Registration
@@ -197,6 +202,16 @@ public final class GTMiscBlocks {
             bars.put(type, block);
         }
         return Collections.unmodifiableMap(bars);
+    }
+
+    private static Map<Material, DeferredItem<CoinItem>> registerCoins() {
+        Set<Material> small = GTMaterialItems.all().getOrDefault(MaterialCatalog.get().form("plateTiny"), Map.of()).keySet();
+        Map<Material, DeferredItem<CoinItem>> coins = new LinkedHashMap<>();
+        for (Material material : MaterialCatalog.get().materials()) {
+            if (!small.contains(material) && !ALWAYS_COINED.contains(material.name())) continue;
+            coins.put(material, ITEMS.register("coin/" + ResourceNames.toSnakeCase(material.name()), () -> new CoinItem(COIN.get(), material)));
+        }
+        return Collections.unmodifiableMap(coins);
     }
 
     private static Map<LaidKind, DeferredBlock<LaidItemsBlock>> registerLaidItems() {
@@ -239,7 +254,7 @@ public final class GTMiscBlocks {
     // What they were
 
     static Map<Integer, Item> byMachineId() {
-        Map<Integer, Item> items = new HashMap<>(Map.of(COIN_ID, COIN_ITEM.get(), LANTERN_ID, GREG_O_LANTERN.asItem(), CERTIFICATE_ID, CERTIFICATE.asItem(),
+        Map<Integer, Item> items = new HashMap<>(Map.of(LANTERN_ID, GREG_O_LANTERN.asItem(), CERTIFICATE_ID, CERTIFICATE.asItem(),
                 MAGIC_FIELD_ABSORBER.get().definition().id(), MAGIC_FIELD_ABSORBER.asItem()));
         MINI_PORTALS.forEach((kind, portal) -> items.put(kind.originalNumber(), portal.asItem()));
         return items;

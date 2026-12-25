@@ -30,7 +30,7 @@ public enum SpikeType {
     RED_STEEL("red_steel", "Red Steel", "AnyRedSteel", "steel", 8, 8, List.of("above_average", "not_golems"), entity -> entity instanceof IronGolem),
     TUNGSTENSTEEL("tungstensteel", "Tungstensteel", "Tungstensteel", "super", 0, 15, List.of("huge"), entity -> false),
     ADAMANTIUM("adamantium", "Adamantium", "Adamantium", "super", 8, 50, List.of("absurd"), entity -> false),
-    COPPER("copper", "Copper", "AnyCopper", "metal", 0, 2, List.of("slimes", "low_else", "not_skeletons_golems"), SpikeType::isHard),
+    COPPER("copper", "Copper", "Copper", "metal", 0, 2, List.of("slimes", "low_else", "not_skeletons_golems"), SpikeType::isHard),
     LEAD("lead", "Lead", "Lead", "metal", 8, 2, List.of("arthropods", "low_else", "not_skeletons_slimes_golems"), entity -> isHard(entity) || entity instanceof Slime),
     GOLD("gold", "Gold", "Gold", "fancy", 0, 2, List.of("undead", "low_else", "not_slimes_golems"), entity -> isHard(entity) || entity instanceof Slime),
     SILVER("silver", "Silver", "Silver", "fancy", 8, 2, List.of("ender", "low_else", "not_skeletons_slimes_golems"), entity -> isHard(entity) || entity instanceof Slime);

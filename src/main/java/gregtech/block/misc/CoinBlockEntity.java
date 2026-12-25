@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -89,8 +90,8 @@ public final class CoinBlockEntity extends ShownBlockEntity {
     /** In whole stacks. */
     List<ItemStack> drops() {
         List<ItemStack> drops = new ArrayList<>();
-        for (int left = total(); left > 0 && coin != null; left -= GTMiscBlocks.COIN_ITEM.get().getDefaultMaxStackSize()) {
-            drops.add(stack(Math.min(left, GTMiscBlocks.COIN_ITEM.get().getDefaultMaxStackSize())));
+        for (int left = total(); left > 0 && coin != null; left -= Item.DEFAULT_MAX_STACK_SIZE) {
+            drops.add(stack(Math.min(left, Item.DEFAULT_MAX_STACK_SIZE)));
         }
         return drops;
     }

@@ -59,7 +59,9 @@ final class MiscRendering {
         GTMiscBlocks.laidItems().forEach((kind, block) -> fill(event.getModels(), BlockModelShaper.stateToModelLocation(block.get().defaultBlockState()), new LaidItemsFilling(kind, sprites)));
         CoinFilling coins = new CoinFilling(sprites);
         fill(event.getModels(), BlockModelShaper.stateToModelLocation(GTMiscBlocks.COIN.get().defaultBlockState()), coins);
-        fill(event.getModels(), ModelResourceLocation.inventory(GTMiscBlocks.COIN.getId()), coins);
+        // All coins share one model, which remembers what each kind looks like.
+        FilledModel item = new FilledModel(event.getModels().get(BlockModelShaper.stateToModelLocation(GTMiscBlocks.COIN.get().defaultBlockState())), coins);
+        GTMiscBlocks.coinItems().values().forEach(coin -> event.getModels().put(ModelResourceLocation.inventory(coin.getId()), item));
     }
 
     private static void fill(Map<ModelResourceLocation, BakedModel> models, ModelResourceLocation place, FilledModel.Filling filling) {

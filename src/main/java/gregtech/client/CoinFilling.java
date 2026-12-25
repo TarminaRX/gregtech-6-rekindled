@@ -5,8 +5,9 @@ import com.google.common.cache.CacheBuilder;
 import gregtech.GregTech;
 import gregtech.block.misc.CoinBlockEntity;
 import gregtech.block.misc.CoinData;
+import gregtech.block.misc.CoinItem;
+import gregtech.block.misc.CoinPicture;
 import gregtech.material.MatterState;
-import gregtech.registry.GTMiscBlocks;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BlockModelRotation;
@@ -48,7 +49,7 @@ final class CoinFilling implements FilledModel.Filling {
 
     @Override
     public @Nullable Object of(ItemStack stack) {
-        return stack.get(GTMiscBlocks.COIN_DATA);
+        return CoinItem.dataOf(stack);
     }
 
     @Override
@@ -71,8 +72,8 @@ final class CoinFilling implements FilledModel.Filling {
                 if (height == 0) continue;
                 float x = pile / 4 * PILE_WIDTH;
                 float z = pile % 4 * PILE_WIDTH;
-                if (look.coin().isSmooth()) addSmoothPile(faces, colorOf(look.coin()), x, z, height);
-                else addCoin(faces, look.coin(), x, z, PILE_WIDTH / CoinData.SIZE, 0, height, true);
+                if (look.coin().picture().isFlat()) addSmoothPile(faces, colorOf(look.coin()), x, z, height);
+                else addCoin(faces, look.coin(), x, z, PILE_WIDTH / CoinPicture.SIZE, 0, height, true);
             }
             return faces;
         });
@@ -102,11 +103,11 @@ final class CoinFilling implements FilledModel.Filling {
      */
     private void addCoin(List<BakedQuad> faces, CoinData coin, float left, float back, float scale, float low, float high, boolean isEmbossedBelow) {
         int color = colorOf(coin);
-        for (int x = 0; x < CoinData.SIZE; x++) {
-            for (int start = 0; start < CoinData.SIZE; ) {
-                int thickness = coin.thickness(x, start);
+        for (int x = 0; x < CoinPicture.SIZE; x++) {
+            for (int start = 0; start < CoinPicture.SIZE; ) {
+                int thickness = coin.picture().thickness(x, start);
                 int end = start + 1;
-                while (end < CoinData.SIZE && coin.thickness(x, end) == thickness) end++;
+                while (end < CoinPicture.SIZE && coin.picture().thickness(x, end) == thickness) end++;
                 if (thickness > 0) addRow(faces, coin, color, x, start, end, thickness, left, back, scale, low, high, isEmbossedBelow);
                 start = end;
             }
@@ -116,19 +117,19 @@ final class CoinFilling implements FilledModel.Filling {
     /** Points of the same thickness that lie side by side. A step down is a quarter of a sixteenth. */
     private void addRow(List<BakedQuad> faces, CoinData coin, int color, int x, int start, int end, int thickness,
                         float left, float back, float scale, float low, float high, boolean isEmbossedBelow) {
-        float depth = (CoinData.THICKNESS - thickness) / 4F;
+        float depth = (CoinPicture.THICKNESS - thickness) / 4F;
         float bottom = isEmbossedBelow ? low + depth : low;
         Vector3f from = new Vector3f(left + x * scale, bottom, back + start * scale);
         Vector3f to = new Vector3f(left + (x + 1) * scale, high - depth, back + end * scale);
         add(faces, from, to, Direction.UP, embossed, color);
         add(faces, from, to, Direction.DOWN, embossed, color);
-        if (start == 0 || coin.thickness(x, start - 1) < thickness) add(faces, from, to, Direction.NORTH, sides, color);
-        if (end == CoinData.SIZE || coin.thickness(x, end) < thickness) add(faces, from, to, Direction.SOUTH, sides, color);
+        if (start == 0 || coin.picture().thickness(x, start - 1) < thickness) add(faces, from, to, Direction.NORTH, sides, color);
+        if (end == CoinPicture.SIZE || coin.picture().thickness(x, end) < thickness) add(faces, from, to, Direction.SOUTH, sides, color);
         for (int z = start; z < end; z++) {
             Vector3f pointFrom = new Vector3f(from.x, from.y, back + z * scale);
             Vector3f pointTo = new Vector3f(to.x, to.y, back + (z + 1) * scale);
-            if (x == 0 || coin.thickness(x - 1, z) < thickness) add(faces, pointFrom, pointTo, Direction.WEST, sides, color);
-            if (x == CoinData.SIZE - 1 || coin.thickness(x + 1, z) < thickness) add(faces, pointFrom, pointTo, Direction.EAST, sides, color);
+            if (x == 0 || coin.picture().thickness(x - 1, z) < thickness) add(faces, pointFrom, pointTo, Direction.WEST, sides, color);
+            if (x == CoinPicture.SIZE - 1 || coin.picture().thickness(x + 1, z) < thickness) add(faces, pointFrom, pointTo, Direction.EAST, sides, color);
         }
     }
 

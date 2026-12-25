@@ -177,7 +177,8 @@ final class MiscAssets {
         });
         ResourceLocation coin = GTMiscBlocks.COIN.getId().withPrefix("block/");
         addEmptyModel(coin, "block/coin/embossed");
-        CrucibleAssets.addBlock(files, GTMiscBlocks.COIN, single(coin), coin);
+        GeneratedPack.addJson(files, GTMiscBlocks.COIN.getId().withPrefix("blockstates/"), blockState(single(coin)));
+        GTMiscBlocks.coinItems().values().forEach(item -> files.put(item.getId().withPath(path -> "models/item/" + path + ".json"), "{\"parent\": \"" + coin + "\"}"));
         name(GTMiscBlocks.COIN.get().getDescriptionId(), "Coin");
     }
 

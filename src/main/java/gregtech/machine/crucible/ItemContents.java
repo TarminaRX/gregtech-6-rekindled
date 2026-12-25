@@ -3,6 +3,7 @@ package gregtech.machine.crucible;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.reflect.TypeToken;
 import gregtech.block.misc.CoinData;
+import gregtech.block.misc.CoinItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
@@ -130,7 +131,7 @@ public final class ItemContents {
 
     /** The materials in one piece, or empty if nothing is known about it. Such things are simply lost. */
     public static Optional<List<MaterialAmount>> of(ItemStack stack) {
-        CoinData coin = stack.get(GTMiscBlocks.COIN_DATA);
+        CoinData coin = CoinItem.dataOf(stack);
         if (coin != null) return Optional.of(coin.contents());
         Entry entry = BY_ITEM.get(stack.getItem());
         if (entry == null) {

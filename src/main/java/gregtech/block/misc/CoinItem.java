@@ -1,5 +1,6 @@
 package gregtech.block.misc;
 
+import gregtech.material.Material;
 import gregtech.registry.GTMiscBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -23,22 +24,30 @@ import java.util.List;
 public final class CoinItem extends BlockItem {
     static final int LIFESPAN = 200;
 
-    public CoinItem(CoinBlock block) {
+    private final Material material;
+
+    public CoinItem(CoinBlock block, Material material) {
         super(block, new Properties());
+        this.material = material;
+    }
+
+    /** What kind of coin it is, or null if it is something else. */
+    public static @Nullable CoinData dataOf(ItemStack stack) {
+        return stack.getItem() instanceof CoinItem coin ? new CoinData(coin.material.name(), stack.getOrDefault(GTMiscBlocks.COIN_PICTURE, CoinPicture.SMOOTH)) : null;
     }
 
     @Override
     protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
         boolean changed = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
         if (level.isClientSide || !(level.getBlockEntity(pos) instanceof CoinBlockEntity coins)) return changed;
-        coins.setCoin(stack.get(GTMiscBlocks.COIN_DATA));
+        coins.setCoin(dataOf(stack));
         return true;
     }
 
     /** The first one goes to where the click was. */
     @Override
     protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
-        if (!context.getItemInHand().has(GTMiscBlocks.COIN_DATA) || !super.placeBlock(context, state)) return false;
+        if (!super.placeBlock(context, state)) return false;
         BlockPos pos = context.getClickedPos();
         Vec3 hit = context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos));
         if (!context.getLevel().isClientSide && context.getLevel().getBlockEntity(pos) instanceof CoinBlockEntity coins) coins.add(CoinBlockEntity.pileAt(hit.x, hit.z), 1);
@@ -54,7 +63,7 @@ public final class CoinItem extends BlockItem {
     static boolean gather(ItemEntity entity) {
         Level level = entity.level();
         ItemStack stack = entity.getItem();
-        CoinData coin = stack.get(GTMiscBlocks.COIN_DATA);
+        CoinData coin = dataOf(stack);
         if (coin == null || !entity.onGround()) return true;
         BlockPos middle = entity.blockPosition();
         BlockPos[] places = new BlockPos[1 + Direction.values().length];
@@ -77,9 +86,8 @@ public final class CoinItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        CoinData coin = stack.get(GTMiscBlocks.COIN_DATA);
-        if (coin == null) return;
-        MutableComponent material = Component.literal(coin.materialUsed().displayName());
-        lines.add((coin.unique() ? material.append(Component.translatable("tooltip.gregtech.coin.unique")) : material).withStyle(ChatFormatting.AQUA));
+        CoinData coin = dataOf(stack);
+        MutableComponent name = Component.literal(material.displayName());
+        lines.add((coin.picture().unique() ? name.append(Component.translatable("tooltip.gregtech.coin.unique")) : name).withStyle(ChatFormatting.AQUA));
     }
 }

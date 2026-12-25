@@ -1,6 +1,5 @@
 package gregtech.block.misc;
 
-import gregtech.registry.GTMiscBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -102,6 +101,6 @@ public final class CoinBlock extends Block implements EntityBlock {
 
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-        return level.getBlockEntity(pos) instanceof CoinBlockEntity coins ? coins.stack(1) : GTMiscBlocks.COIN_ITEM.toStack();
+        return level.getBlockEntity(pos) instanceof CoinBlockEntity coins ? coins.stack(1) : ItemStack.EMPTY;
     }
 }
