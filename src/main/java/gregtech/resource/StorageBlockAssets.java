@@ -73,7 +73,16 @@ public final class StorageBlockAssets {
         });
         StorageBlockType.ALL.stream().filter(StorageBlockType::isCrate).forEach(type ->
                 GeneratedPack.addJson(files, crateItemModel(type).withPrefix("models/"), createCrateItemModel(type)));
+        addEmptyCrate(files, englishNames, GTStorageBlocks.EMPTY_CRATE.getId(), "Crate");
+        addEmptyCrate(files, englishNames, GTStorageBlocks.FIREPROOF_EMPTY_CRATE.getId(), "Crate (Fireproof)");
         GeneratedPack.addEnglishNames(files, englishNames);
+    }
+
+    /** Looks like a full one. */
+    private static void addEmptyCrate(Map<ResourceLocation, String> files, JsonObject englishNames, ResourceLocation id, String name) {
+        englishNames.addProperty(Util.makeDescriptionId("block", id), name);
+        files.put(id.withPath(path -> "blockstates/" + path + ".json"), "{\"variants\":{\"\":{\"model\":\"" + CRATE + "\"}}}");
+        files.put(id.withPath(path -> "models/item/" + path + ".json"), "{\"parent\":\"" + CRATE + "\"}");
     }
 
     private static ResourceLocation blockModel(StorageBlock block) {

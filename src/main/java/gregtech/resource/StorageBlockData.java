@@ -1,6 +1,7 @@
 package gregtech.resource;
 
 import com.google.gson.JsonArray;
+import gregtech.GregTech;
 import gregtech.block.StorageBlock;
 import gregtech.block.ToolLevels;
 import gregtech.material.Material;
@@ -9,15 +10,19 @@ import gregtech.material.MaterialForm;
 import gregtech.material.MaterialTags;
 import gregtech.material.ResourceNames;
 import gregtech.registry.GTCasings;
+import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTStorageBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Creates the tags of storage blocks and crates: what mines them, what cannot destroy them, and how other mods call them.
@@ -28,6 +33,9 @@ import java.util.Set;
 final class StorageBlockData {
     private static final ResourceLocation STORAGE_BLOCKS = ResourceLocation.fromNamespaceAndPath("c", "storage_blocks");
 
+    private static final ResourceLocation EMPTY_CRATES = GregTech.id("crate_gt_empty");
+    private static final Set<String> PLASTICS = Set.of("Bakelite", "HardPlastic", "PVC", "Plastic", "Teflon");
+    private static final Set<String> HARDLY_WOOD = Set.of("Fireleaf", "Ironwood", "Steeleaf");
     private static final String COAL = "PROPERTIES.COAL";
 
     private final Map<ResourceLocation, Set<String>> blockTags = new LinkedHashMap<>();
@@ -44,11 +52,36 @@ final class StorageBlockData {
             data.addProtection(((StorageBlock) holder.get()).material(), holder.getId().toString());
             data.commonTags.computeIfAbsent(STORAGE_BLOCKS, name -> new LinkedHashSet<>()).add(holder.getId().toString());
         }));
+        for (DeferredBlock<?> crate : List.of(GTStorageBlocks.EMPTY_CRATE, GTStorageBlocks.FIREPROOF_EMPTY_CRATE)) {
+            String id = crate.getId().toString();
+            GeneratedPack.addJson(files, crate.getId().withPrefix("loot_table/blocks/"), CasingData.dropsItself(crate.getId()));
+            add(data.blockTags, BlockTags.MINEABLE_WITH_AXE.location(), id);
+            add(data.commonTags, BlockTags.PLANKS.location(), id);
+            add(data.commonTags, EMPTY_CRATES, id);
+        }
+        addCrafting(files);
         data.blockTags.forEach((tag, blocks) -> write(files, tag.withPrefix("tags/block/"), blocks));
         data.commonTags.forEach((tag, blocks) -> {
             write(files, tag.withPrefix("tags/block/"), blocks);
             write(files, tag.withPrefix("tags/item/"), blocks);
         });
+    }
+
+    /** A crate from planks and any screw of wood, plastic, iron or steel. The fireproof one comes from a bath. */
+    private static void addCrafting(Map<ResourceLocation, String> files) {
+        MaterialForm screw = MaterialCatalog.get().form("screw");
+        JsonArray screws = new JsonArray();
+        Stream.concat(Stream.of("AnyIronOrSteel", "HSLASteel"),
+                        GTMaterialItems.all().get(screw).keySet().stream().filter(StorageBlockData::isWoodOrPlastic).map(Material::name))
+                .forEach(material -> screws.add(ShapedRecipe.tag(MaterialItemTags.tagOf(screw, material))));
+        ResourceLocation crate = GTStorageBlocks.EMPTY_CRATE.getId();
+        ShapedRecipe.add(files, crate, new ShapedRecipe("Ws", "Xd").with('W', screws)
+                .with('X', ShapedRecipe.tag(BlockTags.PLANKS.location())).makesExactly(crate, 1));
+    }
+
+    /** The original's "AnyWoodOrPlastic". Ironwood and leaves of steel or fire are no wood in there. */
+    private static boolean isWoodOrPlastic(Material material) {
+        return PLASTICS.contains(material.name()) || material.hasTag(MaterialTags.WOOD) && !HARDLY_WOOD.contains(material.name());
     }
 
     private void addBlock(StorageBlock block, String id) {
