@@ -77,9 +77,9 @@ public final class GTBees {
     private static final Map<Comb, DeferredItem<CombItem>> COMB_ITEMS = new EnumMap<>(Comb.class);
 
     public static final DeferredBlock<HiveBlock> HIVE = BLOCKS.register("bumblehive", HiveBlock::new);
-    public static final DeferredBlock<BumbliaryBlock> BUMBLIARY = bumbliary("bumbliary", "gregtech.tileentity.tools.MultiTileEntityBumbliary", HiveLayout.SIMPLE);
+    public static final DeferredBlock<BumbliaryBlock> BUMBLIARY = bumbliary("bumbliary", "MultiTileEntityBumbliary", HiveLayout.SIMPLE);
     public static final DeferredBlock<BumbliaryBlock> ADVANCED_BUMBLIARY =
-            bumbliary("advanced_bumbliary", "gregtech.tileentity.tools.MultiTileEntityBumbliaryAdvanced", HiveLayout.ADVANCED);
+            bumbliary("advanced_bumbliary", "MultiTileEntityBumbliaryAdvanced", HiveLayout.ADVANCED);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HiveBlockEntity>> HIVE_ENTITY = BLOCK_ENTITIES.register("bumblehive",
             () -> BlockEntityType.Builder.of(HiveBlockEntity::new, HIVE.get()).build(null));

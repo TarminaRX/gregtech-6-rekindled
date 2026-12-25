@@ -33,9 +33,11 @@ public record HiveClimate(long temperature, float humidity) {
 
     /** In dimensions without a day, the position of the sun counts. It is always noon in the End and midnight in the Nether, as in the original. */
     public static boolean isDay(Level level) {
-        DimensionType dimension = level.dimensionType();
-        if (!dimension.hasFixedTime()) return level.isDay();
-        double darkness = 1 - (Math.cos(dimension.timeOfDay(level.getDayTime()) * 2 * Math.PI) * 2 + 0.5);
+        return level.dimensionType().hasFixedTime() ? isAlwaysDay(level.dimensionType()) : level.isDay();
+    }
+
+    static boolean isAlwaysDay(DimensionType dimension) {
+        double darkness = 1 - (Math.cos(dimension.timeOfDay(0) * 2 * Math.PI) * 2 + 0.5);
         return (int) (Math.clamp(darkness, 0, 1) * DARKEST) < DUSK;
     }
 }
