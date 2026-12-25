@@ -13,6 +13,7 @@ import gregexport.reactor.ReactorSamples;
 import gregexport.worldgen.TreeSamples;
 import gregexport.worldgen.WorldgenExporter;
 import gregexport.worldgen.WorldgenSamples;
+import gregexport.worldgen.DungeonSamples;
 import gregexport.recipes.CraftingExporter;
 import gregexport.recipes.RecipeMapExporter;
 import gregexport.recipes.SmeltingExporter;
@@ -47,6 +48,7 @@ public final class ExportMain {
 			WorldgenExporter.export(output);
 			TreeSamples.export(output);
 			WorldgenSamples.export(output);
+			DungeonSamples.export(output);
 			exitCode = 0;
 		} catch (Throwable error) {
 			error.printStackTrace();
