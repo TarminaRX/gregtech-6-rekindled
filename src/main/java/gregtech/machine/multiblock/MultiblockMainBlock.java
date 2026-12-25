@@ -5,6 +5,7 @@ import gregtech.machine.MachineDefinition;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -68,6 +69,7 @@ public abstract class MultiblockMainBlock extends MachineBlock implements ToolTa
         MultiblockTooltips.addStructure(definition(), lines);
         addDetails(stack, lines);
         MultiblockTooltips.addTools(lines);
+        lines.add(MultiblockTooltips.line("facing", ChatFormatting.DARK_GRAY));
     }
 
     protected void addDetails(ItemStack stack, List<Component> lines) {}

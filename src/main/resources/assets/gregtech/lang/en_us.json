@@ -233,6 +233,7 @@
   "tooltip.gregtech.crucible.air": "KU Input will turn into Air for Steelmaking",
   "tooltip.gregtech.crucible.acid_proof": "Can handle Acids",
   "tooltip.gregtech.crucible.fire": "Can put Blocks around it on Fire! (4m)",
+  "tooltip.gregtech.crucible.fire_far": "Can put Blocks around it on Fire! (%sm)",
   "tooltip.gregtech.crucible.contact": "Causes Damage when touched while active!",
   "tooltip.gregtech.crucible.shovel": "Use Shovel to empty this",
   "tooltip.gregtech.crucible.mold": "This Mold produces %s (%s Units)",

@@ -28,6 +28,10 @@ import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -87,10 +91,14 @@ class MultiblockResourcesTest {
     }
 
     @Test
-    void namesAndTooltipsAreThere(MinecraftServer server) {
+    void namesAndTooltipsAreThere(MinecraftServer server) throws IOException {
         Map<ResourceLocation, String> files = new HashMap<>();
         MultiblockAssets.addTo(files);
         JsonObject names = JsonParser.parseString(files.get(GregTech.id("lang/en_us.json"))).getAsJsonObject();
+        // Tanks and crucibles share their lines with the small ones, which are in the ordinary language file.
+        try (Reader ordinary = new InputStreamReader(getClass().getResourceAsStream("/assets/gregtech/lang/en_us.json"), StandardCharsets.UTF_8)) {
+            names.asMap().putAll(JsonParser.parseReader(ordinary).getAsJsonObject().asMap());
+        }
         GTMultiblocks.all().forEach(block -> {
             assertEquals(definitionOf(block.get()).displayName(), names.get(block.get().getDescriptionId()).getAsString());
             List<Component> lines = new ArrayList<>();
