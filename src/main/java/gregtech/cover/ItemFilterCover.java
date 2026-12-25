@@ -1,5 +1,6 @@
 package gregtech.cover;
 
+import gregtech.pipe.item.ItemPipeBlock;
 import gregtech.registry.GTCovers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -20,6 +21,22 @@ public final class ItemFilterCover extends FilterCover<Item> {
     @Override
     Component nameOf(Item item) {
         return item.getDescription();
+    }
+
+    /** Between two item pipes there is nothing to filter, because items never stop there. */
+    @Override
+    protected boolean fits(CoverSide side) {
+        return !isBetweenPipes(side);
+    }
+
+    @Override
+    protected boolean allowsConnecting(CoverSide side) {
+        return !isBetweenPipes(side);
+    }
+
+    private static boolean isBetweenPipes(CoverSide side) {
+        return side.host().getBlockState().getBlock() instanceof ItemPipeBlock
+                && side.level().getBlockState(side.front()).getBlock() instanceof ItemPipeBlock;
     }
 
     @Override

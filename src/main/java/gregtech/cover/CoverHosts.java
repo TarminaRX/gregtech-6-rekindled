@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.block.anvil.AnvilBlock;
 import gregtech.block.tree.ResinHoleBlock;
 import gregtech.block.tree.SapBagBlock;
+import gregtech.machine.hopper.GTHopperBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.crucible.CrucibleBlock;
 import gregtech.machine.electric.BatteryBlock;
@@ -48,6 +49,8 @@ public final class CoverHosts {
         // Books are in the way in front and at the back.
         if (entity.getBlockState().getBlock() instanceof BookshelfBlock
                 && entity.getBlockState().getValue(BookshelfBlock.FACING).getAxis() == side.getAxis()) return false;
+        // The rest of a hopper is too narrow.
+        if (entity.getBlockState().getBlock() instanceof GTHopperBlock && side != Direction.UP) return false;
         boolean onlyDecorative = entity.getBlockState().getBlock() instanceof BarrelBlock barrel && barrel.kind() != Kind.DRUM;
         return !onlyDecorative || cover.isDecorative();
     }

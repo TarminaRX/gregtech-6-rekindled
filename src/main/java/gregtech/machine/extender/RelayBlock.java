@@ -3,6 +3,7 @@ package gregtech.machine.extender;
 import com.mojang.serialization.MapCodec;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
+import gregtech.pipe.item.ItemGateway;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /** A block that stands for another one next to it. Pipes, hoppers and covers use what is behind it as if it was here. */
-public abstract class RelayBlock extends BaseEntityBlock {
+public abstract class RelayBlock extends BaseEntityBlock implements ItemGateway {
     /** What one of these remembers in the world. */
     public enum Kind {PLAIN, CONTROLLER, ITEM_FILTER, FORM_FILTER}
 
