@@ -1,6 +1,7 @@
 package gregtech.block;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /** The rocks that generate in the world, with the numbers from the original mod's {@code Loader_Rocks}. */
 public final class RockTypes {
@@ -21,14 +22,24 @@ public final class RockTypes {
             new RockType("Slate", "gregtech:gt.stone.slate", 0.75F, 0.5F, 1, false),
             new RockType("Shale", "gregtech:gt.stone.shale", 0.75F, 0.5F, 0, false));
 
+    /** Only machines and players make these. No ore exists in them, and nothing here may generate them. */
+    private static final List<RockType> PRISMARINE = List.of(
+            new RockType("Prismarine", "gregtech:gt.stone.prismarine.light", 0.75F, 0.5F, 0, false),
+            new RockType("PrismarineDark", "gregtech:gt.stone.prismarine.dark", 0.75F, 0.5F, 1, false));
+
     private RockTypes() {}
 
+    /** The rocks of the ground. {@link #withPrismarine} has those that never generate as well. */
     public static List<RockType> all() {
         return ALL;
     }
 
+    public static List<RockType> withPrismarine() {
+        return Stream.concat(ALL.stream(), PRISMARINE.stream()).toList();
+    }
+
     public static RockType get(String material) {
-        return ALL.stream()
+        return withPrismarine().stream()
                 .filter(rock -> rock.material().equals(material))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Unknown rock: " + material));

@@ -101,6 +101,7 @@ public final class OldItems {
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
         GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
         GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
+        GTStoneGenerators.byId().forEach((id, module) -> add(smallThings, id, module));
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
         GTBuildingBlocks.cans().forEach((id, can) -> add(smallThings, id, can));
         for (GTStorage.Key key : GTStorage.Key.values()) add(smallThings, key.originalId(), key.item());
@@ -122,6 +123,7 @@ public final class OldItems {
             for (RockShape shape : RockShape.values()) blocks.put(shape.originalMeta(), shapes.get(shape).asItem());
             items.put(rock.originalId(), blocks);
         });
+        items.putAll(GTSlabs.byOriginalId());
         GTClayware.byOriginalId().forEach((id, item) -> {
             int separator = id.lastIndexOf(':');
             add(items.get(id.substring(0, separator)), Integer.parseInt(id.substring(separator + 1)), item);
