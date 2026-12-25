@@ -33,6 +33,8 @@ public final class GregTechClient {
         modBus.addListener(MachineRendering::addScreens);
         modBus.addListener(SteamMachineRendering::addBlockTints);
         modBus.addListener(SteamMachineRendering::addItemTints);
+        modBus.addListener(BurnerRendering::addBlockTints);
+        modBus.addListener(BurnerRendering::addItemTints);
         modBus.addListener(CrucibleRendering::addRenderers);
         modBus.addListener(CrucibleRendering::useMoldModels);
         modBus.addListener(CrucibleRendering::addBlockTints);
