@@ -122,6 +122,7 @@ public final class OldItems {
             add(items.get(id.substring(0, separator)), Integer.parseInt(id.substring(separator + 1)), item);
         });
         items.putAll(GTTrees.byOriginalId());
+        items.putAll(GTPlants.byOriginalId());
         add(items.computeIfAbsent(PLANKS, name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.EMPTY_CRATE);
         add(items.computeIfAbsent(PLANKS + ".fireproof", name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.FIREPROOF_EMPTY_CRATE);
         return Map.copyOf(items);

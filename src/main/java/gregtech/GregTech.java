@@ -24,6 +24,8 @@ import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTOreBlocks;
 import gregtech.registry.GTPaper;
 import gregtech.registry.GTPipes;
+import gregtech.registry.GTPlacedRocks;
+import gregtech.registry.GTPlants;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTRotation;
 import gregtech.registry.GTSelectorTags;
@@ -79,6 +81,8 @@ public final class GregTech {
         GTMultiblocks.register(modBus);
         GTBottles.register(modBus);
         GTTrees.register(modBus);
+        GTPlants.register(modBus);
+        GTPlacedRocks.register(modBus);
         GTPaper.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);

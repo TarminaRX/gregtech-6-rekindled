@@ -14,7 +14,7 @@ import java.util.Set;
  *
  * <p>Newer biomes count as the old ones they are most like.
  */
-final class OldBiomes {
+public final class OldBiomes {
     private static final Map<ResourceKey<Biome>, Set<String>> NAMES = new HashMap<>();
 
     static {
@@ -58,7 +58,7 @@ final class OldBiomes {
     private OldBiomes() {}
 
     /** Biomes without an entry kept their name. That includes many from mods, which the original also knows by name. */
-    static Set<String> namesOf(ResourceKey<Biome> biome) {
+    public static Set<String> namesOf(ResourceKey<Biome> biome) {
         Set<String> names = NAMES.get(biome);
         return names != null ? names : Set.of(biome.location().getPath().replace('_', ' '));
     }
