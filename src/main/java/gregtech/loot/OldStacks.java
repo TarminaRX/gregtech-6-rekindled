@@ -4,12 +4,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gregtech.block.misc.CoinData;
 import gregtech.block.misc.CoinPicture;
 import gregtech.material.MaterialCatalog;
+import gregtech.registry.GTBooks;
 import gregtech.registry.GTMiscBlocks;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -21,7 +21,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import org.jetbrains.annotations.Nullable;
@@ -75,7 +74,7 @@ public final class OldStacks {
         Optional<Item> item = old.item().startsWith(MATERIAL_ITEMS) && old.prefix() != null && old.material() != null
                 ? materialItem(old.prefix(), old.material())
                 : OldItems.find(old.item(), old.meta()).stream().findFirst();
-        return item.map(found -> new Found(found, customData(tag), enchantments(tag), false));
+        return item.map(found -> new Found(found, text(tag), enchantments(tag), false));
     }
 
     private static Optional<Item> materialItem(String prefix, String material) {
@@ -124,10 +123,13 @@ public final class OldStacks {
         };
     }
 
-    /** Books keep which one they are, such as {@code book:"Manual_Steam"}, until somebody reads that. */
-    private static DataComponentPatch customData(CompoundTag tag) {
+    /**
+     * Books name their text, such as {@code book:"Manual_Steam"}, as every book of the original does. Title and author
+     * come with the text.
+     */
+    private static DataComponentPatch text(CompoundTag tag) {
         if (!tag.contains("book")) return DataComponentPatch.EMPTY;
-        return DataComponentPatch.builder().set(DataComponents.CUSTOM_DATA, CustomData.of(tag)).build();
+        return DataComponentPatch.builder().set(GTBooks.BOOK.get(), tag.getString("book")).build();
     }
 
     private static Map<ResourceKey<Enchantment>, Integer> enchantments(CompoundTag tag) {

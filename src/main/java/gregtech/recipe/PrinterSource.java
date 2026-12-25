@@ -1,7 +1,9 @@
 package gregtech.recipe;
 
+import gregtech.book.BookText;
 import gregtech.item.Blueprint;
 import gregtech.item.UsbData;
+import gregtech.registry.GTBooks;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTPaper;
 import net.minecraft.core.component.DataComponentPatch;
@@ -10,7 +12,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
@@ -65,6 +66,7 @@ final class PrinterSource implements FluidRecipeSource {
                 yield paper.is(Items.PAPER) ? Optional.of(new Job(1, blueprint(level, data), List.of(ink("blue", 1)), 128)) : Optional.empty();
             }
             case UsbData.BOOK -> paper.is(Items.PAPER) ? book(level, data.content()) : Optional.empty();
+            case UsbData.MATERIAL -> paper.is(Items.PAPER) ? dictionary(data.content()) : Optional.empty();
             case UsbData.MAP -> paper.is(Items.MAP) && data.content().contains(VisualScannerSource.MAP_ID)
                     ? Optional.of(new Job(1, map(data.content().getInt(VisualScannerSource.MAP_ID)), everyColor(), 64)) : Optional.empty();
             default -> Optional.empty();
@@ -90,13 +92,22 @@ final class PrinterSource implements FluidRecipeSource {
         if (level == null) return Optional.empty();
         DataComponentPatch components = DataComponentPatch.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                 content.get(VisualScannerSource.COMPONENTS)).result().orElse(DataComponentPatch.EMPTY);
-        Optional<? extends WrittenBookContent> found = components.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (found == null || found.isEmpty() || found.get().title().raw().isEmpty() || found.get().author().isEmpty()) return Optional.empty();
-        boolean isLarge = found.get().pages().size() > MOST_PAGES_OF_A_SMALL_BOOK;
+        Optional<BookText.Cover> cover = BookText.coverOf(components);
+        if (cover.isEmpty() || cover.get().author().isEmpty()) return Optional.empty();
+        return Optional.of(pages(components, BookText.originalPageCount(components) > MOST_PAGES_OF_A_SMALL_BOOK));
+    }
+
+    /** The dictionary of a material that a molecular scanner saw, if it has one. */
+    private static Optional<Job> dictionary(CompoundTag content) {
+        return GTBooks.dictionary(content.getString(MolecularScannerRecipes.MATERIAL)).map(book -> pages(book.getComponentsPatch(),
+                book.is(GTBooks.get(GTBooks.MATERIAL_DICTIONARY + 1))));
+    }
+
+    private static Job pages(DataComponentPatch components, boolean isLarge) {
         ItemLike pages = isLarge ? GTPaper.MANY_PRINTED_PAGES : GTPaper.PRINTED_PAGES;
         ItemStack print = new ItemStack(pages);
         print.applyComponents(components);
-        return Optional.of(isLarge ? new Job(6, print, List.of(ink("black", 1)), 1024) : new Job(3, print, List.of(ink("black", 2)), 512));
+        return isLarge ? new Job(6, print, List.of(ink("black", 1)), 1024) : new Job(3, print, List.of(ink("black", 2)), 512);
     }
 
     private static ItemStack map(int id) {

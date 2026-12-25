@@ -1,12 +1,11 @@
 package gregtech.item;
 
+import gregtech.book.BookText;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.WrittenBookContent;
 
 import java.util.List;
 
@@ -31,14 +30,11 @@ public final class PaperItem extends Item {
                 lines.add(Component.translatable(TOOLTIP + ".block", state.getBlock().getName()).withStyle(ChatFormatting.AQUA)));
     }
 
-    /** Printed pages are the only ones without a text of their own. */
+    /** Printed pages are the only ones without a text of their own. They hold a book of a player or of the original. */
     private static void addBook(ItemStack stack, List<Component> lines) {
-        WrittenBookContent book = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (book == null || book.title().raw().isEmpty()) {
-            lines.add(Component.translatable(TOOLTIP + ".empty").withStyle(ChatFormatting.AQUA));
-            return;
-        }
-        lines.add(Component.literal(book.title().raw()).withStyle(ChatFormatting.AQUA));
-        lines.add(Component.translatable(TOOLTIP + ".author", book.author()).withStyle(ChatFormatting.AQUA));
+        BookText.coverOf(stack).ifPresentOrElse(cover -> {
+            lines.add(Component.literal(cover.title()).withStyle(ChatFormatting.AQUA));
+            lines.add(Component.translatable(TOOLTIP + ".author", cover.author()).withStyle(ChatFormatting.AQUA));
+        }, () -> lines.add(Component.translatable(TOOLTIP + ".empty").withStyle(ChatFormatting.AQUA)));
     }
 }

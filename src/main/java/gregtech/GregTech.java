@@ -8,6 +8,7 @@ import gregtech.recipe.MortarRecipes;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTBees;
 import gregtech.registry.GTBales;
+import gregtech.registry.GTBooks;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTBurners;
 import gregtech.registry.GTBuildingBlocks;
@@ -148,6 +149,7 @@ public final class GregTech {
         GTBuildingBlocks.register(modBus);
         GTMiscBlocks.register(modBus);
         GTPaper.register(modBus);
+        GTBooks.register(modBus);
         GTFood.register(modBus);
         GTGadgets.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);

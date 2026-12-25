@@ -152,6 +152,7 @@ public final class OldItems {
         items.putAll(GTBuildingBlocks.byOriginalId());
         GTBees.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         GTBottles.byId().forEach((id, bottle) -> add(items.computeIfAbsent(GTBottles.ORIGINAL_ID, name -> new HashMap<>()), id, bottle));
+        GTBooks.byId().forEach((id, book) -> add(items.computeIfAbsent(GTBooks.ORIGINAL_ID, name -> new HashMap<>()), id, book));
         add(items.get(GTBottles.ORIGINAL_ID), GTBottles.MERCURY, GTTanks.MERCURY_BOTTLE);
         items.putAll(GTMiscBlocks.byOriginalId());
         GTWoods.byOriginalId().forEach((id, woods) -> woods.forEach((meta, item) -> add(items.computeIfAbsent(id, name -> new HashMap<>()), meta, item)));
