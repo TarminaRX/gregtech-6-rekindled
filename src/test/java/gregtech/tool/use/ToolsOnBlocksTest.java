@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
@@ -64,6 +65,9 @@ class ToolsOnBlocksTest {
     private static final Supplier<ItemStack> SAW = () -> GTTools.SAW.get().create(ToolMaterials.of("Steel", "Wood"));
     private static final Supplier<ItemStack> KNIFE = () -> GTTools.KNIFE.get().create(ToolMaterials.of("Steel", "Steel"));
     private static final Supplier<ItemStack> SCISSORS = () -> GTTools.SCISSORS.get().create(ToolMaterials.of("Steel", "Steel"));
+    private static final Supplier<ItemStack> HOE = () -> GTTools.HOE.get().create(ToolMaterials.of("Steel", "Wood"));
+    private static final Supplier<ItemStack> CHISEL = () -> GTTools.CHISEL.get().create(ToolMaterials.of("Steel", "Wood"));
+    private static final Supplier<ItemStack> CROWBAR = () -> GTTools.CROWBAR.get().create(ToolMaterials.of("Steel", "Steel"));
 
     /** What a click left behind. */
     private record Result(BlockState state, List<ItemEntity> dropped, ServerPlayer player) {
@@ -195,7 +199,26 @@ class ToolsOnBlocksTest {
                         result -> result.state().is(Blocks.STRIPPED_CRIMSON_STEM) && result.state().getValue(BlockStateProperties.AXIS) == Direction.Axis.X
                                 && !hasBark(result.player())),
                 row("peeled logs stay as they are", KNIFE, log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.Y), Direction.UP, 0,
-                        result -> result.state().is(Blocks.STRIPPED_OAK_LOG)));
+                        result -> result.state().is(Blocks.STRIPPED_OAK_LOG)),
+                // Answered elsewhere, listed here so that the table is complete
+                row("hoe tills grass", HOE, Blocks.GRASS_BLOCK.defaultBlockState(), Direction.UP, 100,
+                        result -> result.state().is(Blocks.FARMLAND)),
+                row("chisel chisels stone", CHISEL, Blocks.STONE.defaultBlockState(), Direction.UP, 25,
+                        result -> result.state().is(Blocks.CHISELED_STONE_BRICKS)),
+                row("crowbar bends an ordinary rail into a curve", CROWBAR,
+                        Blocks.RAIL.defaultBlockState().setValue(BlockStateProperties.RAIL_SHAPE, RailShape.SOUTH_WEST), Direction.UP, 20,
+                        result -> result.state().getValue(BlockStateProperties.RAIL_SHAPE) == RailShape.NORTH_WEST),
+                row("crowbar turns a powered rail", CROWBAR, Blocks.POWERED_RAIL.defaultBlockState(), Direction.UP, 20,
+                        result -> result.state().getValue(BlockStateProperties.RAIL_SHAPE_STRAIGHT) == RailShape.EAST_WEST));
+    }
+
+    /** A block that is gone has none of the properties a row asks for. */
+    private static boolean checks(Row row, Result result) {
+        try {
+            return row.check().apply(result);
+        } catch (IllegalArgumentException missingProperty) {
+            return false;
+        }
     }
 
     @Test
@@ -205,7 +228,8 @@ class ToolsOnBlocksTest {
             BlockPos pos = site.center();
             for (Row row : rows()) {
                 site.level.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-                site.level.setBlock(pos, row.before(), Block.UPDATE_ALL);
+                // As if a piston had moved it, so that rails and pistons keep what the row says.
+                site.level.setBlock(pos, row.before(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON);
                 if (site.level.getBlockEntity(pos) instanceof FurnaceBlockEntity furnace) furnace.setItem(1, new ItemStack(Items.COAL));
                 ServerPlayer player = TestPlayers.holding(site.level, row.tool().get());
                 BlockHitResult hit = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(row.hit()), row.side(), pos, false);
@@ -213,7 +237,7 @@ class ToolsOnBlocksTest {
                         player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit));
                 Result result = new Result(site.level.getBlockState(pos), dropped, player);
                 long wear = ToolWear.current(player.getMainHandItem());
-                boolean right = row.check().apply(result);
+                boolean right = checks(row, result);
                 checks.add(() -> assertEquals(row.wear(), wear, row.name() + ": wear"));
                 checks.add(() -> assertTrue(right, row.name() + ": " + result.state()));
                 dropped.forEach(ItemEntity::discard);
