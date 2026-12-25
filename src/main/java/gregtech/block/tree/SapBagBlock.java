@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Map;
 
-/** A leather bag that hangs below the hole in a tree and catches its resin. A click empties it. */
+/** A leather bag that hangs below the hole in a tree and catches its resin or sap. A click empties it. */
 public final class SapBagBlock extends BaseEntityBlock {
     /** The side that it hangs on. */
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;

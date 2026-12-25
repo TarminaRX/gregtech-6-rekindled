@@ -6,6 +6,7 @@ import gregtech.block.tree.ResinHoleBlockEntity;
 import gregtech.block.tree.SapBagBlock;
 import gregtech.block.tree.SapBagBlockEntity;
 import gregtech.block.tree.TreeBeamBlock;
+import gregtech.block.tree.TreeHole;
 import gregtech.block.tree.TreeLeavesBlock;
 import gregtech.block.tree.TreeLogBlock;
 import gregtech.block.tree.TreePlanksBlock;
@@ -90,9 +91,13 @@ public final class GTTrees {
     private static final Map<TreeType, TreeBlocks> TREES = createTrees();
 
     /** Has no item, because only nature makes it. */
-    public static final DeferredBlock<ResinHoleBlock> RUBBER_RESIN_HOLE = BLOCKS.register("resin_hole/rubber", ResinHoleBlock::new);
+    public static final DeferredBlock<ResinHoleBlock> RUBBER_RESIN_HOLE = BLOCKS.register("resin_hole/rubber", () -> new ResinHoleBlock(TreeHole.RUBBER));
+    /** These two are drilled into a log, and have no item either. */
+    public static final DeferredBlock<ResinHoleBlock> MAPLE_SAP_HOLE = BLOCKS.register("sap_hole/maple", () -> new ResinHoleBlock(TreeHole.MAPLE));
+    public static final DeferredBlock<ResinHoleBlock> RAINBOWOOD_SAP_HOLE = BLOCKS.register("sap_hole/rainbowood", () -> new ResinHoleBlock(TreeHole.RAINBOWOOD));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ResinHoleBlockEntity>> RESIN_HOLE_ENTITY =
-            BLOCK_ENTITIES.register("resin_hole", () -> BlockEntityType.Builder.of(ResinHoleBlockEntity::new, RUBBER_RESIN_HOLE.get()).build(null));
+            BLOCK_ENTITIES.register("resin_hole", () -> BlockEntityType.Builder.of(ResinHoleBlockEntity::new,
+                    RUBBER_RESIN_HOLE.get(), MAPLE_SAP_HOLE.get(), RAINBOWOOD_SAP_HOLE.get()).build(null));
     /** Its number in the original. */
     public static final int SAP_BAG_ID = 32_736;
     public static final DeferredBlock<SapBagBlock> SAP_BAG = register("sap_bag", SapBagBlock::new, NO_FUEL);
@@ -131,6 +136,14 @@ public final class GTTrees {
         return TREES.get(type);
     }
 
+    public static DeferredBlock<ResinHoleBlock> holeOf(TreeHole kind) {
+        return switch (kind) {
+            case RUBBER -> RUBBER_RESIN_HOLE;
+            case MAPLE -> MAPLE_SAP_HOLE;
+            case RAINBOWOOD -> RAINBOWOOD_SAP_HOLE;
+        };
+    }
+
     /** Every item, by its name and damage value in the original. */
     public static Map<String, Map<Integer, Item>> byOriginalId() {
         Map<String, Map<Integer, Item>> items = new HashMap<>();
@@ -163,14 +176,14 @@ public final class GTTrees {
         Map<TreeType, TreeBlocks> trees = new LinkedHashMap<>();
         for (TreeType type : TreeTypes.ALL) {
             String name = "/" + type.name();
+            DeferredBlock<TreePlanksBlock> planks = register("planks" + name, () -> new TreePlanksBlock(false, false), PLANKS_FUEL);
             trees.put(type, new TreeBlocks(type,
                     register("sapling" + name, () -> new TreeSaplingBlock(type), SMALL_FUEL),
                     register("leaves" + name, () -> new TreeLeavesBlock(type), NO_FUEL),
-                    register("log" + name, () -> new TreeLogBlock(type, false), LOG_FUEL),
-                    register("bark_log" + name, () -> new TreeLogBlock(type, true), LOG_FUEL),
-                    register("beam" + name, TreeBeamBlock::new, LOG_FUEL),
-                    register("planks" + name, TreePlanksBlock::new, PLANKS_FUEL),
-                    register("slab" + name, () -> new TreeSlabBlock(type), PLANKS_FUEL)));
+                    register("log" + name, () -> new TreeLogBlock(type, false, false), LOG_FUEL),
+                    register("bark_log" + name, () -> new TreeLogBlock(type, true, false), LOG_FUEL),
+                    register("beam" + name, () -> new TreeBeamBlock(false), LOG_FUEL),
+                    planks, register("slab" + name, () -> new TreeSlabBlock(planks, false, false), PLANKS_FUEL)));
         }
         return Collections.unmodifiableMap(trees);
     }

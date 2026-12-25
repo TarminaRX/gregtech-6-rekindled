@@ -3,6 +3,8 @@ package gregtech.resource;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
+import gregtech.block.tree.TreeHole;
+import gregtech.block.tree.TreeTypes;
 import gregtech.registry.GTTrees;
 import gregtech.registry.GTTrees.TreeBlocks;
 import net.minecraft.Util;
@@ -10,12 +12,12 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Map;
 
-/** Creates the block states, models and English names of trees, their wood and their resin. */
+/** Creates the block states, models and English names of trees, their wood and what seeps out of them. {@link WoodAssets} uses it as well. */
 final class TreeAssets {
     private final Map<ResourceLocation, String> files;
     private final JsonObject englishNames = new JsonObject();
 
-    private TreeAssets(Map<ResourceLocation, String> files) {
+    TreeAssets(Map<ResourceLocation, String> files) {
         this.files = files;
     }
 
@@ -23,24 +25,41 @@ final class TreeAssets {
         TreeAssets assets = new TreeAssets(files);
         assets.englishNames.addProperty(GTTrees.TAB_TITLE, "Trees");
         GTTrees.all().forEach(assets::addTree);
-        assets.addResin();
+        for (TreeHole kind : TreeHole.values()) assets.addHole(kind);
+        ResourceLocation resin = GTTrees.RUBBER_RESIN.getId();
+        assets.englishNames.addProperty(Util.makeDescriptionId("item", resin), "Rubber Resin");
+        GeneratedPack.addJson(files, resin.withPrefix("models/item/"), GeneratedPack.flatItemModel(resin.withPrefix("item/")));
         assets.addSapBag();
-        GeneratedPack.addEnglishNames(files, assets.englishNames);
+        assets.finish();
+    }
+
+    /** Writes down all names. */
+    void finish() {
+        GeneratedPack.addEnglishNames(files, englishNames);
     }
 
     private void addTree(TreeBlocks tree) {
         String name = tree.type().englishName();
         addSapling(tree.sapling().getId(), name + " Sapling");
-        addCube(tree.leaves().getId(), name + " Leaves", """
-                { "parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout_mipped", "textures": { "all": "%s" } }"""
-                .formatted(texture("leaves", tree)));
-        addPillar(tree.log().getId(), texture("log", tree), texture("log_top", tree), "", "");
-        addName(tree.log().getId(), name + " Log");
-        // Both logs have the same name in the original.
-        addCube(tree.bark().getId(), name + " Log", cube(texture("log", tree)));
-        addBeam(tree, name + " Beam");
-        addCube(tree.planks().getId(), tree.type().plankName() + " Planks", cube(texture("planks", tree)));
-        addSlab(tree, tree.type().plankName() + " Slab");
+        addCube(tree.leaves().getId(), tree.type().leavesName() + " Leaves", """
+                { "parent": "minecraft:block/%s", "render_type": "minecraft:cutout_mipped", "textures": { "all": "%s" } }"""
+                // Those of rainbowood are tinted.
+                .formatted(tree.type() == TreeTypes.RAINBOWOOD ? "leaves" : "cube_all", texture("leaves", tree)));
+        addLogs(tree.log().getId(), tree.bark().getId(), tree.type().name(), name + " Log");
+        addBeam(tree.beam().getId(), texture("beam", tree), texture("beam_top", tree), name + " Beam");
+        addPlanks(tree.planks().getId(), texture("planks", tree), tree.type().plankName() + " Planks");
+        addSlab(tree.slab().getId(), texture("planks", tree), tree.type().plankName() + " Slab");
+    }
+
+    /** Both logs have the same name in the original. */
+    void addLogs(ResourceLocation log, ResourceLocation bark, String tree, String name) {
+        addPillar(log, texture("log", tree), texture("log_top", tree), "", "");
+        addName(log, name);
+        addCube(bark, name, cube(texture("log", tree)));
+    }
+
+    void addPlanks(ResourceLocation id, String texture, String name) {
+        addCube(id, name, cube(texture));
     }
 
     private void addSapling(ResourceLocation id, String name) {
@@ -80,19 +99,16 @@ final class TreeAssets {
         addItem(id);
     }
 
-    private void addBeam(TreeBlocks tree, String name) {
-        ResourceLocation id = tree.beam().getId();
+    void addBeam(ResourceLocation id, String side, String end, String name) {
         ResourceLocation seamless = id.withPrefix("block/").withSuffix("_seamless");
-        addPillar(id, texture("beam", tree), texture("beam_top", tree), ",seamless=false", """
+        addPillar(id, side, end, ",seamless=false", """
                 , "seamless=true": { "model": "%s" }""".formatted(seamless));
-        addJson(id.withPrefix("models/block/").withSuffix("_seamless"), cube(texture("beam", tree)));
+        addJson(id.withPrefix("models/block/").withSuffix("_seamless"), cube(side));
         addName(id, name);
     }
 
     /** The model lies on the ground. The planks do not turn with it, which is what the lock is for. */
-    private void addSlab(TreeBlocks tree, String name) {
-        ResourceLocation id = tree.slab().getId();
-        String texture = texture("planks", tree);
+    void addSlab(ResourceLocation id, String texture, String name) {
         addJson(id.withPrefix("blockstates/"), """
                 { "variants": {
                     "facing=down": { "model": "%1$s" },
@@ -108,12 +124,12 @@ final class TreeAssets {
         addName(id, name);
     }
 
-    private void addResin() {
-        ResourceLocation hole = GTTrees.RUBBER_RESIN_HOLE.getId();
-        addName(hole, "Rubber Resin Hole");
+    private void addHole(TreeHole kind) {
+        ResourceLocation hole = GTTrees.holeOf(kind).getId();
+        addName(hole, kind == TreeHole.RUBBER ? "Rubber Resin Hole" : "Tapped " + kind.tree().englishName());
         JsonObject variants = new JsonObject();
         for (boolean hasResin : new boolean[] {false, true}) {
-            String suffix = hasResin ? "_with_resin" : "";
+            String suffix = !hasResin ? "" : kind == TreeHole.RUBBER ? "_with_resin" : "_with_sap";
             int turn = 0;
             for (String side : new String[] {"north", "east", "south", "west"}) {
                 variants.add("facing=" + side + ",has_resin=" + hasResin, JsonParser.parseString("""
@@ -123,15 +139,11 @@ final class TreeAssets {
             // Bark covers its ends as well.
             addJson(hole.withPrefix("models/block/").withSuffix(suffix), """
                     { "parent": "minecraft:block/orientable", "textures": { "front": "%1$s", "side": "%2$s", "top": "%2$s" } }"""
-                    .formatted(hole.withPrefix("block/").withSuffix(suffix), GregTech.id("block/log/rubber")));
+                    .formatted(hole.withPrefix("block/").withSuffix(suffix), texture("log", kind.tree().name())));
         }
         JsonObject states = new JsonObject();
         states.add("variants", variants);
         GeneratedPack.addJson(files, hole.withPrefix("blockstates/"), states);
-
-        ResourceLocation resin = GTTrees.RUBBER_RESIN.getId();
-        englishNames.addProperty(Util.makeDescriptionId("item", resin), "Rubber Resin");
-        GeneratedPack.addJson(files, resin.withPrefix("models/item/"), GeneratedPack.flatItemModel(resin.withPrefix("item/")));
     }
 
     /** Two boxes in the same place: leather, which is tinted, and what is drawn on top of it. */
@@ -172,7 +184,11 @@ final class TreeAssets {
     }
 
     private static String texture(String part, TreeBlocks tree) {
-        return GregTech.id("block/" + part + "/" + tree.type().name()).toString();
+        return texture(part, tree.type().name());
+    }
+
+    static String texture(String part, String wood) {
+        return GregTech.id("block/" + part + "/" + wood).toString();
     }
 
     private static String cube(String texture) {

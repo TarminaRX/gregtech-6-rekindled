@@ -10,12 +10,15 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /** A log without its bark. */
-public final class TreeBeamBlock extends RotatedPillarBlock {
+public class TreeBeamBlock extends RotatedPillarBlock {
     /** Looks the same from all sides, because it was a log with bark all around. */
     public static final BooleanProperty SEAMLESS = BooleanProperty.create("seamless");
 
-    public TreeBeamBlock() {
-        super(WoodProperties.of(TreeLogBlock.HARDNESS / 2, TreeLogBlock.RESISTANCE));
+    private final boolean isFireproof;
+
+    public TreeBeamBlock(boolean isFireproof) {
+        super(WoodProperties.of(TreeLogBlock.HARDNESS / 2, TreeLogBlock.RESISTANCE, isFireproof));
+        this.isFireproof = isFireproof;
         registerDefaultState(defaultBlockState().setValue(SEAMLESS, false));
     }
 
@@ -27,11 +30,11 @@ public final class TreeBeamBlock extends RotatedPillarBlock {
 
     @Override
     public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return TreeLogBlock.FLAMMABILITY;
+        return isFireproof ? 0 : TreeLogBlock.FLAMMABILITY;
     }
 
     @Override
     public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
-        return TreeLogBlock.FIRE_SPREAD_SPEED;
+        return isFireproof ? 0 : TreeLogBlock.FIRE_SPREAD_SPEED;
     }
 }

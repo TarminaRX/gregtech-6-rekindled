@@ -50,6 +50,7 @@ public final class GeneratedPacks {
                 ElectricAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 TreeAssets.addTo(files);
+                WoodAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {
@@ -73,6 +74,7 @@ public final class GeneratedPacks {
                 ElectricData.addTo(files);
                 MultiblockData.addTo(files);
                 TreeData.addTo(files);
+                WoodData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }
