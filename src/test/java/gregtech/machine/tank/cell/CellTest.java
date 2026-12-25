@@ -4,12 +4,14 @@ import gregtech.GregTech;
 import gregtech.TestPlayers;
 import gregtech.fluid.FluidContainers;
 import gregtech.machine.TestSite;
+import gregtech.machine.tank.BarrelBlockEntity;
 import gregtech.recipe.CannerRecipes;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.registry.GTCells;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTReactors;
+import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -155,6 +158,28 @@ class CellTest {
     private static Object place(TestSite site) {
         site.level.setBlockAndUpdate(site.center(), GTCells.byId().get(TIN).get().defaultBlockState());
         return site.level.getBlockEntity(site.center());
+    }
+
+    @Test
+    void aTapFillsTheCellBelow(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            BlockPos tap = site.center().above();
+            CellBlockEntity cell = (CellBlockEntity) place(site);
+            BarrelBlockEntity drum = site.place(tap.north(), "drum/bronze", BarrelBlockEntity.class);
+            drum.fluidAccess(null).fill(fluid("water", 1_100), FluidAction.EXECUTE);
+            site.place(tap, "tap/stainless", BlockEntity.class);
+            for (int i = 1; i <= 5; i++) {
+                click(site, tap, ItemStack.EMPTY, false);
+                assertEquals(Math.min(1_000, 250 * i), cell.fluid().getAmount());
+            }
+            assertEquals(100, drum.fluidAccess(null).getFluidInTank(0).getAmount());
+        });
+    }
+
+    /** Extruders and the like look items up by form and material. */
+    @Test
+    void theyAreAFormOfTheirMaterial(MinecraftServer server) {
+        GTCells.byMaterial().forEach((material, cell) -> assertEquals(cell.asItem(), MaterialItemLookup.stack(CellItem.FORM, material, 1).getItem()));
     }
 
     @Test

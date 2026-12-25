@@ -6,6 +6,7 @@ import com.mojang.serialization.Dynamic;
 import gregtech.fluid.FluidContainers;
 import gregtech.machine.tank.BarrelItem;
 import gregtech.machine.tank.MeasuringPotItem;
+import gregtech.machine.tank.cell.CellItem;
 import gregtech.recipe.RecipeComparison.Facts;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTFluids;
@@ -98,7 +99,7 @@ class CannerRecipesTest {
         List<FluidStack> everyFluid = everyFluid(CannerRecipes.CANNER);
         ItemStack emptyTube = MaterialItemLookup.stack("chemtube", MaterialCatalog.get().material("Empty"), 64);
         for (ItemStack stack : everyItem(server).toList()) {
-            if (stack.getItem() instanceof BarrelItem || stack.getItem() instanceof LogisticsDrumItem || stack.getItem() instanceof MeasuringPotItem) continue;
+            if (stack.getItem() instanceof BarrelItem || stack.getItem() instanceof LogisticsDrumItem || stack.getItem() instanceof MeasuringPotItem || stack.getItem() instanceof CellItem) continue;
             // Only containers that can be empty have a use for a fluid.
             boolean canBeFilled = CannerRecipes.CANNER.findAll(null, new MachineInputs(List.of(stack), List.of())).isEmpty()
                     && CannerRecipes.CANNER.accepts(null, stack);
