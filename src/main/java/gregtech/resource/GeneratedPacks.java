@@ -49,6 +49,7 @@ public final class GeneratedPacks {
                 TransportAssets.addTo(files);
                 WireAssets.addTo(files);
                 LaserWireResources.addAssetsTo(files);
+                RedstoneWireAssets.addTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
                 ContainerAssets.addTo(files);
@@ -77,6 +78,8 @@ public final class GeneratedPacks {
                 TransportData.addTo(files);
                 WireData.addTo(files);
                 LaserWireResources.addDataTo(files);
+                RedstoneWireData.addTo(files);
+                HandToolCrafting.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 ContainerData.addTo(files);

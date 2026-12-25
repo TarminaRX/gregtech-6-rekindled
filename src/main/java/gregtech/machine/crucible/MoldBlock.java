@@ -111,6 +111,7 @@ public final class MoldBlock extends FoundryBlock implements EntityBlock, MetalR
             mold.setShape(MoldShapes.rotate(mold.shape()));
             return Hammerable.NORMAL_EFFORT;
         }
+        if (tool == ToolTypes.PINCERS) return mold.giveCastingTo(context.getPlayer(), context.getHand()) ? 1000 : 0;
         if (tool == ToolTypes.THERMOMETER) return ToolTarget.tellTemperature(context, mold.temperature());
         if (tool == ToolTypes.MAGNIFYING_GLASS) return mold.inspect(context);
         if (tool == ToolTypes.SOFT_HAMMER) return mold.useSoftHammer(context);

@@ -5,6 +5,7 @@ import gregtech.machine.steam.Exhaust;
 import gregtech.machine.steam.InputOnlyTanks;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTRotation;
+import gregtech.tool.Plungeable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects a {@link SteamTurbineProcess} to the world. */
-public final class SteamTurbineBlockEntity extends RotatingBlockEntity implements SteamTurbineProcess.Surroundings {
+public final class SteamTurbineBlockEntity extends RotatingBlockEntity implements SteamTurbineProcess.Surroundings, Plungeable {
     private final SteamTurbineProcess process;
     private final RecentActivity activity = new RecentActivity();
     private final IFluidHandler inlet = new Tank(true);
@@ -46,6 +47,11 @@ public final class SteamTurbineBlockEntity extends RotatingBlockEntity implement
     void changeDirection() {
         process.changeDirection();
         setChanged();
+    }
+
+    @Override
+    public long plunge() {
+        return process.letSteamOut();
     }
 
     @Override

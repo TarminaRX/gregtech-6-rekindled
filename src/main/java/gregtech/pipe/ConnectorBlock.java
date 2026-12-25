@@ -76,6 +76,11 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
      */
     protected abstract boolean canConnectTo(Level level, BlockPos neighbour, Direction side);
 
+    /** Whether it can also be connected to connectors that it does not join. Those do not connect back. */
+    protected boolean connectsToStrangers() {
+        return false;
+    }
+
     /** Called before a side is opened, also if that turns out to be impossible. It can close others. */
     protected void beforeConnecting(Level level, BlockPos pos, Direction side) {}
 
@@ -108,8 +113,10 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
         if (!CoverAccess.allowsConnecting(level.getBlockEntity(pos), side)) return false;
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ConnectorBlock connector) {
-            if (!joins(connector) || !CoverAccess.allowsConnecting(level.getBlockEntity(neighbourPos), side.getOpposite())) return false;
+            if (!joins(connector) && !connectsToStrangers()) return false;
+            if (!CoverAccess.allowsConnecting(level.getBlockEntity(neighbourPos), side.getOpposite())) return false;
             setConnection(level, pos, side, true);
+            if (!joins(connector)) return true;
             connector.beforeConnecting(level, neighbourPos, side.getOpposite());
             setConnection(level, neighbourPos, side.getOpposite(), true);
             return true;

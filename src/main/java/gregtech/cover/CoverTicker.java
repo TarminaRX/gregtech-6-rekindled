@@ -58,8 +58,10 @@ public final class CoverTicker {
     }
 
     @SubscribeEvent
-    static void afterBlocksWereSent(LevelTickEvent.Post event) {
-        CoverTicker ticker = event.getLevel() instanceof ServerLevel level ? BY_LEVEL.get(level) : null;
+    static void afterBlocks(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (level.tickRateManager().runsNormally()) tickAfterBlocks(level, level.getGameTime());
+        CoverTicker ticker = BY_LEVEL.get(level);
         if (ticker == null || ticker.toAnnounce.isEmpty()) return;
         for (Covers covers : ticker.toAnnounce) if (covers.isPresent()) covers.sync();
         ticker.toAnnounce.clear();
@@ -69,6 +71,16 @@ public final class CoverTicker {
     public static void tick(ServerLevel level, long time) {
         CoverTicker ticker = BY_LEVEL.get(level);
         if (ticker != null) ticker.tickAll(level, time);
+    }
+
+    /** The second half of the tick, for covers that look at what their block did. */
+    public static void tickAfterBlocks(ServerLevel level, long time) {
+        CoverTicker ticker = BY_LEVEL.get(level);
+        if (ticker == null) return;
+        for (int i = 0; i < ticker.ticking.size(); i++) {
+            Covers covers = ticker.ticking.get(i);
+            if (covers.isPresent() && level.shouldTickBlocksAt(ChunkPos.asLong(covers.host().getBlockPos()))) covers.afterBlock(time);
+        }
     }
 
     private void tickAll(ServerLevel level, long time) {

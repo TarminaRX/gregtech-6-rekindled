@@ -146,6 +146,7 @@ public final class OldItems {
         GTPipelines.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
         add(machines, GTLaserWire.WIRE.get().definition().id(), GTLaserWire.WIRE);
+        GTRedstoneWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
         GTStorage.byId().forEach((id, block) -> add(machines, id, block));

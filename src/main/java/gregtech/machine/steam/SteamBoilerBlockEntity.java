@@ -7,6 +7,7 @@ import gregtech.machine.tank.LargeTank;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTSteamMachines;
 import gregtech.tool.ToolTarget;
+import gregtech.tool.Plungeable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects a {@link BoilerProcess} to the world: water, heat, steam and what happens if there is too much of it. */
-public final class SteamBoilerBlockEntity extends BlockEntity implements EnergyReceiver {
+public final class SteamBoilerBlockEntity extends BlockEntity implements EnergyReceiver, Plungeable {
     private static final int LIMESCALE_CHANCE = 10;
     private static final float MOST_CONTACT_DAMAGE = 10;
 
@@ -114,6 +115,16 @@ public final class SteamBoilerBlockEntity extends BlockEntity implements EnergyR
         if (burn > 0) HeatDamage.apply(player, burn);
         setChanged();
         return process.removeLimescale();
+    }
+
+    /** Lets the water out, or if there is none, the steam. */
+    @Override
+    public long plunge() {
+        long amount = water.isEmpty() ? process.steam() : water.getFluidAmount();
+        if (water.isEmpty()) process.removeSteam(amount);
+        else water.setFluid(FluidStack.EMPTY);
+        setChanged();
+        return amount;
     }
 
     /** What a magnifying glass shows. */

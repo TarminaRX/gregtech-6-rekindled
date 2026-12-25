@@ -82,7 +82,7 @@ public final class CoverHosts {
     }
 
     /** Parts of large machines only pass on what they are asked for. In the original they have no ticks, so nothing on them works. */
-    private static boolean canWork(CoverSide side) {
+    static boolean canWork(CoverSide side) {
         return !(side.host().getBlockState().getBlock() instanceof MultiblockPartBlock);
     }
 

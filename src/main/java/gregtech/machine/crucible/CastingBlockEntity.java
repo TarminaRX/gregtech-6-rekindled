@@ -4,6 +4,7 @@ import gregtech.fluid.MaterialFluids;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.Climate;
 import gregtech.machine.HeatDamage;
+import gregtech.registry.GTTools;
 import gregtech.machine.melting.MoldProcess;
 import gregtech.material.Material;
 import gregtech.material.MaterialAmount;
@@ -175,7 +176,8 @@ public abstract class CastingBlockEntity extends BlockEntity implements MetalTak
             if (!player.getInventory().add(rest) && rest.getCount() == casting.getCount()) return false;
             inventory.setStackInSlot(0, rest);
         }
-        HeatDamage.touch(player, process.temperature(), MOST_DAMAGE);
+        // Pincers keep the heat away.
+        if (!held.is(GTTools.PINCERS)) HeatDamage.touch(player, process.temperature(), MOST_DAMAGE);
         return true;
     }
 

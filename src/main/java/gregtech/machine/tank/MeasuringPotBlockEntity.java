@@ -3,6 +3,7 @@ package gregtech.machine.tank;
 import gregtech.machine.Climate;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTTanks;
+import gregtech.tool.Plungeable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -15,10 +16,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /** The fluid in a measuring pot. Pipes cannot reach it, only hands, taps and rain. */
-public final class MeasuringPotBlockEntity extends BlockEntity {
+public final class MeasuringPotBlockEntity extends BlockEntity implements Plungeable {
     private static final String FLUID_TAG = "fluid";
     private static final String LIMIT_TAG = "limit";
     private static final int TICKS_BETWEEN_RAIN = 600;
@@ -67,6 +69,13 @@ public final class MeasuringPotBlockEntity extends BlockEntity {
 
     void pourOut(int amount) {
         setFluid(fluid.copyWithAmount(fluid.getAmount() - amount));
+    }
+
+    @Override
+    public long plunge() {
+        int amount = Math.min(FluidType.BUCKET_VOLUME, fluid.getAmount());
+        if (amount > 0) pourOut(amount);
+        return amount;
     }
 
     private void setFluid(FluidStack newFluid) {

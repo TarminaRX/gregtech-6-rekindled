@@ -33,21 +33,23 @@ public final class MachineSwitchCover extends RedstoneCover {
 
     @Override
     protected boolean fits(CoverSide side) {
-        return side.host() instanceof Switchable && (kind != Kind.AUTOMATIC || side.host() instanceof MachineStatus);
+        return Machines.switchOf(side.host()) != null && (kind != Kind.AUTOMATIC || CoverHosts.canWork(side) && Machines.statusOf(side.host()) != null);
     }
 
     @Override
     protected void onRemoved(CoverSide side) {
-        if (side.host() instanceof Switchable machine) machine.switchOn(true);
+        Switchable machine = Machines.switchOf(side.host());
+        if (machine != null) machine.switchOn(true);
     }
 
     @Override
     void update(CoverSide side) {
-        if (side.host() instanceof Switchable machine && machine.isSwitchedOn() != shouldRun(side)) machine.switchOn(!machine.isSwitchedOn());
+        Switchable machine = Machines.switchOf(side.host());
+        if (machine != null && machine.isSwitchedOn() != shouldRun(side)) machine.switchOn(!machine.isSwitchedOn());
     }
 
     private boolean shouldRun(CoverSide side) {
-        MachineStatus status = side.host() instanceof MachineStatus machine ? machine : null;
+        MachineStatus status = Machines.statusOf(side.host());
         return switch (kind) {
             case REDSTONE -> isWanted(side);
             case REDSTONE_AND_FINISH -> status != null && status.isWorking() && !status.hasSucceeded() || isWanted(side);

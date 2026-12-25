@@ -90,6 +90,13 @@ public final class SteamTurbineProcess {
         converter.clear();
     }
 
+    /** What a plunger does. @return how much steam that was */
+    long letSteamOut() {
+        long amount = steam;
+        steam = 0;
+        return amount;
+    }
+
     /** @return how much of the steam fits in */
     long steamAccepted(long offered) {
         return Math.min(offered, steamCapacity() - steam);

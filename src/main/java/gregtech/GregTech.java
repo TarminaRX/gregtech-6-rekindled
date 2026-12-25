@@ -31,6 +31,7 @@ import gregtech.registry.GTHoppers;
 import gregtech.registry.GTItemPipes;
 import gregtech.registry.GTPipelines;
 import gregtech.registry.GTPipes;
+import gregtech.registry.GTRedstoneWires;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTRotation;
 import gregtech.registry.GTSelectorTags;
@@ -85,6 +86,7 @@ public final class GregTech {
         GTPipelines.register(modBus);
         GTWires.register(modBus);
         GTLaserWire.register(modBus);
+        GTRedstoneWires.register(modBus);
         GTTanks.register(modBus);
         GTMassStorage.register(modBus);
         GTRotation.register(modBus);

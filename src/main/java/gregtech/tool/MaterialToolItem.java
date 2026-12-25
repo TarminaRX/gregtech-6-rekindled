@@ -81,6 +81,11 @@ public class MaterialToolItem extends Item {
         return properties;
     }
 
+    /** What blocks take it for when it is used on them. */
+    protected ToolProperties usedAs() {
+        return properties;
+    }
+
     public final ItemStack create(ToolMaterials materials) {
         ItemStack tool = new ItemStack(this);
         tool.set(GTDataComponents.TOOL_MATERIALS, materials);
@@ -173,7 +178,7 @@ public class MaterialToolItem extends Item {
         if (level.isClientSide || context.getPlayer() == null || !(level.getBlockState(pos).getBlock() instanceof ToolTarget block)) {
             return InteractionResult.PASS;
         }
-        long effort = block.useTool(properties, context);
+        long effort = block.useTool(usedAs(), context);
         if (effort <= 0) return InteractionResult.PASS;
         long wear = MaterialUnits.convert(effort, Hammerable.NORMAL_EFFORT, properties.wear().perUse(), Rounding.UP);
         ToolWear.addAndBreak(tool, wear, context.getPlayer());

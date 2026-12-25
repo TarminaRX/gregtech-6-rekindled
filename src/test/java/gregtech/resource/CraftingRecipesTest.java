@@ -29,6 +29,7 @@ import gregtech.tool.MaterialToolItem;
 import gregtech.tool.OriginalTools;
 import gregtech.tool.ToolMaterials;
 import gregtech.tool.ToolWear;
+import gregtech.wire.redstone.RedstoneWireBlock;
 import gregtech.wire.WireBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -165,7 +167,8 @@ class CraftingRecipesTest {
                 && recipe.has("output") && recipe.getAsJsonObject("output").has("prefix")
                 && recipe.getAsJsonObject("output").get("prefix").getAsString().startsWith("cableGt"))) {
             ItemStack expected = materialItem(recipe.getAsJsonObject("output"));
-            if (expected.isEmpty()) continue;
+            // Those for redstone have a test of their own.
+            if (expected.isEmpty() || Block.byItem(expected.getItem()) instanceof RedstoneWireBlock) continue;
             ItemStack[] grid = ReferenceRecipes.stream(recipe.getAsJsonArray("inputs")).map(input -> ingredient(input.getAsJsonObject()))
                     .map(stack -> stack.isEmpty() ? MaterialItemLookup.stack("plate", MaterialCatalog.get().material("Rubber"), 1) : stack)
                     .toArray(ItemStack[]::new);

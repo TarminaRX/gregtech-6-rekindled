@@ -64,6 +64,9 @@ public abstract class Cover {
     /** Called before the block does its own work. */
     protected void beforeBlock(CoverSide side, long time) {}
 
+    /** Called after all blocks did their work in this tick. */
+    protected void afterBlock(CoverSide side, long time) {}
+
     /** Called when a block next to this one changes. */
     protected void onNeighbourChanged(CoverSide side) {}
 
@@ -145,6 +148,25 @@ public abstract class Cover {
 
     /** What the short rod looks like that holds the box. */
     public abstract List<CoverPicture> holder(int design);
+
+    /** The same for one piece of it, for covers whose look depends on their item. */
+    public List<CoverPicture> surface(CoverSide side) {
+        return surface(side.design());
+    }
+
+    public List<CoverPicture> plate(CoverSide side, Face face) {
+        return plate(side.design(), face);
+    }
+
+    /** How thick the rod is, in sixteenths of a block. */
+    public int rodWidth() {
+        return 2;
+    }
+
+    /** Whether it is nothing but the rod, with the front of the box as its end. */
+    public boolean isRod() {
+        return false;
+    }
 
     /** Whether the end of a pipe can be seen on it. */
     public boolean showsConnection() {
