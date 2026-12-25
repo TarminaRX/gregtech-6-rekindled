@@ -13,8 +13,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Translates between items and what they are made of, including the vanilla items that stand in for a GregTech one.
@@ -86,12 +88,18 @@ public final class MaterialItemLookup {
 
     private MaterialItemLookup() {}
 
+    /** Whether an item of vanilla stands in for a combination, so that this mod needs none. */
+    static boolean isVanilla(MaterialForm form, Material material) {
+        return VANILLA_ITEMS.containsKey(new Content(form, material));
+    }
+
     /** The item for a combination, or empty if there is none. */
     public static Optional<Item> find(MaterialForm form, Material material) {
         Item vanilla = VANILLA_ITEMS.get(new Content(form, material));
         if (vanilla != null) return Optional.of(vanilla);
         return GTMaterialItems.find(form, material).<Item>map(DeferredHolder::get)
                 .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem))
+                .or(() -> GTStorageBlocks.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTWires.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> Optional.ofNullable(GTElectric.crystals().get(new Content(form, material))).map(DeferredHolder::get));
@@ -112,6 +120,14 @@ public final class MaterialItemLookup {
             return GTElectric.crystals().entrySet().stream().filter(crystal -> crystal.getValue().get() == battery).map(Map.Entry::getKey).findFirst();
         }
         return Optional.ofNullable(VANILLA_CONTENTS.get(stack.getItem()));
+    }
+
+    /** Like {@link #contentOf}, but with everything that an item of vanilla stands for. A glass pane is two kinds of plate. */
+    public static List<Content> contentsOf(ItemStack stack) {
+        Optional<Content> main = contentOf(stack);
+        if (main.isEmpty() || !VANILLA_CONTENTS.containsKey(stack.getItem())) return main.stream().toList();
+        return Stream.concat(main.stream(), VANILLA_ITEMS.entrySet().stream()
+                .filter(entry -> entry.getValue() == stack.getItem()).map(Map.Entry::getKey)).distinct().toList();
     }
 
     /** Machines treat these like our own ores, but never give them. Those in deepslate are newer than the original. */

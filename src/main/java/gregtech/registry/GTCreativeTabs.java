@@ -31,6 +31,9 @@ public final class GTCreativeTabs {
                 .filter(form -> !form.hasTag(MaterialTags.HIDDEN_FORM))
                 .forEach(form -> addTab(form, GTMaterialItems.all().get(form)));
         GTCasings.all().forEach(GTCreativeTabs::addTab);
+        GTStorageBlocks.all().forEach((form, blocks) -> {
+            if (!form.hasTag(MaterialTags.HIDDEN_FORM)) addTab(form, blocks);
+        });
         // As in the original, the ores in stone stand for those in all other grounds.
         OreBlockType stoneOre = OreBlockTypes.all().getFirst();
         addTab(stoneOre.form(), GTOreBlocks.all().get(stoneOre));

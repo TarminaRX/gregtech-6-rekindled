@@ -16,6 +16,10 @@ public final class GregTechClient {
         modBus.addListener(OreBlockRendering::useBlockModelsForItems);
         modBus.addListener(OreBlockRendering::addBlockTints);
         modBus.addListener(OreBlockRendering::addItemTints);
+        modBus.addListener(StorageBlockRendering::addSharedModels);
+        modBus.addListener(StorageBlockRendering::useSharedModels);
+        modBus.addListener(StorageBlockRendering::addBlockTints);
+        modBus.addListener(StorageBlockRendering::addItemTints);
         modBus.addListener(ToolRendering::addLayerModels);
         modBus.addListener(ToolRendering::useMaterialModels);
         modBus.addListener(ToolRendering::addTints);

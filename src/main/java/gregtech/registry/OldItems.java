@@ -29,6 +29,7 @@ public final class OldItems {
     public static final String SMALL_THINGS = GregTech.MOD_ID + ":gt.multiitem.randomtools";
     public static final String TECHNOLOGICAL = GregTech.MOD_ID + ":gt.multiitem.technological";
 
+    private static final String PLANKS = GregTech.MOD_ID + ":gt.block.planks";
     private static final int VARIANTS = 16;
     private static final int SMOOTH_STONE = 8;
     private static final String MATERIAL_ITEMS = GregTech.MOD_ID + ":gt.meta.";
@@ -121,6 +122,8 @@ public final class OldItems {
             add(items.get(id.substring(0, separator)), Integer.parseInt(id.substring(separator + 1)), item);
         });
         items.putAll(GTTrees.byOriginalId());
+        add(items.computeIfAbsent(PLANKS, name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.EMPTY_CRATE);
+        add(items.computeIfAbsent(PLANKS + ".fireproof", name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.FIREPROOF_EMPTY_CRATE);
         return Map.copyOf(items);
     }
 
