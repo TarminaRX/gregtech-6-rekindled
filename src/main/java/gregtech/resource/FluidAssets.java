@@ -4,9 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gregtech.GregTech;
 import gregtech.fluid.FluidDefinition;
+import gregtech.fluid.world.WorldFluidKind;
 import gregtech.material.ResourceNames;
 import gregtech.registry.GTFluids;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Map;
@@ -30,6 +33,19 @@ public final class FluidAssets {
         GTFluids.own().stream().filter(fluid -> fluid.get().definition().gaseous())
                 .forEach(fluid -> gases.add(fluid.getId().toString()));
         TagFiles.add(files, "tags/fluid/", Tags.Fluids.GASEOUS.location(), gases);
+
+        // Swimming, fishing, farming and much more depend on this tag.
+        JsonArray waters = new JsonArray();
+        for (WorldFluidKind kind : WorldFluidKind.values()) {
+            if (!kind.isWater()) continue;
+            waters.add(BuiltInRegistries.FLUID.getKey(kind.source()).toString());
+            waters.add(BuiltInRegistries.FLUID.getKey(kind.flowing()).toString());
+        }
+        TagFiles.add(files, "tags/fluid/", FluidTags.WATER.location(), waters);
+    }
+
+    static ResourceLocation textureOf(String originalName) {
+        return textureOf(GTFluids.definition(originalName));
     }
 
     /** Most fluids have a texture of their own. Molten metals and vapours use that of their material's texture set. */

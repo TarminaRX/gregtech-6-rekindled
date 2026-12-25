@@ -3,6 +3,7 @@ package gregtech.registry;
 import gregtech.GregTech;
 import gregtech.worldgen.OreDimension;
 import gregtech.worldgen.OreFeature;
+import gregtech.worldgen.ground.GroundFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.bus.api.IEventBus;
@@ -17,10 +18,13 @@ public final class GTFeatures {
 
     public static final DeferredHolder<Feature<?>, OreFeature> ORES = FEATURES.register("ores", OreFeature::new);
 
+    public static final DeferredHolder<Feature<?>, GroundFeature> GROUND = FEATURES.register("ground", GroundFeature::new);
+
     private GTFeatures() {}
 
     public static void register(IEventBus modBus) {
         FEATURES.register(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, event -> OreDimension.loadGenerators());
+        modBus.addListener(FMLCommonSetupEvent.class, event -> GroundFeature.loadGenerators());
     }
 }
