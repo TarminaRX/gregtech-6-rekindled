@@ -20,6 +20,7 @@ Five agents work at the same time, each in its own worktree. This file says who 
 | C | Structures of all 35 kinds of large machine, as data | `machine/multiblock/structure/` |
 | D | Recipes that only large machines have, fuels, and crafting recipes of all parts and main blocks | `DistillationTowerRecipes`, `CryoDistillationTowerRecipes`, `CokeOvenRecipes`, `ImplosionRecipes`, `FusionRecipes`, new fuel classes, `MultiblockCrafting` |
 | E | Arithmetic of large boilers, turbines, dynamos, heat exchangers, fusion reactors and tanks, without Minecraft | `machine/multiblock/process/` |
+| F | Covers: the system, the air vent, and pumps, conveyors and robot arms as covers | `cover/` (new package), `GTCovers`, `CoverItems`, `CoverCrafting`. Covers hang on block entities as NeoForge data attachments, so that the classes of A and others need no change |
 
 ## Names that others rely on
 

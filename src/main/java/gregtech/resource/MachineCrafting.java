@@ -51,6 +51,7 @@ final class MachineCrafting {
         ColdCrafting.addTo(files);
         ScannerCrafting.addTo(files);
         MultiblockCrafting.addTo(files);
+        CoverCrafting.addTo(files);
     }
 
     /** Machines that work with strokes have a spring in their casing. */

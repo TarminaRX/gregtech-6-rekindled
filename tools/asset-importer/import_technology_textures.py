@@ -15,7 +15,7 @@ UPSTREAM = Path(sys.argv[1]) if len(sys.argv) > 1 else PROJECT / "old_ver/upstre
 SOURCE = UPSTREAM / "src/main/resources/assets"
 TARGET = PROJECT / "src/main/resources/assets/gregtech/textures/item"
 REGISTRY = PROJECT / "src/main/java/gregtech/registry"
-LISTS = ["GTTechnology", "SlicerBlades", "FinishedCircuits", "ElectricComponents", "LaserEmitters", "BatteryParts"]
+LISTS = ["GTTechnology", "CoverItems", "SlicerBlades", "FinishedCircuits", "ElectricComponents", "LaserEmitters", "BatteryParts"]
 SELECTOR_TAGS = 25
 
 

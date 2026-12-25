@@ -107,7 +107,7 @@ public final class GTTechnology {
             item(30503, "crystal_processor/emerald", "Crystal Processor (Emerald)", "Storage Processor Circuit"),
             item(30504, "crystal_processor/sapphire", "Crystal Processor (Sapphire)", "Conversion Processor Circuit")
     );
-    private static final List<Entry> ENTRIES = Stream.of(MOLDS_AND_CIRCUIT_PARTS, SlicerBlades.ENTRIES, FinishedCircuits.ENTRIES, ElectricComponents.ENTRIES,
+    private static final List<Entry> ENTRIES = Stream.of(MOLDS_AND_CIRCUIT_PARTS, CoverItems.ENTRIES, SlicerBlades.ENTRIES, FinishedCircuits.ENTRIES, ElectricComponents.ENTRIES,
                     LaserEmitters.ENTRIES).flatMap(List::stream).sorted(Comparator.comparingInt(Entry::id)).toList();
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
