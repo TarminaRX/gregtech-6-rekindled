@@ -33,6 +33,11 @@ import java.util.Set;
 final class BookCrafting {
     /** What can lie around the book to write the dictionary of a material, in the original's order. */
     static final List<String> DICTIONARY_FORMS = List.of("gem", "dust", "ingot", "plate", "plateGem", "crushedCentrifuged", "bucket", "chemtube");
+    /**
+     * Materials of the Aether, the Betweenlands and Railcraft. The original has their dictionaries, but none of its
+     * recipes for them is left once it has loaded, although their items are there.
+     */
+    private static final Set<String> NO_RECIPES = Set.of("Ambrosium", "Zanite", "Octine", "Syrmorite", "Firestone");
     private static final int SMALL_SHEETS = 3;
     private static final int LARGE_SHEETS = 6;
     /** Scraps of the research of magic, from the original's Thaumcraft compatibility. */
@@ -52,7 +57,7 @@ final class BookCrafting {
 
     private static void addDictionaries(Map<ResourceLocation, String> files) {
         MaterialCatalog catalog = MaterialCatalog.get();
-        BookLibrary.get().dictionaries().keySet().forEach(name -> {
+        BookLibrary.get().dictionaries().keySet().stream().filter(name -> !NO_RECIPES.contains(name)).forEach(name -> {
             Material material = catalog.material(name);
             for (String formName : DICTIONARY_FORMS) {
                 MaterialForm form = catalog.form(formName);
