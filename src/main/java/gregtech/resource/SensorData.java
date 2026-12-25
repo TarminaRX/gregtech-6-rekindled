@@ -10,6 +10,7 @@ import gregtech.registry.GTReactors;
 import gregtech.registry.GTSensors;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 
 import java.util.Map;
 
@@ -40,6 +41,10 @@ final class SensorData {
         });
         addDrops(files, GTSensors.BUTTON.getId(), GTSensors.BUTTON_SETTINGS.getId());
         addTags(files, GTSensors.BUTTON.getId(), GTSensors.BUTTON.get().definition());
+        // As good as any other button in recipes, for example those of covers.
+        JsonArray buttons = new JsonArray();
+        buttons.add(GTSensors.BUTTON.getId().toString());
+        TagFiles.add(files, "tags/item/", ItemTags.BUTTONS.location(), buttons);
         SensorCrafting.addTo(files);
     }
 
