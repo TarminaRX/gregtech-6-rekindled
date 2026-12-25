@@ -5,6 +5,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.config.ModConfig;
 
+import java.util.List;
+
 /**
  * The settings of the original that mean something without other mods, under their original categories and keys. Their defaults are the
  * original's, so a new world plays exactly as it did before they existed. {@code package-info.java} lists what is left out and why.
@@ -58,7 +60,7 @@ public final class GTConfig {
         public static final Setting<Boolean> NO_CHARCOAL_FROM_LOGS = FILE.bool("disabledrecipes", "wood2charcoalsmelting", true,
                 "Logs do not turn into charcoal in a furnace. A coke oven or a charcoal pit does that instead.");
 
-        private static final java.util.List<Setting<Boolean>> FLAGS = java.util.List.of(DISABLE_VANILLA_ORES, DISABLE_VANILLA_LAKES,
+        private static final List<Setting<Boolean>> FLAGS = List.of(DISABLE_VANILLA_ORES, DISABLE_VANILLA_LAKES,
                 INCREASE_DUNGEON_LOOT, NO_ENCHANTING_TABLE, NO_ENDER_CHEST, NO_TORCHES_FROM_COAL, NO_CHARCOAL_FROM_LOGS);
 
         /** A switch of this file by its original name, as data pack files name it. */
