@@ -1,5 +1,6 @@
 package gregexport;
 
+import gregexport.bees.BeeSamples;
 import gregexport.crucible.CrucibleExporter;
 import gregexport.data.MachineExporter;
 import gregexport.data.MaterialExporter;
@@ -39,6 +40,7 @@ public final class ExportMain {
 			FluidExporter.export(output);
 			RecipeMapExporter.exportSettings(output);
 			ReactorSamples.export(output);
+			BeeSamples.export(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
 			TreeSamples.export(output);

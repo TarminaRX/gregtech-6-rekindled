@@ -33,6 +33,7 @@ No Minecraft server, world or network is started, and no `eula.txt` is involved.
 - `worldgen.json` has every world generator with its numbers, and the stone layers. The `lists` of a generator are the lists of the original it is in, such as `GEN_GT` (overworld with stone layers), `GEN_NETHER` or `ORE_END`.
 - `worldgen-samples.json.gz` shows what the original's ore generators make of a few chunks, and `small-ore-drops.json.gz` what small ores drop. For these, `SampleWorld` stands in for a world. They are only for tests.
 - `reactor-samples.json.gz` shows what the original's nuclear reactors do in every tick, in random groups of cores with random rods and coolants. It is only for tests.
+- `bee-samples.json.gz` shows what the original makes of bumblebees: genes of wild ones and their children, every pair of kinds, mutations, and whole lives in both kinds of bumbliaries. It is only for tests.
 - `alloys.json`, `molds.json` and `item-contents.json` are what crucibles and molds need beyond that: which alloys to look for and in what order, what each carved shape makes, and what items are made of that are not simply a material in some form. The mixtures themselves are the `alloyRecipes` in `materials.json`.
 - Files about world generation and crucibles are not counted in `SUMMARY.md`.
 
