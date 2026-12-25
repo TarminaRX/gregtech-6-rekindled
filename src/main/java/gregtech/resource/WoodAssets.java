@@ -2,7 +2,6 @@ package gregtech.resource;
 
 import com.google.gson.JsonObject;
 import gregtech.GregTech;
-import gregtech.registry.GTStorageBlocks;
 import gregtech.registry.GTWoods;
 import gregtech.registry.GTWoods.Panel;
 import net.minecraft.Util;
@@ -73,12 +72,8 @@ final class WoodAssets {
                         "north": { "texture": "#all" }, "south": { "texture": "#all" }, "west": { "texture": "#all" },
                         "east": { "texture": "#all" }, "up": { "texture": "#all" }, "down": { "texture": "#all" }
                     } }]
-                }""".formatted(textureOf(panel.planks()))));
+                }""".formatted(panel.texture())));
         names.addProperty(Util.makeDescriptionId("item", id), "Wooden Panel");
-    }
-
-    static String textureOf(ResourceLocation planks) {
-        return planks.equals(GTStorageBlocks.EMPTY_CRATE.getId()) ? textureOfCrate() : planks.withPrefix("block/").toString();
     }
 
     private void addItem(DeferredItem<?> item, String name, String tooltip) {

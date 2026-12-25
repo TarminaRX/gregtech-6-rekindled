@@ -191,7 +191,11 @@ final class WoodenMachineCrafting {
 
     /** A saw gets the planks back out of wooden things of vanilla. */
     private void takeThingsApart() {
-        takeApart("button", 1, ShapedRecipe.tag(ItemTags.WOODEN_BUTTONS.location()));
+        // Diagonally to each other, a saw and a button make small gears and casings.
+        ResourceLocation planks = GregTech.id("planks/wood");
+        JsonObject button = ShapedRecipe.tag(ItemTags.WOODEN_BUTTONS.location());
+        ShapedRecipe.add(files, planks.withSuffix("_from_button"), new ShapedRecipe("sX").with('X', button).makes(planks, 1));
+        ShapedRecipe.add(files, planks.withSuffix("_from_button_below"), new ShapedRecipe("s", "X").with('X', button).makes(planks, 1));
         takeApart("pressure_plate", 2, ShapedRecipe.tag(ItemTags.WOODEN_PRESSURE_PLATES.location()));
         takeApart("sign", 2, ShapedRecipe.tag(ItemTags.SIGNS.location()));
         takeApart("door", 2, ShapedRecipe.tag(ItemTags.WOODEN_DOORS.location()));

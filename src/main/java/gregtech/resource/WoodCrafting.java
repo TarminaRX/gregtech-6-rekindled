@@ -16,20 +16,35 @@ final class WoodCrafting {
 
     private WoodCrafting() {}
 
-    /** The wood of vanilla. What a log gives without a saw is in {@code data/minecraft/recipe}, because it replaces a recipe. */
+    /** Parts that tools and machines are made of, from the wood of vanilla. */
     static void addTo(Map<ResourceLocation, String> files) {
         VANILLA_TREES.forEach((material, tree) -> {
-            PlankCrafting planks = new PlankCrafting(files, tree, vanilla(tree + "_planks"), vanilla(tree + "_slab"), material);
-            planks.addAll(vanilla(tree + "_stairs"), material);
-            planks.addSawnPlanks(vanilla(tree + "_log"), "log", 4);
+            PlankCrafting planks = planksOf(files, material, tree);
+            planks.addParts();
+            planks.addStick(material);
+            planks.addRollingPins();
             planks.addSticksFrom(vanilla(tree + "_log"), "log", 2);
+        });
+    }
+
+    /** Everything else from it. What a log gives without a saw is in {@code data/minecraft/recipe}, because it replaces a recipe. */
+    private static void addRestOfVanilla(Map<ResourceLocation, String> files) {
+        VANILLA_TREES.forEach((material, tree) -> {
+            PlankCrafting planks = planksOf(files, material, tree);
+            planks.addSlabsAndToolHeads(vanilla(tree + "_stairs"));
+            planks.addSawnPlanks(vanilla(tree + "_log"), "log", 4);
             ShapedRecipe.add(files, GregTech.id(tree + "_slab_from_stairs"),
                     new ShapedRecipe("vX").with('X', ShapedRecipe.item(vanilla(tree + "_stairs"))).makes(vanilla(tree + "_slab"), 1));
         });
     }
 
+    private static PlankCrafting planksOf(Map<ResourceLocation, String> files, String material, String tree) {
+        return new PlankCrafting(files, tree, vanilla(tree + "_planks"), vanilla(tree + "_slab"), material);
+    }
+
     /** Our own wood, as far as {@link TreeCrafting} does not have it. */
     static void addOwnTo(Map<ResourceLocation, String> files) {
+        addRestOfVanilla(files);
         GTWoods.planks().forEach(planks -> PlankCrafting.of(files, planks).addAll(TreeCrafting.OAK_STAIRS, planks.stick()));
         GTWoods.fireproofTrees().forEach(tree -> TreeCrafting.addWood(files, PlankCrafting.of(files, tree.planks()),
                 tree.log().getId(), tree.bark().getId(), tree.beam().getId()));

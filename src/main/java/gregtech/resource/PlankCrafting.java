@@ -50,9 +50,15 @@ final class PlankCrafting {
      * @param stick what sticks are made of, or empty for none
      */
     void addAll(ResourceLocation stairs, String stick) {
-        addSlabs(stairs);
         addParts();
         if (!stick.isEmpty()) addStick(stick);
+        addRollingPins();
+        addSlabsAndToolHeads(stairs);
+    }
+
+    void addSlabsAndToolHeads(ResourceLocation stairs) {
+        addSlabs(stairs);
+        addExactPart("casingSmall", 2, " X", "s ");
         if (material.name().equals("WoodTreated")) {
             // Vanilla does not know them as planks, so its own recipe for sticks does not work.
             ResourceLocation sticks = ResourceLocation.withDefaultNamespace("stick");
@@ -61,6 +67,9 @@ final class PlankCrafting {
             // Oil has soaked into treated wood, which spoils it for tools.
             addRawToolHeads();
         }
+    }
+
+    void addRollingPins() {
         addRollingPin("file", "  S", " X ", "S f");
         addRollingPin("knife", "  S", " X ", "S k");
     }
@@ -89,23 +98,23 @@ final class PlankCrafting {
     private void addSlabs(ResourceLocation stairs) {
         add(GregTech.id(planks.getPath()), "slabs", new ShapedRecipe("X", "X").with('X', ShapedRecipe.item(slab)).makes(planks, 1));
         add(GregTech.id(slab.getPath()), "planks", new ShapedRecipe("vX").with('X', ShapedRecipe.item(planks)).makes(slab, 2));
-        ResourceLocation stairsRecipe = GregTech.id(stairs.getPath() + "/" + name);
-        add(stairsRecipe, "planks", new ShapedRecipe("vX", "XX").with('X', ShapedRecipe.item(planks)).makes(stairs, 4));
-        add(stairsRecipe, "slabs", new ShapedRecipe("vX", "XX").with('X', ShapedRecipe.item(slab)).makes(stairs, 2));
+        ResourceLocation stairsRecipe = GregTech.id(stairs.getPath());
+        add(stairsRecipe, name + "_planks", new ShapedRecipe("vX", "XX").with('X', ShapedRecipe.item(planks)).makes(stairs, 4));
+        add(stairsRecipe, name + "_slabs", new ShapedRecipe("vX", "XX").with('X', ShapedRecipe.item(slab)).makes(stairs, 2));
     }
 
-    private void addStick(String stick) {
+    void addStick(String stick) {
         ResourceLocation item = MaterialItemLookup.find(MaterialCatalog.get().form("stick"), MaterialCatalog.get().material(stick))
                 .map(BuiltInRegistries.ITEM::getKey).orElseThrow();
         add(GregTech.id("stick/" + item.getPath().replace("stick/", "")), name + "_planks",
                 new ShapedRecipe("s", "X").with('X', ShapedRecipe.item(planks)).makes(item, 2));
     }
 
-    private void addParts() {
+    /** Without small casings and raw heads of tools. */
+    void addParts() {
         addPart("toolHeadHammer", 1, "XX ", "XXg", "XXv");
-        // These two are mirror images of each other.
+        // Its mirror image makes a small casing.
         addExactPart("gearGtSmall", 1, "X ", " s");
-        addExactPart("casingSmall", 2, " X", "s ");
         addPart("plateTiny", 9, "s ", " X");
         addPart("ring", 4, "X ", " k");
         addPart("round", 9, "X ", "fk");

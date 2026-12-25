@@ -82,8 +82,8 @@ class WoodCraftingTest {
         }
         assertEquals(List.of(), different.subList(0, Math.min(70, different.size())), different.size() + " differ, " + same + ", missing " + missing);
         // Bookshelves, crates for bottles, clubs and the like belong to others. New items bring new recipes.
-        Growth.atLeast(1, same.values().stream().mapToInt(Integer::intValue).sum(), "recipes with wood, " + same + ", waiting: " + missing);
-        assertEquals(Map.of("sticks", 42), knownDifferences);
+        Growth.atLeast(1362, same.values().stream().mapToInt(Integer::intValue).sum(), "recipes with wood, " + same + ", waiting: " + missing);
+        assertEquals(Map.of("sticks", 36, "tiny plates", 1, "slab of stairs", 1, "daylight detector", 1, "vanilla gives more doors today", 1), knownDifferences);
     }
 
     /** See docs/PARITY.md, and the comments of the classes that make the recipes. */
@@ -94,6 +94,8 @@ class WoodCraftingTest {
         if (result.toString().equals("9 gregtech:plate_tiny/rainbowood")) return "tiny plates";
         // In the original both slabs have this recipe, too, and only the first one counts.
         if (result.is(Items.OAK_SLAB) && output.get("item").getAsString().endsWith("planks.slab.0")) return "slab of stairs";
+        // Vanilla takes blocks of glass, and has done so for longer than this mod exists.
+        if (output.get("item").getAsString().equals("minecraft:daylight_detector")) return "daylight detector";
         return "";
     }
 

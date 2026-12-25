@@ -9,8 +9,11 @@ import gregtech.block.tree.TreePlanksBlock;
 import gregtech.block.tree.TreeSlabBlock;
 import gregtech.block.tree.TreeType;
 import gregtech.block.tree.TreeType.Originals;
+import gregtech.block.tree.TreeTypes;
 import gregtech.item.FuelBlockItem;
 import gregtech.item.WoodenItem;
+import gregtech.material.MaterialAmount;
+import gregtech.material.MaterialUnits;
 import gregtech.registry.GTTrees.TreeBlocks;
 import gregtech.worldgen.DeadLogsFeature;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 
 /**
  * Registers all wood that is not part of a {@link TreeBlocks tree}: beams of vanilla wood, planks of worked and of dead
@@ -98,8 +102,12 @@ public final class GTWoods {
     /** The logs of a tree that do not burn. What is cut from them does not either. */
     public record FireproofTree(TreeType type, DeferredBlock<TreeLogBlock> log, DeferredBlock<TreeLogBlock> bark, DeferredBlock<TreeBeamBlock> beam, Planks planks) {}
 
-    /** @param planks an item that the original has more than one of */
-    public record Panel(int id, ResourceLocation planks, DeferredItem<WoodenItem> item) {}
+    /** Looks like the planks it is made of. It is no block, but a cover. */
+    public record Panel(int id, ResourceLocation planks, DeferredItem<WoodenItem> item) {
+        public ResourceLocation texture() {
+            return planks.equals(GTStorageBlocks.EMPTY_CRATE.getId()) ? GregTech.id("block/storage/crate") : planks.withPrefix("block/");
+        }
+    }
 
     /** All but those of trees that burn, which {@link GTTrees} has. */
     private static final List<Planks> PLANKS = new ArrayList<>();
@@ -200,6 +208,36 @@ public final class GTWoods {
         return PANELS;
     }
 
+    /** What each block is made of, for crucibles. A beam is worth a plank more than a buzzsaw gets out of it, and a log its bark. */
+    public static Map<Item, List<MaterialAmount>> contents() {
+        Map<Item, List<MaterialAmount>> contents = new HashMap<>();
+        PLANKS.forEach(planks -> {
+            contents.put(planks.planks().asItem(), amount(planks.material(), MaterialUnits.UNIT));
+            contents.put(planks.slab().asItem(), amount(planks.material(), MaterialUnits.UNIT / 2));
+        });
+        BEAMS.forEach(beam -> contents.put(beam.block().asItem(), amount(beam.stickMaterial().isEmpty() ? "Wood" : beam.stickMaterial(),
+                (beam.name().equals("rubber_wood") ? 6 : 8) * MaterialUnits.UNIT)));
+        FIREPROOF_TREES.forEach(tree -> {
+            String wood = tree.type().material();
+            contents.put(tree.beam().asItem(), amount(wood, 8 * MaterialUnits.UNIT));
+            List<MaterialAmount> log = List.of(new MaterialAmount(wood, 8 * MaterialUnits.UNIT),
+                    new MaterialAmount(tree.type() == TreeTypes.CINNAMON ? "Cinnamon" : "Bark", MaterialUnits.UNIT));
+            TreeBlocks ordinary = GTTrees.get(tree.type());
+            for (DeferredBlock<?> block : List.of(tree.log(), tree.bark(), ordinary.log(), ordinary.bark())) contents.put(block.asItem(), log);
+        });
+        DEAD_LOGS.forEach(log -> contents.put(log.block().asItem(), switch (log.wood()) {
+            case DEAD -> List.of(new MaterialAmount("WoodDead", 5 * MaterialUnits.UNIT), new MaterialAmount("Bark", MaterialUnits.UNIT));
+            case ROTTEN -> amount("WoodRotten", 6 * MaterialUnits.UNIT);
+            case MOSSY -> amount("WoodMossy", 6 * MaterialUnits.UNIT);
+            case FROZEN -> List.of(new MaterialAmount("WoodFrozen", 5 * MaterialUnits.UNIT), new MaterialAmount("Ice", MaterialUnits.UNIT));
+        }));
+        return contents;
+    }
+
+    private static List<MaterialAmount> amount(String material, long amount) {
+        return List.of(new MaterialAmount(material, amount));
+    }
+
     /** All blocks from here. */
     public static List<DeferredBlock<? extends Block>> blocks() {
         List<DeferredBlock<? extends Block>> blocks = new ArrayList<>();
@@ -223,6 +261,9 @@ public final class GTWoods {
         BEAMS.forEach(beam -> addPillar(items, beam.original(), beam.kind(), beam.block().asItem(), beam.block().asItem()));
         DEAD_LOGS.forEach(log -> addPillar(items, DeadWood.ORIGINAL_LOG + (log.isFireproof() ? Originals.FIREPROOF : ""),
                 log.wood().originalKind(), log.block().asItem(), log.block().asItem()));
+        // Slabs on the other five sides were blocks of their own, which some recipes mention.
+        allPlanks().forEach(planks -> IntStream.range(1, 6).forEach(side ->
+                add(items, planks.original() + ".slab." + side, planks.kind(), planks.slab().asItem())));
         FIREPROOF_TREES.forEach(tree -> {
             Originals old = tree.type().originals();
             addPillar(items, old.log() + Originals.FIREPROOF, old.logKind(), tree.log().asItem(), tree.bark().asItem());
