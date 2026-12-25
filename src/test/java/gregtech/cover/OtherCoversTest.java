@@ -7,14 +7,17 @@ import gregtech.pipe.FluidPipeBlockEntity;
 import gregtech.registry.GTCovers;
 import gregtech.registry.GTPaper;
 import gregtech.registry.GTTanks;
+import gregtech.registry.GTTechnology;
 import gregtech.registry.GTTools;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -28,10 +31,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The pressure valve, redstone conductors, the item retriever, warning signs and canvases. */
@@ -233,6 +240,28 @@ class OtherCoversTest {
             assertEquals(0xFFFF0000, empty.cover().surface(empty).getFirst().color());
             assertTrue(ItemStack.isSameItemSameComponents(canvas, Covers.of(barrel).remove(Direction.NORTH)));
         });
+    }
+
+    /** All designs of all covers that have an item of their own, on every face. */
+    @Test
+    void everyPictureExists(MinecraftServer server) {
+        int[] designs = IntStream.range(0, 512).toArray();
+        List<Item> items = new ArrayList<>(List.of(Items.REDSTONE_TORCH, Items.REPEATER));
+        GTTechnology.entries().forEach(entry -> items.add(GTTechnology.get(entry.id()).get()));
+        Set<ResourceLocation> pictures = new HashSet<>();
+        for (Item item : items) {
+            Cover cover = GTCovers.find(new ItemStack(item));
+            if (cover == null) continue;
+            for (int design : designs) {
+                cover.surface(design).forEach(picture -> pictures.add(picture.texture()));
+                cover.holder(design).forEach(picture -> pictures.add(picture.texture()));
+                for (Cover.Face face : Cover.Face.values()) cover.plate(design, face).forEach(picture -> pictures.add(picture.texture()));
+            }
+        }
+        assertTrue(pictures.size() > 150, "Only " + pictures.size());
+        for (ResourceLocation picture : pictures) {
+            assertNotNull(GTCovers.class.getResource("/assets/" + picture.getNamespace() + "/textures/" + picture.getPath() + ".png"), picture.toString());
+        }
     }
 
     @Test
