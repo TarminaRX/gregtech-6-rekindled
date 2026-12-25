@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /** A main block whose front can only be on top, or only at the bottom. No wrench can turn it. */
 abstract class UprightMainBlock extends MultiblockMainBlock {
-    // MachineBlock starts out with a front in the north, so that has to be possible, although no block is ever placed that way.
+    // No block is ever placed with its front in the north. But Minecraft wants two values at least, and MachineBlock starts with this one.
     static final DirectionProperty UPWARDS = DirectionProperty.create("facing", Direction.UP, Direction.NORTH);
     static final DirectionProperty DOWNWARDS = DirectionProperty.create("facing", Direction.DOWN, Direction.NORTH);
 
