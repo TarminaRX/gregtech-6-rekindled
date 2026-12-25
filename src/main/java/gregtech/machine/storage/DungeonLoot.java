@@ -72,7 +72,7 @@ public final class DungeonLoot {
     }
 
     /** A single stack of any treasure. */
-    static ItemStack rollAny(ServerLevel level, BlockPos pos) {
+    public static ItemStack rollAny(ServerLevel level, BlockPos pos) {
         return rollOne(level, pos, VANILLA.get(level.random.nextInt(VANILLA.size())).table());
     }
 
