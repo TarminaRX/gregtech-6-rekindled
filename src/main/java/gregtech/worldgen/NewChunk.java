@@ -2,6 +2,7 @@ package gregtech.worldgen;
 
 import gregtech.block.OreKind;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -99,7 +100,12 @@ public final class NewChunk {
     }
 
     public Random random(String generator) {
-        return ChunkRandom.create(level.getSeed() ^ generator.hashCode(), dimension, chunk.getPos().x, chunk.getPos().z);
+        return random(level.getSeed(), generator, dimension, chunk.getPos());
+    }
+
+    /** The random numbers that a generator gets in some chunk. */
+    public static Random random(long seed, String generator, int dimension, ChunkPos pos) {
+        return ChunkRandom.create(seed ^ generator.hashCode(), dimension, pos.x, pos.z);
     }
 
     /** The original's noise, a number from 0 to {@code options - 1}. */

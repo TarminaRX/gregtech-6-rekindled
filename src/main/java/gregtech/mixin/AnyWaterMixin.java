@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.At;
         FishingHook.class, BoneMealItem.class, KelpBlock.class, SeagrassBlock.class, SeaPickleBlock.class, BubbleColumnBlock.class,
         MagmaBlock.class, SoulSandBlock.class
 }, targets = {
-        "net.minecraft.world.entity.animal.Turtle$TurtleTravelGoal", "net.minecraft.world.entity.animal.Turtle$TurtleGoToWaterGoal",
+        "net.minecraft.world.entity.animal.Turtle$TurtleGoHomeGoal", "net.minecraft.world.entity.animal.Turtle$TurtleGoToWaterGoal",
         "net.minecraft.world.entity.animal.Turtle$TurtlePathNavigation", "net.minecraft.world.entity.monster.Drowned$DrownedGoToWaterGoal"
 })
 abstract class AnyWaterMixin {
