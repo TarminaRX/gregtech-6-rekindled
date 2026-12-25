@@ -1,5 +1,6 @@
 package gregtech.resource;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gregtech.material.Material;
@@ -17,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -30,6 +32,8 @@ final class GunCrafting {
             && !material.name().equals("Wood") && !material.hasTag(MaterialTags.BOUNCY) && !material.hasTag(MaterialTags.STRETCHY);
     /** The original makes guns of every material that has wrench heads. */
     private static final String RELATED_FORM = "toolHeadWrench";
+    /** What the original calls "AnyPlastic". No tags exist for tiny plates of it. */
+    private static final List<String> PLASTICS = List.of("Teflon", "PVC", "Bakelite", "HardPlastic", "Plastic");
     /** Up to four empty arrows and a piece of flint make as many arrows of vanilla. */
     private static final int MOST_VANILLA_ARROWS = 4;
 
@@ -70,7 +74,8 @@ final class GunCrafting {
         JsonObject feather = ShapedRecipe.tag(Tags.Items.FEATHERS.location());
         JsonObject woodenStick = ShapedRecipe.tag(MaterialItemTags.tagOf(form("stick"), "AnyWood"));
         JsonObject plasticStick = ShapedRecipe.tag(MaterialItemTags.tagOf(form("stick"), "AnyPlastic"));
-        JsonObject plasticPlate = ShapedRecipe.tag(MaterialItemTags.tagOf(form("plateTiny"), "AnyPlastic"));
+        JsonArray plasticPlate = new JsonArray();
+        PLASTICS.forEach(name -> ShapedRecipe.materialItem(form("plateTiny"), MaterialCatalog.get().material(name)).ifPresent(plasticPlate::add));
         ShapedRecipe.add(files, wooden.withSuffix("_from_feather"), new ShapedRecipe(" S", "F ").with('S', woodenStick).with('F', feather).makes(wooden, 1));
         ShapedRecipe.add(files, plastic.withSuffix("_from_feather"), new ShapedRecipe(" S", "F ").with('S', plasticStick).with('F', feather).makes(plastic, 1));
         ShapedRecipe.add(files, wooden.withSuffix("_from_plastic"), new ShapedRecipe("PS", "sP").with('S', woodenStick).with('P', plasticPlate).makes(wooden, 1));
