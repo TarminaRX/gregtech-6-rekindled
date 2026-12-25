@@ -7,6 +7,7 @@ import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.ToolMaterials;
 import gregtech.tool.ToolWear;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -15,12 +16,17 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -168,6 +174,32 @@ class GunTest {
             int seeds = drops.stream().filter(drop -> drop.getItem().is(Items.MELON_SEEDS)).mapToInt(drop -> drop.getItem().getCount()).sum();
             assertTrue(slices >= 1 && slices <= 6, "slices: " + slices);
             assertTrue(seeds >= 1 && seeds <= 3, "seeds: " + seeds);
+        });
+    }
+
+    /** A rifle needs the Power enchantment to get above 25,000. */
+    @Test
+    void onlyTheFastestBulletsGoThroughArmour(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            List<String> types = new ArrayList<>();
+            Consumer<LivingIncomingDamageEvent> listener = event -> types.add(event.getSource().typeHolder().unwrapKey().orElseThrow().location().getPath());
+            NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEvent.class, listener);
+            try {
+                for (int power = 0; power <= 1; power++) {
+                    ItemStack rifle = Guns.RIFLE.get().create(ToolMaterials.of("Steel", "Wood"));
+                    if (power > 0) rifle.enchant(site.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), power);
+                    Magazine.load(rifle, MaterialItemLookup.stack("bulletGtLarge", MaterialCatalog.get().material("Steel"), 4));
+                    ServerPlayer player = TestPlayers.holding(site.level, rifle);
+                    player.moveTo(4.5, 200, 8.5, -90, 0);
+                    Villager villager = villagerAt(site, 1);
+                    site.level.setBlockAndUpdate(new BlockPos(7, 201, 8), Blocks.STONE.defaultBlockState());
+                    rifle.use(site.level, player, InteractionHand.MAIN_HAND);
+                    villager.discard();
+                }
+            } finally {
+                NeoForge.EVENT_BUS.unregister(listener);
+            }
+            assertEquals(List.of("bullet", "piercing_bullet"), types);
         });
     }
 

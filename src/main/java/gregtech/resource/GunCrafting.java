@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
@@ -87,7 +88,7 @@ final class GunCrafting {
             JsonElement[] ingredients = new JsonElement[count + 1];
             ingredients[0] = flint;
             for (int i = 1; i <= count; i++) ingredients[i] = ShapedRecipe.item(wooden);
-            ShapedRecipe.add(files, vanilla.withPath("arrow_from_" + count + "_headless"), ShapedRecipe.shapeless(vanilla, count, ingredients));
+            ShapedRecipe.add(files, GregTech.id("arrow_from_" + count + "_headless"), ShapedRecipe.shapeless(vanilla, count, ingredients));
         }
         ShapedRecipe.add(files, wooden.withSuffix("_from_arrow"), ShapedRecipe.shapeless(wooden, 1, ShapedRecipe.item(vanilla)));
     }
