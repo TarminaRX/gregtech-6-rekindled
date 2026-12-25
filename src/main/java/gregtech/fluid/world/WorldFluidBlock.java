@@ -108,11 +108,6 @@ public abstract class WorldFluidBlock extends LiquidBlock {
         return BlockPos.containing(creature.getX(), creature.getEyeY(), creature.getZ()).equals(pos);
     }
 
-    /** Only creative mode protects so far, because there are no hazmat suits yet. */
-    static boolean isProtected(LivingEntity creature) {
-        return creature instanceof Player player && player.getAbilities().instabuild;
-    }
-
     static void affect(LivingEntity creature, List<Supplier<MobEffectInstance>> effects) {
         effects.forEach(effect -> creature.addEffect(effect.get()));
     }

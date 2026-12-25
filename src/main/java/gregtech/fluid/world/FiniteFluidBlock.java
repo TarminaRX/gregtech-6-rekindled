@@ -1,6 +1,7 @@
 package gregtech.fluid.world;
 
 import com.google.common.collect.ImmutableList;
+import gregtech.suit.Protection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -363,9 +364,9 @@ public final class FiniteFluidBlock extends WorldFluidBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (isSticky) entity.makeStuckInBlock(state, STICKY);
-        if (level.isClientSide || !(entity instanceof LivingEntity creature) || isProtected(creature)) return;
-        affect(creature, bathing);
-        if (breathing.isEmpty() || !isHeadIn(creature, pos)) return;
+        if (level.isClientSide || !(entity instanceof LivingEntity creature)) return;
+        if (!Protection.GAS.isWornBy(creature)) affect(creature, bathing);
+        if (breathing.isEmpty() || !isHeadIn(creature, pos) || Protection.GAS.covers(creature)) return;
         affect(creature, breathing);
         if (level.getGameTime() % DAMAGE_INTERVAL == 0) creature.hurt(level.damageSources().drown(), DAMAGE);
     }

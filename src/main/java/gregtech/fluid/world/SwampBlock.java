@@ -1,6 +1,7 @@
 package gregtech.fluid.world;
 
 import gregtech.registry.GTGround;
+import gregtech.suit.Protection;
 import gregtech.worldgen.OldWaters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -116,6 +117,6 @@ public final class SwampBlock extends WaterlikeBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (level.isClientSide || !(entity instanceof LivingEntity creature) || entity instanceof Slime) return;
-        if (isHeadIn(creature, pos) && !isProtected(creature)) affect(creature, EFFECTS);
+        if (isHeadIn(creature, pos) && !Protection.GAS.isWornBy(creature)) affect(creature, EFFECTS);
     }
 }

@@ -5,6 +5,7 @@ import gregtech.machine.crucible.ItemContents;
 import gregtech.material.Material;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTReactors;
+import gregtech.suit.Protection;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -16,7 +17,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -31,13 +31,12 @@ import java.util.Map;
  * All others get ill at once.
  */
 public final class Radiation {
-    /** Whoever wears four pieces of these is safe. */
+    /** The pieces of the suit against radiation. {@link Protection#RADIATION} has them and others. */
     public static final TagKey<Item> SUITS = TagKey.create(Registries.ITEM, GregTech.id("hazmat_suits/radiation"));
     /** The most that a player can collect. */
     public static final int HIGHEST_DOSE = 127;
 
     private static final int LEVEL_PER_STRENGTH = 10;
-    private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 
     /** How strongly materials radiate. All other isotopes are harmless in the original. */
     private static final Map<String, Integer> LEVELS = Map.ofEntries(Map.entry("Cyanite", 1), Map.entry("Yellorium", 1), Map.entry("Blutonium", 2),
@@ -94,7 +93,7 @@ public final class Radiation {
     }
 
     public static boolean isProtected(LivingEntity entity) {
-        return ARMOR.stream().allMatch(slot -> entity.getItemBySlot(slot).is(SUITS));
+        return Protection.RADIATION.covers(entity);
     }
 
     /**
