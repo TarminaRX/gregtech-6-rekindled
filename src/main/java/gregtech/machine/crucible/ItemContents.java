@@ -13,6 +13,7 @@ import gregtech.material.ProcessingStep;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.recipe.IndicatorPlants;
 import gregtech.registry.GTPlants;
+import gregtech.registry.GTGround;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTTrees;
@@ -76,6 +77,11 @@ public final class ItemContents {
             add(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(color.getName() + "_stained_glass")),
                     "Glass", UNITS_PER_BLOCK * MaterialUnits.UNIT);
         }
+        GTGround.all().forEach(ground -> {
+            boolean isClayOrTurf = ground.kind() == GTGround.Kind.CLAY || ground == GTGround.TURF;
+            if (isClayOrTurf) add(ground.asItem(), ground.material(), 4 * MaterialUnits.UNIT);
+        });
+        GTGround.balls().values().stream().filter(ball -> ball.material() != null).forEach(ball -> add(ball.asItem(), ball.material(), MaterialUnits.UNIT));
         GTSelectorTags.all().forEach(tag -> add(tag.get(), "Iron", GTSelectorTags.IRON_CONTENTS));
         MaterialAmount glowstone = IndicatorPlants.glowstoneInGlowtus();
         GTPlants.glowtus().forEach(glowtus -> add(glowtus.asItem(), glowstone.material(), glowstone.amount()));

@@ -100,6 +100,7 @@ public final class MaterialItemLookup {
         return GTMaterialItems.find(form, material).<Item>map(DeferredHolder::get)
                 .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTStorageBlocks.find(form, material).map(DeferredBlock::asItem))
+                .or(() -> GTGround.find(form, material))
                 .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTItemPipes.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTWires.find(form, material).map(DeferredBlock::asItem))

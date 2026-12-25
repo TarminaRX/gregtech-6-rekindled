@@ -143,7 +143,7 @@ final class CrucibleData {
 
     private static ShapedRecipe clayRecipe(String... pattern) {
         return new ShapedRecipe(pattern)
-                .with('C', ShapedRecipe.item(ResourceLocation.withDefaultNamespace(CLAY)))
+                .with('C', ShapedRecipe.tag(GroundData.CLAY_BALLS))
                 .with('R', ShapedRecipe.tag(GTTools.usableAs("rolling_pin").location()));
     }
 

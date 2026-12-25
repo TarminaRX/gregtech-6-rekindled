@@ -9,7 +9,7 @@
   "key": {
     "k": {"tag": "gregtech:tools/knife"},
     "R": {"tag": "gregtech:tools/rolling_pin"},
-    "C": {"item": "minecraft:clay_ball"}
+    "C": {"tag": "gregtech:clay_balls"}
   },
   "result": {"id": "gregtech:clay_bowl", "count": 1}
 }

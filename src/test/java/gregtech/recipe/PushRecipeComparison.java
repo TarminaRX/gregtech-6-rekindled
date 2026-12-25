@@ -147,6 +147,7 @@ final class PushRecipeComparison {
     static List<Item> itemsFor(JsonObject old) {
         String form = old.has("prefix") ? old.get("prefix").getAsString() : "";
         if (!form.startsWith("ore") || form.equals("oreRaw")) return OriginalItems.itemsFor(old);
+        if (old.get("item").getAsString().equals("gregtech:gt.block.crystalores")) return OriginalItems.itemsFor(old);
         // The export only names the ore of vanilla where there is one.
         Stream<Item> vanilla = old.get("item").getAsString().startsWith("minecraft:") ? OriginalItems.itemsFor(old).stream() : Stream.of();
         String material = old.get("material").getAsString();

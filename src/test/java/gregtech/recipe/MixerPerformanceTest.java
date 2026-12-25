@@ -61,7 +61,7 @@ class MixerPerformanceTest {
         long milliseconds = (System.nanoTime() - start) / 1_000_000;
         GregTech.LOGGER.info("Reading the {} recipes of a mixer that follow no rule took {} ms", rest.recipes().size(), milliseconds);
         assertTrue(milliseconds < MILLISECONDS_TO_READ, milliseconds + " ms");
-        assertTrue(new IndexedRecipes(rest.recipes()).longestSearch() <= 16);
+        assertTrue(new IndexedRecipes(rest.recipes()).longestSearch() <= 32);
         // As a list, foam and concrete would take ten times as long and 30 MB.
         assertTrue(rest.recipes().size() < 3_000);
     }

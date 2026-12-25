@@ -1,5 +1,7 @@
 package gregtech.cover;
 
+import gregtech.fluid.world.FiniteFluidBlock;
+import gregtech.fluid.world.WorldFluidBlock;
 import gregtech.registry.GTFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,6 +90,11 @@ public final class DrainCover extends FittingCover {
     private static void collectLiquid(CoverSide side) {
         Level level = side.level();
         BlockPos front = side.front();
+        BlockState state = level.getBlockState(front);
+        if (state.getBlock() instanceof WorldFluidBlock) {
+            collectWorldFluid(side, state);
+            return;
+        }
         FluidState liquid = level.getFluidState(front);
         if (!liquid.isSource() || !(level.getBlockState(front).getBlock() instanceof LiquidBlock)) return;
         FluidStack content = new FluidStack(liquid.getType(), FluidType.BUCKET_VOLUME);
@@ -99,6 +106,22 @@ public final class DrainCover extends FittingCover {
         Direction against = liquid.getFluidType().getDensity(content) < 0 ? Direction.UP : Direction.DOWN;
         if (side.side() == against && !GTFluids.isGas(content)) return;
         if (side.fillHostWithAll(content)) level.setBlockAndUpdate(front, Blocks.AIR.defaultBlockState());
+    }
+
+    /** The sea, rivers and swamps never run dry. Oil and the like come in eighths, and are taken as far as there is room. */
+    private static void collectWorldFluid(CoverSide side, BlockState state) {
+        WorldFluidBlock block = (WorldFluidBlock) state.getBlock();
+        FluidStack content = block.contents(state);
+        if (content.isEmpty()) return;
+        if (!(block instanceof FiniteFluidBlock finite)) {
+            side.fillHost(content.copyWithAmount(RIVER_AMOUNT), FluidAction.EXECUTE);
+            return;
+        }
+        // Oil falls into it, and gas rises into it.
+        if (side.side() == (block.kind().isGas() ? Direction.UP : Direction.DOWN)) return;
+        int eighths = 0;
+        while (eighths < FiniteFluidBlock.eighthsIn(state) && side.fillHostWithAll(content.copyWithAmount(FiniteFluidBlock.EIGHTH))) eighths++;
+        if (eighths > 0) finite.take(side.level(), side.front(), eighths);
     }
 
     private static boolean isInRiver(Level level, BlockPos pos) {

@@ -1,5 +1,6 @@
 package gregtech.machine.pipeline;
 
+import gregtech.fluid.world.WorldFluidBlock;
 import gregtech.registry.GTFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -52,6 +53,7 @@ final class WorldFluids {
         BlockState dry = state.hasProperty(BlockStateProperties.WATERLOGGED)
                 ? state.setValue(BlockStateProperties.WATERLOGGED, false) : Blocks.AIR.defaultBlockState();
         if (!level.setBlock(pos, dry, WITHOUT_TELLING_NEIGHBOURS)) return null;
+        if (state.getBlock() instanceof WorldFluidBlock block) return block.contents(state);
         return fluid.isSource() ? new FluidStack(inTank(fluid), FluidType.BUCKET_VOLUME) : FluidStack.EMPTY;
     }
 

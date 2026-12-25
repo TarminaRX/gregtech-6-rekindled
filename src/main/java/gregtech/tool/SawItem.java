@@ -31,7 +31,7 @@ public final class SawItem extends MaterialToolItem {
     /** Ice turns into water right after it dropped its items, so this has to wait for a moment. */
     private static void removeMeltwater(ServerLevel level, BlockPos pos) {
         level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
-            if (level.getBlockState(pos).is(Blocks.WATER)) level.removeBlock(pos, false);
+            if (level.getBlockState(pos).is(Blocks.WATER)) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }));
     }
 }

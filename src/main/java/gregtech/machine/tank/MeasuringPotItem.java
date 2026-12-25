@@ -1,5 +1,6 @@
 package gregtech.machine.tank;
 
+import gregtech.fluid.world.WorldFluidBlock;
 import gregtech.registry.GTDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -96,11 +97,27 @@ public final class MeasuringPotItem extends BlockItem {
         if (stack.getCount() != 1 || hit.getType() != HitResult.Type.BLOCK || !level.mayInteract(player, hit.getBlockPos())) {
             return InteractionResultHolder.pass(stack);
         }
+        if (level.getBlockState(hit.getBlockPos()).getBlock() instanceof WorldFluidBlock block) {
+            if (!level.isClientSide) scoop(stack, level, hit.getBlockPos(), block);
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        }
         FluidState source = level.getFluidState(hit.getBlockPos());
         boolean isScoopable = source.isSource() && (source.is(Fluids.WATER) || source.is(Fluids.LAVA));
         if (!isScoopable) return InteractionResultHolder.pass(stack);
         if (!level.isClientSide) scoop(stack, level, hit.getBlockPos(), source.getType());
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    /** Fluids of the original: natural waters give as much as fits, and of oil it is all or nothing. */
+    private static void scoop(ItemStack stack, Level level, BlockPos pos, WorldFluidBlock block) {
+        FluidStack content = block.contents(level.getBlockState(pos));
+        IFluidHandlerItem tank = fluidAccess(stack);
+        if (block.isEndless()) {
+            tank.fill(content, FluidAction.EXECUTE);
+        } else if (tank.fill(content, FluidAction.SIMULATE) == content.getAmount()) {
+            tank.fill(content, FluidAction.EXECUTE);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()); // Removing a fluid would leave it there.
+        }
     }
 
     /** Anything but a river gives a whole bucket or nothing. */
@@ -111,7 +128,7 @@ public final class MeasuringPotItem extends BlockItem {
             tank.fill(bucket, FluidAction.EXECUTE);
         } else if (level.getBlockState(pos).is(fluid == Fluids.WATER ? Blocks.WATER : Blocks.LAVA)
                 && tank.fill(bucket, FluidAction.SIMULATE) == FluidType.BUCKET_VOLUME) {
-            level.removeBlock(pos, false);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()); // Removing a fluid would leave it there.
             tank.fill(bucket, FluidAction.EXECUTE);
         }
     }

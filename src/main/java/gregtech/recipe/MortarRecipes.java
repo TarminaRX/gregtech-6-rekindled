@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
+import gregtech.registry.GTGround;
 import gregtech.registry.GTPaper;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -84,6 +85,11 @@ public final class MortarRecipes {
         grind(recipes, 16, material("dust", "Flint", 1), Items.FLINT);
         grind(recipes, 64, material("dust", "Clay", 4), Items.CLAY);
         grind(recipes, 16, material("dust", "Clay", 1), Items.CLAY_BALL);
+        GTGround.balls().forEach((ground, ball) -> {
+            if (ground.kind() != GTGround.Kind.CLAY) return;
+            grind(recipes, 64, material("dust", ball.material(), 4), ground.asItem());
+            grind(recipes, 16, material("dust", ball.material(), 1), ball.asItem());
+        });
 
         grind(recipes, 16, material("dust", "Bone", 2), Items.BONE);
         grind(recipes, 16, material("dust", "Bone", 9), Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL);

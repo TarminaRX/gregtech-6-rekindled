@@ -154,7 +154,8 @@ public final class StorageBlock extends Block implements Fallable {
             BlockPos neighbour = pos.relative(side);
             BlockState state = level.getBlockState(neighbour);
             if (!state.is(Blocks.WATER) || !state.getFluidState().is(FluidTags.WATER)) continue;
-            level.removeBlock(neighbour, false);
+            // removeBlock would leave the water.
+            level.setBlockAndUpdate(neighbour, Blocks.AIR.defaultBlockState());
             found = true;
         }
         return found;
