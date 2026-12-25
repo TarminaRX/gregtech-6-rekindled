@@ -158,8 +158,12 @@ class DungeonGenerationTest {
             Generated generated = generate(level, false);
             root.removeAppender(appender);
             assertEquals(List.of(), warnings);
-            GregTech.LOGGER.info("Dungeon of {} pieces at {}: {} ms for {} chunks", generated.plan().pieces().size(), generated.start(),
-                    generated.nanos() / 1_000_000, generated.chunks());
+            // As many chunks near the origin, where there are no dungeons, for comparison.
+            long before = System.nanoTime();
+            for (int i = 0; i < generated.chunks(); i++) level.getChunk(i % 8, i / 8);
+            long plain = System.nanoTime() - before;
+            GregTech.LOGGER.info("Dungeon of {} pieces at {}: {} ms for {} chunks, {} ms for as many without", generated.plan().pieces().size(),
+                    generated.start(), generated.nanos() / 1_000_000, generated.chunks(), plain / 1_000_000);
 
             Map<BlockPos, OldPlacement> expected = expected(generated);
             int blocks = 0, wrongBlocks = 0;

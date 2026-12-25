@@ -36,18 +36,18 @@ class Entrance extends Pillar {
         }
         
         // Up to where a whole 10 by 10 square is open, which is the surface.
-        int tHeight = 10+room.y;
-        for (int eY = room.canvas.top()-32, tAirAmount = 0; tHeight < eY && tAirAmount < 100; tHeight++) {
-            tAirAmount = 0;
-            for (int x = 3+room.x, eX = x + 10; x < eX; x++) for (int z = 3+room.z, eZ = z + 10; z < eZ; z++) {
-                if (room.canvas.isOpenOrWood(x, tHeight, z)) tAirAmount++;
+        int height = 10+room.y;
+        for (int endY = room.canvas.top()-32, open = 0; height < endY && open < 100; height++) {
+            open = 0;
+            for (int x = 3+room.x, endX = x + 10; x < endX; x++) for (int z = 3+room.z, endZ = z + 10; z < endZ; z++) {
+                if (room.canvas.isOpenOrWood(x, height, z)) open++;
             }
         }
-        tHeight -= room.y;
+        height -= room.y;
         
-        if ((tHeight - 1) % 5 != 0) tHeight += 5 - ((tHeight - 1) % 5);
+        if ((height - 1) % 5 != 0) height += 5 - ((height - 1) % 5);
         
-        for (int y = 7; y <= tHeight; y++) for (int x = 3; x <= 12; x++) for (int z = 3; z <= 12; z++) {
+        for (int y = 7; y <= height; y++) for (int x = 3; x <= 12; x++) for (int z = 3; z <= 12; z++) {
             if (x >= 6 && x <= 9 && z >= 6 && z <= 9 && (x == 6 || z == 6 || x == 9 || z == 9)) {
                 if (y % 4 == 0) {
                     room.colored(x, y, z);
@@ -55,7 +55,7 @@ class Entrance extends Pillar {
                     room.smooth(x, y, z);
                 }
             } else if (x == 3 || z == 3 || x == 12 || z == 12) {
-                if (y == tHeight-1) {
+                if (y == height-1) {
                     room.tiles(x, y, z);
                 } else {
                     room.bricks(x, y, z);
@@ -84,97 +84,97 @@ class Entrance extends Pillar {
         room.air(8, 2, 6);
         room.air(8, 2, 9);
         
-        int tOffsetY = -5;
+        int stairsY = -5;
         
-        while (tOffsetY + 10 < tHeight) {
-            tOffsetY += 5;
+        while (stairsY + 10 < height) {
+            stairsY += 5;
             
-            room.smoothSlab(10, tOffsetY+ 1,  6, 0);
-            room.smoothSlab(11, tOffsetY+ 1,  6, 0);
-            room.smoothSlab(10, tOffsetY+ 1,  7, 1);
-            room.smoothSlab(11, tOffsetY+ 1,  7, 1);
-            room.smoothSlab(10, tOffsetY+ 2,  8, 0);
-            room.smoothSlab(11, tOffsetY+ 2,  8, 0);
-            room.smoothSlab(10, tOffsetY+ 2,  9, 1);
-            room.smoothSlab(11, tOffsetY+ 2,  9, 1);
+            room.smoothSlab(10, stairsY+ 1,  6, 0);
+            room.smoothSlab(11, stairsY+ 1,  6, 0);
+            room.smoothSlab(10, stairsY+ 1,  7, 1);
+            room.smoothSlab(11, stairsY+ 1,  7, 1);
+            room.smoothSlab(10, stairsY+ 2,  8, 0);
+            room.smoothSlab(11, stairsY+ 2,  8, 0);
+            room.smoothSlab(10, stairsY+ 2,  9, 1);
+            room.smoothSlab(11, stairsY+ 2,  9, 1);
             
-            room.smoothSlab(10, tOffsetY+ 3, 10, 0);
-            room.smoothSlab(11, tOffsetY+ 3, 10, 0);
-            room.smoothSlab(10, tOffsetY+ 3, 11, 0);
-            room.smoothSlab(11, tOffsetY+ 3, 11, 0);
+            room.smoothSlab(10, stairsY+ 3, 10, 0);
+            room.smoothSlab(11, stairsY+ 3, 10, 0);
+            room.smoothSlab(10, stairsY+ 3, 11, 0);
+            room.smoothSlab(11, stairsY+ 3, 11, 0);
             
-            room.smoothSlab( 9, tOffsetY+ 3, 10, 1);
-            room.smoothSlab( 9, tOffsetY+ 3, 11, 1);
-            room.smoothSlab( 8, tOffsetY+ 4, 10, 0);
-            room.smoothSlab( 8, tOffsetY+ 4, 11, 0);
-            room.smoothSlab( 7, tOffsetY+ 4, 10, 1);
-            room.smoothSlab( 7, tOffsetY+ 4, 11, 1);
-            room.smoothSlab( 6, tOffsetY+ 5, 10, 0);
-            room.smoothSlab( 6, tOffsetY+ 5, 11, 0);
+            room.smoothSlab( 9, stairsY+ 3, 10, 1);
+            room.smoothSlab( 9, stairsY+ 3, 11, 1);
+            room.smoothSlab( 8, stairsY+ 4, 10, 0);
+            room.smoothSlab( 8, stairsY+ 4, 11, 0);
+            room.smoothSlab( 7, stairsY+ 4, 10, 1);
+            room.smoothSlab( 7, stairsY+ 4, 11, 1);
+            room.smoothSlab( 6, stairsY+ 5, 10, 0);
+            room.smoothSlab( 6, stairsY+ 5, 11, 0);
             
-            room.smoothSlab( 5, tOffsetY+ 5, 10, 1);
-            room.smoothSlab( 5, tOffsetY+ 5, 11, 1);
-            room.smoothSlab( 4, tOffsetY+ 5, 10, 1);
-            room.smoothSlab( 4, tOffsetY+ 5, 11, 1);
+            room.smoothSlab( 5, stairsY+ 5, 10, 1);
+            room.smoothSlab( 5, stairsY+ 5, 11, 1);
+            room.smoothSlab( 4, stairsY+ 5, 10, 1);
+            room.smoothSlab( 4, stairsY+ 5, 11, 1);
             
             
             
-            room.smoothSlab( 4, tOffsetY+ 1,  9, 0);
-            room.smoothSlab( 5, tOffsetY+ 1,  9, 0);
-            room.smoothSlab( 4, tOffsetY+ 1,  8, 1);
-            room.smoothSlab( 5, tOffsetY+ 1,  8, 1);
-            room.smoothSlab( 4, tOffsetY+ 2,  7, 0);
-            room.smoothSlab( 5, tOffsetY+ 2,  7, 0);
-            room.smoothSlab( 4, tOffsetY+ 2,  6, 1);
-            room.smoothSlab( 5, tOffsetY+ 2,  6, 1);
+            room.smoothSlab( 4, stairsY+ 1,  9, 0);
+            room.smoothSlab( 5, stairsY+ 1,  9, 0);
+            room.smoothSlab( 4, stairsY+ 1,  8, 1);
+            room.smoothSlab( 5, stairsY+ 1,  8, 1);
+            room.smoothSlab( 4, stairsY+ 2,  7, 0);
+            room.smoothSlab( 5, stairsY+ 2,  7, 0);
+            room.smoothSlab( 4, stairsY+ 2,  6, 1);
+            room.smoothSlab( 5, stairsY+ 2,  6, 1);
             
-            room.smoothSlab( 4, tOffsetY+ 3,  5, 0);
-            room.smoothSlab( 5, tOffsetY+ 3,  5, 0);
-            room.smoothSlab( 4, tOffsetY+ 3,  4, 0);
-            room.smoothSlab( 5, tOffsetY+ 3,  4, 0);
+            room.smoothSlab( 4, stairsY+ 3,  5, 0);
+            room.smoothSlab( 5, stairsY+ 3,  5, 0);
+            room.smoothSlab( 4, stairsY+ 3,  4, 0);
+            room.smoothSlab( 5, stairsY+ 3,  4, 0);
             
-            room.smoothSlab( 6, tOffsetY+ 3,  4, 1);
-            room.smoothSlab( 6, tOffsetY+ 3,  5, 1);
-            room.smoothSlab( 7, tOffsetY+ 4,  4, 0);
-            room.smoothSlab( 7, tOffsetY+ 4,  5, 0);
-            room.smoothSlab( 8, tOffsetY+ 4,  4, 1);
-            room.smoothSlab( 8, tOffsetY+ 4,  5, 1);
-            room.smoothSlab( 9, tOffsetY+ 5,  4, 0);
-            room.smoothSlab( 9, tOffsetY+ 5,  5, 0);
+            room.smoothSlab( 6, stairsY+ 3,  4, 1);
+            room.smoothSlab( 6, stairsY+ 3,  5, 1);
+            room.smoothSlab( 7, stairsY+ 4,  4, 0);
+            room.smoothSlab( 7, stairsY+ 4,  5, 0);
+            room.smoothSlab( 8, stairsY+ 4,  4, 1);
+            room.smoothSlab( 8, stairsY+ 4,  5, 1);
+            room.smoothSlab( 9, stairsY+ 5,  4, 0);
+            room.smoothSlab( 9, stairsY+ 5,  5, 0);
             
-            room.smoothSlab(10, tOffsetY+ 5,  4, 1);
-            room.smoothSlab(10, tOffsetY+ 5,  5, 1);
-            room.smoothSlab(11, tOffsetY+ 5,  4, 1);
-            room.smoothSlab(11, tOffsetY+ 5,  5, 1);
+            room.smoothSlab(10, stairsY+ 5,  4, 1);
+            room.smoothSlab(10, stairsY+ 5,  5, 1);
+            room.smoothSlab(11, stairsY+ 5,  4, 1);
+            room.smoothSlab(11, stairsY+ 5,  5, 1);
         }
         
-        room.tilesSlab( 4, tOffsetY+ 5,  9, 1);
-        room.tilesSlab( 5, tOffsetY+ 5,  9, 1);
-        room.tilesSlab( 4, tOffsetY+ 5,  8, 1);
-        room.tilesSlab( 5, tOffsetY+ 5,  8, 1);
-        room.tilesSlab( 4, tOffsetY+ 5,  7, 1);
-        room.tilesSlab( 5, tOffsetY+ 5,  7, 1);
-        room.tilesSlab( 4, tOffsetY+ 5,  6, 1);
-        room.tilesSlab( 5, tOffsetY+ 5,  6, 1);
+        room.tilesSlab( 4, stairsY+ 5,  9, 1);
+        room.tilesSlab( 5, stairsY+ 5,  9, 1);
+        room.tilesSlab( 4, stairsY+ 5,  8, 1);
+        room.tilesSlab( 5, stairsY+ 5,  8, 1);
+        room.tilesSlab( 4, stairsY+ 5,  7, 1);
+        room.tilesSlab( 5, stairsY+ 5,  7, 1);
+        room.tilesSlab( 4, stairsY+ 5,  6, 1);
+        room.tilesSlab( 5, stairsY+ 5,  6, 1);
         
-        room.tilesSlab(10, tOffsetY+ 5,  9, 1);
-        room.tilesSlab(11, tOffsetY+ 5,  9, 1);
-        room.tilesSlab(10, tOffsetY+ 5,  8, 1);
-        room.tilesSlab(11, tOffsetY+ 5,  8, 1);
-        room.tilesSlab(10, tOffsetY+ 5,  7, 1);
-        room.tilesSlab(11, tOffsetY+ 5,  7, 1);
-        room.tilesSlab(10, tOffsetY+ 5,  6, 1);
-        room.tilesSlab(11, tOffsetY+ 5,  6, 1);
+        room.tilesSlab(10, stairsY+ 5,  9, 1);
+        room.tilesSlab(11, stairsY+ 5,  9, 1);
+        room.tilesSlab(10, stairsY+ 5,  8, 1);
+        room.tilesSlab(11, stairsY+ 5,  8, 1);
+        room.tilesSlab(10, stairsY+ 5,  7, 1);
+        room.tilesSlab(11, stairsY+ 5,  7, 1);
+        room.tilesSlab(10, stairsY+ 5,  6, 1);
+        room.tilesSlab(11, stairsY+ 5,  6, 1);
         
-        for (int y = Math.max(8, tHeight-2); y <= tHeight+2; y++) for (int x = 2; x <= 13; x++) for (int z = 2; z <= 13; z++) {
+        for (int y = Math.max(8, height-2); y <= height+2; y++) for (int x = 2; x <= 13; x++) for (int z = 2; z <= 13; z++) {
             if (x == 2 || z == 2 || x == 13 || z == 13) {
-                if (y == tHeight+1) {
+                if (y == height+1) {
                     room.colored(x, y, z);
                 } else {
                     room.bricks(x, y, z);
                 }
             } else {
-                if (y >= tHeight) room.air(x, y, z);
+                if (y >= height) room.air(x, y, z);
             }
         }
         

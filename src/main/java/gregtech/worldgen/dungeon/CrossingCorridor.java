@@ -4,6 +4,7 @@ import static gregtech.worldgen.dungeon.DungeonRoom.*;
 import static gregtech.worldgen.dungeon.OldFluids.*;
 
 /** Where three corridors meet. The fourth way may end in a chest with a crafting table, or behind a wall of cobblestone with a safe. */
+@SuppressWarnings("fallthrough")
 class CrossingCorridor extends Corridor {
     @Override
     public boolean generate(DungeonRoom room) {

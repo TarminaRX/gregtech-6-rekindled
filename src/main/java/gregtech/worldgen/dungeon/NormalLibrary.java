@@ -13,7 +13,7 @@ class NormalLibrary extends Library {
         // A monolith of Hexorium from another mod would stand here now and then. The original still picks one.
         room.selectHexorium();
         
-        boolean tDidntGenerateZPM = true;
+        boolean hasNoZpm = true;
         
         if (room.cell(1, 0) == 0) {
             room.set  (14, 1,  5, Originals.PLANKS2_SLAB, 0);
@@ -24,9 +24,9 @@ class NormalLibrary extends Library {
             room.set  (14, 1, 10, Originals.PLANKS2_SLAB, 0);
             
             if (room.next1in4()) room.coins(14, 2,  5);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm(14, 2,  6)) tDidntGenerateZPM = false; else potOrMonolith(room, 14, 2,  6);
+            if (hasNoZpm && room.next(16)==0 && room.zpm(14, 2,  6)) hasNoZpm = false; else potOrMonolith(room, 14, 2,  6);
             room.cup(14, 2,  7+room.next(2), NIGHT_VISION);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm(14, 2,  9)) tDidntGenerateZPM = false; else potOrMonolith(room, 14, 2,  9);
+            if (hasNoZpm && room.next(16)==0 && room.zpm(14, 2,  9)) hasNoZpm = false; else potOrMonolith(room, 14, 2,  9);
             if (room.next1in4()) room.coins(14, 2, 10);
         }
         if (room.cell(-1, 0) == 0) {
@@ -38,9 +38,9 @@ class NormalLibrary extends Library {
             room.set  ( 1, 1, 10, Originals.PLANKS2_SLAB, 0);
             
             if (room.next1in4()) room.coins( 1, 2,  5);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm( 1, 2,  6)) tDidntGenerateZPM = false; else potOrMonolith(room,  1, 2,  6);
+            if (hasNoZpm && room.next(16)==0 && room.zpm( 1, 2,  6)) hasNoZpm = false; else potOrMonolith(room,  1, 2,  6);
             room.cup( 1, 2,  7+room.next(2), NIGHT_VISION);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm( 1, 2,  9)) tDidntGenerateZPM = false; else potOrMonolith(room,  1, 2,  9);
+            if (hasNoZpm && room.next(16)==0 && room.zpm( 1, 2,  9)) hasNoZpm = false; else potOrMonolith(room,  1, 2,  9);
             if (room.next1in4()) room.coins( 1, 2, 10);
         }
         if (room.cell(0, 1) == 0) {
@@ -52,9 +52,9 @@ class NormalLibrary extends Library {
             room.set  (10, 1, 14, Originals.PLANKS2_SLAB, 0);
             
             if (room.next1in4()) room.coins( 5, 2, 14);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm( 6, 2, 14)) tDidntGenerateZPM = false; else potOrMonolith(room,  6, 2, 14);
+            if (hasNoZpm && room.next(16)==0 && room.zpm( 6, 2, 14)) hasNoZpm = false; else potOrMonolith(room,  6, 2, 14);
             room.cup( 7+room.next(2), 2, 14, NIGHT_VISION);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm( 9, 2, 14)) tDidntGenerateZPM = false; else potOrMonolith(room,  9, 2, 14);
+            if (hasNoZpm && room.next(16)==0 && room.zpm( 9, 2, 14)) hasNoZpm = false; else potOrMonolith(room,  9, 2, 14);
             if (room.next1in4()) room.coins(10, 2, 14);
         }
         if (room.cell(0, -1) == 0) {
@@ -66,9 +66,9 @@ class NormalLibrary extends Library {
             room.set  (10, 1,  1, Originals.PLANKS2_SLAB, 0);
             
             if (room.next1in4()) room.coins( 5, 2,  1);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm( 6, 2,  1)) tDidntGenerateZPM = false; else potOrMonolith(room,  6, 2,  1);
+            if (hasNoZpm && room.next(16)==0 && room.zpm( 6, 2,  1)) hasNoZpm = false; else potOrMonolith(room,  6, 2,  1);
             room.cup( 7+room.next(2), 2,  1, NIGHT_VISION);
-            if (tDidntGenerateZPM && room.next(16)==0 && room.zpm( 9, 2,  1)) tDidntGenerateZPM = false; else potOrMonolith(room,  9, 2,  1);
+            if (hasNoZpm && room.next(16)==0 && room.zpm( 9, 2,  1)) hasNoZpm = false; else potOrMonolith(room,  9, 2,  1);
             if (room.next1in4()) room.coins(10, 2,  1);
         }
         return true;

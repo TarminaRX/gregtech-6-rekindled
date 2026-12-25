@@ -19,24 +19,24 @@ class EndPortalRoom extends Vault {
         
         // The original takes purpur from a mod that brings back what the end has today.
         if (room.newerBlocks) {
-            String tPurpurBlock = "minecraft:purpur_block", tPurpurPillar = "minecraft:purpur_pillar";
+            String purpurBlock = "minecraft:purpur_block", purpurPillar = "minecraft:purpur_pillar";
             for (int x = 1; x < 15; x++) for (int z = 1; z < 15; z++) {
                 if ((x == 1 || x == 2 || x == 13 || x == 14) && (z == 1 || z == 2 || z == 13 || z == 14)) {
-                    room.set  (x, 0, z, tPurpurPillar, 0);
-                    room.set  (x, 1, z, tPurpurPillar, 0);
-                    room.set  (x, 2, z, tPurpurPillar, 0);
-                    room.set  (x, 3, z, tPurpurPillar, 0);
-                    room.set  (x, 4, z, tPurpurPillar, 0);
-                    room.set  (x, 5, z, tPurpurPillar, 0);
-                    room.set  (x, 6, z, tPurpurPillar, 0);
-                    room.set  (x, 7, z, tPurpurPillar, 0);
+                    room.set  (x, 0, z, purpurPillar, 0);
+                    room.set  (x, 1, z, purpurPillar, 0);
+                    room.set  (x, 2, z, purpurPillar, 0);
+                    room.set  (x, 3, z, purpurPillar, 0);
+                    room.set  (x, 4, z, purpurPillar, 0);
+                    room.set  (x, 5, z, purpurPillar, 0);
+                    room.set  (x, 6, z, purpurPillar, 0);
+                    room.set  (x, 7, z, purpurPillar, 0);
                 } else if ((x == 3 || x == 6 || x == 9 || x == 12) && (z == 3 || z == 6 || z == 9 || z == 12)) {
-                    room.set  (x, 0, z, tPurpurPillar, 0);
+                    room.set  (x, 0, z, purpurPillar, 0);
                     room.set  (x, 7, z, "minecraft:glowstone");
                     room.tiles(x, 8, z);
                 } else {
-                    room.set  (x, 0, z, tPurpurBlock, 0);
-                    room.set  (x, 7, z, tPurpurBlock, 0);
+                    room.set  (x, 0, z, purpurBlock, 0);
+                    room.set  (x, 7, z, purpurBlock, 0);
                     room.tiles(x, 8, z);
                 }
             }

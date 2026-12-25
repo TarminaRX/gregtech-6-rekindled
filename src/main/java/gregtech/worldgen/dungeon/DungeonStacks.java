@@ -3,8 +3,10 @@ package gregtech.worldgen.dungeon;
 import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.GTStorage;
+import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
+import gregtech.tool.ToolMaterials;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -40,6 +42,9 @@ final class DungeonStacks {
     }
 
     private static ItemStack find(OldStack old) {
+        if (old.item().equals(DungeonItems.TOOLS) && old.damage() == DungeonItems.HARD_HAMMER) {
+            return GTTools.HARD_HAMMER.get().create(ToolMaterials.of("VanadiumSteel", "Spruce"));
+        }
         if (old.form() != null && !old.item().startsWith("minecraft:")) {
             ItemStack stack = MaterialItemLookup.stack(old.form(), MaterialCatalog.get().material(old.material()), 1);
             return stack.isEmpty() ? stack : stack.copyWithCount(old.count());

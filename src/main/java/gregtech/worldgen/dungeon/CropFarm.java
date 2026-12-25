@@ -29,7 +29,7 @@ class CropFarm extends EmptyRoom {
         }
         
         // Crops of other mods would be here as well. Beetroots came from one, and are in the game today.
-        List<String> tCrops = room.newerBlocks ? List.of("minecraft:carrots", "minecraft:potatoes", "minecraft:wheat", "minecraft:beetroots")
+        List<String> crops = room.newerBlocks ? List.of("minecraft:carrots", "minecraft:potatoes", "minecraft:wheat", "minecraft:beetroots")
                 : List.of("minecraft:carrots", "minecraft:potatoes", "minecraft:wheat");
         
         for (int x = 1; x <= 14; x++) for (int z = 1; z <= 14; z++) if ((x <= 4 || x >= 11) && (z <= 4 || z >= 11)) {
@@ -47,7 +47,7 @@ class CropFarm extends EmptyRoom {
                         room.set(x, 2, z, "minecraft:melon_block", 0, "minecraft:pumpkin", 0);
                     }
                 } else {
-                    room.set(x, 2, z, tCrops.get(room.next(tCrops.size())), room.next(8));
+                    room.set(x, 2, z, crops.get(room.next(crops.size())), room.next(8));
                 }
             }
         }

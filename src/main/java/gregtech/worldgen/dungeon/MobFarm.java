@@ -14,19 +14,19 @@ class MobFarm extends EmptyRoom {
         room.tags.add(DungeonBuilder.FARM_MOBS);
         
         // Check if we have space for a large Setup or not.
-        boolean tXNZN = 
+        boolean isFreeWestNorth = 
         (room.cell(-1, -1) == 0 || room.cell(-1, -1) == -128) &&
         (room.cell(-1, 0) == 0 || room.cell(-1, 0) == -128) &&
         (room.cell(0, -1) == 0 || room.cell(0, -1) == -128);
-        boolean tXPZN = 
+        boolean isFreeEastNorth = 
         (room.cell(1, -1) == 0 || room.cell(1, -1) == -128) &&
         (room.cell(1, 0) == 0 || room.cell(1, 0) == -128) &&
         (room.cell(0, -1) == 0 || room.cell(0, -1) == -128);
-        boolean tXNZP = 
+        boolean isFreeWestSouth = 
         (room.cell(-1, 1) == 0 || room.cell(-1, 1) == -128) &&
         (room.cell(-1, 0) == 0 || room.cell(-1, 0) == -128) &&
         (room.cell(0, 1) == 0 || room.cell(0, 1) == -128);
-        boolean tXPZP = 
+        boolean isFreeEastSouth = 
         (room.cell(1, 1) == 0 || room.cell(1, 1) == -128) &&
         (room.cell(1, 0) == 0 || room.cell(1, 0) == -128) &&
         (room.cell(0, 1) == 0 || room.cell(0, 1) == -128);
@@ -37,14 +37,14 @@ class MobFarm extends EmptyRoom {
         
         // Platforms for Mobs to spawn on.
         makePlatForms(room, 0, 0);
-        if (tXNZN || tXNZP) makePlatForms(room,-16,  0);
-        if (tXPZN || tXPZP) makePlatForms(room,+16,  0);
-        if (tXNZN || tXPZN) makePlatForms(room,  0,-16);
-        if (tXNZP || tXPZP) makePlatForms(room,  0,+16);
-        if (tXNZN) makePlatForms(room,-16,-16);
-        if (tXPZN) makePlatForms(room,+16,-16);
-        if (tXNZP) makePlatForms(room,-16,+16);
-        if (tXPZP) makePlatForms(room,+16,+16);
+        if (isFreeWestNorth || isFreeWestSouth) makePlatForms(room,-16,  0);
+        if (isFreeEastNorth || isFreeEastSouth) makePlatForms(room,+16,  0);
+        if (isFreeWestNorth || isFreeEastNorth) makePlatForms(room,  0,-16);
+        if (isFreeWestSouth || isFreeEastSouth) makePlatForms(room,  0,+16);
+        if (isFreeWestNorth) makePlatForms(room,-16,-16);
+        if (isFreeEastNorth) makePlatForms(room,+16,-16);
+        if (isFreeWestSouth) makePlatForms(room,-16,+16);
+        if (isFreeEastSouth) makePlatForms(room,+16,+16);
         
         // Lamps need to be replaced.
         room.lamp( 3, 6,  3, +1);
@@ -101,9 +101,9 @@ class MobFarm extends EmptyRoom {
         return true;
     }
     
-    static void makePlatForms(DungeonRoom room, int aX, int aZ) {
-        for (int eX = aX+15, x = aX; x <= eX; x++)
-        for (int eZ = aZ+15, z = aZ; z <= eZ; z++) {
+    static void makePlatForms(DungeonRoom room, int offsetX, int offsetZ) {
+        for (int endX = offsetX+15, x = offsetX; x <= endX; x++)
+        for (int endZ = offsetZ+15, z = offsetZ; z <= endZ; z++) {
             // Roof, two Blocks thick due to Sunlight glitches.
             room.tiles     (x, 43, z);
             room.smalltiles(x, 42, z);
@@ -113,7 +113,7 @@ class MobFarm extends EmptyRoom {
             room.tiles     (x,  6, z);
             // Outer Walls filled with Air.
             for (int y = 9; y < 42; y++) {
-                if (x == aX || x == eX || z == aZ || z == eZ) {
+                if (x == offsetX || x == endX || z == offsetZ || z == endZ) {
                     room.bricks(x, y, z);
                 } else {
                     room.air(x, y, z);
@@ -122,59 +122,59 @@ class MobFarm extends EmptyRoom {
         }
         
         // Platforms for Mobs to spawn on.
-        final boolean[] tPlatforms = {false, true, true, false, false, false, true, true, true, true, false, false, false, true, true, false};
+        final boolean[] platforms = {false, true, true, false, false, false, true, true, true, true, false, false, false, true, true, false};
         for (int y = 12; y < 42; y++) if (y % 3 == 0) {
-            for (int i = 1; i <= 14; i++) for (int j = 1; j <= 14; j++) if (tPlatforms[i] || tPlatforms[j]) room.mossycobble(aX+ i, y, aZ+ j);
+            for (int i = 1; i <= 14; i++) for (int j = 1; j <= 14; j++) if (platforms[i] || platforms[j]) room.mossycobble(offsetX+ i, y, offsetZ+ j);
         }
         
         // Blue or Red Steel Omni-Spikes, so all possible Mobs are taken care of!
-        int tSpike = (room.next1in2() ? 6 : 14);
-        room.set     (aX+ 7,  9, aZ+ 7, Originals.SPIKES_STEEL, tSpike);
-        room.set     (aX+ 7,  9, aZ+ 8, Originals.SPIKES_STEEL, tSpike);
-        room.set     (aX+ 8,  9, aZ+ 7, Originals.SPIKES_STEEL, tSpike);
-        room.set     (aX+ 8,  9, aZ+ 8, Originals.SPIKES_STEEL, tSpike);
+        int spike = (room.next1in2() ? 6 : 14);
+        room.set     (offsetX+ 7,  9, offsetZ+ 7, Originals.SPIKES_STEEL, spike);
+        room.set     (offsetX+ 7,  9, offsetZ+ 8, Originals.SPIKES_STEEL, spike);
+        room.set     (offsetX+ 8,  9, offsetZ+ 7, Originals.SPIKES_STEEL, spike);
+        room.set     (offsetX+ 8,  9, offsetZ+ 8, Originals.SPIKES_STEEL, spike);
         
         // Steel Hoppers!
-        room.set     (aX+ 7,  8, aZ+ 7, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_X_POS, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        room.set     (aX+ 7,  8, aZ+ 8, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_X_POS, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        room.set     (aX+ 8,  8, aZ+ 7, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_Z_POS, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        room.set     (aX+ 8,  8, aZ+ 8, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_BOTTOM, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        room.set     (offsetX+ 7,  8, offsetZ+ 7, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_X_POS, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        room.set     (offsetX+ 7,  8, offsetZ+ 8, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_X_POS, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        room.set     (offsetX+ 8,  8, offsetZ+ 7, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_Z_POS, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        room.set     (offsetX+ 8,  8, offsetZ+ 8, SIDE_UNKNOWN,  8010, OldTag.make(NBT_FACING, SIDE_BOTTOM, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
         
         // Item Pipes.
-        room.chiseled(aX+ 7,  7, aZ+ 7);
-        room.chiseled(aX+ 7,  7, aZ+ 8);
-        room.chiseled(aX+ 8,  7, aZ+ 7);
-        room.set     (aX+ 8,  7, aZ+ 8, SIDE_BOTTOM, 25377, OldTag.make(NBT_CONNECTION,              63, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        if (aX > 0) for (int x = aX- 7, eX = aX+ 7; x <= eX; x++)
-        room.set     (x   ,  7, aZ+ 8, SIDE_X_NEG, 25377, OldTag.make(NBT_CONNECTION, 16 | 32, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        if (aX < 0) for (int x = aX+ 9, eX = aX+23; x <= eX; x++)
-        room.set     (x   ,  7, aZ+ 8, SIDE_X_POS, 25377, OldTag.make(NBT_CONNECTION, 16 | 32, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        if (aZ > 0) for (int z = aZ- 7, eZ = aZ+ 7; z <= eZ; z++)
-        room.set     (aX+ 8,  7, z   , SIDE_Z_NEG, 25377, OldTag.make(NBT_CONNECTION, 4 | 8, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
-        if (aZ < 0) for (int z = aZ+ 9, eZ = aZ+23; z <= eZ; z++)
-        room.set     (aX+ 8,  7, z   , SIDE_Z_POS, 25377, OldTag.make(NBT_CONNECTION, 4 | 8, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        room.chiseled(offsetX+ 7,  7, offsetZ+ 7);
+        room.chiseled(offsetX+ 7,  7, offsetZ+ 8);
+        room.chiseled(offsetX+ 8,  7, offsetZ+ 7);
+        room.set     (offsetX+ 8,  7, offsetZ+ 8, SIDE_BOTTOM, 25377, OldTag.make(NBT_CONNECTION,              63, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        if (offsetX > 0) for (int x = offsetX- 7, endX = offsetX+ 7; x <= endX; x++)
+        room.set     (x   ,  7, offsetZ+ 8, SIDE_X_NEG, 25377, OldTag.make(NBT_CONNECTION, 16 | 32, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        if (offsetX < 0) for (int x = offsetX+ 9, endX = offsetX+23; x <= endX; x++)
+        room.set     (x   ,  7, offsetZ+ 8, SIDE_X_POS, 25377, OldTag.make(NBT_CONNECTION, 16 | 32, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        if (offsetZ > 0) for (int z = offsetZ- 7, endZ = offsetZ+ 7; z <= endZ; z++)
+        room.set     (offsetX+ 8,  7, z   , SIDE_Z_NEG, 25377, OldTag.make(NBT_CONNECTION, 4 | 8, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
+        if (offsetZ < 0) for (int z = offsetZ+ 9, endZ = offsetZ+23; z <= endZ; z++)
+        room.set     (offsetX+ 8,  7, z   , SIDE_Z_POS, 25377, OldTag.make(NBT_CONNECTION, 4 | 8, NBT_COLOR, Originals.DYES[room.dungeon.color()], NBT_PAINTED, true));
         
         // Water Placement in center Area.
-        room.mossycobble(aX+ 1,  9, aZ+ 1); room.mossycobble(aX+ 2,  9, aZ+ 1); room.mossycobble(aX+ 3,  9, aZ+ 1); room.mossycobble(aX+ 4,  9, aZ+ 1);
-        room.mossycobble(aX+ 1,  9, aZ+ 2); room.mossycobble(aX+ 2,  9, aZ+ 2); room.mossycobble(aX+ 3,  9, aZ+ 2);
-        room.mossycobble(aX+ 1,  9, aZ+ 3); room.mossycobble(aX+ 2,  9, aZ+ 3);
-        room.mossycobble(aX+ 1,  9, aZ+ 4);
-        room.mossycobble(aX+14,  9, aZ+ 1); room.mossycobble(aX+13,  9, aZ+ 1); room.mossycobble(aX+12,  9, aZ+ 1); room.mossycobble(aX+11,  9, aZ+ 1);
-        room.mossycobble(aX+14,  9, aZ+ 2); room.mossycobble(aX+13,  9, aZ+ 2); room.mossycobble(aX+12,  9, aZ+ 2);
-        room.mossycobble(aX+14,  9, aZ+ 3); room.mossycobble(aX+13,  9, aZ+ 3);
-        room.mossycobble(aX+14,  9, aZ+ 4);
-        room.mossycobble(aX+ 1,  9, aZ+14); room.mossycobble(aX+ 2,  9, aZ+14); room.mossycobble(aX+ 3,  9, aZ+14); room.mossycobble(aX+ 4,  9, aZ+14);
-        room.mossycobble(aX+ 1,  9, aZ+13); room.mossycobble(aX+ 2,  9, aZ+13); room.mossycobble(aX+ 3,  9, aZ+13);
-        room.mossycobble(aX+ 1,  9, aZ+12); room.mossycobble(aX+ 2,  9, aZ+12);
-        room.mossycobble(aX+ 1,  9, aZ+11);
-        room.mossycobble(aX+14,  9, aZ+14); room.mossycobble(aX+13,  9, aZ+14); room.mossycobble(aX+12,  9, aZ+14); room.mossycobble(aX+11,  9, aZ+14);
-        room.mossycobble(aX+14,  9, aZ+13); room.mossycobble(aX+13,  9, aZ+13); room.mossycobble(aX+12,  9, aZ+13);
-        room.mossycobble(aX+14,  9, aZ+12); room.mossycobble(aX+13,  9, aZ+12);
-        room.mossycobble(aX+14,  9, aZ+11);
-        room.set(aX+ 1, 10, aZ+ 1, "minecraft:flowing_water", 0);
-        room.set(aX+ 1, 10, aZ+14, "minecraft:flowing_water", 0);
-        room.set(aX+14, 10, aZ+ 1, "minecraft:flowing_water", 0);
-        room.set(aX+14, 10, aZ+14, "minecraft:flowing_water", 0);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+ 1); room.mossycobble(offsetX+ 2,  9, offsetZ+ 1); room.mossycobble(offsetX+ 3,  9, offsetZ+ 1); room.mossycobble(offsetX+ 4,  9, offsetZ+ 1);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+ 2); room.mossycobble(offsetX+ 2,  9, offsetZ+ 2); room.mossycobble(offsetX+ 3,  9, offsetZ+ 2);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+ 3); room.mossycobble(offsetX+ 2,  9, offsetZ+ 3);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+ 4);
+        room.mossycobble(offsetX+14,  9, offsetZ+ 1); room.mossycobble(offsetX+13,  9, offsetZ+ 1); room.mossycobble(offsetX+12,  9, offsetZ+ 1); room.mossycobble(offsetX+11,  9, offsetZ+ 1);
+        room.mossycobble(offsetX+14,  9, offsetZ+ 2); room.mossycobble(offsetX+13,  9, offsetZ+ 2); room.mossycobble(offsetX+12,  9, offsetZ+ 2);
+        room.mossycobble(offsetX+14,  9, offsetZ+ 3); room.mossycobble(offsetX+13,  9, offsetZ+ 3);
+        room.mossycobble(offsetX+14,  9, offsetZ+ 4);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+14); room.mossycobble(offsetX+ 2,  9, offsetZ+14); room.mossycobble(offsetX+ 3,  9, offsetZ+14); room.mossycobble(offsetX+ 4,  9, offsetZ+14);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+13); room.mossycobble(offsetX+ 2,  9, offsetZ+13); room.mossycobble(offsetX+ 3,  9, offsetZ+13);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+12); room.mossycobble(offsetX+ 2,  9, offsetZ+12);
+        room.mossycobble(offsetX+ 1,  9, offsetZ+11);
+        room.mossycobble(offsetX+14,  9, offsetZ+14); room.mossycobble(offsetX+13,  9, offsetZ+14); room.mossycobble(offsetX+12,  9, offsetZ+14); room.mossycobble(offsetX+11,  9, offsetZ+14);
+        room.mossycobble(offsetX+14,  9, offsetZ+13); room.mossycobble(offsetX+13,  9, offsetZ+13); room.mossycobble(offsetX+12,  9, offsetZ+13);
+        room.mossycobble(offsetX+14,  9, offsetZ+12); room.mossycobble(offsetX+13,  9, offsetZ+12);
+        room.mossycobble(offsetX+14,  9, offsetZ+11);
+        room.set(offsetX+ 1, 10, offsetZ+ 1, "minecraft:flowing_water", 0);
+        room.set(offsetX+ 1, 10, offsetZ+14, "minecraft:flowing_water", 0);
+        room.set(offsetX+14, 10, offsetZ+ 1, "minecraft:flowing_water", 0);
+        room.set(offsetX+14, 10, offsetZ+14, "minecraft:flowing_water", 0);
         
     }
 }
