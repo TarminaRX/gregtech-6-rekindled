@@ -1,0 +1,75 @@
+package gregtech.integration.jei;
+
+import gregtech.recipe.viewer.RecipeIndex;
+import gregtech.recipe.viewer.ShownRecipe;
+import gregtech.recipe.viewer.ShownRecipes;
+import gregtech.recipe.viewer.ViewedMap;
+import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Answers JEI for one page from the index, as NEI asked the original's recipe maps for an item. JEI never holds the
+ * recipes of a page that nobody looks at.
+ */
+final class MapLookup implements ISimpleRecipeManagerPlugin<ShownRecipe> {
+    private final ViewedMap map;
+
+    MapLookup(ViewedMap map) {
+        this.map = map;
+    }
+
+    @Override
+    public boolean isHandledInput(ITypedIngredient<?> ingredient) {
+        return index().map(index -> keysOf(ingredient).stream().anyMatch(key -> index.isUsed(map, key))).orElse(false);
+    }
+
+    @Override
+    public boolean isHandledOutput(ITypedIngredient<?> ingredient) {
+        return index().map(index -> keysOf(ingredient).stream().anyMatch(key -> index.isProduced(map, key))).orElse(false);
+    }
+
+    @Override
+    public List<ShownRecipe> getRecipesForInput(ITypedIngredient<?> ingredient) {
+        return index().map(index -> {
+            Optional<ItemStack> stack = ingredient.getItemStack();
+            if (stack.isPresent()) return index.using(map, stack.get());
+            return fluidOf(ingredient).map(fluid -> index.using(map, fluid.getFluid())).orElse(List.of());
+        }).orElse(List.of());
+    }
+
+    @Override
+    public List<ShownRecipe> getRecipesForOutput(ITypedIngredient<?> ingredient) {
+        return index().map(index -> {
+            Optional<ItemStack> stack = ingredient.getItemStack();
+            if (stack.isPresent()) return index.producing(map, stack.get());
+            return fluidOf(ingredient).map(fluid -> index.producing(map, fluid.getFluid())).orElse(List.of());
+        }).orElse(List.of());
+    }
+
+    /** Read one by one as JEI turns the pages. */
+    @Override
+    public List<ShownRecipe> getAllRecipes() {
+        return index().map(index -> index.all(map)).orElse(List.of());
+    }
+
+    private static Optional<RecipeIndex> index() {
+        return ShownRecipes.get();
+    }
+
+    private static Set<Object> keysOf(ITypedIngredient<?> ingredient) {
+        Optional<ItemStack> stack = ingredient.getItemStack();
+        if (stack.isPresent()) return RecipeIndex.keysOf(stack.get());
+        return fluidOf(ingredient).<Set<Object>>map(fluid -> Set.of(fluid.getFluid())).orElse(Set.of());
+    }
+
+    private static Optional<FluidStack> fluidOf(ITypedIngredient<?> ingredient) {
+        return ingredient.getIngredient(NeoForgeTypes.FLUID_STACK).filter(fluid -> !fluid.isEmpty());
+    }
+}
