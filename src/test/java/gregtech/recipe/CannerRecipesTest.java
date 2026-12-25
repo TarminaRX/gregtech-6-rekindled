@@ -89,9 +89,8 @@ class CannerRecipesTest {
             else differences.add(expected + "\n    but was " + actual);
         }
         assertEquals("", String.join("\n", differences.stream().limit(12).toList()), differences.size() + " differ");
-        assertEquals(Map.of("bottles", 404, "food", 117, "lighters and geiger counters", 6, "power cells", 4,
-                "reactor rods", 25, "spray cans", 498, "storage blocks", 20), missing);
-        assertEquals(2535, same);
+        Growth.check(Map.of("bottles", 404, "food", 117, "lighters and geiger counters", 6, "power cells", 4,
+                "reactor rods", 25, "spray cans", 498, "storage blocks", 20), missing, 2535, same);
 
         // The other way round. A machine with every fluid in it shows everything that an item can be used for.
         List<FluidStack> everyFluid = everyFluid(CannerRecipes.CANNER);
@@ -171,16 +170,14 @@ class CannerRecipesTest {
     @Test
     void injector(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(InjectorRecipes.INJECTOR, CannerRecipesTest::groupOf);
-        assertEquals(Map.of("construction foam", 48, "glass", 448, "wood", 64), comparison.missing());
-        assertEquals(78, comparison.assertSame());
+        Growth.check(Map.of("construction foam", 48, "glass", 448, "wood", 64), comparison.missing(), 78, comparison.assertSame());
         assertNoOtherPairs(InjectorRecipes.INJECTOR, comparison);
     }
 
     @Test
     void electrolyzer(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(ElectrolyzerRecipes.ELECTROLYZER, CannerRecipesTest::groupOf);
-        assertEquals(Map.of("storage blocks", 21), comparison.missing());
-        assertEquals(269, comparison.assertSame());
+        Growth.check(Map.of("storage blocks", 21), comparison.missing(), 269, comparison.assertSame());
         assertNoOtherPairs(ElectrolyzerRecipes.ELECTROLYZER, comparison);
         // Neither water nor salt is lost to the other.
         ItemStack tag = GTSelectorTags.all().getFirst().toStack();

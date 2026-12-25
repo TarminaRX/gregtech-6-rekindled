@@ -50,8 +50,7 @@ class ElectricMachineRecipesTest {
     @Test
     void lightningProcessor(MinecraftServer server) {
         RecipeComparison comparison = RecipeComparison.of(LightningRecipes.LIGHTNING, ElectricMachineRecipesTest::groupOf);
-        assertEquals(Map.of(), comparison.missing());
-        assertEquals(12, comparison.assertSame());
+        Growth.check(Map.of(), comparison.missing(), 12, comparison.assertSame());
 
         // Every item it accepts and every number of a selector tag, with all fluids at once and with none.
         List<FluidStack> fluids = BuiltInRegistries.FLUID.stream()

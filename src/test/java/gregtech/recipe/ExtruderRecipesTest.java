@@ -48,8 +48,7 @@ class ExtruderRecipesTest {
         assertEquals("", String.join("\n", differences.stream().limit(12).toList()), differences.size() + " of " + compared[0]);
         assertNothingElse(known);
         // The ingots are bars of meat, chocolate and the like, and the wires those for redstone.
-        assertEquals(Map.of("storage blocks", 25_563, "wires", 286, "item pipes", 5273, "capcellcon", 3074, "ingot", 144), missing);
-        assertEquals(289_769, compared[0]);
+        Growth.check(Map.of("storage blocks", 25_563, "wires", 286, "item pipes", 5273, "capcellcon", 3074, "ingot", 144), missing, 289_769, compared[0]);
     }
 
     private static boolean compare(ReferenceRecipes.Raw recipe, Map<String, Optional<Item>> items, Set<Pair> known,
@@ -132,9 +131,8 @@ class ExtruderRecipesTest {
             return name.startsWith("stone.prismarine") ? "prismarine" : name.startsWith("stone.") ? "bricks of rocks" : name;
         });
         int compared = comparison.assertSame();
-        assertEquals(Map.of("multiitem.randomtools", 143, "prismarine", 104, "multiitem.food", 96, "bricks of rocks", 60,
-                "multitileentity", 39), comparison.missing());
-        assertEquals(1044, compared);
+        Growth.check(Map.of("multiitem.randomtools", 143, "prismarine", 104, "multiitem.food", 96, "bricks of rocks", 60,
+                "multitileentity", 39), comparison.missing(), 1044, compared);
     }
 
     @Test

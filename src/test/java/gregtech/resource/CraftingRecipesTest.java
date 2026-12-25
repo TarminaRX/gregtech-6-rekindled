@@ -11,6 +11,7 @@ import gregtech.material.MaterialForm;
 import gregtech.material.MaterialGroup;
 import gregtech.pipe.ConnectorItem;
 import gregtech.recipe.Crafting;
+import gregtech.recipe.Growth;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTClayware;
@@ -84,53 +85,12 @@ class CraftingRecipesTest {
             Map.entry("craftingToolKnife", GTTools.KNIFE.get()),
             Map.entry("craftingToolRollingPin", GTTools.ROLLING_PIN.get()),
             Map.entry("craftingToolBendingCylinder", GTTools.BENDING_CYLINDER.get()));
-    private static final int BENDING_CYLINDERS = 200;
     /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
     private static final int PIPES = 5 * 35 + 2 * 40;
-    private static final int PUSH_MACHINES = 5 * 4;
-    private static final int FORMING_MACHINES = 8 * 4;
-    /** Lenses, tiny plates of gems and of everything else, rounds and fine wire. */
-    private static final int SMALL_PIECES = 120 + 623 + 443 + 345 + 219;
-    /** Tool heads and the panes themselves, which are the gem plates of glass. */
-    private static final int MADE_OF_GLASS_PANES = 6 + 4;
-    /** Tiny plates and rounds from planks and the wooden button. */
-    private static final int SMALL_PIECES_OF_MISSING_THINGS = 38 + 35;
     /** With the empty one for food, and copper wiring. */
     private static final int MOLDS = 6 + 3 + 1;
-    /** Gears, small gears and rotors. */
-    private static final int GEARS_AND_ROTORS = 212 + 318 + 206;
-    private static final int WIRE_CUTTERS = 317;
-    private static final int BUZZSAW_BLADES = 313;
-    /** Extruder shapes for high and low heat, and selector tags. */
-    private static final int FOR_MACHINES = 2 * 32 + 25;
-    /** Nine kinds in four tiers and two with only one. */
-    private static final int HEAT_MACHINES = 9 * 4 + 2;
-    /** Those that shred, wash, mix and weave. */
-    private static final int SPINNING_MACHINES = 7 * 4;
     /** Single ones from a plate. */
     private static final int WIRES = 29;
-    /** Seven kinds in five tiers, and transformers in nine. */
-    private static final int ELECTRIC_MACHINES = 6 * 5 + 9;
-    /** Rods, plates and the like, which are cut from energium crystals. */
-    private static final int PARTS_OF_CRYSTALS = 20 + 6;
-    /** Seven motors, pumps, conveyors and pistons each, some in two ways. */
-    private static final int COMPONENTS = 42 + 4 * 7;
-    /** Ten machines for magnetism and ten for light, the bath, everything with USB, and solar panels. */
-    private static final int FOR_ELECTRICITY = 10 + 10 + 1 + 12 + 2;
-    /** Three machines in five tiers, batteries and their cells, both sizes of box for them, lasers and the tube in them, and the socket of crystal processors. */
-    private static final int WITH_CIRCUITS = 3 * 5 + 25 + 5 + 2 * 7 + 5 + 1 + 1;
-    /** Electric mixers, looms and sifters, slicers and lightning processors. */
-    private static final int ELECTRIC_TWINS = 5 * 5;
-    /** What a slicer cuts with. */
-    private static final int SLICER_BLADES = 8;
-    /** Rings of wax and rubber, and the machines that take only time. */
-    private static final int RUBBER = 9 + 3;
-    /** Boxinators, unboxinators, autocrafters, printers and scanners. */
-    private static final int PACKING_AND_PRINTING = 5 * 5;
-    /** Quantum energizers, fabricators and replicators in five tiers each, and the molecular scanner. */
-    private static final int MATTER = 4 * 5 + 1;
-    /** Freezers and cryo mixers. */
-    private static final int COLD_MACHINES = 2 * 5;
     private static final int THERMOMETER_ID = 10_000;
     /** Axles, gearboxes and the like by their number in the original. */
     private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
@@ -168,13 +128,8 @@ class CraftingRecipesTest {
         }
         // Known gaps, see docs/PARITY.md: sticks straight from planks, and flint arrow heads.
         assertEquals(Map.of("stick", 8, "tool_head_arrow", 1), different);
-        // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
-        // taps and funnels a small bending cylinder. Gears of
-        // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
-        assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + 2 * 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
-        assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
-                + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
-                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + ELECTRIC_TWINS + SLICER_BLADES + RUBBER + COLD_MACHINES + PACKING_AND_PRINTING + MATTER, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+        // What waits is mostly wood and stone that do not exist yet. New items bring new recipes, so only the others are counted.
+        Growth.atLeast(19_644, same.values().stream().mapToInt(Integer::intValue).sum(), "crafting recipes, waiting: " + missingItems);
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.

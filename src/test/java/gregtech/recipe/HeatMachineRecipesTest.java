@@ -13,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The machines that run on heat, apart from the extruder. */
@@ -27,8 +26,7 @@ class HeatMachineRecipesTest {
         RecipeComparison comparison = RecipeComparison.of(recipesOf(machine), HeatMachineRecipesTest::groupOf);
         int compared = comparison.assertSame();
         comparison.assertNothingElse();
-        assertEquals(missing, comparison.missing(), compared + " recipes are the same");
-        assertEquals(same, compared);
+        Growth.check(missing, comparison.missing(), same, compared);
     }
 
     /** What kind of thing an item is that the port does not have yet. */

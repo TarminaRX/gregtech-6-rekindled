@@ -41,31 +41,27 @@ class PushMachineRecipesTest {
     @Test
     void crushersMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(CrusherRecipes.CRUSHER, ReferenceRecipes.all("crusher"));
-        assertEquals(Map.of("ores in other grounds", 2 * 493, "storage blocks", 493, "other shapes of rocks", 227,
-                "crystal ores", 12, "small items", 3), compared.missing);
-        assertEquals(11220, compared.matching);
+        Growth.check(Map.of("ores in other grounds", 2 * 493, "storage blocks", 493, "other shapes of rocks", 227,
+                "crystal ores", 12, "small items", 3), compared.missing, 11220, compared.matching);
     }
 
     @Test
     void siftersMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(SifterRecipes.SIFTER, ReferenceRecipes.fixed("sifter"));
-        assertEquals(Map.of("ores in other grounds", 617, "soil and bales", 5,
-                "food, crops and balls of clay", 3), compared.missing);
-        assertEquals(2252, compared.matching);
+        Growth.check(Map.of("ores in other grounds", 617, "soil and bales", 5,
+                "food, crops and balls of clay", 3), compared.missing, 2252, compared.matching);
     }
 
     @Test
     void squeezersMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(SqueezerRecipes.SQUEEZER, ReferenceRecipes.fixed("squeezer"));
-        assertEquals(Map.of("plants", 13, "food, crops and balls of clay", 52), compared.missing);
-        assertEquals(5257, compared.matching);
+        Growth.check(Map.of("plants", 13, "food, crops and balls of clay", 52), compared.missing, 5257, compared.matching);
     }
 
     @Test
     void pressesMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(PressRecipes.PRESS, ReferenceRecipes.all("press"));
-        assertEquals(Map.of("storage blocks", 77, "explosives", 48, "food, crops and balls of clay", 7), compared.missing);
-        assertEquals(8028, compared.matching);
+        Growth.check(Map.of("storage blocks", 77, "explosives", 48, "food, crops and balls of clay", 7), compared.missing, 8028, compared.matching);
     }
 
     /** A press always needs two things, so every material item has to meet everything that can hold one. */

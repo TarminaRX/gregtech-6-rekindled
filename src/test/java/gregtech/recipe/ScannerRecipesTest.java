@@ -154,8 +154,7 @@ class ScannerRecipesTest {
             }
             same++;
         }
-        assertEquals(Map.of("multiitem.books", 28), missing);
-        assertEquals(22, same);
+        Growth.check(Map.of("multiitem.books", 28), missing, 22, same);
     }
 
     @Test
@@ -177,8 +176,7 @@ class ScannerRecipesTest {
             assertTrue(ItemStack.matches(stick, found.inputs().getLast().item()), "The stick stays");
             same++;
         }
-        assertEquals(Map.of("multiitem.books", 1), missing);
-        assertEquals(21, same);
+        Growth.check(Map.of("multiitem.books", 1), missing, 21, same);
     }
 
     @Test
@@ -271,7 +269,7 @@ class ScannerRecipesTest {
         });
         Map<String, Integer> missing = new TreeMap<>();
         examples("bumblelyzer").forEach(recipe -> stacks(recipe, "inputs", missing));
-        assertEquals(Map.of("multiitem.bumblebee", 1440), missing);
+        Growth.checkMissing(Map.of("multiitem.bumblebee", 1440), missing);
         assertTrue(BumblelyzerRecipes.BUMBLELYZER.accepts(null, honey));
         assertTrue(BumblelyzerRecipes.BUMBLELYZER.accepts(null, MaterialItemLookup.stack("plateTiny", MaterialCatalog.get().material("Paper"), 1)));
         assertFalse(BumblelyzerRecipes.BUMBLELYZER.accepts(null, new ItemStack(Items.PAPER)));

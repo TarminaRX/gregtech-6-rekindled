@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Compares the machines that shred, wash, mix and weave with the export, in both directions. */
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -34,8 +33,7 @@ class SpinningMachineRecipesTest {
 
     private static void check(RecipeComparison comparison, int same, Map<String, Integer> missing) {
         int compared = comparison.assertSame();
-        assertEquals(missing, comparison.missing(), compared + " recipes are the same");
-        assertEquals(same, compared);
+        Growth.check(missing, comparison.missing(), same, compared);
     }
 
     @Test

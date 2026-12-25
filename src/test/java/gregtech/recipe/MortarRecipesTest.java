@@ -65,9 +65,8 @@ class MortarRecipesTest {
             }
         }
         // Named in docs/PARITY.md.
-        assertEquals(Map.of("bumblebee", 320, "food", 70, "plants", 51, "books", 31, "paper and other small items", 10,
-                "vanilla plants", 12, "clay in the ground", 5), missing);
-        assertEquals(62, compared);
+        Growth.check(Map.of("bumblebee", 320, "food", 70, "plants", 51, "books", 31, "paper and other small items", 10,
+                "vanilla plants", 12, "clay in the ground", 5), missing, 62, compared);
     }
 
     @Test

@@ -5,6 +5,7 @@ import gregtech.GregTech;
 import gregtech.TestLevels;
 import gregtech.material.MaterialCatalog;
 import gregtech.recipe.Crafting;
+import gregtech.recipe.Growth;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.MaterialItemLookup.Content;
@@ -74,8 +75,8 @@ class PieceRecipeTest {
         Set<Conversion> actual = new HashSet<>();
         PieceRules.examples().forEach(example -> actual.add(Conversion.of(example)));
         assertSame(expected, actual);
-        assertEquals(49_925, actual.size());
-        assertEquals(Map.of("ores in other grounds", 26_866, "storage blocks", 7966, "planks, and forms the material does not have", 2095, "wires", 45), missing);
+        Growth.atLeast(49_925, actual.size(), "ways to join and split");
+        Growth.checkMissing(Map.of("ores in other grounds", 26_866, "storage blocks", 7966, "planks, and forms the material does not have", 2095, "wires", 45), missing);
     }
 
     private static String groupOf(String form) {

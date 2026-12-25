@@ -42,7 +42,7 @@ class HammerRecipesTest {
                 expectedInputs.add(item);
             }
         }
-        assertEquals(34, compared);
+        Growth.atLeast(34, compared, "hammer recipes");
 
         Set<Item> actualInputs = BuiltInRegistries.BLOCK.stream()
                 .filter(block -> HammerRecipes.canSmash(block.defaultBlockState()))

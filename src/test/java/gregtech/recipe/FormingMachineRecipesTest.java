@@ -8,7 +8,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The machines that turn, cut, roll and bend, compared with the export in both directions. */
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -16,9 +15,8 @@ class FormingMachineRecipesTest {
     private static void compare(RecipeMap map, int same, Map<String, Integer> missing) {
         RecipeComparison comparison = RecipeComparison.withRules(map, FormingMachineRecipesTest::groupOf);
         int compared = comparison.assertSame();
-        assertEquals(missing, comparison.missing(), compared + " recipes are the same");
+        Growth.check(missing, comparison.missing(), same, compared);
         comparison.assertNothingElse();
-        assertEquals(same, compared);
     }
 
     /** What kind of thing an item is that the port does not have yet. */

@@ -45,8 +45,7 @@ class BathRecipesTest {
     void doesTheSameAsTheOriginal(MinecraftServer server) {
         RecipeComparison fixed = RecipeComparison.of(LISTED, BathRecipesTest::groupOf);
         int same = fixed.assertSame();
-        assertEquals(FIXED_MISSING, fixed.missing(), same + " fixed recipes are the same");
-        assertEquals(6580, same);
+        Growth.check(FIXED_MISSING, fixed.missing(), 6580, same);
     }
 
     @Test
@@ -68,8 +67,7 @@ class BathRecipesTest {
         missing.merge("storage blocks", 1200, Integer::sum);
         missing.merge("wood", 14, Integer::sum);
         missing.put("hot ingots", 40);
-        assertEquals(missing, all.missing(), same + " recipes are the same");
-        assertEquals(55_511, same);
+        Growth.check(missing, all.missing(), 55_511, same);
     }
 
     /** Machines look for recipes often, so no ingredient may lead to a long list. */

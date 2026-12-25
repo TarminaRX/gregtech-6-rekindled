@@ -55,8 +55,7 @@ class FabricatorRecipesTest {
 
     private static void check(RecipeComparison comparison, int same, Map<String, Integer> missing) {
         int compared = comparison.assertSame();
-        assertEquals(missing, comparison.missing(), compared + " recipes are the same");
-        assertEquals(same, compared);
+        Growth.check(missing, comparison.missing(), same, compared);
     }
 
     @Test
@@ -197,8 +196,7 @@ class FabricatorRecipesTest {
         }
         assertEquals("", String.join("\n", different.stream().limit(40).toList()), different.size() + " are different, " + same + " the same, missing " + missing);
         assertEquals(expected.size(), same);
-        assertEquals(30_003, same);
-        assertEquals(Map.of("block.sands", 3, "food", 10, "machines, wires and bushes", 66, "shapes of rocks", 17, "storage blocks", 2667, "wood", 5), missing);
+        Growth.check(Map.of("block.sands", 3, "food", 10, "machines, wires and bushes", 66, "shapes of rocks", 17, "storage blocks", 2667, "wood", 5), missing, 30_003, same);
     }
 
     @Test

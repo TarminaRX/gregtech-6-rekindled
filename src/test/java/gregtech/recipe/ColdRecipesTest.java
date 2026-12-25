@@ -48,8 +48,7 @@ class ColdRecipesTest {
         // It has a single slot, so nothing can lie next to a tag.
         comparison.assertNothingElse();
         // Every kind of log becomes a frozen one, which does not exist yet.
-        assertEquals(Map.of("wood", 296, "storage blocks", 14, "hot ingots", 7), comparison.missing());
-        assertEquals(42 + 598, same);
+        Growth.check(Map.of("wood", 296, "storage blocks", 14, "hot ingots", 7), comparison.missing(), 42 + 598, same);
         assertTrue(FreezerRecipes.FREEZER.find(null, List.of(stack("ingotHot", "Iron", 1))).isEmpty());
         assertTrue(FreezerRecipes.FREEZER.find(null, List.of(stack("plate", "Steel", 1))).isEmpty());
         assertTrue(FreezerRecipes.FREEZER.find(null, List.of(stack("plate", "FrozenIron", 1))).isEmpty());
@@ -60,8 +59,7 @@ class ColdRecipesTest {
         RecipeComparison comparison = RecipeComparison.of(CryoMixerRecipes.CRYO_MIXER, ColdRecipesTest::groupOf);
         int same = comparison.assertSame();
         // Ice cream.
-        assertEquals(Map.of("food", 8), comparison.missing());
-        assertEquals(49, same);
+        Growth.check(Map.of("food", 8), comparison.missing(), 49, same);
 
         // With everything in it that it accepts, there is enough for every recipe it knows. None may be unknown.
         MachineInputs everything = new MachineInputs(

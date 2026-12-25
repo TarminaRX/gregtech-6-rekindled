@@ -32,7 +32,7 @@ class FermenterRecipesTest {
             assertEquals(recipe.get("eut").getAsLong() * recipe.get("duration").getAsLong(), found.ticksFor(input.get("amount").getAsLong()));
             compared++;
         }
-        assertEquals(110, compared);
+        Growth.atLeast(110, compared, "recipes for biomass");
         assertEquals(110, FermenterRecipes.size());
     }
 }

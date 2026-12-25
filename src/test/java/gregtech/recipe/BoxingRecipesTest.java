@@ -36,8 +36,7 @@ class BoxingRecipesTest {
 
     private static void check(RecipeComparison comparison, int same, Map<String, Integer> missing) {
         int compared = comparison.assertSame();
-        assertEquals(missing, comparison.missing(), compared + " recipes are the same");
-        assertEquals(same, compared);
+        Growth.check(missing, comparison.missing(), same, compared);
     }
 
     @Test

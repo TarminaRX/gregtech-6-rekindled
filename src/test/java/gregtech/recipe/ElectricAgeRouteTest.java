@@ -1,6 +1,7 @@
 package gregtech.recipe;
 
 import gregtech.registry.GTTrees;
+import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Follows the way from ores and a rubber tree into the age of electricity, with the player of {@link SurvivalRouteTest}. */
 @Timeout(600)
@@ -49,6 +51,13 @@ class ElectricAgeRouteTest {
         // Graphene comes from a nanoscale fabricator. The sockets take neon, which has to be taken out of the air.
         assertEquals(Set.of(), made("plate").stream().filter("graphene"::equals).collect(Collectors.toSet()));
         assertEquals(Set.of(), made("crystal_processor"));
+
+        // With the emitters and the processor that these gases make possible, the voltages above follow.
+        for (int part : List.of(11004, 11005, 30504)) player.owned.addAll(OldItems.find(OldItems.TECHNOLOGICAL, part));
+        player.runAndCraftEverything(server);
+        assertEquals(new TreeSet<>(VOLTAGES), made("nanoscale_fabricator"));
+        assertTrue(made("plate").contains("graphene") && made("wire_gt01").contains("graphene"));
+        for (String kind : List.of("motor", "pump", "conveyor", "piston", "robot_arm", "emitter", "sensor")) assertTrue(made("component/" + kind).contains("luv"), kind);
     }
 
     private Set<String> made(String kind) {

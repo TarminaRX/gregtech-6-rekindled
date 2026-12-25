@@ -47,8 +47,7 @@ class ComponentRouteTest {
     @Test
     @Timeout(400) // It plays through everything before electricity.
     void whatIsMissingForEachVoltage(MinecraftServer server) {
-        player.startWithOres();
-        player.craftAndCastEverything(server);
+        player.startWithFirstMachines(server);
         player.canSpin = true;
         player.runAndCraftEverything(server);
         Reach nothing = reach(server);
