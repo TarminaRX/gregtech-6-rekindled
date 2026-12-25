@@ -40,8 +40,9 @@ class FluidDisplayItemTest {
         List<Component> tooltip = new ArrayList<>();
         ItemStack display = FluidDisplayItem.of(LAVA);
         display.getItem().appendHoverText(display, Item.TooltipContext.EMPTY, tooltip, TooltipFlag.NORMAL);
-        assertEquals(3, tooltip.size());
-        assertTrue(tooltip.toString().contains("4,000"));
+        // As the original: amount, worth, temperature, state, density, light, viscosity, simplicity, fuel and owner.
+        assertEquals(10, tooltip.size());
+        assertEquals("Amount: 4000 L", tooltip.getFirst().getString());
         assertTrue(tooltip.toString().contains("1300"));
     }
 

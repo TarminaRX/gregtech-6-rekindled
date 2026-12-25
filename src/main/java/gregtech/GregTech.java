@@ -18,6 +18,7 @@ import gregtech.registry.GTCasings;
 import gregtech.registry.GTCells;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTComputers;
+import gregtech.item.FluidDisplayTab;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTDataComponents;
@@ -99,6 +100,7 @@ public final class GregTech {
         GTFeatures.register(modBus);
         GTDungeons.register(modBus);
         GTCreativeTabs.register(modBus);
+        FluidDisplayTab.register(modBus);
         GTDataComponents.register(modBus);
         GTTools.register(modBus);
         GTMoreTools.register(modBus);

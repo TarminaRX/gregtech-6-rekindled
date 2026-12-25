@@ -1,5 +1,6 @@
 package gregtech.machine.basic;
 
+import gregtech.fluid.CookingOil;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeSource;
@@ -10,6 +11,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,16 @@ public final class FurnaceRecipeSource implements RecipeSource {
         return furnace.getRecipeFor(input, level).flatMap(recipe -> convert(recipe, input, level));
     }
 
+    @Override
+    public Optional<MachineRecipe> find(Level level, MachineInputs inputs) {
+        return find(level, inputs.items()).map(recipe -> CookingOil.apply(recipe, inputs));
+    }
+
+    @Override
+    public boolean accepts(Level level, FluidStack input) {
+        return CookingOil.is(input);
+    }
+
     /** More than one if other mods or data packs smelt the same item into different things. */
     @Override
     public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
@@ -39,7 +51,8 @@ public final class FurnaceRecipeSource implements RecipeSource {
         Stream<RecipeHolder<SmeltingRecipe>> others = level.getRecipeManager()
                 .getRecipesFor(RecipeType.SMELTING, input, level).stream()
                 .filter(recipe -> !recipe.equals(first.get()));
-        return Stream.concat(first.stream(), others).flatMap(recipe -> convert(recipe, input, level).stream()).toList();
+        return Stream.concat(first.stream(), others).flatMap(recipe -> convert(recipe, input, level).stream())
+                .map(recipe -> CookingOil.apply(recipe, inputs)).toList();
     }
 
     private static Optional<MachineRecipe> convert(RecipeHolder<SmeltingRecipe> recipe, SingleRecipeInput input, Level level) {

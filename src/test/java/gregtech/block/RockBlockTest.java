@@ -256,7 +256,9 @@ class RockBlockTest {
         ServerPlayer player = holding(site, tool);
         click(player, site.center());
         assertEquals(after, site.level.getBlockState(site.center()), before + " with " + tool.getId());
-        assertEquals(before == after ? 0 : wear, ToolWear.current(player.getMainHandItem()), before + " with " + tool.getId());
+        // Knocking on raw rock is prospecting, which wears a hammer although it changes nothing.
+        boolean prospects = tool == GTTools.HARD_HAMMER && before.equals(whole(MARBLE, RockShape.STONE));
+        assertEquals(before == after && !prospects ? 0 : wear, ToolWear.current(player.getMainHandItem()), before + " with " + tool.getId());
     }
 
     /** All blocks and items that one block gives, as text. */

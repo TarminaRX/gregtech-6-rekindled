@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
+import gregtech.block.tree.SeasonalLeaves;
 import gregtech.block.tree.TreeHole;
 import gregtech.block.tree.TreeTypes;
 import gregtech.registry.GTTrees;
@@ -10,6 +11,7 @@ import gregtech.registry.GTTrees.TreeBlocks;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 /** Creates the block states, models and English names of trees, their wood and what seeps out of them. {@link WoodAssets} uses it as well. */
@@ -44,7 +46,8 @@ final class TreeAssets {
         addCube(tree.leaves().getId(), tree.type().leavesName() + " Leaves", """
                 { "parent": "minecraft:block/%s", "render_type": "minecraft:cutout_mipped", "textures": { "all": "%s" } }"""
                 // Those of rainbowood are tinted.
-                .formatted(tree.type() == TreeTypes.RAINBOWOOD ? "leaves" : "cube_all", texture("leaves", tree)));
+                .formatted(tree.type() == TreeTypes.RAINBOWOOD ? "leaves" : "cube_all",
+                        texture("leaves", tree) + SeasonalLeaves.suffix(tree.type(), LocalDate.now()).orElse("")));
         addLogs(tree.log().getId(), tree.bark().getId(), tree.type().name(), name + " Log");
         addBeam(tree.beam().getId(), texture("beam", tree), texture("beam_top", tree), name + " Beam");
         addPlanks(tree.planks().getId(), texture("planks", tree), tree.type().plankName() + " Planks");
