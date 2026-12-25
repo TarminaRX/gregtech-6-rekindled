@@ -43,11 +43,6 @@ import java.util.function.Supplier;
  */
 public final class GTGadgets {
     /** Tables that bags take their loot from. */
-    public static final ResourceLocation SAPLINGS = GregTech.id("bag/saplings");
-    public static final ResourceLocation SEEDS = GregTech.id("bag/seeds");
-    public static final ResourceLocation GEMS = GregTech.id("bag/gems");
-    public static final ResourceLocation FLAWLESS_GEMS = GregTech.id("bag/flawless_gems");
-    public static final ResourceLocation MISC = GregTech.id("bag/misc");
     /** What the models of compasses ask for. */
     public static final ResourceLocation NEEDLE = GregTech.id("needle");
 
@@ -127,14 +122,14 @@ public final class GTGadgets {
         }
         add(13_000, "bag/sapling", "Bagged Sapling", "Loot: A Sapling", () -> new LootBagItem(() -> List.of(new ItemStack(Items.OAK_SAPLING),
                 new ItemStack(Items.SPRUCE_SAPLING), new ItemStack(Items.BIRCH_SAPLING), new ItemStack(Items.JUNGLE_SAPLING, 4),
-                new ItemStack(Items.ACACIA_SAPLING), new ItemStack(Items.DARK_OAK_SAPLING, 4)), SAPLINGS));
+                new ItemStack(Items.ACACIA_SAPLING), new ItemStack(Items.DARK_OAK_SAPLING, 4)), "gt.saplings"));
         add(13_001, "bag/seeds", "Seed Pouch", "Loot: Some random Seeds", () -> new LootBagItem(() -> List.of(new ItemStack(Items.WHEAT_SEEDS),
-                new ItemStack(Items.PUMPKIN_SEEDS), new ItemStack(Items.MELON_SEEDS)), SEEDS));
+                new ItemStack(Items.PUMPKIN_SEEDS), new ItemStack(Items.MELON_SEEDS)), "gt.seeds"));
         add(13_002, "bag/gems", "Gem Pouch", "Loot: Gems, one of which Flawless", () -> new LootBagItem(() -> List.of(part("gemFlawless", "Diamond"),
-                part("gem", "Emerald")), FLAWLESS_GEMS, GEMS, GEMS));
+                part("gem", "Emerald")), "gt.flawless", "gt.gems", "gt.gems"));
         add(13_003, "bag/misc", "Loot Pouch", "Loot: Misc Items", () -> new LootBagItem(() -> List.of(MATCH_BOX.toStack(), old(OldItems.MACHINES, 32_713),
                 old("gregtech:gt.multiitem.cans", 74), part("chemtube", "MacGuffium"), old("gregtech:gt.multiitem.food", 31_999), part("rockGt", "SkyStone"),
-                part("dust", "Zeolite")), MISC));
+                part("dust", "Zeolite")), "gt.misc"));
 
         // Circuits of a mod that does not exist for this version. Machines can still make them.
         List<String> chips = List.of("Redstone", "Iron", "Gold", "Diamond", "Ender", "Quartz", "Comparator", "Emerald");

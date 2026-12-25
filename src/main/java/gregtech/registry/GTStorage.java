@@ -305,7 +305,7 @@ public final class GTStorage {
 
     /** Chests of stone also come with every kind of treasure. */
     private static void addLootChests(CreativeModeTab.Output output) {
-        CHESTS.stream().filter(chest -> chest.get().look() == ChestBlock.Look.LOOTCHEST).forEach(chest -> DungeonLoot.VANILLA.forEach(loot -> {
+        CHESTS.stream().filter(chest -> chest.get().look() == ChestBlock.Look.LOOTCHEST).forEach(chest -> DungeonLoot.ALL.forEach(loot -> {
             ItemStack stack = chest.toStack();
             stack.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(loot.table(), 0));
             output.accept(stack);

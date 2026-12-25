@@ -58,14 +58,4 @@ class GadgetCraftingTest {
     }
 
     /** A loot table in a file that the game cannot read would only be a line in the log. */
-    @Test
-    void lootTablesHaveEverythingThatExists(MinecraftServer server) {
-        Map<ResourceLocation, String> files = new HashMap<>();
-        GadgetData.addTo(files);
-        Map.of(GTGadgets.FLAWLESS_GEMS, 20, GTGadgets.GEMS, 170, GTGadgets.MISC, 35, GTGadgets.SAPLINGS, 25, GTGadgets.SEEDS, 24).forEach((table, least) -> {
-            String content = files.get(table.withPrefix("loot_table/").withSuffix(".json"));
-            int entries = content.split("minecraft:item").length - 1;
-            assertTrue(entries >= least, table + " has " + entries);
-        });
-    }
 }

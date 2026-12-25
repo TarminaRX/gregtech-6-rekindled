@@ -6,28 +6,23 @@ import com.google.gson.JsonObject;
 import gregtech.GregTech;
 import gregtech.item.gadget.CompassItem;
 import gregtech.item.gadget.LighterItem;
-import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
 import gregtech.material.MaterialTags;
 import gregtech.registry.GTGadgets;
 import gregtech.registry.GTMoreTools;
 import gregtech.registry.GTTools;
-import gregtech.registry.GTTrees;
-import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /** Creates the crafting recipes, tags and loot of the small things in {@link GTGadgets}. */
 final class GadgetData {
@@ -36,7 +31,6 @@ final class GadgetData {
     private static final ResourceLocation ENDLESS = GregTech.id("autocrafter_endless");
 
     private static final String FOOD = "gregtech:gt.multiitem.food";
-    private static final String CANS = "gregtech:gt.multiitem.cans";
     private static final int DRY_GRASS = 12_001;
     private static final int DRY_BARK = 12_201;
     private static final int FIRST_ROBOT_TIP = 8000;
@@ -49,15 +43,11 @@ final class GadgetData {
     private static final int PISTON = 12_063;
     private static final int EMITTER_EV = 12_124;
 
-    private static final int DYNAMITE = 32_713;
-    private static final int PORCELAIN_CUP = 32_739;
-    private static final int GLOWTUS_COLORS = 16;
 
     private static final List<String> PHOSPHORUS = List.of("Phosphor", "Phosphorus", "BluePhosphorus", "RedPhosphorus", "WhitePhosphorus");
     private static final List<String> PLASTICS = List.of("Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
     /** Wooden in name or nature, but no wood that burns like a match. */
     private static final Set<String> NOT_FOR_MATCHES = Set.of("Bark", "Fireleaf", "Ironwood", "LiveRoot", "PetrifiedWood", "Steeleaf");
-    private static final String SMALL_GEM_ORE = "PROPERTIES.RANDOM_SMALL_GEM_ORE";
 
     private final Map<ResourceLocation, String> files;
 
@@ -72,7 +62,6 @@ final class GadgetData {
         data.addRobotTips();
         data.addRemote();
         data.addCompasses();
-        data.addLoot();
     }
 
     private void addTags() {
@@ -135,108 +124,6 @@ final class GadgetData {
         JsonArray all = new JsonArray();
         for (CompassItem.Target target : CompassItem.Target.values()) all.add(item(GTGadgets.compass(target)));
         ShapedRecipe.add(files, GregTech.id("compass"), ShapedRecipe.shapeless(id(Items.COMPASS), 1, all));
-    }
-
-    // Loot
-
-    /** See the original's {@code Loader_Loot}. What does not exist yet, or only in other mods, is left out. */
-    private void addLoot() {
-        LootTable flawless = new LootTable();
-        flawless.add(2160, 1, 1, "gemFlawless", "Diamond").add(1152, 1, 1, "gemFlawless", "Emerald").add(720, 1, 1, "gemFlawless", "Ruby");
-        List.of("BlueSapphire", "GreenSapphire", "Amethyst", "Amber", "Jade").forEach(gem -> flawless.add(576, 1, 1, "gemFlawless", gem));
-        List.of("Aquamarine", "Redstone").forEach(gem -> flawless.add(432, 1, 1, "gemFlawless", gem));
-        List.of("PinkDiamond", "Morganite", "Heliodor", "Goshenite", "Bixbite", "Maxixe", "PurpleSapphire", "YellowSapphire", "OrangeSapphire", "Craponite")
-                .forEach(gem -> flawless.add(144, 1, 1, "gemFlawless", gem));
-        flawless.save(GTGadgets.FLAWLESS_GEMS);
-
-        LootTable gems = new LootTable();
-        gems.add(9216, 1, 4, "gem", "Emerald").addGem(2160, "Diamond");
-        Stream.concat(Stream.of("PinkDiamond", "Craponite", "Amber"), MaterialCatalog.get().materials().stream()
-                .filter(material -> material.hasTag(SMALL_GEM_ORE) && !material.isReplaced()).map(Material::name)).forEach(gem -> gems.addGem(144, gem));
-        gems.save(GTGadgets.GEMS);
-
-        LootTable misc = new LootTable();
-        misc.add(144, 1, 4, Items.NAME_TAG).add(144, 2, 8, Items.LEATHER).add(144, 2, 8, Items.FLINT);
-        List.of(Items.MUSIC_DISC_13, Items.MUSIC_DISC_CAT, Items.MUSIC_DISC_BLOCKS, Items.MUSIC_DISC_CHIRP, Items.MUSIC_DISC_FAR, Items.MUSIC_DISC_MALL,
-                Items.MUSIC_DISC_MELLOHI, Items.MUSIC_DISC_STAL, Items.MUSIC_DISC_STRAD, Items.MUSIC_DISC_WARD, Items.MUSIC_DISC_11, Items.MUSIC_DISC_WAIT)
-                .forEach(disc -> misc.add(13, 1, 1, disc));
-        List.of("Neodymium", "Chromium", "Manganese", "Nickel", "Antimony", "Tin", "Zinc", "Copper", "Silver", "Gold", "Platinum", "Lead")
-                .forEach(metal -> misc.add(144, 3, 12, "billet", metal));
-        misc.add(144, 3, 12, "dust", "Redstone").add(144, 3, 12, "rockGt", "SkyStone").add(144, 1, 2, "dust", "Zeolite")
-                .add(72, 1, 4, "rockGt", "MeteoricIron").add(72, 1, 1, "oreRaw", "MeteoricIron");
-        List.of("Blizz", "Blitz", "Basalz", "Breeze").forEach(rod -> misc.add(36, 2, 8, "stick", rod));
-        misc.addOld(48, 2, 8, CANS, 6).addOld(48, 2, 8, CANS, 46).addOld(48, 2, 8, CANS, 74).addOld(144, 3, 12, OldItems.MACHINES, DYNAMITE)
-                .add(144, 1, 4, GTGadgets.MATCH_BOX).add(33, 1, 1, GTGadgets.LIGHTER).add(3, 1, 1, GTGadgets.SHINY_LIGHTER)
-                .addOld(36, 1, 1, OldItems.MACHINES, PORCELAIN_CUP).addOld(36, 2, 4, FOOD, 31_999).add(36, 1, 2, "chemtube", "MacGuffium");
-        misc.save(GTGadgets.MISC);
-
-        LootTable saplings = new LootTable();
-        // Dead bushes twice, as the shrub in the grass has become one as well.
-        saplings.add(288, 1, 4, Items.DEAD_BUSH).add(288, 1, 4, Items.DEAD_BUSH);
-        List.of(Items.SUNFLOWER, Items.LILAC, Items.TALL_GRASS, Items.LARGE_FERN, Items.ROSE_BUSH, Items.PEONY, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM,
-                Items.CACTUS, Items.SUGAR_CANE, Items.OAK_SAPLING, Items.SPRUCE_SAPLING, Items.BIRCH_SAPLING, Items.JUNGLE_SAPLING, Items.ACACIA_SAPLING,
-                Items.DARK_OAK_SAPLING, Items.CHERRY_SAPLING, Items.MANGROVE_PROPAGULE).forEach(plant -> saplings.add(144, 1, 1, plant));
-        GTTrees.all().forEach(tree -> saplings.add(144, 1, 1, tree.sapling()));
-        saplings.save(GTGadgets.SAPLINGS);
-
-        LootTable seeds = new LootTable();
-        List.of(Items.POTATO, Items.CARROT, Items.COCOA_BEANS).forEach(crop -> seeds.add(144, 4, 12, crop));
-        for (int color = 0; color < GLOWTUS_COLORS; color++) seeds.addOld(9, 8, 24, "gregtech:gt.block.lilypad.glowtus", color);
-        seeds.add(144, 8, 24, Items.LILY_PAD);
-        List.of(Items.WHEAT_SEEDS, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS, Items.BEETROOT_SEEDS).forEach(seed -> seeds.add(144, 16, 48, seed));
-        seeds.save(GTGadgets.SEEDS);
-    }
-
-    /** One pool with one roll. */
-    private final class LootTable {
-        private final JsonArray entries = new JsonArray();
-
-        LootTable add(int weight, int least, int most, ItemLike item) {
-            int limit = new ItemStack(item).getMaxStackSize();
-            JsonObject count = new JsonObject();
-            count.addProperty("type", "minecraft:uniform");
-            count.addProperty("min", Math.min(least, limit));
-            count.addProperty("max", Math.min(most, limit));
-            JsonObject setCount = new JsonObject();
-            setCount.addProperty("function", "minecraft:set_count");
-            setCount.add("count", count);
-            JsonArray functions = new JsonArray();
-            functions.add(setCount);
-            JsonObject entry = new JsonObject();
-            entry.addProperty("type", "minecraft:item");
-            entry.addProperty("name", id(item.asItem()).toString());
-            entry.addProperty("weight", weight);
-            entry.add("functions", functions);
-            entries.add(entry);
-            return this;
-        }
-
-        LootTable add(int weight, int least, int most, String form, String material) {
-            MaterialItemLookup.find(form(form), MaterialCatalog.get().material(material)).ifPresent(item -> add(weight, least, most, item));
-            return this;
-        }
-
-        LootTable addOld(int weight, int least, int most, String item, int meta) {
-            OldItems.find(item, meta).stream().findFirst().ifPresent(found -> add(weight, least, most, found));
-            return this;
-        }
-
-        /** Whole ones, and more of those with flaws. */
-        LootTable addGem(int weight, String gem) {
-            return add(weight, 1, 4, "gem", gem).add(weight, 2, 8, "gemFlawed", gem).add(weight, 4, 16, "gemChipped", gem);
-        }
-
-        void save(ResourceLocation table) {
-            JsonObject pool = new JsonObject();
-            pool.addProperty("rolls", 1);
-            pool.add("entries", entries);
-            JsonArray pools = new JsonArray();
-            pools.add(pool);
-            JsonObject content = new JsonObject();
-            content.addProperty("type", "minecraft:empty");
-            content.add("pools", pools);
-            GeneratedPack.addJson(files, table.withPrefix("loot_table/"), content);
-        }
     }
 
     // Ingredients
