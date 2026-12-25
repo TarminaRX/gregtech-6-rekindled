@@ -12,10 +12,14 @@ import net.minecraft.world.level.block.state.BlockState;
 final class BurningParticles {
     private BurningParticles() {}
 
-    /** Called every tick on the client. */
-    static void spawn(Level level, BlockPos pos, BlockState state) {
+    /**
+     * Called every tick on the client.
+     *
+     * @param chance one in how many ticks has some
+     */
+    static void spawn(Level level, BlockPos pos, BlockState state, int chance) {
         RandomSource random = level.random;
-        if (!state.getValue(SolidBurningBoxBlock.LIT) || random.nextInt(4) != 0) return;
+        if (!state.getValue(BurningBoxBlock.LIT) || random.nextInt(chance) != 0) return;
 
         Direction front = state.getValue(MachineBlock.FACING);
         double sideways = random.nextFloat() * 0.6 - 0.3;

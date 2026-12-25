@@ -7,6 +7,7 @@ import gregtech.recipe.HammerRecipes;
 import gregtech.recipe.MortarRecipes;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTBottles;
+import gregtech.registry.GTBurners;
 import gregtech.registry.GTCasings;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTCreativeTabs;
@@ -88,6 +89,7 @@ public final class GregTech {
         GTSelectorTags.register(modBus);
         GTCrucibles.register(modBus);
         GTSteamMachines.register(modBus);
+        GTBurners.register(modBus);
         GTFluids.register(modBus);
         GTWorldFluids.register(modBus);
         GTPipes.register(modBus);

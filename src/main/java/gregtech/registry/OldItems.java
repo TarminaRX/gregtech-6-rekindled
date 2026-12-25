@@ -145,6 +145,7 @@ public final class OldItems {
         Map<Integer, Item> machines = new HashMap<>();
         GTMachines.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTSteamMachines.all().forEach(block -> add(machines, block.get().definition().id(), block));
+        GTBurners.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTCrucibles.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTTanks.byId().forEach((id, block) -> add(machines, id, block));
         GTMassStorage.byId().forEach((id, block) -> add(machines, id, block));
