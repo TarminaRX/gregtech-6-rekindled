@@ -9,6 +9,9 @@ import gregtech.machine.crucible.CrucibleBlock;
 import gregtech.machine.electric.BatteryBlock;
 import gregtech.machine.multiblock.MultiblockPartBlock;
 import gregtech.machine.rotation.CrankBlock;
+import gregtech.machine.storage.mass.MassStorageBlock;
+import gregtech.machine.storage.shelf.BookshelfBlock;
+import gregtech.machine.storage.shelf.BottleCrateBlock;
 import gregtech.machine.tank.BarrelBlock;
 import gregtech.machine.tank.BarrelBlock.Kind;
 import gregtech.machine.tank.MeasuringPotBlock;
@@ -37,17 +40,22 @@ public final class CoverHosts {
 
     public static boolean isHost(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(GregTech.MOD_ID)
-                && !(block instanceof CrucibleBlock || block instanceof ResinHoleBlock);
+                && !(block instanceof CrucibleBlock || block instanceof ResinHoleBlock || block instanceof BottleCrateBlock);
     }
 
     static boolean allows(BlockEntity entity, Direction side, Cover cover) {
         if (!isHost(entity)) return false;
+        // Books are in the way in front and at the back.
+        if (entity.getBlockState().getBlock() instanceof BookshelfBlock
+                && entity.getBlockState().getValue(BookshelfBlock.FACING).getAxis() == side.getAxis()) return false;
         boolean onlyDecorative = entity.getBlockState().getBlock() instanceof BarrelBlock barrel && barrel.kind() != Kind.DRUM;
         return !onlyDecorative || cover.isDecorative();
     }
 
     /** Whether a click with a cover first does what it always does, such as putting fuel in. */
-    static boolean reactsBeforeCovers(BlockEntity entity) {
+    static boolean reactsBeforeCovers(BlockEntity entity, Direction side) {
+        // A mass storage does so only in front, where it takes items.
+        if (entity.getBlockState().getBlock() instanceof MassStorageBlock) return entity.getBlockState().getValue(MassStorageBlock.FACING) == side;
         Block block = entity.getBlockState().getBlock();
         return block instanceof SolidBurningBoxBlock || block instanceof AnvilBlock || block instanceof BatteryBlock
                 || block instanceof MeasuringPotBlock || block instanceof SapBagBlock || block instanceof CrankBlock;
