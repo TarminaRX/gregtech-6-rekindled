@@ -86,7 +86,7 @@ tasks.named('processResources') {
          'catalyticcracking', 'centrifuge', 'coagulator', 'cokeoven', 'compressor', 'crusher', 'cryodistillationtower',
          'cryomixer', 'crystallisationcrucible', 'cutter', 'distillationtower', 'distillery', 'drying', 'electrolyzer',
          'extruder', 'fermenter', 'freezer', 'fuels.burn', 'fuels.engine', 'fuels.gas', 'fuels.hot', 'fusionreactor', 'generifier', 'implosioncompressor',
-         'injector', 'laminator', 'laserengraver', 'lathe', 'lightning', 'loom', 'magneticseparator', 'massfab', 'mixer',
+         'injector', 'juicer', 'laminator', 'laserengraver', 'lathe', 'lightning', 'loom', 'magneticseparator', 'massfab', 'mixer',
          'nanofab', 'plantalyzer', 'polarizer', 'press', 'pressurewasher', 'printer', 'replicator', 'roaster', 'rollbender',
          'rollingmill', 'scannermolecular', 'scannervisuals', 'sharpener', 'shredder', 'sifter', 'slicer', 'squeezer',
          'unboxinator', 'welder'].each { include "recipes/gt.recipe.${it}.json.gz" }

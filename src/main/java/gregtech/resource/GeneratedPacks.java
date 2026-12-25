@@ -46,6 +46,7 @@ public final class GeneratedPacks {
                 SteamMachineAssets.addTo(files);
                 BurnerAssets.addTo(files);
                 MortarAssets.addTo(files);
+                HandworkAssets.addTo(files);
                 CasingAssets.addTo(files);
                 StorageBlockAssets.addTo(files);
                 CrucibleAssets.addTo(files);
@@ -85,6 +86,7 @@ public final class GeneratedPacks {
                 SteamMachineData.addTo(files);
                 BurnerData.addTo(files);
                 MortarData.addTo(files);
+                HandworkData.addTo(files);
                 CasingData.addTo(files);
                 StorageBlockData.addTo(files);
                 CrucibleData.addTo(files);
