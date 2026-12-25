@@ -7,6 +7,7 @@ import gregtech.recipe.HammerRecipes;
 import gregtech.recipe.MortarRecipes;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTBottles;
+import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTCasings;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTCreativeTabs;
@@ -107,6 +108,7 @@ public final class GregTech {
         GTPlants.register(modBus);
         GTPlacedRocks.register(modBus);
         GTWoods.register(modBus);
+        GTBuildingBlocks.register(modBus);
         GTPaper.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);
