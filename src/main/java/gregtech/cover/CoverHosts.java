@@ -12,10 +12,16 @@ import gregtech.machine.tank.BarrelBlock;
 import gregtech.machine.tank.BarrelBlock.Kind;
 import gregtech.machine.tank.MeasuringPotBlock;
 import gregtech.pipe.ConnectorBlock;
+import gregtech.registry.GTCovers;
+import gregtech.registry.GTTools;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.Nullable;
@@ -49,6 +55,13 @@ public final class CoverHosts {
     /** Whether the edges of a side stand for the sides next to it, as they do for a wrench. */
     static boolean isConnector(BlockEntity entity) {
         return entity.getBlockState().getBlock() instanceof ConnectorBlock;
+    }
+
+    /** Whether somebody has something in the hand that needs all sides of a thin pipe within reach. */
+    public static boolean needsWholeBlock(CollisionContext context) {
+        if (!(context instanceof EntityCollisionContext user) || !(user.getEntity() instanceof Player player)) return false;
+        ItemStack held = player.getMainHandItem();
+        return held.is(GTTools.usableAs("crowbar")) || held.is(GTTools.MAGNIFYING_GLASS) || GTCovers.find(held) != null;
     }
 
     static boolean hasTank(CoverSide side) {

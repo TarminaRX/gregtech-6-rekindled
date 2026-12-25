@@ -76,6 +76,17 @@ public final class CoverAccess {
                 side.cover().blocksEnergy(side) ? 0 : receiver.insert(type, packetSize, packets, simulate);
     }
 
+    /** Whether a cover may keep something back on a side. Asking first saves pipes from making a stack for every question. */
+    public static boolean isGuarded(BlockEntity block, @Nullable Direction side) {
+        return guardAt(block, side) != null;
+    }
+
+    /** Whether a cover keeps a fluid out, for blocks that fetch it by themselves. */
+    public static boolean blocksFluidIn(BlockEntity block, Direction side, FluidStack fluid) {
+        CoverSide cover = guardAt(block, side);
+        return cover != null && cover.cover().blocksFluidIn(cover, fluid);
+    }
+
     /** Whether a cover keeps a fluid from leaving the block, for blocks that push it out by themselves. */
     public static boolean blocksFluidOut(BlockEntity block, Direction side, FluidStack fluid) {
         CoverSide cover = guardAt(block, side);
