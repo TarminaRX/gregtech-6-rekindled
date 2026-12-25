@@ -34,6 +34,7 @@ public final class GeneratedPacks {
             case CLIENT_RESOURCES -> {
                 OreAssets.addTo(files);
                 RockAssets.addTo(files);
+                GroundAssets.addTo(files);
                 MachineAssets.addTo(files);
                 TechnologyAssets.addTo(files);
                 MachineItemResources.addAssetsTo(files);
@@ -57,6 +58,7 @@ public final class GeneratedPacks {
                 OreLootTables.addTo(files);
                 RockData.addTo(files);
                 WorldgenResources.addTo(files);
+                GroundData.addTo(files);
                 MachineData.addTo(files);
                 TechnologyData.addTo(files);
                 MachineItemResources.addDataTo(files);

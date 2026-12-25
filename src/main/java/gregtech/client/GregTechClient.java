@@ -56,6 +56,7 @@ public final class GregTechClient {
         modBus.addListener(TreeRendering::addBlockTints);
         modBus.addListener(TreeRendering::addItemTints);
         modBus.addListener(FluidRendering::addTextures);
+        modBus.addListener(FluidRendering::showInWorld);
         modBus.addListener(FluidDisplayRendering::useFluidTextures);
         modBus.addListener(FluidDisplayRendering::addTint);
         Integrations.registerClient(modBus);

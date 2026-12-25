@@ -5,6 +5,9 @@ import gregtech.GregTech;
 import gregtech.fluid.FluidDefinition;
 import gregtech.fluid.MaterialFluids;
 import gregtech.fluid.StoredFluid;
+import gregtech.fluid.world.WorldFluid;
+import gregtech.fluid.world.WorldFluidKind;
+import gregtech.fluid.world.WorldFluidType;
 import gregtech.item.FluidDisplayItem;
 import gregtech.material.ReferenceDataLoader;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +25,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +45,7 @@ public final class GTFluids {
     public static final DeferredItem<FluidDisplayItem> FLUID_DISPLAY = ITEMS.register("fluid_display", FluidDisplayItem::new);
 
     private static final Map<String, FluidDefinition> DEFINITIONS = loadDefinitions();
+    private static final Map<WorldFluidKind, DeferredHolder<Fluid, WorldFluid>> FLOWING = new EnumMap<>(WorldFluidKind.class);
     private static final Map<String, DeferredHolder<Fluid, StoredFluid>> OWN = registerFluids();
 
     private GTFluids() {}
@@ -65,6 +70,16 @@ public final class GTFluids {
             case "lava" -> Fluids.LAVA;
             default -> throw new IllegalArgumentException("Unknown fluid: " + originalName);
         };
+    }
+
+    /** The original's numbers of a fluid. Works before fluids are registered. */
+    public static FluidDefinition definition(String originalName) {
+        return DEFINITIONS.get(originalName);
+    }
+
+    /** What a fluid of the world is called where it is not a full block. In tanks it is always the one from {@link #get}. */
+    public static WorldFluid flowing(WorldFluidKind kind) {
+        return FLOWING.get(kind).get();
     }
 
     /** What the original says about a fluid, or empty if another mod added it. */
@@ -103,8 +118,12 @@ public final class GTFluids {
         Map<String, DeferredHolder<Fluid, StoredFluid>> fluids = new LinkedHashMap<>();
         for (FluidDefinition definition : DEFINITIONS.values()) {
             if (!definition.ownedByGregTech()) continue;
-            DeferredHolder<FluidType, FluidType> type = TYPES.register(definition.path(), () -> new FluidType(propertiesOf(definition)));
-            fluids.put(definition.name(), FLUIDS.register(definition.path(), () -> new StoredFluid(definition, type)));
+            Optional<WorldFluidKind> kind = WorldFluidKind.find(definition.name());
+            DeferredHolder<FluidType, FluidType> type = TYPES.register(definition.path(), () -> kind
+                    .<FluidType>map(found -> new WorldFluidType(found, propertiesOf(definition))).orElseGet(() -> new FluidType(propertiesOf(definition))));
+            fluids.put(definition.name(), FLUIDS.register(definition.path(), () -> kind
+                    .<StoredFluid>map(found -> new WorldFluid.Source(found, definition, type)).orElseGet(() -> new StoredFluid(definition, type))));
+            kind.ifPresent(found -> FLOWING.put(found, FLUIDS.register("flowing_" + definition.path(), () -> new WorldFluid.Flowing(found, definition, type))));
         }
         return Collections.unmodifiableMap(fluids);
     }
