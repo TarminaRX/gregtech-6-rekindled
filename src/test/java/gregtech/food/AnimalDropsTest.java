@@ -106,7 +106,7 @@ class AnimalDropsTest {
 
     @Test
     void breadNeedsDough(MinecraftServer server) {
-        for (String removed : List.of("bread", "cookie", "cake")) {
+        for (String removed : List.of("bread", "cookie", "cake", "golden_apple", "golden_carrot", "sugar_from_sugar_cane")) {
             assertFalse(server.getRecipeManager().byKey(ResourceLocation.withDefaultNamespace(removed)).isPresent(), removed);
         }
         assertTrue(GTFood.food(6000).get().getDescriptionId().endsWith("bread_raw"));
