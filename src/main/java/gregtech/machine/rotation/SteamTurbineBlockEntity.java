@@ -1,6 +1,8 @@
 package gregtech.machine.rotation;
 
+import gregtech.cover.Switchable;
 import gregtech.energy.EnergyType;
+import gregtech.machine.SwitchableSource;
 import gregtech.machine.steam.Exhaust;
 import gregtech.machine.steam.InputOnlyTanks;
 import gregtech.registry.GTFluids;
@@ -17,9 +19,10 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects a {@link SteamTurbineProcess} to the world. */
-public final class SteamTurbineBlockEntity extends RotatingBlockEntity implements SteamTurbineProcess.Surroundings, Plungeable {
+public final class SteamTurbineBlockEntity extends RotatingBlockEntity implements SteamTurbineProcess.Surroundings, Plungeable, Switchable, SwitchableSource {
     private final SteamTurbineProcess process;
     private final RecentActivity activity = new RecentActivity();
+    private boolean switchedOff;
     private final IFluidHandler inlet = new Tank(true);
     private final IFluidHandler closedSide = new Tank(false);
 
@@ -41,7 +44,30 @@ public final class SteamTurbineBlockEntity extends RotatingBlockEntity implement
         process.tick(this);
         activity.remember(process.isActive());
         show(getBlockState().setValue(SteamTurbineBlock.MOTION,
-                activity.isSometimesActive() ? TurbineMotion.of(process) : TurbineMotion.STILL));
+                !switchedOff && activity.isSometimesActive() ? TurbineMotion.of(process) : TurbineMotion.STILL));
+    }
+
+    @Override
+    public boolean isSwitchedOn() {
+        return !switchedOff;
+    }
+
+    /** One that is off takes no steam, but still uses up what it has. */
+    @Override
+    public void switchOn(boolean on) {
+        if (on == isSwitchedOn()) return;
+        switchedOff = !on;
+        setChanged();
+    }
+
+    @Override
+    public boolean gives(EnergyType type, Direction side) {
+        return type == EnergyType.ROTATION && side == facing();
+    }
+
+    @Override
+    public void followMachine(boolean on) {
+        switchOn(on);
     }
 
     void changeDirection() {
@@ -104,7 +130,7 @@ public final class SteamTurbineBlockEntity extends RotatingBlockEntity implement
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (!isFluidValid(0, resource)) return 0;
+            if (switchedOff || !isFluidValid(0, resource)) return 0;
             int accepted = (int) process.steamAccepted(resource.getAmount());
             if (action.execute() && accepted > 0) {
                 process.addSteam(accepted);
@@ -122,6 +148,7 @@ public final class SteamTurbineBlockEntity extends RotatingBlockEntity implement
         tag.putLong("used_steam", process.usedSteam());
         tag.putLong("energy_next_tick", process.energyNextTick());
         tag.putBoolean("counterclockwise", process.isCounterclockwise());
+        tag.putBoolean("switched_off", switchedOff);
     }
 
     @Override
@@ -129,5 +156,6 @@ public final class SteamTurbineBlockEntity extends RotatingBlockEntity implement
         super.loadAdditional(tag, registries);
         process.load(tag.getLong("energy"), tag.getLong("steam"), tag.getLong("used_steam"),
                 tag.getLong("energy_next_tick"), tag.getBoolean("counterclockwise"));
+        switchedOff = tag.getBoolean("switched_off");
     }
 }

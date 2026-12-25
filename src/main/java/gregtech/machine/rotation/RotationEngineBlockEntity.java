@@ -23,6 +23,16 @@ public final class RotationEngineBlockEntity extends RotationConverterBlockEntit
     }
 
     @Override
+    protected boolean isOutput(Direction side) {
+        return side.getAxis() == facing().getAxis();
+    }
+
+    @Override
+    protected EnergyType output() {
+        return EnergyType.PISTON;
+    }
+
+    @Override
     protected boolean looksActive(RecentActivity activity) {
         return activity.isSometimesActive();
     }

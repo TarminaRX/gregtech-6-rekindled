@@ -5,6 +5,7 @@ import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.OverchargeSounds;
+import gregtech.machine.SwitchableSource;
 import gregtech.machine.electric.ElectricConverterBlock.Outlet;
 import gregtech.machine.flux.FluxAccess;
 import gregtech.machine.flux.FluxExchange;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects a {@link ConverterProcess} that takes or gives electricity or flux to the world. */
-public final class ElectricConverterBlockEntity extends RotatingBlockEntity implements ConverterProcess.Surroundings, EnergyReceiver, Switchable, Adjustable {
+public final class ElectricConverterBlockEntity extends RotatingBlockEntity implements ConverterProcess.Surroundings, EnergyReceiver, Switchable, SwitchableSource, Adjustable {
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final RecentActivity NO_ACTIVITY = new RecentActivity();
 
@@ -127,6 +128,21 @@ public final class ElectricConverterBlockEntity extends RotatingBlockEntity impl
     public void switchOn(boolean on) {
         switchedOff = !on;
         setChanged();
+    }
+
+    @Override
+    public boolean gives(EnergyType type, Direction side) {
+        for (Outlet outlet : block.outlets()) {
+            Sides sides = process.isReversed() ? block.kind().input() : outlet.sides();
+            if (outlet.type() == type && sides.contains(facing(), side)) return true;
+        }
+        return false;
+    }
+
+    /** One that saves its energy, such as a transformer, does not listen to machines. */
+    @Override
+    public void followMachine(boolean on) {
+        if (process.wastesEnergy() && on != isSwitchedOn()) switchOn(on);
     }
 
     @Override

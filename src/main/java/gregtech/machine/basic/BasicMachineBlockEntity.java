@@ -10,6 +10,8 @@ import gregtech.machine.AutomationAccess;
 import gregtech.machine.ItemMover;
 import gregtech.machine.MachineBlockEntity;
 import gregtech.machine.RelativeSide;
+import gregtech.machine.SwitchableSource;
+import gregtech.machine.extender.Neighbour;
 import gregtech.machine.processing.MachineProcess;
 import gregtech.machine.tank.FittingAccess;
 import gregtech.recipe.MachineInputs;
@@ -18,6 +20,7 @@ import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeMemory;
 import gregtech.recipe.UnboxinatorRecipes;
 import gregtech.registry.GTMachines;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -84,6 +87,9 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     private boolean justFinished;
     /** Covers switch it off and on. */
     private boolean switchedOff;
+    /** Whether something next to it has changed since the last tick. */
+    private boolean neighbourChanged;
+    private boolean hasLookedAround;
     /** Whether it had everything for a job when it last looked. */
     private boolean couldStart;
 
@@ -146,8 +152,10 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     protected void onJobStarted() {}
 
     protected void tick() {
-        if (ticksSinceLoading == 0 && checkReady() && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
+        lookAround();
         ticksSinceLoading++;
+        if (neighbourChanged) switchSources();
+        neighbourChanged = false;
         if (!switchedOff) process.passTime();
         pushFluids();
         if (process.hasEnoughEnergy() && isReady()) {
@@ -163,6 +171,16 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         if (attentiveTicks > 0) attentiveTicks--;
         inventoryChanged = false;
         setChanged();
+    }
+
+    /**
+     * The first thing it does. Covers go before their machine, and one that asks before this would switch off a machine
+     * that has work waiting, together with the flame below it.
+     */
+    private void lookAround() {
+        if (hasLookedAround) return;
+        hasLookedAround = true;
+        if (checkReady() && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
     }
 
     /** One tick with energy. Returns whether there was a job. */
@@ -545,12 +563,30 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     /** While it is off it takes no energy, so that it stops, but its slots and tanks can still be used. */
     @Override
     public final void switchOn(boolean on) {
+        if (on == isSwitchedOn()) return;
         switchedOff = !on;
+        switchSources();
         setChanged();
+    }
+
+    final void onNeighbourChanged() {
+        neighbourChanged = true;
+    }
+
+    /** Whatever gives it energy goes on and off with it, see {@link SwitchableSource}. */
+    private void switchSources() {
+        sources().forEach(source -> SwitchableSource.tell(source, block.processSettings().energyType(), !switchedOff));
+    }
+
+    /** The blocks that it switches together with itself, if they give the energy that it needs. */
+    protected Stream<Neighbour> sources() {
+        return Stream.of(Direction.values()).filter(side -> block.sides().energy().contains(RelativeSide.of(facing(), side)))
+                .map(side -> Neighbour.next(level, worldPosition, side));
     }
 
     @Override
     public final boolean couldWork() {
+        if (level != null && !level.isClientSide) lookAround();
         return couldStart || isWorking() || process.hasJob() || attentiveTicks > 0 && blockedOutputs != 0;
     }
 
