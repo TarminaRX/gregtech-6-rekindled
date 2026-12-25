@@ -1,10 +1,13 @@
 package gregtech.resource;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
+import gregtech.recipe.Crafting;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTTools;
 import gregtech.registry.OldItems;
@@ -14,6 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -53,6 +58,26 @@ class BoxingCraftingTest {
         files.forEach((file, content) -> actual.put(file.getPath().replaceAll("^recipe/|\\.json$", ""), describe(JsonParser.parseString(content).getAsJsonObject())));
         assertEquals(15, expected.size());
         assertEquals(expected, actual);
+    }
+
+    /** Boxinators and unboxinators only differ in which side everything lies on. */
+    @Test
+    void everyGridMakesItsOwnMachine(MinecraftServer server) {
+        Map<ResourceLocation, String> files = new HashMap<>();
+        BoxingCrafting.addTo(files);
+        assertEquals(15, files.size());
+        files.forEach((file, content) -> {
+            JsonObject recipe = JsonParser.parseString(content).getAsJsonObject();
+            List<ItemStack> grid = new ArrayList<>();
+            JsonArray rows = recipe.getAsJsonArray("pattern");
+            for (JsonElement row : rows) {
+                for (char letter : row.getAsString().toCharArray()) {
+                    grid.add(Ingredient.CODEC.parse(JsonOps.INSTANCE, recipe.getAsJsonObject("key").get(String.valueOf(letter))).getOrThrow().getItems()[0]);
+                }
+            }
+            ItemStack made = Crafting.craft(server, rows.get(0).getAsString().length(), rows.size(), grid.toArray(ItemStack[]::new));
+            assertEquals(recipe.getAsJsonObject("result").get("id").getAsString(), BuiltInRegistries.ITEM.getKey(made.getItem()).toString());
+        });
     }
 
     private static String describe(JsonObject recipe) {

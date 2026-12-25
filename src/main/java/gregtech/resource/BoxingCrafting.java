@@ -42,7 +42,8 @@ final class BoxingCrafting {
     private static void add(Map<ResourceLocation, String> files, String type, int tier, String casing, ShapedRecipe recipe) {
         DeferredBlock<? extends MachineBlock> machine = GTMachines.basicMachines(type).get(tier);
         String metal = machine.get().definition().parameters().getString("gt.material");
-        ShapedRecipe.add(files, machine.getId(), recipe.with('M', part(casing, metal)).makes(machine.getId(), 1));
+        // An unboxinator is a boxinator in the mirror.
+        ShapedRecipe.add(files, machine.getId(), recipe.with('M', part(casing, metal)).makesExactly(machine.getId(), 1));
     }
 
     private static ResourceLocation component(String kind, int tier) {
