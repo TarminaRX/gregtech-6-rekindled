@@ -12,6 +12,7 @@ import gregtech.tool.ToolLayer;
 import gregtech.tool.ToolMaterials;
 import gregtech.tool.UniversalSpadeItem;
 import gregtech.tool.electric.ElectricToolItem;
+import gregtech.tool.gun.Guns;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -34,7 +35,7 @@ public final class ToolAssets {
 
     /** All tools that are drawn in layers. */
     public static Stream<DeferredItem<? extends MaterialToolItem>> tools() {
-        return Stream.of(GTTools.all(), GTMoreTools.all(), GTElectricTools.all()).flatMap(List::stream);
+        return Stream.of(GTTools.all(), GTMoreTools.all(), GTElectricTools.all(), Guns.tools()).flatMap(List::stream);
     }
 
     /** What a tool without materials looks like. */
