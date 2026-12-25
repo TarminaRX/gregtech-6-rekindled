@@ -1,7 +1,7 @@
 package gregtech.machine.handwork;
 
 import gregtech.machine.AutomationAccess;
-import gregtech.machine.rotation.Workers;
+import gregtech.machine.rotation.LastClicks;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.SifterRecipes;
@@ -83,7 +83,7 @@ public final class SiftingTableBlockEntity extends HandworkBlockEntity {
 
     void tick() {
         if (!isShaking || level.getGameTime() % TICKS_BETWEEN_SHAKES != 0) return;
-        List<Player> workers = Workers.at(level, worldPosition);
+        List<Player> workers = LastClicks.playersAt(level, worldPosition);
         isShaking = !workers.isEmpty();
         setChanged();
         if (isShaking && !slots().getStackInSlot(INPUT).isEmpty()) level.playSound(null, worldPosition, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 1, 1);

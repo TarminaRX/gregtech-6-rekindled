@@ -34,7 +34,7 @@ public final class LastClicks {
     }
 
     /** Everyone who clicked this block last and is still near it. */
-    static List<Player> playersAt(Level level, BlockPos pos) {
+    public static List<Player> playersAt(Level level, BlockPos pos) {
         return BY_PLAYER.entrySet().stream().filter(click -> click.getValue().equals(pos)).map(Map.Entry::getKey)
                 .filter(player -> player.isAlive() && player.level() == level)
                 .filter(player -> player.isCreative() || player.position().distanceToSqr(Vec3.atCenterOf(pos)) <= REACH * REACH)
