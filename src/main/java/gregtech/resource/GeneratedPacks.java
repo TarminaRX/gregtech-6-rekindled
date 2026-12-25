@@ -51,6 +51,7 @@ public final class GeneratedPacks {
                 LaserWireResources.addAssetsTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
+                ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
@@ -78,6 +79,7 @@ public final class GeneratedPacks {
                 LaserWireResources.addDataTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
+                ContainerData.addTo(files);
                 MultiblockData.addTo(files);
                 LogisticsData.addTo(files);
                 TreeData.addTo(files);

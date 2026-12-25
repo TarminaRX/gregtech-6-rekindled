@@ -36,6 +36,7 @@ import gregtech.registry.GTRotation;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTSounds;
 import gregtech.registry.GTSteamMachines;
+import gregtech.registry.GTStorage;
 import gregtech.registry.GTStorageBlocks;
 import gregtech.registry.GTTanks;
 import gregtech.registry.GTTechnology;
@@ -88,6 +89,7 @@ public final class GregTech {
         GTMassStorage.register(modBus);
         GTRotation.register(modBus);
         GTElectric.register(modBus);
+        GTStorage.register(modBus);
         GTMultiblocks.register(modBus);
         GTLogistics.register(modBus);
         GTExtenders.register(modBus);

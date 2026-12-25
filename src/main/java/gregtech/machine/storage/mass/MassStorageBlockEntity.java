@@ -2,6 +2,7 @@ package gregtech.machine.storage.mass;
 
 import gregtech.logistics.LogisticsStorage;
 import gregtech.logistics.SemiFiltered;
+import gregtech.machine.storage.ConnectedInventory;
 import gregtech.registry.GTMassStorage;
 import gregtech.registry.GTTools;
 import gregtech.tool.Hammerable;
@@ -39,7 +40,7 @@ import static gregtech.machine.storage.mass.MassStorageContents.FORGETS_KIND;
 import static gregtech.machine.storage.mass.MassStorageContents.TAPED;
 
 /** The items of a mass storage, and how they get in and out. */
-public final class MassStorageBlockEntity extends BlockEntity implements LogisticsStorage, SemiFiltered {
+public final class MassStorageBlockEntity extends BlockEntity implements LogisticsStorage, SemiFiltered, ConnectedInventory {
     private static final String CONTENTS_TAG = "contents";
     /** Room for what goes on to the inventory below. */
     private static final int OVERFLOW = 256;
@@ -140,6 +141,26 @@ public final class MassStorageBlockEntity extends BlockEntity implements Logisti
         ItemStack stack = kind.copyWithCount(taken);
         if (!simulate) remove(taken);
         return stack;
+    }
+
+    // Next to a crafting table
+
+    @Override
+    public long countConnected(ItemStack wanted, long limit) {
+        return !isTaped() && ItemStack.isSameItemSameComponents(kind, wanted) ? Math.min(amount, limit) : 0;
+    }
+
+    @Override
+    public void takeConnected(ItemStack wanted) {
+        if (countConnected(wanted, 1) == 0) throw new IllegalStateException("There is no " + wanted + " to take");
+        remove(1);
+    }
+
+    @Override
+    public ItemStack addConnected(ItemStack stack) {
+        // One that is empty but remembers its kind counts as well.
+        if (kind.isEmpty()) return stack;
+        return stack.copyWithCount(stack.getCount() - insert(stack, false));
     }
 
     private void remove(int count) {

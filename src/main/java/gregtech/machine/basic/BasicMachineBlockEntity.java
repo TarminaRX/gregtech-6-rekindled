@@ -16,6 +16,7 @@ import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeMap;
 import gregtech.recipe.RecipeMemory;
+import gregtech.recipe.UnboxinatorRecipes;
 import gregtech.registry.GTMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,8 +36,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +45,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.Set;
 
 /**
@@ -304,9 +306,14 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         couldStart = findRecipe().filter(found -> possibleRuns(found.recipe) > 0).isPresent();
     }
 
+    private boolean areOutputsEmpty() {
+        return IntStream.range(0, inventory().outputSlots()).allMatch(output -> inventory().getStackInSlot(inventory().outputSlot(output)).isEmpty());
+    }
+
     /** How often the results of a recipe fit into the output slots and tanks, even if all of its random ones come out. */
     private int possibleRuns(MachineRecipe recipe) {
         pushItems();
+        if (recipes() == UnboxinatorRecipes.UNBOXINATOR && UnboxinatorRecipes.isLuck(recipe)) return areOutputsEmpty() ? 1 : 0;
         int runs = process.runsWithinBatchLimit(recipe.energyPerTick(), recipe.duration());
         for (int i = 0; i < recipe.outputs().size(); i++) {
             ItemStack output = recipe.outputs().get(i).item();

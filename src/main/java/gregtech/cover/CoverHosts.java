@@ -10,6 +10,7 @@ import gregtech.machine.crucible.CrucibleBlock;
 import gregtech.machine.electric.BatteryBlock;
 import gregtech.machine.multiblock.MultiblockPartBlock;
 import gregtech.machine.rotation.CrankBlock;
+import gregtech.machine.storage.CoverLimits;
 import gregtech.machine.storage.mass.MassStorageBlock;
 import gregtech.machine.storage.shelf.BookshelfBlock;
 import gregtech.machine.storage.shelf.BottleCrateBlock;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.neoforged.neoforge.capabilities.BlockCapability;
@@ -41,7 +43,8 @@ public final class CoverHosts {
 
     public static boolean isHost(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(GregTech.MOD_ID)
-                && !(block instanceof CrucibleBlock || block instanceof ResinHoleBlock || block instanceof BottleCrateBlock);
+                && !(block instanceof CrucibleBlock || block instanceof ResinHoleBlock || block instanceof BottleCrateBlock)
+                && !(block instanceof CoverLimits limits && !limits.takesCovers());
     }
 
     static boolean allows(BlockEntity entity, Direction side, Cover cover) {
@@ -51,6 +54,8 @@ public final class CoverHosts {
                 && entity.getBlockState().getValue(BookshelfBlock.FACING).getAxis() == side.getAxis()) return false;
         // The rest of a hopper is too narrow.
         if (entity.getBlockState().getBlock() instanceof GTHopperBlock && side != Direction.UP) return false;
+        BlockState state = entity.getBlockState();
+        if (state.getBlock() instanceof CoverLimits limits && !limits.allowsCover(state, side)) return false;
         boolean onlyDecorative = entity.getBlockState().getBlock() instanceof BarrelBlock barrel && barrel.kind() != Kind.DRUM;
         return !onlyDecorative || cover.isDecorative();
     }
