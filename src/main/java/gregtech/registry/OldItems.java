@@ -128,6 +128,9 @@ public final class OldItems {
         for (int kind = 0; kind < GTPipelines.pipelines().size(); kind++) {
             add(items.computeIfAbsent(GTPipelines.ORIGINAL_PIPELINES, name -> new HashMap<>()), kind, GTPipelines.pipelines().get(kind));
         }
+        for (int kind = 0; kind < GTPowerItems.longDistanceWires().size(); kind++) {
+            add(items.computeIfAbsent(GTPowerItems.ORIGINAL_WIRES, name -> new HashMap<>()), kind, GTPowerItems.longDistanceWires().get(kind).block());
+        }
         items.putAll(GTTrees.byOriginalId());
         GTReactors.suitByOriginalName().forEach((name, piece) -> items.put(name, Map.of(0, piece)));
         GTGround.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
@@ -155,6 +158,9 @@ public final class OldItems {
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
         GTReactors.byId().forEach((id, block) -> add(machines, id, block));
+        GTFluxMachines.machines().forEach(block -> add(machines, block.get().definition().id(), block));
+        GTPowerItems.machines().forEach(block -> add(machines, block.get().definition().id(), block));
+        GTPowerItems.cells().forEach(cell -> add(machines, cell.get().type().definition().id(), cell));
         GTStorage.byId().forEach((id, block) -> add(machines, id, block));
         GTMultiblocks.parts().forEach((id, part) -> add(machines, id, part));
         GTMultiblocks.mains().forEach((id, main) -> add(machines, id, main));

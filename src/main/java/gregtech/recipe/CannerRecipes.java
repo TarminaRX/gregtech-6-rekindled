@@ -16,7 +16,8 @@ public final class CannerRecipes {
     private static final Set<String> EMPTY_CONTAINERS = Set.of("minecraft:glass_bottle", "minecraft:bucket", "minecraft:bowl");
 
     public static final RecipeMap CANNER = RecipeMap.of(MAP, List.of(
-            new CannerSource(ExportedRecipes.of(MAP, recipe -> !followsRule(recipe)))));
+            new CannerSource(ExportedRecipes.of(MAP, recipe -> !followsRule(recipe))),
+            new UsedPowerCells()));
 
     private CannerRecipes() {}
 

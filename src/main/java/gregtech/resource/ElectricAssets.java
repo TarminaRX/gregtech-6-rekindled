@@ -19,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.ArrayList;
@@ -54,25 +55,28 @@ final class ElectricAssets {
         englishNames.addProperty("itemGroup.gregtech.quantum_energizers", "Quantum Energizers");
         GeneratedPack.addEnglishNames(files, englishNames);
 
-        for (ConverterKind kind : ConverterKind.values()) addConverters(files, kind);
-        addEngines(files);
-        addBatteryBoxes(files, "battery_box", 4);
-        addBatteryBoxes(files, "battery_box_large", 16);
+        for (ConverterKind kind : ConverterKind.ELECTRIC) {
+            addConverters(files, kind, kind == ConverterKind.QUANTUM_ENERGIZER ? kind.path() : kind.path() + "_electric", GTElectric.converters(kind).stream());
+        }
+        addEngines(files, "engine_electric", GTElectric.engines().stream());
+        addBatteryBoxes(files, "battery_box", GTElectric.batteryBoxes().filter(box -> box.get().slots() == 4));
+        addBatteryBoxes(files, "battery_box_large", GTElectric.batteryBoxes().filter(box -> box.get().slots() == 16));
         addSolarPanels(files);
         GTElectric.batteries().map(battery -> battery.get().type().look()).distinct().forEach(look -> addBatteryModels(files, look));
         GTElectric.batteries().forEach(battery -> addBattery(files, battery));
     }
 
-    private static void addConverters(Map<ResourceLocation, String> files, ConverterKind kind) {
-        String folder = kind == ConverterKind.QUANTUM_ENERGIZER ? kind.path() : kind.path() + "_electric";
+    /** @param folder where their pictures are */
+    static void addConverters(Map<ResourceLocation, String> files, ConverterKind kind, String folder, Stream<? extends DeferredBlock<?>> blocks) {
         // The others only show something where the energy comes out.
         Predicate<Integer> hasPicture = switch (kind) {
-            case DYNAMO, TRANSFORMER, QUANTUM_ENERGIZER -> place -> true;
+            case DYNAMO, TRANSFORMER, QUANTUM_ENERGIZER, LASER_ABSORBER,
+                 FLUX_DYNAMO, FLUX_MOTOR, FLUX_HEATER, FLUX_COOLER, FLUX_MAGNET, FLUX_LASER -> place -> true;
             case MOTOR, HEATER, LASER -> place -> place == 0;
             case COOLER, MAGNET -> place -> place < 2;
         };
         Map<String, String> overlays = switch (kind) {
-            case MOTOR -> Arrays.stream(TurbineMotion.values()).collect(Collectors.toMap(
+            case MOTOR, FLUX_MOTOR -> Arrays.stream(TurbineMotion.values()).collect(Collectors.toMap(
                     motion -> ElectricMotorBlock.MOTION.getName() + "=" + motion.getSerializedName(), ElectricAssets::overlayOf));
             case TRANSFORMER -> activityOverlays();
             default -> Map.of(RotationAssets.active(false), "overlay", RotationAssets.active(true), "overlay_active");
@@ -85,7 +89,7 @@ final class ElectricAssets {
                     addMachine(files, folder, facing, overlay, side -> colored.textureOn(side, facing), pictured,
                             side -> colored.in(folder + "/" + overlay + "/").textureOn(side, facing)))));
         }
-        RotationAssets.addBlocks(files, GTElectric.converters(kind).stream(), variants, folder + "/up_overlay");
+        RotationAssets.addBlocks(files, blocks, variants, folder + "/up_overlay");
     }
 
     private static String overlayOf(TurbineMotion motion) {
@@ -98,7 +102,7 @@ final class ElectricAssets {
         };
     }
 
-    private static Map<String, String> activityOverlays() {
+    static Map<String, String> activityOverlays() {
         return Arrays.stream(Activity.values()).collect(Collectors.toMap(
                 activity -> ElectricTransformerBlock.ACTIVITY.getName() + "=" + activity.getSerializedName(), activity -> switch (activity) {
                     case NONE -> "overlay";
@@ -108,7 +112,7 @@ final class ElectricAssets {
     }
 
     /** A whole block with a coloured layer, and another one above it on some of its sides. */
-    private static ResourceLocation addMachine(Map<ResourceLocation, String> files, String folder, Direction facing, String overlay,
+    static ResourceLocation addMachine(Map<ResourceLocation, String> files, String folder, Direction facing, String overlay,
                                                Function<Direction, String> colored, Set<Direction> pictured, Function<Direction, String> picture) {
         return RotationAssets.addModel(files, folder + "/" + facing.getName() + "_" + overlay, folder + "/colored/side", List.of(
                 RotationAssets.WHOLE_BLOCK.element(colored, true, false),
@@ -119,7 +123,7 @@ final class ElectricAssets {
         return Stream.of(Direction.values()).filter(filter).collect(Collectors.toSet());
     }
 
-    private static void addBatteryBoxes(Map<ResourceLocation, String> files, String folder, int slots) {
+    static void addBatteryBoxes(Map<ResourceLocation, String> files, String folder, Stream<? extends DeferredBlock<?>> boxes) {
         JsonObject variants = new JsonObject();
         for (Direction facing : Direction.values()) {
             Sides colored = new Sides(folder + "/colored/", "front", "side");
@@ -127,7 +131,7 @@ final class ElectricAssets {
                     addMachine(files, folder, facing, overlay, side -> colored.textureOn(side, facing), ModelBox.ALL,
                             side -> colored.in(folder + "/" + overlay + "/").textureOn(side, facing)))));
         }
-        RotationAssets.addBlocks(files, GTElectric.batteryBoxes().filter(box -> box.get().slots() == slots), variants, folder + "/up_overlay");
+        RotationAssets.addBlocks(files, boxes, variants, folder + "/up_overlay");
     }
 
     private static void addSolarPanels(Map<ResourceLocation, String> files) {
@@ -148,44 +152,44 @@ final class ElectricAssets {
     }
 
     /** Built like a steam engine, but without the pipes. The client colours its core by how strong it is set. */
-    private static void addEngines(Map<ResourceLocation, String> files) {
+    static void addEngines(Map<ResourceLocation, String> files, String folder, Stream<? extends DeferredBlock<?>> engines) {
         JsonObject variants = new JsonObject();
         for (Direction facing : Direction.values()) {
             variants.add(RotationAssets.key(facing), RotationAssets.variant(RotationAssets.addModel(
-                    files, "engine_electric/" + facing.getName(), "engine_electric/colored/side", engine(facing))));
+                    files, folder + "/" + facing.getName(), folder + "/colored/side", engine(folder, facing))));
         }
-        RotationAssets.addBlocks(files, GTElectric.engines().stream(), variants, "engine_electric/up");
+        RotationAssets.addBlocks(files, engines, variants, folder + "/up");
     }
 
-    private static List<JsonObject> engine(Direction facing) {
+    private static List<JsonObject> engine(String folder, Direction facing) {
         Axis axis = facing.getAxis();
         Direction back = facing.getOpposite();
-        Function<Direction, Face> plate = side -> colored(side == facing ? "front" : side == back ? "back" : "side");
+        Function<Direction, Face> plate = side -> colored(folder, side == facing ? "front" : side == back ? "back" : "side");
         List<JsonObject> boxes = new ArrayList<>();
-        boxes.add(SteamMachineAssets.box(axis, 1, 1, 15, 15, side -> side.getAxis() == axis ? null : colored("cage")));
-        boxes.add(SteamMachineAssets.box(axis, 1, 1, 15, 15, side -> side.getAxis() == axis ? null : overlay("cage")));
+        boxes.add(SteamMachineAssets.box(axis, 1, 1, 15, 15, side -> side.getAxis() == axis ? null : colored(folder, "cage")));
+        boxes.add(SteamMachineAssets.box(axis, 1, 1, 15, 15, side -> side.getAxis() == axis ? null : overlay(folder, "cage")));
         boxes.add(SteamMachineAssets.box(axis, 0, 0, SteamMachineAssets.PLATE, BLOCK, plate));
         boxes.add(SteamMachineAssets.box(axis, BLOCK - SteamMachineAssets.PLATE, 0, BLOCK, BLOCK, plate));
         boxes.add(SteamMachineAssets.box(axis, 0, 4, BLOCK, 12, side -> side == back ? null
-                : new Face(engineTexture("colored/engine"), SteamMachineAssets.TEMPERATURE_TINT)));
-        boxes.add(SteamMachineAssets.box(axis, 0, 3, BLOCK, 13, side -> side.getAxis() == axis ? null : overlay("engine_hull")));
-        boxes.add(SteamMachineAssets.box(axis, 0, 0, BLOCK, BLOCK, side -> side == back ? overlay("back") : null));
+                : new Face(engineTexture(folder, "colored/engine"), SteamMachineAssets.TEMPERATURE_TINT)));
+        boxes.add(SteamMachineAssets.box(axis, 0, 3, BLOCK, 13, side -> side.getAxis() == axis ? null : overlay(folder, "engine_hull")));
+        boxes.add(SteamMachineAssets.box(axis, 0, 0, BLOCK, BLOCK, side -> side == back ? overlay(folder, "back") : null));
         // That helper writes the names of variables. These are whole textures, for which RotationAssets makes the variables.
         boxes.forEach(box -> box.getAsJsonObject("faces").asMap().values().forEach(face -> face.getAsJsonObject().addProperty(
                 "texture", face.getAsJsonObject().get("texture").getAsString().substring(1))));
         return boxes;
     }
 
-    private static Face colored(String name) {
-        return new Face(engineTexture("colored/" + name), SteamMachineAssets.MATERIAL_TINT);
+    private static Face colored(String folder, String name) {
+        return new Face(engineTexture(folder, "colored/" + name), SteamMachineAssets.MATERIAL_TINT);
     }
 
-    private static Face overlay(String name) {
-        return new Face(engineTexture("overlay/" + name), SteamMachineAssets.NO_TINT);
+    private static Face overlay(String folder, String name) {
+        return new Face(engineTexture(folder, "overlay/" + name), SteamMachineAssets.NO_TINT);
     }
 
-    private static String engineTexture(String name) {
-        return RotationAssets.texture("engine_electric/" + name);
+    private static String engineTexture(String folder, String name) {
+        return RotationAssets.texture(folder + "/" + name);
     }
 
     private static void addBattery(Map<ResourceLocation, String> files, DeferredItem<BatteryItem> battery) {

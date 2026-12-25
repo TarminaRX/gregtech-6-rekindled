@@ -84,19 +84,20 @@ public final class GTElectric {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricConverterBlockEntity>> CONVERTER_ENTITY =
             BLOCK_ENTITIES.register("electric_converter", () -> BlockEntityType.Builder
-                    .of(ElectricConverterBlockEntity::new, toArray(converters())).build(null));
+                    .of(ElectricConverterBlockEntity::new, toArray(Stream.of(converters(), GTFluxMachines.converters(), GTPowerItems.laserAbsorbers().stream()).flatMap(Function.identity()))).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricEngineBlockEntity>> ENGINE_ENTITY =
             BLOCK_ENTITIES.register("electric_engine", () -> BlockEntityType.Builder
-                    .of(ElectricEngineBlockEntity::new, toArray(ENGINES.stream())).build(null));
+                    .of(ElectricEngineBlockEntity::new, toArray(Stream.concat(ENGINES.stream(), GTFluxMachines.engines().stream()))).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBoxBlockEntity>> BATTERY_BOX_ENTITY =
             BLOCK_ENTITIES.register("battery_box", () -> BlockEntityType.Builder
-                    .of(BatteryBoxBlockEntity::new, toArray(batteryBoxes())).build(null));
+                    .of(BatteryBoxBlockEntity::new, toArray(Stream.concat(batteryBoxes(), GTPowerItems.boxes()))).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolarPanelBlockEntity>> SOLAR_PANEL_ENTITY =
             BLOCK_ENTITIES.register("solar_panel", () -> BlockEntityType.Builder
                     .of(SolarPanelBlockEntity::new, toArray(SOLAR_PANELS.stream())).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_ENTITY =
             BLOCK_ENTITIES.register("battery", () -> BlockEntityType.Builder.of(BatteryBlockEntity::new,
-                    BATTERIES.values().stream().map(battery -> battery.get().getBlock()).toArray(Block[]::new)).build(null));
+                    Stream.concat(BATTERIES.values().stream().map(battery -> battery.get().getBlock()),
+                            GTPowerItems.cells().map(cell -> cell.get().getBlock())).toArray(Block[]::new)).build(null));
 
     public static final DeferredHolder<MenuType<?>, MenuType<BatteryBoxMenu>> BATTERY_BOX_MENU =
             MENUS.register("battery_box", () -> IMenuTypeExtension.create(BatteryBoxMenu::onClient));
@@ -165,23 +166,32 @@ public final class GTElectric {
 
     private static Map<ConverterKind, List<DeferredBlock<ElectricConverterBlock>>> registerConverters() {
         Map<ConverterKind, List<DeferredBlock<ElectricConverterBlock>>> converters = new EnumMap<>(ConverterKind.class);
-        for (ConverterKind kind : ConverterKind.values()) {
-            converters.put(kind, registerAll(kind.originalClass(), kind.folder(), machine -> switch (kind) {
-                case MOTOR -> new ElectricMotorBlock(kind, machine);
-                case TRANSFORMER -> new ElectricTransformerBlock(kind, machine);
-                default -> new PlainConverterBlock(kind, machine);
-            }));
+        for (ConverterKind kind : ConverterKind.ELECTRIC) {
+            converters.put(kind, registerAll(kind.originalClass(), kind.folder(), machine -> createConverter(kind, machine)));
         }
         return Collections.unmodifiableMap(converters);
     }
 
+    static ElectricConverterBlock createConverter(ConverterKind kind, MachineDefinition machine) {
+        return switch (kind) {
+            case MOTOR, FLUX_MOTOR -> new ElectricMotorBlock(kind, machine);
+            case TRANSFORMER -> new ElectricTransformerBlock(kind, machine);
+            default -> new PlainConverterBlock(kind, machine);
+        };
+    }
+
     private static <T extends Block> List<DeferredBlock<T>> registerAll(
             String originalClass, String folder, Function<MachineDefinition, T> factory) {
+        return registerAll(BLOCKS, ITEMS, originalClass, folder, factory);
+    }
+
+    static <T extends Block> List<DeferredBlock<T>> registerAll(DeferredRegister.Blocks blocks, DeferredRegister.Items items,
+                                                                String originalClass, String folder, Function<MachineDefinition, T> factory) {
         return MachineDefinitions.ofClass(originalClass, machine -> true).stream().map(machine -> {
             // What is in the brackets of their names is a voltage, or two of them, such as ULV-LV.
             String path = folder + machine.materialPath().replace('-', '_');
-            DeferredBlock<T> block = BLOCKS.register(path, () -> factory.apply(machine));
-            ITEMS.register(path, () -> new BlockItem(block.get(), new Item.Properties().stacksTo(machine.stackSize())));
+            DeferredBlock<T> block = blocks.register(path, () -> factory.apply(machine));
+            items.register(path, () -> new BlockItem(block.get(), new Item.Properties().stacksTo(machine.stackSize())));
             return block;
         }).toList();
     }
@@ -212,7 +222,7 @@ public final class GTElectric {
         List<T> all = blocks.toList();
         TABS.register(name, () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + GregTech.MOD_ID + "." + name))
-                // The one on the tab of lasers runs on Redstone Flux, which this mod does not have.
+                // The one on the tab of lasers is for machines of BuildCraft, which this mod does not have.
                 .icon(() -> all.stream().filter(block -> isTabIcon(block.get().definition())).findFirst().orElse(all.getFirst()).toStack())
                 .displayItems((parameters, output) -> all.forEach(output::accept))
                 .build());
@@ -238,6 +248,8 @@ public final class GTElectric {
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, CONVERTER_ENTITY.get(), ElectricConverterBlockEntity::energyReceiver);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, ENGINE_ENTITY.get(), ElectricEngineBlockEntity::energyReceiver);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, BATTERY_BOX_ENTITY.get(), BatteryBoxBlockEntity::energyReceiver);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONVERTER_ENTITY.get(), ElectricConverterBlockEntity::fluxAccess);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ENGINE_ENTITY.get(), ElectricEngineBlockEntity::fluxAccess);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BATTERY_BOX_ENTITY.get(), BatteryBoxBlockEntity::automationAccess);
     }
 }

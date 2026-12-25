@@ -11,7 +11,7 @@ public final class OverchargeSounds {
     public static SoundEvent of(EnergyType type) {
         return switch (type) {
             case ROTATION, PISTON -> SoundEvents.ITEM_BREAK;
-            case HEAT, ELECTRICITY, COLD, LIGHT, MAGNETISM, TIME, QUANTUM -> SoundEvents.GENERIC_EXPLODE.value();
+            case HEAT, ELECTRICITY, COLD, LIGHT, MAGNETISM, TIME, QUANTUM, FLUX -> SoundEvents.GENERIC_EXPLODE.value();
         };
     }
 }

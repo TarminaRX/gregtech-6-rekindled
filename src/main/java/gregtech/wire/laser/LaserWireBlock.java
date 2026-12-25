@@ -4,9 +4,8 @@ import gregtech.cover.CoverAccess;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
+import gregtech.energy.LightPort;
 import gregtech.machine.MachineDefinition;
-import gregtech.machine.electric.ConverterKind;
-import gregtech.machine.electric.ElectricConverterBlock;
 import gregtech.machine.extender.Neighbour;
 import gregtech.pipe.ConnectorBlock;
 import gregtech.registry.GTTools;
@@ -67,8 +66,7 @@ public final class LaserWireBlock extends ConnectorBlock {
 
     /** Whether a laser shines out of this side. */
     private static boolean givesLight(BlockState state, Direction side) {
-        return state.getBlock() instanceof ElectricConverterBlock machine && machine.kind() == ConverterKind.LASER
-                && state.getValue(ElectricConverterBlock.FACING) == side;
+        return state.getBlock() instanceof LightPort port && port.shines(state, side);
     }
 
     @Override

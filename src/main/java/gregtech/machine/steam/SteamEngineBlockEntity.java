@@ -3,6 +3,7 @@ package gregtech.machine.steam;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
+import gregtech.machine.flux.FluxNeighbours;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTSteamMachines;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -74,6 +76,7 @@ public final class SteamEngineBlockEntity extends BlockEntity {
         public void strike(long strength) {
             EnergyReceiver target = level.getCapability(GTCapabilities.ENERGY_RECEIVER, pos.relative(facing), facing.getOpposite());
             if (target != null) target.insert(EnergyType.PISTON, strength, 1, false);
+            else FluxNeighbours.give(level.getCapability(Capabilities.EnergyStorage.BLOCK, pos.relative(facing), facing.getOpposite()), EnergyType.PISTON, strength, 1);
         }
 
         @Override

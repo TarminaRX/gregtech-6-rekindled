@@ -9,6 +9,16 @@ public interface EnergyItem {
     /** Whether packets of this size can go in and out at all. A stack of several takes nothing. */
     boolean fits(ItemStack stack, EnergyType type, long size);
 
+    /** Whether packets of this size can go in. Nothing can charge a power cell. */
+    default boolean canCharge(ItemStack stack, EnergyType type, long size) {
+        return fits(stack, type, size);
+    }
+
+    /** What this has become after energy was taken out of it. An empty power cell is another item than a filled one. */
+    default ItemStack whatIsLeft(ItemStack stack) {
+        return stack;
+    }
+
     long stored(ItemStack stack);
 
     long capacity();

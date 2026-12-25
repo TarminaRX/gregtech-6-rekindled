@@ -7,7 +7,7 @@ abstract class SelectorCover extends FittingCover {
 
     @Override
     protected boolean fits(CoverSide side) {
-        return side.host() instanceof Adjustable;
+        return side.host() instanceof Adjustable block && block.isAdjustable();
     }
 
     @Override

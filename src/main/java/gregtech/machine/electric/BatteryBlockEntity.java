@@ -36,8 +36,8 @@ public final class BatteryBlockEntity extends BlockEntity {
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        // Empty ones stack with new ones.
-        if (stored > 0) components.set(GTDataComponents.STORED_ENERGY, stored);
+        // Empty ones stack with new ones. New power cells are full, so those have to say that they are not.
+        if (stored > 0 || getBlockState().getBlock() instanceof PowerCellBlock cell && cell.type().isFuel()) components.set(GTDataComponents.STORED_ENERGY, stored);
     }
 
     @Override

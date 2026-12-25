@@ -10,7 +10,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** The slots of a battery box, a square of them. As in the original, there is nothing else to see. */
+/** The slots of a battery box, a crystal charger or a decharger, a square of them. As in the original, there is nothing else to see. */
 public final class BatteryBoxMenu extends AbstractContainerMenu {
     private static final int SLOT_SIZE = 18;
     private static final int CENTER_X = 88;
@@ -31,7 +31,12 @@ public final class BatteryBoxMenu extends AbstractContainerMenu {
             // Slots count from the inner corner of their frame, which is a pixel wide.
             addSlot(new SlotItemHandler(box.inventory(), slot,
                     CENTER_X + 1 + (slot % width) * SLOT_SIZE - width * SLOT_SIZE / 2,
-                    CENTER_Y + 1 + (slot / width) * SLOT_SIZE - width * SLOT_SIZE / 2));
+                    CENTER_Y + 1 + (slot / width) * SLOT_SIZE - width * SLOT_SIZE / 2) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return ((BatteryBoxBlock) box.getBlockState().getBlock()).takes(stack) && super.mayPlace(stack);
+                }
+            });
         }
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
             boolean isHotbar = slot < Inventory.getSelectionSize();
@@ -49,7 +54,7 @@ public final class BatteryBoxMenu extends AbstractContainerMenu {
         return new BatteryBoxMenu(id, playerInventory, box);
     }
 
-    /** 4 or 16. */
+    /** 1, 4 or 16. */
     public int batterySlots() {
         return batterySlots;
     }
