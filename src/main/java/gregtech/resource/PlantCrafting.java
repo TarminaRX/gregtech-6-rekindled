@@ -30,6 +30,10 @@ final class PlantCrafting {
         });
     }
 
+    static JsonObject anyWoodenStick() {
+        return ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form("stick"), "AnyWood"));
+    }
+
     private static ResourceLocation part(String form, String material) {
         MaterialCatalog catalog = MaterialCatalog.get();
         return GregTech.id(ResourceNames.itemPath(catalog.form(form), catalog.material(material)));

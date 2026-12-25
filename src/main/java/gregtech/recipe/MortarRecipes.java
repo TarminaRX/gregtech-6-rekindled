@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
+import gregtech.recipe.exported.ExportedRecipes;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTPaper;
 import gregtech.registry.MaterialItemLookup;
@@ -21,8 +22,7 @@ import java.util.function.Predicate;
 /**
  * What a mortar grinds: small or brittle pieces of most materials, and some everyday items.
  *
- * <p>Items that are younger than Minecraft 1.7.10 have no recipe. Many fixed recipes of the original are still missing,
- * because the plants, books and bumblebees they are for do not exist yet. They have to be added together with those.
+ * <p>Items that are younger than Minecraft 1.7.10 have no recipe.
  */
 public final class MortarRecipes {
     private static final long ENERGY_PER_TICK = 16;
@@ -54,8 +54,9 @@ public final class MortarRecipes {
             .add(WEAK_OR_WOODEN, "stick", "stickLong", "ingot", "plate", "plateGem")
             .build();
 
-    /** The original asks the fixed recipes first. */
-    public static final RecipeMap MORTAR = RecipeMap.of("gt.recipe.mortar", List.of(FIXED, new BeeGrinding(), new WoodGrinding(true), GRINDING));
+    /** The original asks the fixed recipes first. Those from the export are what becomes remains of plants, and anything that did not exist before. Bees come first, because their genes do not matter. */
+    public static final RecipeMap MORTAR = RecipeMap.of("gt.recipe.mortar",
+            List.of(FIXED, new BeeGrinding(), new WoodGrinding(true), ExportedRecipes.of("gt.recipe.mortar"), GRINDING));
 
     private MortarRecipes() {}
 

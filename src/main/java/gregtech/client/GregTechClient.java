@@ -80,6 +80,8 @@ public final class GregTechClient {
         modBus.addListener(MassStorageRendering::addItemTints);
         modBus.addListener(TreeRendering::addBlockTints);
         modBus.addListener(TreeRendering::addItemTints);
+        modBus.addListener(PlantRendering::addBlockTints);
+        modBus.addListener(PlantRendering::addItemTints);
         modBus.addListener(LitterModel::addLoader);
         modBus.addListener(FluidRendering::addTextures);
         modBus.addListener(FluidRendering::showInWorld);

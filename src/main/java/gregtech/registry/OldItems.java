@@ -138,6 +138,7 @@ public final class OldItems {
         GTReactors.suitByOriginalName().forEach((name, piece) -> items.put(name, Map.of(0, piece)));
         GTGround.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTPlants.byOriginalId());
+        GTBales.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTBuildingBlocks.byOriginalId());
         GTBees.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         GTWoods.byOriginalId().forEach((id, woods) -> woods.forEach((meta, item) -> add(items.computeIfAbsent(id, name -> new HashMap<>()), meta, item)));
@@ -176,6 +177,7 @@ public final class OldItems {
         // Clayware adds those that a furnace makes.
         GTHandwork.byId().forEach((id, block) -> { if (!GTClayware.byOriginalId().containsKey(MACHINES + ":" + id)) add(machines, id, block); });
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
+        GTBushes.byMachineId().forEach((id, item) -> add(machines, id, item));
         GTWoods.panels().forEach((id, panel) -> add(machines, id, panel.item()));
         GTBuildingBlocks.byMachineId().forEach((id, item) -> add(machines, id, item));
         GTBees.byMachineId().forEach((id, item) -> add(machines, id, item));

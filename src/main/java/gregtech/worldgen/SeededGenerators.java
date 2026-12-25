@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import gregtech.block.OreKind;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.worldgen.bedrock.BedrockOreGenerator;
+import gregtech.worldgen.surface.BushGenerator;
 import gregtech.worldgen.surface.GlowtusGenerator;
 import gregtech.worldgen.surface.HiveGenerator;
 import gregtech.worldgen.surface.RocksGenerator;
@@ -52,6 +53,7 @@ final class SeededGenerators {
                     hosts.ore(entry.material(), OreKind.NORMAL)::in, hosts.ore(entry.material(), OreKind.SMALL)::in);
             case RocksGenerator.ORIGINAL_CLASS -> new RocksGenerator(entry.name(), entry.amount(), entry.probability());
             case SticksGenerator.ORIGINAL_CLASS -> new SticksGenerator(entry.name(), entry.amount(), entry.probability());
+            case BushGenerator.ORIGINAL_CLASS -> new BushGenerator(entry.name(), entry.amount(), entry.probability());
             case GlowtusGenerator.ORIGINAL_CLASS -> new GlowtusGenerator(entry.name(), entry.amount(), entry.probability());
             case HiveGenerator.ORIGINAL_CLASS -> new HiveGenerator(entry.name());
             default -> null;
