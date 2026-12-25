@@ -145,7 +145,7 @@ class LitterTest {
             assertTrue(ItemStack.matches(isStick ? expected : stack.copyWithCount(1), drops(level, ItemStack.EMPTY).getFirst()));
             level.removeBlock(POS, false);
         }
-        for (ItemStack stack : List.of(new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COBBLESTONE), part("stick", "Steel", 1), part("stick", "WoodTreated", 1))) {
+        for (ItemStack stack : List.of(new ItemStack(Items.LEATHER), new ItemStack(Items.COBBLESTONE), part("stick", "Steel", 1), part("stick", "WoodTreated", 1))) {
             ServerPlayer player = TestPlayers.holding(level, stack);
             player.setShiftKeyDown(true);
             assertFalse(clickGroundWith(player), stack.toString());
@@ -184,7 +184,7 @@ class LitterTest {
         click(level, player);
         assertTrue(ItemStack.matches(rocks, player.getMainHandItem()));
 
-        ItemEntity other = new ItemEntity(level, POS.getX() + 0.5, POS.getY(), POS.getZ() + 0.5, new ItemStack(Items.IRON_INGOT));
+        ItemEntity other = new ItemEntity(level, POS.getX() + 0.5, POS.getY(), POS.getZ() + 0.5, new ItemStack(Items.LEATHER));
         NeoForge.EVENT_BUS.post(new ItemExpireEvent(other));
         assertFalse(other.isRemoved());
         assertTrue(level.isEmptyBlock(POS));
