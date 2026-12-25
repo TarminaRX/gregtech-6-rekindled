@@ -30,15 +30,22 @@ src/main/java/gregtech/
     fuel/, autotool/       Heat exchangers and diesel engines; automatic hammers and igniters
     reactor/               Nuclear reactors, their rods and radiation. `ReactorProcess` needs no game
     flux/                  Machines that trade with the energy of other mods
+    handwork/, sensor/     Juicer, bowl, grindstone and the like; sensors with a display
     storage/               Chests, safes, drawers, lockers and crafting tables; mass storage and shelves
     hopper/, pipeline/     What moves items and fluids: hoppers, long distance pipelines, pumps
     extender/              Blocks that stand for another one: extenders, bridges and filters
   logistics/               The network of a logistics core: what it finds, plans and moves. `LogisticsPlan` needs no game
+  food/, drink/            What eating and drinking does, and everything that can be swallowed
+  bee/                     Bumblebees, their genes and hives. Genetics and the work of a hive need no game
+  book/                    Texts of the original, and dictionaries written from the data of a material
+  loot/                    Treasure in chests and what mobs drop, rolled as 1.7.10 did
+  paint/, suit/            Paint on anything, and what protects whoever wears it
   cover/                   What hangs on the sides of machines and pipes
   worldgen/                Layers of rock, ores, veins and trees in new chunks
     bedrock/               Ores in the bedrock, with the trails that lead to them
     fluid/, ground/        Springs, the original's waters, clay, black sand and other ground
-    surface/               Flowers, rocks and sticks
+    surface/               Flowers, rocks, sticks, bushes and hives
+    dungeon/               Dungeons, planned from the seed at once and built chunk by chunk in any order
   fluid/                   Fluids and which material they are a state of
   pipe/                    Blocks that connect to each other, fluid pipes and item pipes
     flow/                  How much flows where. No Minecraft classes either

@@ -15,13 +15,13 @@
 | Rocks | Done | All 17 rocks in 16 shapes, with slabs for all six sides, moss that grows and burns, chiselling, and the three modules that generate stone. 1,041 crafting recipes match in both directions. The 9 rocks that are ore. Seen in the game |
 | Storage blocks | Partly | The blocks of cast metal that basins make, of every material the original has them in. Those of nine ingots, gems, dust and so on are missing |
 | Machine casings | Partly | All 836, as blocks. Material tooltips and the light of glowing materials are missing |
-| Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks, drums and the containers of vanilla: buckets, water and potion bottles, mushroom stew. The only bottles of the original are those with mercury, lubricant and cooking oils. Cells and drinking are missing, and so are the few that can lie in the world |
+| Fluids | Partly | All 683, with their exported numbers, names and textures. |
 | Anvil recipes | Partly | All 9,228 match, including the chance for scrap. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Done | Crushing ore is checked by hand, and also works for the ores of vanilla. All 309 fixed recipes match |
-| Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 62 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
+| Mortar recipes | Done | Grinding materials: 5,747 of 5,757 match. All 561 fixed recipes match, including their chances |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
-| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 20,266 of 22,002, melter 6,196 of 6,791, extruder 314,943 of 325,595, dryer 75 of 217, roaster all 115, distillery all 1,517, fermenter 2,955 of 6,435, crystallisation crucible all 132, laminator 282 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
-| Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
+| Recipes of machines that run on heat | Done | Smelter 21,994 of 22,002, melter 6,783 of 6,791, laminator 426 of 498, all others complete: extruder 325,595, dryer 217, roaster 115, distillery 1,517, fermenter 6,435, crystallisation crucible 132, steam cracker 7,746, catalytic cracker 3. Nothing else works |
+| Recipes that clash | Done | The original picks 272 results by chance; tests accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
 | Joining and splitting pieces | Partly | All 183 rules, such as nine nuggets for an ingot or four small piles for dust. They match the export for 57,791 combinations of item and place in the grid. The others wait for storage blocks, wires for redstone and ores in other grounds. See below |
 | Crafting | Partly | 19,644 of 20,084 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, shredders, mixers and their like, molds, extruder shapes, selector tags, fluid pipes, drums, everything that turns, wires and electric machines match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
@@ -47,16 +47,16 @@
 | Electric components | Partly | All 80, such as motors, pumps and sensors, with names, pictures and contents. All 70 recipes match slot by slot. Pumps, conveyors and robot arms work as covers |
 | Solar panels | Partly | Both, with their recipes. Covers cannot switch them |
 | Flux machines, laser absorbers, crystal chargers, power cells, ZPM, long distance transformers | Done | All of them. 4 units of NeoForge's energy are one unit of ours. A ring of flux machines never gains energy. The ZPM has no source, because the original only puts it in dungeons. Seen in the game |
-| Magnetism | Partly | All 10 polarizers and magnetic separators, tested tick by tick on an electric magnet. Polarizer 932 of 943, magnetic separator 176 of 179. All crafting recipes match, also magnetic rods by hand. Seen in the game |
-| Bath | Partly | 56,724 of 59,855 recipes, among them soldering, galvanizing, washing ore, dyeing and what it decides at runtime. Tested tick by tick. Seen in the game. See below |
-| Rubber | Partly | The rubber tree with its resin holes, sap bags, wood and generation in cold forests, and coagulator 3 of 5, autoclave 390 of 392, generifier 9,716 of 10,235. Seen in the game. See below |
-| Circuits | Partly | All 9, and 12 things with USB, which scanners write on. Laser engraver 491 of 1,787, laser welder 4,677 of 4,762, all 10 machines with their recipes, tested tick by tick with a real laser. Seen in the game |
-| Electric mixer, loom, sifter, slicer, lightning processor | Partly | All 25, tested tick by tick on a battery box. All crafting recipes match. Lightning processor all 12, slicer 6 of 33, which waits for food. Mixer, loom and sifter share the recipes of the others |
-| Freezer, cryo mixer | Partly | All 10, tested tick by tick on a cooler with batteries. Freezer 654 of 957, cryo mixer 49 of 57. All crafting recipes match. Frozen logs, ice cream and storage blocks are missing |
-| Boxinator, unboxinator, autocrafter | Partly | All 15, with their crafting recipes, tested tick by tick on a battery box. Boxinator 26,711 of 27,291, unboxinator 17,071 of 17,513. The autocrafter works from a plan on a USB stick or a blueprint |
+| Magnetism | Partly | All 10 polarizers and magnetic separators, tested tick by tick on an electric magnet. Polarizer 932 of 943, magnetic separator all 179. All crafting recipes match, also magnetic rods by hand. Seen in the game |
+| Bath | Partly | 59,782 of 59,855 recipes, among them soldering, galvanizing, washing ore, dyeing and what it decides at runtime. Tested tick by tick. Seen in the game. See below |
+| Rubber | Partly | The rubber tree with its resin holes, sap bags, wood and generation in cold forests, and coagulator all 5, autoclave all 392, generifier all 10,235. Seen in the game. See below |
+| Circuits | Partly | All 9, and 12 things with USB, which scanners write on. Laser engraver all 1,787, laser welder all 4,762, all 10 machines with their recipes, tested tick by tick with a real laser. Seen in the game |
+| Electric mixer, loom, sifter, slicer, lightning processor | Partly | All 25, tested tick by tick on a battery box. All crafting recipes match. Lightning processor all 12, slicer all 33. Mixer, loom and sifter share the recipes of the others |
+| Freezer, cryo mixer | Partly | All 10, tested tick by tick on a cooler with batteries. Freezer 950 of 957, cryo mixer all 57. All crafting recipes match. Frozen logs, ice cream and storage blocks are missing |
+| Boxinator, unboxinator, autocrafter | Partly | All 15, with their crafting recipes, tested tick by tick on a battery box. Boxinator all 27,291, unboxinator all 17,513. The autocrafter works from a plan on a USB stick or a blueprint |
 | Nanoscale fabricator, quantum energizer | Done | All 10, with their crafting recipes. Nanoscale fabricator all 64 |
-| Matter fabricator, replicator, molecular scanner | Partly | All 11, with their crafting recipes. Matter fabricator all 920, replicator 119 of 307 and any scanned material. Scanning and replicating were compared with answers of the original's own code |
-| Printer, visual scanner, plantalyzer, bumblelyzer | Partly | All 20, 15 of their crafting recipes. Books, maps, blueprints and pictures of blocks go onto USB sticks and back onto paper. The original's own books are missing. A plantalyzer has nothing to do without other mods, as in the original, and a bumblelyzer waits for bumblebees |
+| Matter fabricator, replicator, molecular scanner | Partly | All 11, with their crafting recipes. Matter fabricator all 920, replicator all 307 and any scanned material. Scanning and replicating were compared with answers of the original's own code |
+| Printer, visual scanner, plantalyzer, bumblelyzer | Partly | All 20, 15 of their crafting recipes. Books, maps, blueprints and pictures of blocks go onto USB sticks and back onto paper. A plantalyzer has nothing to do without other mods, as in the original |
 | Storage blocks, crates | Partly | All 3,307 storage blocks, 483 cast ones and 6,576 crates, with the empty crates. Seen in the game. A crowbar opens them. Slabs of crates are missing |
 | Large machines with recipes | Done | All 17, with all 45 parts. Duration, parallel runs and energy as in the original, tested tick by tick with real recipes. Missing: switching off energy sources below them |
 | Large boilers, turbines, dynamos, heat exchanger | Partly | All 18, tested tick by tick from coal to a battery box. Seen in the game, but not running. Missing: the tap on the hot tank of the heat exchanger |
@@ -65,18 +65,18 @@
 | Bedrock drill | Partly | Tested on a bedrock ore in a generated chunk. Prismarine rocks and rubble of deepslate ores are missing |
 | Logistics core | Done | With its network: wire, ten buses, four displays, the logistics tank and mass storage. The order of moves is that of the original. In 40 random networks nothing was lost or doubled |
 | Covers | Done | All, tested tick by tick |
-| Recipes that only large machines have | Partly | Distillation tower all 8, cryo distillation tower all 3, fusion reactor all 18, coke oven 48 of 124, implosion compressor 268 of 1,072 |
-| Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine 2,535 of 3,609, injector 80 of 638, electrolyzer all 290. With laser tubes and battery cells. Seen in the game |
+| Recipes that only large machines have | Partly | Distillation tower all 8, cryo distillation tower all 3, fusion reactor all 18, coke oven all 124, implosion compressor all 1,072 |
+| Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine all 3,609, injector all 638, electrolyzer all 290. With laser tubes and battery cells. Seen in the game |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
 | Ovens | Partly | All 4 tiers, items only. See below |
 | Machines on steam engines | Partly | All 20: crushers, sifters, squeezers, compressors and presses, each tested with a real engine. All crafting recipes match |
-| Their recipes | Partly | Compressor 1,444 of 1,472, crusher 11,713 of 12,941, sifter 2,252 of 2,877, squeezer 5,257 of 5,322, press 8,057 of 8,160. No recipe differs, the others wait for their items. See below |
+| Their recipes | Partly | All of compressor, crusher, sifter, squeezer and press: 1,472, 12,941, 2,877, 5,322 and 8,160 |
 | Machines that turn, cut, roll and bend | Partly | All 32: lathe, buzzsaw, rolling mill, roll bender, roll former, cluster mill, wiremill and sanding machine in four tiers each. Three were tested with a real turbine and axles, one of them around a corner with a gearbox, and one with a crank. All crafting recipes match. Seen in the game |
-| Their recipes | Partly | Lathe 2,429 of 2,528, buzzsaw 23,779 of 27,454, rolling mill 2,431 of 2,438, roll bender 939 of 940, roll former all 28, cluster mill all 307, wiremill 452 of 455, sanding machine all 7,637. No recipe differs and nothing else works, the others wait for their items. See below |
+| Their recipes | Partly | Buzzsaw 27,449 of 27,454, all others complete: lathe 2,528, rolling mill 2,438, roll bender 940, roll former 28, cluster mill 307, wiremill 455, sanding machine 7,637. Nothing else works |
 | Molds, circuit parts | Partly | Everything that a press takes or makes. See below for those without a recipe |
 | Other machines that run on heat | Partly | All 38: roaster, distillery, extruder, smelter, crystallisation crucible, dryer, laminator, catalytic cracker and steam cracker in four tiers each, fermenter and melter. A distillery was tested tick by tick over a burning coal fire, from drum to drum. Seen in the game. See below |
 | Machines that shred, wash, mix and weave | Partly | All 28: shredder, centrifuge, mixer, burner mixer, pressure washer, sluice and loom in four tiers each. A mixer was tested tick by tick on a steam turbine and a centrifuge on a crank. All 28 crafting recipes match. Seen in the game. See below |
-| Their recipes | Partly | Mixer 63,594 of 64,245, shredder 40,819 of 41,246, centrifuge 1,246 of 1,296, burner mixer all 29, pressure washer 76 of 312, sluice all 4,840, loom 1,306 of 1,334. No recipe differs, the others wait for their items. See below |
+| Their recipes | Partly | All complete: mixer 64,245, shredder 41,246, centrifuge 1,296, burner mixer 29, pressure washer 312, sluice 4,840, loom 1,334 |
 | Extruder shapes, selector tags | Partly | All 64 shapes and 25 tags, with names, pictures and recipes. Selector tags work as covers |
 | Smelting crucibles | Partly | All 39, with melting, alloys, steel, boiling and meltdowns, tested against the original's formulas. All recipes match. 35 have one, and the other 4 are of stones from other mods. See below |
 | Molds | Partly | All 39, and all 549 shapes, which come from the export. Clay molds and how to press a shape into them match as well, except for 8 recipes with tools that do not exist yet. See below |
@@ -84,38 +84,60 @@
 | Drums and barrels | Partly | All 20 drums, 14 wooden barrels and the plastic canister, with their exported capacities and limits. All 20 recipes for drums match. Wooden barrels are made with glue. See below |
 | Taps, funnels, measuring pots | Partly | All 40 capsule cells. All 6 taps, 6 funnels and 4 measuring pots. The ceramic and plastic ones and all measuring pots can be made. See below |
 | Fermenting in barrels | Done | All 110 recipes that need nothing but the fluid, from the export. Two more give methane, which a barrel does not make in the original either |
-| Other machines and multiblocks | Missing | Of 3,410 visible blocks in `machines.json`, 85 are missing: 23 sensors but for the geiger counter, nozzles, gas cylinders, dynamite, thermos cans, jugs and cups, bathing pots, bowls, juicer, grindstone, sifting table, switches for USB, portals, and things that lie around. Some exist here as other blocks, such as rocks and sap holes |
+| Other machines and multiblocks | Done | All visible blocks of `machines.json` but five lasers for BuildCraft, 3,405 of 3,410. 13 of them are blocks of their own here, such as rocks and coins |
 | Fluid pipes | Partly | All 280, with connections, flow, leaks and heat, tested against the original's rules. 335 of 340 recipes match. How they look has not been checked in the game yet. See below |
 | Item pipes, redstone wires | Done | All 126 pipes, 6 redstone wires, laser wire and logistics wire. Items take the same ways as in the original in 7,000 random networks. Seen in the game |
 | Chests, safes, drawers, lockers, crafting tables, garbage bins | Done | All 121 chests, 120 safes with 10 keys, and 60 of each other kind. All 552 recipes match and were crafted. Seen in the game |
 | Mass storage, bookshelves, bottle crates | Done | All 137 mass storages, 83 bookshelves and 83 crates. Those of wood that only other mods had are left out. All 307 recipes match. Seen in the game |
 | Hoppers, pipelines, pumps | Done | All 60 hoppers and 60 queue hoppers, both long distance pipelines with their 5 pipes, and 4 pumps. All 257 recipes, with item pipes, match. Seen in the game |
 | Extenders, bridges, filters | Partly | All 12. Universal ones do not pass on molten metal |
-| Fluids in the world | Partly | Oils, gas, sea, river, swamp and hot spring water flow, burn and shoot up as in the original. Seen in the game. Bottles of sea and dirty water and wooden buckets are missing |
-| Concrete, asphalt, foam, glass, panels, paths, rails, scaffolds, ropes | Done | All of them, foam on pipes and wires as well. The original has no way to dye them in the world but its paint cans, which are missing. Seen in the game |
-| Trees and wood | Partly | All 9 trees, 4 dead logs, all planks, slabs and beams, fireproof as well, and 23 panels. 1,362 recipes match. Seen in the game. Clubs, the fire starter and leaves of the seasons are missing |
+| Fluids in the world | Partly | Oils, gas, sea, river, swamp and hot spring water flow, burn and shoot up as in the original. Seen in the game. |
+| Concrete, asphalt, foam, glass, panels, paths, rails, scaffolds, ropes | Done | All of them, foam on pipes and wires as well. Only paint cans colour them in the world. Seen in the game |
+| Trees and wood | Partly | All 9 trees, 4 dead logs, all planks, slabs and beams, fireproof as well, and 23 panels. 1,362 recipes match. Seen in the game. Leaves of the seasons are missing |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks, all 192 sample trees and 768 dead logs as well. Bedrock ores, flowers, rocks, sticks, springs, water, ground and trees generate by the original's rules, but with random numbers of their own. See below |
-| Food, crops, bumblebees, books | Missing | |
+| Food, crops, bumblebees, books | Done | All 266 kinds of food, 57 cans, sandwiches, berry bushes and bales. Alcohol, caffeine, sugar, fat, thirst and radiation build up as in the original with its default settings. Crops for IndustrialCraft are left out. Seen in the game |
+| Drinks and small containers | Done | 345 drinks, 218 bottles, 171 wooden buckets, 40 cells, cup, jug, thermos cans, gas cylinders, nozzles. Seen in the game |
+| Bumblebees | Done | 80 kinds in 8 stages. Genes, every pair of kinds and 80 recorded lives of a hive match the original's own code. Hives in three dimensions, two bumbliaries. Seen in the game |
+| Books | Done | All 31 items, 20 manuals with every page and 843 material dictionaries, word for word. Seen in the game. Manuals about things that do not exist here are unchanged: punch cards, microwave, Twilight Forest, and much of Tips & Tricks |
+| Dungeons | Done | Nine whole dungeons with 450,000 blocks match the original's own code block by block. Found by `/locate`. Rooms for other mods are left out as the original does without them. Seen in the game |
+| Treasure and drops | Done | All 18 kinds of chests from the export, rolled as 1.7.10 did, and what monsters and animals leave |
+| Sensors, switches, button, instruments | Done | All 21 sensors with 47 recipes. Seen in the game |
+| Tools by hand and gadgets | Done | All tools but the guns. 8,004 recipes for tools and heads match. Watering and the sonictron are left out, because they need other mods or are switched off |
+| Paint | Done | 16 colours and the remover on 3,292 kinds of blocks and their items. Seen in the game |
+| Hand-worked blocks | Done | Juicer, bowl, grindstone, sifting table, dust funnel, bathing pots and the mold for coins. Seen in the game |
+| Suits, spikes, bars, coins, small portals | Done | Six suits against heat, frost, gas, insects, radiation and everything. Seen in the game, except for active portals |
+| Guns, armour with batteries | Missing | |
+
+## Recipes that still wait for something
+
+Of all recipes that machines have in the original, about 700,000, these are left:
+
+| Machine | Recipes | Why |
+|---|---:|---|
+| Laminator | 72 | Wood that does not exist without other mods |
+| Bath | 73 | 40 hot ingots, see baths below, and 33 kinds of wood |
+| Polarizer, freezer | 18 | Hot ingots |
+| Smelter, melter, buzzsaw | 21 | Blocks of vanilla that no longer have an item, such as double slabs |
+
+In a crafting grid, joining and splitting of ores in the grounds of other mods is left out, and so are a few recipes for things that need another mod.
 
 ## Known gaps in material items
 
 - Item tooltips (formula, melting point, amount of material)
 - Container items, such as the empty glass tube left behind by a filled one
 - Beacon payment, furnace burn time and smelting experience
-- Rings and chains wearable as baubles; arrows and bullets that can be fired
+- Rings and chains wearable as baubles; arrows and bullets that can be fired from the guns, which are missing
 
 ## Known gaps in ore blocks
 
-- Ores in mud and prismarine
 - Burning: ores of flammable materials do not catch fire
 - Exploding: explosive ores have no blast resistance, but do not explode themselves. Alkali metal ores do not react with water
 - Tooltips (gravity, blast resistance), and what the magnifying glass and prospector tools say
 - An ore that was renamed in an anvil loses its name when placed
-- Mining level 5 and above (adamantium, adamantine and vibranium ores) needs a hard hammer that is good enough. Pickaxes for it do not exist yet
+- Mining level 5 and above (adamantium, adamantine and vibranium ores) needs a hard hammer that is good enough.
 
 ## Known gaps in rocks
 
-- Ores in prismarine, for which 986 crusher and 617 sifter recipes wait
 - Vanilla's moss stands in for that of other mods
 - 13 vanilla recipes are replaced, so that they accept these rocks
 
@@ -125,11 +147,12 @@ What the original generates by default, according to `reference/worldgen.json`:
 
 | Dimension | Ported | Missing |
 |---|---|---|
-| Overworld | Rock layers with their ores, 37 kinds of small ore, 33 bedrock ores with trails, flowers and rocks, coltan, seven springs of oil, gas, water and lava, water of oceans, rivers and swamps, black sand, turf, clay pits, all trees, dead logs, glowtus, sticks, rocks on the ground | Bushes, hives, dungeons, streets and the centre of the world |
-| Nether | Nether quartz, 19 kinds of small ore, 40 bedrock ores, red clay, crystals, lava springs, rocks on the ground | Hives |
-| End | 32 kinds of small ore, 5 kinds of large vein, rocks on the ground | Hives |
+| Overworld | Rock layers with their ores, 37 kinds of small ore, 33 bedrock ores with trails, flowers and rocks, coltan, seven springs of oil, gas, water and lava, water of oceans, rivers and swamps, black sand, turf, clay pits, all trees, dead logs, dungeons, hives, bushes, glowtus, sticks, rocks on the ground | Streets and the centre of the world, which are off by default |
+| Nether | Nether quartz, 19 kinds of small ore, 40 bedrock ores, red clay, crystals, lava springs, rocks on the ground, hives | Nothing |
+| End | 32 kinds of small ore, 5 kinds of large vein, rocks on the ground, hives | Nothing |
 
 - **The bottom of the world:** bedrock ores and springs count from the bottom of the original's world. They lie in the real bedrock, at y -64, and in the nether at y 0. The ore has a mound of slate ores on it, and trails of small ore lead up to sea level. They wander sideways less often than in the original, because the way is twice as long: as many arrive, about 69 %. Nothing else generates below y 1
+- **Dungeons** have their floor at y 20 as in the original, among the same ores. Their pillars and mining shaft go down to the real bedrock
 - **Water** of oceans, rivers and swamps is not vanilla's. It never freezes, though ice that generates stays. A vanilla bucket only takes that of rivers. Vanilla classes that ask for exactly their own water were changed with a mixin (18 of them). Dripleaf, dripstone and other mods are not covered
 
 - The overworld has **no large veins** by default, because the original replaces them with the layers. Its 31 veins are in the data and tested, but the setting that turns the layers off (`stonelayers`) does not exist, and neither does any other setting for world generation
@@ -148,21 +171,15 @@ What the original generates by default, according to `reference/worldgen.json`:
 ## Known gaps in the other tools
 
 - Enchantments from the material, death messages and crafting sounds, as for the hammer
-- All other tools, among them spade, club, small bending cylinder, guns and pocket tools
 - **Wrench:** turning vanilla blocks such as pistons, chests and furnaces, taking them and workbenches apart, and the grid drawn on blocks that shows where to click. Vanilla pistons, redstone lamps, hoppers, dispensers and droppers can be mined with it
 - **Screwdriver, file, chisel, hand drill, knife and wire cutter:** using them on blocks, except for electric engines (screwdriver) and wires (wire cutter). The wire cutter does not disarm tripwires
 - **Soft hammer:** turning vanilla blocks and switching lamps and rails, blocking with right click. It works on barrels, molds and faucets
 - **Magnifying glass:** it reads anvils, ovens, molds, barrels and measuring pots, which is everything that answers it in the original so far. Burning boxes, crucibles and basins do not. Its lens is filed out of a glass pane, or comes from a lathe or sanding machine
-- **Shovel, pickaxe, axe and saw:** placing torches, saplings and workbenches from the inventory, plugging leaks, and making beams out of logs. The shovel does not scoop ashes yet
 - **Axe:** the fast decay of leaves around a felled trunk, and sticks from dead bushes
-- **Sword and knife:** grass from tall grass and sticks from dead bushes, and blocking
 - What tools can mine follows the block tags of today where the original asked for the "material" of a block
 
 ## Known gaps in crafting
 
-- 520 recipes for the things above need items that do not exist yet, nearly all of them blocks of stone, which gears can be made of. 8 are taps and funnels, which take a small bending cylinder
-- 9 sticks from petrified rocks, flint arrow heads
-- The heads of tools that do not exist yet, such as spades, plows and double axes. A sanding machine sharpens them, but the recipes with a file are missing
 - An ingot of coal, charcoal, lignite, one of their cokes, anthracite, prismane, lonsdaleite or netherized diamond does not turn into a gem in the grid (10 recipes)
 - Making sticks from two planks gives the 4 sticks of vanilla, not 2 of the kind of wood
 - Woods that are newer than 1.7.10 have none of the recipes for planks and logs
@@ -208,34 +225,19 @@ What can be made in survival of everything that turns: the turbines of bronze, b
 
 ## Known gaps in mortars
 
-These recipes wait for their items. `MortarRecipesTest` counts them:
-
-| Recipes | What is missing |
-|---:|---|
-| 320 | Bumblebees, which give paper |
-| 70 | Food and crops of the original, such as berries, sausages and grain |
-| 55 | Its flowers, leaves, saplings and lily pads |
-| 31 | Its books |
-| 30 | Other small things, nearly all made of paper |
-| 8 | The plant remains or grass that apples, carrots, melon slices, pumpkins, wheat and vanilla leaves and saplings give |
-| 5 | Its clay in the ground |
-| 10 | Bars of meat, fish, tofu, chocolate and soylent green, and its planks |
-
 - The symbol in one corner of the rim that opens the recipe viewer. Clicks there do nothing, as they do for the server in the original
-- Paint
-- The ceramic bowl is an item that cannot be placed. In the original it mixes things, which needs the recipes of the Mixer
 - Clay bowls from the original's other five kinds of clay
 
 The original has no recipe that uses a mortar as a tool in a crafting grid. It only has a name for one.
 
 ## Known gaps in burning boxes and ovens
 
-- **Tools:** shovel (scooping ashes safely), screwdriver (input and output modes), monkey wrench (switching automatic input and output) and soft hammer (reset). A magnifying glass reads the modes of ovens, which are always the ones they start out with. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
+- **Tools:** screwdriver (input and output modes), monkey wrench (switching automatic input and output) and soft hammer (reset). A magnifying glass reads the modes of ovens, which are always the ones they start out with. A fire extinguisher only needs the item ability `GTItemAbilities.EXTINGUISH`
 - **Taps on machines** only empty the output tanks. In the original they take from the input tanks as well if the outputs are empty
 - **Fluids in ovens:** cooking oil, which gives one more piece of meat, and liquid experience. The two fluid slots of the screen are empty pictures
 - **Fuel:** material items do not burn yet, because they have no burn time. Raw ore will then need the ore multipliers in its ashes. Wooden items newer than 1.7.10 leave no ashes unless a tag covers them
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
-- Paint, custom names, tooltips, protective suits against heat
+- Custom names
 - Contents destroyed by explosions; normal drops apply instead
 - The 30% chance of flint and steel applies to burning boxes and burner mixers only, not to fire in general
 
@@ -243,66 +245,22 @@ The brick burning box accepts flint and steel or a fire charge. The original als
 
 ## Known gaps in machines on steam engines
 
-These recipes wait for their items. `PushMachineRecipesTest` counts them:
-
-| Machine | Recipes | What is missing |
-|---|---:|---|
-| Compressor | 321 | Storage blocks of plates |
-| | 25 | Food such as raw meat, balls of clay in other colours and bundles of grass |
-| | 3 | Bales of grass, and wood pellets, which become planks |
-| Crusher | 986 | Ores in both kinds of prismarine |
-| | 493 | Storage blocks of raw ore |
-| | 227 | The other shapes of the original's rocks |
-| | 15 | Crystal ores and the three modules that generate stone |
-| Sifter | 617 | Ores in mud |
-| | 8 | The original's turf, its clay in the ground and mineral sands, soul sand and coarse dirt (balls of clay) |
-| Squeezer | 53 | Food and crops, and the remains of fruit, vegetables and plants that vanilla ones leave |
-| | 17 | The original's flowers, rubber leaves and saplings |
-| Press | 77 | Storage blocks of dust, for explosives and redstone lamps |
-| | 48 | Dynamite and boomsticks |
-| | 7 | Dough and what is shaped from it, so food molds have no use yet |
-
 - **Tools:** see burning boxes and ovens above, the same ones are missing
 - Electrodes are only useful with the mod Forestry, as in the original. They have recipes, but are not in the creative tab
 - The original accepts every ore block from automation, even the few that a crusher has no recipe for
 
 ## Known gaps in machines that turn, cut, roll and bend
 
-These recipes wait for their items. `FormingMachineRecipesTest` counts them:
-
-| Machine | Recipes | What is missing |
-|---|---:|---|
-| Lathe | 100 | Logs, beams and planks |
-| Buzzsaw | 710 | Logs, beams, planks, saplings, and the plank that wooden things of vanilla are cut into |
-| | 5 | The double slab of vanilla, which has no item any more |
-| Rolling mill | 7 | Balls of clay in other colours, and dough |
-| Roll bender | 1 | Empty food cans |
-| Wiremill | 3 | Wires for redstone |
-
 - **Tools and fuel** are the same as for ovens
-- **The grindstone**, a block that does the same as a sanding machine by hand
 - Too much speed is wasted with a noise and destroys nothing, as with the settings the original comes with. The one that lets machines explode is missing, as for ovens
 
 ## Known gaps in joining and splitting pieces
-
-`PieceRecipeTest` counts what waits for items: 26,866 for ores in grounds that do not exist here, 7,966 for storage blocks, 45 for wires that carry redstone. Another 2,095 are for planks and for forms that a material only has on one side, which the export lists as well.
 
 - The game only knows one recipe for all of them. Recipe viewers show nothing until they are given `PieceRules.examples()`, see ARCHITECTURE.md
 - **Crafters:** they also look at the place of a single piece, but remember the last ten kinds of contents without it. If a piece gave nothing in one place, a crafter goes on giving nothing until it has forgotten that, also when the piece lies in a better one
 - The tooltip that tells how many pieces can be joined or split, and with which numbers
 
 ## Known gaps in the other machines that run on heat
-
-These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipesTest` count them, and they appear by themselves once the items exist:
-
-| What is missing | Recipes |
-|---|---|
-| Blocks for storage, of ingots, gems, plates and dust | 25,563 extruder, 780 smelter, 640 fermenter, 212 melter, 8 roaster |
-| Wires for redstone | 286 extruder, 6 laminator, and some of the 869 smelter and 209 melter ones for machines, wires and bushes |
-| Capsule-cell-containers and other small parts | 3,074 extruder |
-| Food, among it bars of meat and chocolate | 1,102 fermenter, 144 and 96 extruder, 13 dryer |
-| Bales, flowers and other plants | 2,240 fermenter, 21 dryer |
-| Wood: logs, beams and planks | 208 laminator, 74 dryer, 74 fermenter |
 
 - Pressing a glass pane into a glass pane, which the original can do in an extruder, is left out on purpose
 - If the second of three results is missing in the original, as in 16 recipes of the steam cracker, it leaves that slot empty. Here the third result moves up
@@ -312,31 +270,8 @@ These recipes wait for their items. `HeatMachineRecipesTest` and `ExtruderRecipe
 
 ## Known gaps in machines that shred, wash, mix and weave
 
-These recipes wait for their items. `SpinningMachineRecipesTest` counts them, and they appear by themselves once the items exist:
-
-| Machine | Recipes | What is missing |
-|---|---:|---|
-| Mixer | 4492 | Storage blocks of dust, nearly all of them for concrete |
-| | 285 | Compounds of bronze and brass, which a furnace smelts into nuggets, and wood pellets |
-| | 254 | Food, among it dough, ice cream and balls of clay in other colours |
-| | 117 | Coloured glass and asphalt |
-| | 5 | The original's clay in the ground |
-| Shredder | 1391 | Storage blocks, and the blocks of dust that stone becomes |
-| | 227 | The other shapes of the original's rocks |
-| | 77 | Food and the remains of plants |
-| | 71 | The original's flowers, leaves and saplings, and what vanilla ones leave |
-| | 40 | Machines, wires and bushes |
-| | 12 | Clay in the ground, three small things and wood |
-| Loom | 23 | Ropes |
-| | 5 | Slime balls in other colours and grass |
-| Pressure washer | 168 | Logs, whose bark comes off |
-| Centrifuge | 25 | Combs, eggs and other food |
-| | 18 | Storage blocks |
-| | 6 | Mineral sands, and oil sand in mud and prismarine |
-
 - **Shredding things:** tools, armour, machines and everything else whose materials are known can be shredded. The original works this out in a class of its own, and the export does not contain these recipes. The rule follows the original's code, but only six results were checked by hand
 - **Tools and covers** are the same as for ovens
-- Mixing bowls, which use the recipes of a mixer without a machine
 
 ### How a mixer decides
 
@@ -352,8 +287,7 @@ If there is too little for that recipe it waits, even if there is enough for ano
 ## Known gaps in steam boilers and engines
 
 - Wither, ender dragon and other bosses are immune to the original's explosions
-- Paint, custom names and protective suits against heat
-- Tooltips leave out the lines about tools that do not exist yet and about Redstone Flux
+- Custom names
 - The original blocks all light with an engine. Here light passes through its cage
 
 An engine has no moving parts and no sound while it runs, as in the original. Its core changes its colour with the temperature. Neither machine keeps anything when it is picked up.
@@ -362,31 +296,23 @@ An engine has no moving parts and no sound while it runs, as in the original. It
 
 `SteamToRotationTest` builds this and lets it run: a boiler on a burning box, a pipe on top of the boiler that leads into the back of a turbine, two axles from its front to a gearbox, and two more from there up to a rotation engine next to a crucible.
 
-- **Crafting:** the huge wooden axle takes creosote in a container that does not exist yet
-- **Tools:** tachometer (what goes through an axle or gearbox, and which sides are inputs). The numbers for a tachometer are there, see `energyLastTick`
-- Paint and custom names
+- Custom names
 - An axle does not reach further when the neighbour is smaller than a block
 - The grid that shows where to click with a wrench is not drawn, but the areas work
-- The bottles of oil cannot be drunk and are no ingredient for food. Lubricant and oil in other containers, such as cells, buckets of wood and cans, are missing
 
 As in the original, **a turbine gives nothing at all if it gets more than about twice its recommended steam**, and an axle that turns too fast comes off as an item even if nothing is attached to it. Nothing that turns hurts or catches creatures. Only a turbine that points up turns whoever stands on it.
 
 ## Known gaps in baths, rubber and circuits
 
-- **Baths:** stairs of treated wood. "Polished planks" only exist with another mod. Painted machines and pipes. Large vats, bathing pots and their tables
 - Recipes that a bath or a canning machine decides at runtime are not listed anywhere, so a recipe viewer cannot show them. Leather takes the colours of today's dyes, which differ slightly from those of 1.7.10
 - **Hot ingots** cannot be polarized, galvanized or frozen. In the original that only works after a recipe viewer has listed all recipes
-- **Rubber trees:** fireproof wood, clubs, bookshelves, crates and panels of it. Beams leave no ashes. As in the original, they only start on ground between heights 61 and 138, and replace whatever is not a full opaque block
 - **Lasers:** boards and chipsets for BuildCraft are left out
 
 ## Known gaps in everything electric
 
 `CoalToElectricityTest` builds this and lets it run: a dense bronze burning box, a strong bronze boiler on it, a pipe on top that leads into the back of an invar turbine, an axle from its front into the back of a dynamo, a cable from the front of that into any side but the front of a battery box, and cables from the front of the box to a heater under an oven.
 
-- Food, spray cans and bottles of the original in canning machines, and glass in injectors
-- **Tools:** electrometer (what goes through a wire). The numbers are there, see `WireBlockEntity.powerLastTick`. The grid that shows where to click is not drawn, but the areas work
 - Armour that runs on batteries
-- Paint and protective suits against electricity
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
 - Charging batteries that belong to other mods
 - An arm of a wire does not reach further when the neighbour is smaller than a block
@@ -395,43 +321,30 @@ As in the original, **too much current burns a wire without leaving anything beh
 
 Every machine of a single block that the original has for recipes is here. What they still lack:
 
-- **Autocrafters:** plans from a USB switch next to the machine. The tips of robot arms never wear out in them, once they exist they belong into the tag `gregtech:autocrafter_endless`
-- **Blueprints:** nothing can draw the first one, because that takes the advanced crafting table
-- **Printers:** binding printed pages, material dictionaries, USB cables.
-- **Unboxinators:** crates and loot
 
 **Forge Energy:** the original could convert to Redstone Flux by a setting that is off by default (`EMIT_EU_AS_RF`, 4 RF for 1 EU). An adapter would sit where a wire hands current to a machine, in `WireBlockEntity.consumerAt`, together with `WireBlock.canConnectTo`, and in `EnergyNeighbours.get` for machines without a wire in between. It has to choose the packet size itself, because Forge Energy has none.
 
 ## Known gaps in crucibles, molds, faucets, crossings and basins
 
-- **Tools:** pincers (taking hot pieces out safely)
-- Faucets do not fill the mixing bowl and the bathing pot, because those do not exist
 - Cooling with cold energy, and heat from magic
 - Tools and blocks of other mods, and most items newer than 1.7.10, contain nothing that is known. Like unknown items in the original they are **destroyed**. Copper, raw metals, iron nuggets and netherite ingots of vanilla are known, see `ItemContents`
-- Protective suits, paint, custom names, damage by explosions to the contents
+- Custom names, damage by explosions to the contents
 - The original's own joke about what is left of its author
 
 ## Known gaps in fluid pipes
 
 - **Recipes:** pipes of treated wood, plastic, rubber and carbon only come from machines, except for bundles. All recipes of machines are missing, such as extruding and welding pipes
 - **Tools:** thermometer and magnifying glass on pipes (listing what is in the whole network). The grid that shows where to click with a wrench is not drawn, but the areas work
-- Paint and custom names
-- Protective suits against heat, frost, acid and poison
+- Custom names
 - Pipes in front of a machine do not block clicks on it
 - An arm does not reach further when the neighbour is smaller than a block, except for other pipes
-- Small bending cylinders. No pipe needs one
 
 ## Known gaps in barrels, taps, funnels and measuring pots
 
 As in the original, **a bucket does nothing on a barrel**. A funnel fills it and a tap empties it, and both can be made of clay.
 
-- **Crafting:** a small bending cylinder for taps and funnels of metal. The plastic canister has no recipe in the original either, it comes from machines
-- **Nozzles** for gas, in both kinds. Until there are cells for them, nothing a hand can hold takes gas, except for a drum
-- **Taps:** liquid experience, sandwiches, and items that throw a whole tank away
-- Other containers of the original: cells, gas cylinders, thermos cans, jug, cup, all bottles but those with mercury, lubricant and cooking oils, plant and bathing pots, juicer and mixing bowl
+- **Taps:** liquid experience, and items that throw a whole tank away
 - Milk and other food in a barrel goes bad on its own in the original, but only together with certain other mods
-- Paint
-- Drinking the mercury bottle, which is not a good idea
 
 ## Known gaps in the fluid display
 
@@ -440,8 +353,17 @@ As in the original, **a bucket does nothing on a barrel**. A funnel fills it and
 
 ## Known gaps in smelting
 
-- 308 recipes need items that do not exist yet: shapes of stone, dust blocks, food, other ceramics and tools
 - Recipes that vanilla has as well keep vanilla's experience, where the original often gives none
+
+## What changes for vanilla
+
+All of this is as in the original with its default settings, and players will notice it:
+
+- A log gives 2 planks by hand and 4 with a saw. Bread is baked from dough, cake takes a cake bottom, sugar comes from reed water, golden apples and carrots from a bath of molten gold
+- Rails, pistons, dispensers, droppers, levers and some stone recipes are replaced, so that they take this mod's parts. Shovels make this mod's paths
+- The ten kinds of chests of 1.7.10 hold its treasure and the original's. Those in old structures become trapped chests in new chunks. Newer structures stay as they are
+- Zombies drop bags of seeds, zombie villagers books, and iron becomes lead. Animals leave more kinds of meat, hooves, horns and tusks
+- Vanilla's ores, lakes and blobs of rock are gone, and the water of oceans, rivers and swamps is the original's
 
 ## Deliberate differences
 
@@ -463,7 +385,6 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Machine casings need a pickaxe of their mining level, where the original only asked that of its own tools.
 - Shaped crafting recipes also work mirrored, as always in current Minecraft. The original only allowed that for some. Food molds and selector tags do not, because the side of the tool decides what they become.
 - Vanilla items that are newer than 1.7.10, such as mutton, have no recipe in mortars.
-- The clay bowl is in the creative tab of the ceramic bowl, because the tab it belongs to does not exist yet.
 - A tool that breaks while hitting a creature breaks at once, not on the next use.
 - Hammers smash only blocks that 1.7.10 had. Newer ones, such as red sandstone, tinted glass, blue ice and vanilla's andesite, are harvested normally. So are mushroom stems, because one block replaced the brown and the red one, which gave different mushrooms.
 - Attacks have the short cooldown of an empty hand, because current Minecraft has no attacks without one.
