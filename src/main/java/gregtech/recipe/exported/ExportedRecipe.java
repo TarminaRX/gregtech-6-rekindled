@@ -29,9 +29,9 @@ public record ExportedRecipe(List<Stack> inputs, List<@Nullable Stack> outputs, 
     public record Stack(String item, int meta, @Nullable String prefix, @Nullable String material, int count, @Nullable String nbt) {
         private static final Pattern NAME = Pattern.compile("\\{display:\\{Name:\"([^\"]+)\"}}");
 
-        /** The name that an item gets, such as those of canned food. */
+        /** The name that canned food gets. Other names in the export only explain fake recipes to NEI. */
         Optional<String> customName() {
-            return nbt == null ? Optional.empty() : Optional.of(NAME.matcher(nbt)).filter(Matcher::matches).map(name -> name.group(1));
+            return nbt == null || !item.equals("gregtech:gt.multiitem.cans") ? Optional.empty() : Optional.of(NAME.matcher(nbt)).filter(Matcher::matches).map(name -> name.group(1));
         }
     }
 

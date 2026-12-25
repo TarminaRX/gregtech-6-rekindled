@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 
 /** Finds the items of the port that stand for an item in the exported recipes. */
 final class OriginalItems {
-    /** Such as that of canned food. */
+    /** That of canned food. Other names only explain fake recipes to NEI. */
     private static final Pattern CUSTOM_NAME = Pattern.compile("\\{display:\\{Name:\"([^\"]+)\"}}");
     /** Where items of 1.7.10 went, for all that have a new name or were split up. Double slabs lost their item. */
     private static final Map<String, List<String>> NEW_NAMES = Map.ofEntries(
@@ -87,7 +87,8 @@ final class OriginalItems {
     static Optional<ItemStack> stackFor(JsonObject old) {
         return itemsFor(old).stream().findFirst().map(item -> {
             ItemStack stack = new ItemStack(item, old.get("count").getAsInt());
-            Matcher name = CUSTOM_NAME.matcher(old.has("nbt") ? old.get("nbt").getAsString() : "");
+            boolean can = old.get("item").getAsString().equals("gregtech:gt.multiitem.cans");
+            Matcher name = CUSTOM_NAME.matcher(can && old.has("nbt") ? old.get("nbt").getAsString() : "");
             if (name.matches()) stack.set(DataComponents.CUSTOM_NAME, Component.literal(name.group(1)));
             return stack;
         });

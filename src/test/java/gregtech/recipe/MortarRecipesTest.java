@@ -42,10 +42,9 @@ class MortarRecipesTest {
             if (!actual.equals(Optional.of(expected))) differences.add(expected + " but was " + actual);
         }
         assertEquals("", String.join("\n", differences.stream().limit(20).toList()));
-        // Food and planks, which were items of their own.
-        assertEquals(Set.of("ingotChocolate", "ingotFishCooked", "ingotFishRaw", "ingotMeatCooked", "ingotMeatRaw",
-                "ingotSoylentGreen", "ingotTofu", "plateRainbowood", "plateWood", "plateWoodTreated"), missingItems);
-        assertEquals(5747, all.size() - missingItems.size());
+        // Planks, which were items of their own.
+        assertEquals(Set.of("plateRainbowood", "plateWood", "plateWoodTreated"), missingItems);
+        assertEquals(5754, all.size() - missingItems.size());
         assertEquals(List.of(), ReferenceRecipes.orderDependent("mortar"));
     }
 
