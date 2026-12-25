@@ -2,8 +2,10 @@ package gregtech.machine.sensor;
 
 import gregtech.cover.Gauge;
 import gregtech.energy.EnergyType;
+import gregtech.machine.rotation.GearboxBlockEntity;
 import gregtech.tool.ToolTarget;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -34,6 +36,14 @@ public final class PowerMeterItem extends Item {
         if (!target.pos().equals(context.getClickedPos())) return InteractionResult.PASS;
         Gauge power = energyType == EnergyType.ROTATION ? PowerReadings.rotation(target) : PowerReadings.electricity(target);
         if (power.maximum() <= 0) return InteractionResult.PASS;
+        // A gearbox also tells which of its sides take and which give.
+        if (energyType == EnergyType.ROTATION && target.block() instanceof GearboxBlockEntity gearbox) {
+            for (Direction side : Direction.values()) {
+                if (!gearbox.process().reaches(side.get3DDataValue())) continue;
+                ToolTarget.tell(context, gearbox.process().wasTurnedFrom(side.get3DDataValue()) ? "gearbox.accepts_from" : "gearbox.emits_to",
+                        Component.translatable("message.gregtech.side." + side.getSerializedName()));
+            }
+        }
         ToolTarget.tell(context, "power_per_tick", power.value(), energyType.unit());
         return InteractionResult.SUCCESS;
     }

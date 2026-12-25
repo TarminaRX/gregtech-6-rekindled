@@ -113,6 +113,16 @@ public final class GearboxProcess {
         return (gears & 1 << side) != 0;
     }
 
+    /** Whether a gear or the axle reaches this side, so that something can be connected there. */
+    public boolean reaches(int side) {
+        return hasGear(side) || hasAxle(side);
+    }
+
+    /** Whether it was turned from this side since its last tick. */
+    public boolean wasTurnedFrom(int side) {
+        return (inputs & 1 << side) != 0;
+    }
+
     /** Whether the axle sticks out on this side. */
     boolean hasAxle(int side) {
         return axle == side >> 1;
