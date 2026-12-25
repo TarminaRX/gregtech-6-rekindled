@@ -60,6 +60,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -474,22 +475,31 @@ class SurvivalRouteTest {
     }
 
     private void runWith(EnergyType energy, long power) {
-        for (DeferredBlock<BasicMachineBlock> machine : GTMachines.basicMachines()) {
-            var settings = machine.get().processSettings();
-            if (settings.energyType() != energy || settings.limits().minimum() > power || !owned.contains(machine.asItem())) continue;
-            List<MachineRecipe> listed = LISTED_RECIPES.get().get(machine.get().type().path());
-            long limit = Math.min(power, settings.limits().maximum());
-            if (listed == null) run(machine.get(), limit);
+        strongestOfEachKind(energy, power).forEach((machine, limit) -> {
+            List<MachineRecipe> listed = LISTED_RECIPES.get().get(machine.type().path());
+            if (listed == null) run(machine, limit);
             else listed.stream().filter(recipe -> recipe.energyPerTick() <= limit && hasIngredientsOf(recipe)).forEach(this::addResults);
-        }
+        });
     }
 
     private void runAll(EnergyType energy) {
+        strongestOfEachKind(energy, Long.MAX_VALUE).forEach((machine, limit) -> {
+            if (machine.type().path().equals("oven")) return; // Vanilla's furnace is part of the crafting.
+            if (SPINNING_MACHINES.contains(machine.type().path())) return; // They have a test of their own.
+            run(machine, limit);
+        });
+    }
+
+    /** Machines within reach, and the most energy per tick that they can use. The best tier does what all others do. */
+    private Map<BasicMachineBlock, Long> strongestOfEachKind(EnergyType energy, long power) {
+        Map<String, BasicMachineBlock> best = new TreeMap<>();
         GTMachines.basicMachines().stream().map(DeferredBlock::get)
                 .filter(machine -> machine.processSettings().energyType() == energy && owned.contains(machine.asItem()))
-                .filter(machine -> !machine.type().path().equals("oven")) // Vanilla's furnace is part of the crafting.
-                .filter(machine -> !SPINNING_MACHINES.contains(machine.type().path())) // They have a test of their own.
-                .forEach(machine -> run(machine, machine.processSettings().limits().maximum()));
+                .filter(machine -> machine.processSettings().limits().minimum() <= power)
+                .forEach(machine -> best.merge(machine.type().path(), machine, (first, second) ->
+                        first.processSettings().limits().maximum() >= second.processSettings().limits().maximum() ? first : second));
+        return best.values().stream().collect(Collectors.toMap(Function.identity(),
+                machine -> Math.min(power, machine.processSettings().limits().maximum())));
     }
 
     /** @param power the most energy per tick that a recipe may need */
