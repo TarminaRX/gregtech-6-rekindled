@@ -86,6 +86,10 @@ class StoneCraftingTest {
             if (output.get("item").getAsString().equals("minecraft:stone_slab")) {
                 choices.replaceAll(stacks -> stacks.stream().filter(stack -> !stack.is(Items.MOSSY_COBBLESTONE)).toList());
             }
+            // A rock becomes a gear of its own, because that recipe comes first.
+            if (output.has("prefix") && output.get("prefix").getAsString().equals("gearGtSmall") && output.get("material").getAsString().equals("Stone")) {
+                choices.set(0, List.of(new ItemStack(Items.STONE)));
+            }
             boolean isShaped = recipe.get("type").getAsString().equals("shaped");
             int most = choices.stream().mapToInt(List::size).max().orElseThrow();
             // Every item of a group once, the same in all places.

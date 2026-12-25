@@ -58,7 +58,8 @@ final class StoneCrafting {
         VANILLA_STONES.forEach((material, stone) -> crafting.addGears(material, item(stone)));
         JsonElement stone = ShapedRecipe.tag(StoneGroups.SMOOTH.tag());
         crafting.addGears("Stone", stone);
-        crafting.addSmallGear("Stone", stone);
+        // The original accepts our rocks here, too, but tries the recipes for each of them first.
+        crafting.addSmallGear("Stone", item(Items.STONE));
         crafting.addGear("Stone", stone, "button", item(Items.STONE_BUTTON));
         crafting.addShaped("cobblestone_stairs_from_rock/stone", new ShapedRecipe(" X", "XX").with('X', part("rockGt", "Stone")), Items.COBBLESTONE_STAIRS, 1);
 

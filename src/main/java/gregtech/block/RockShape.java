@@ -1,5 +1,9 @@
 package gregtech.block;
 
+import gregtech.material.MaterialAmount;
+
+import java.util.List;
+
 /** The shapes that every rock of this mod comes in. Their order is that of the damage values in the original. */
 public enum RockShape {
     STONE("stone", "", ""),
@@ -20,6 +24,8 @@ public enum RockShape {
     WINDMILL_TILES_A("windmill_tiles_a", "", " Windmill Tiles A"),
     WINDMILL_TILES_B("windmill_tiles_b", "", " Windmill Tiles B"),
     SQUARE_BRICKS("square_bricks", "", " Square Bricks");
+
+    private static final long ROCK_IN_A_BLOCK = 9;
 
     private final String path;
     private final String before;
@@ -79,6 +85,17 @@ public enum RockShape {
             case MOSSY_COBBLESTONE -> COBBLESTONE;
             case MOSSY_BRICKS -> BRICKS;
             default -> this;
+        };
+    }
+
+    /** What a crucible gets out of it. The rod and the redstone in it count as well. */
+    public List<MaterialAmount> contents(String rock, long amount) {
+        MaterialAmount stone = new MaterialAmount(rock, amount);
+        long others = amount / ROCK_IN_A_BLOCK;
+        return switch (this) {
+            case REINFORCED_BRICKS -> List.of(stone, new MaterialAmount("Iron", others / 2));
+            case REDSTONE_BRICKS -> List.of(stone, new MaterialAmount("Redstone", others));
+            default -> List.of(stone);
         };
     }
 
