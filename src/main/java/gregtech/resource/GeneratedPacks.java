@@ -69,6 +69,7 @@ public final class GeneratedPacks {
                 SuitResources.addAssetsTo(files);
                 PowerAssets.addTo(files);
                 ContainerAssets.addTo(files);
+                LootAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
@@ -114,6 +115,7 @@ public final class GeneratedPacks {
                 MoreToolCrafting.addTo(files);
                 MoreToolTags.addTo(files);
                 GadgetData.addTo(files);
+                LootData.addTo(files);
                 ElectricToolData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
