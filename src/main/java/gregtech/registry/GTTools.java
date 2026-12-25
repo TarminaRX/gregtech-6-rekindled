@@ -12,6 +12,7 @@ import gregtech.tool.MaterialToolItem;
 import gregtech.tool.PlungerItem;
 import gregtech.tool.RockToolRecipe;
 import gregtech.tool.SawItem;
+import gregtech.tool.ScissorsItem;
 import gregtech.tool.ThermometerItem;
 import gregtech.tool.ToolAssemblyRecipe;
 import gregtech.tool.ToolCombat;
@@ -73,6 +74,9 @@ public final class GTTools {
             register("monkey_wrench", () -> new MaterialToolItem(ToolTypes.MONKEY_WRENCH));
     public static final DeferredItem<MaterialToolItem> MAGNIFYING_GLASS =
             register("magnifying_glass", () -> new MaterialToolItem(ToolTypes.MAGNIFYING_GLASS));
+    public static final DeferredItem<ScissorsItem> SCISSORS = register("scissors", ScissorsItem::new);
+    public static final DeferredItem<MaterialToolItem> PINCERS =
+            register("pincers", () -> new MaterialToolItem(ToolTypes.PINCERS));
     public static final DeferredItem<MaterialToolItem> HAND_DRILL =
             register("hand_drill", () -> new MaterialToolItem(ToolTypes.HAND_DRILL));
 

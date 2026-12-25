@@ -126,6 +126,20 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS)
             .useSound(() -> SoundEvents.SLIME_BLOCK_PLACE)
             .drawnWith(ofPicture(HEAD, "plunger"));
+    /** Also cuts what a knife cuts, see {@link ScissorsItem}. */
+    public static final ToolProperties SCISSORS = ToolProperties.inOnePiece(
+                    2 * MaterialUnits.UNIT + amountOf("screw") + 2 * amountOf("ring"), "scissors")
+            .wear(200, 100, 100, 200, 100)
+            .effects(Effect.COLLECTS_DROPS)
+            .useSound(() -> SoundEvents.WOOL_BREAK)
+            .drawnWith(ofPicture(HEAD, "scissors"));
+    /** Takes hot things out of molds and basins, and stacks out of storage, without touching them. */
+    public static final ToolProperties PINCERS = ToolProperties.inOnePiece(
+                    2 * MaterialUnits.UNIT + amountOf("screw") + 2 * amountOf("stick"), "pincers")
+            .wear(100, 100, 100, 200, 100).damage(2)
+            .effects(Effect.COLLECTS_DROPS)
+            .useSound(() -> SoundEvents.UI_BUTTON_CLICK.value())
+            .drawnWith(ofPicture(HEAD, "pincers"));
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));

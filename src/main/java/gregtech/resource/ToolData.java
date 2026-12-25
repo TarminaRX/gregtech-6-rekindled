@@ -64,7 +64,7 @@ public final class ToolData {
         addThermometer(files);
         addStorageForCrowbars(files);
         PartCrafting.addTo(files);
-        PlungerCrafting.addTo(files);
+        HandToolCrafting.addTo(files);
         WoodCrafting.addTo(files);
         return files;
     }

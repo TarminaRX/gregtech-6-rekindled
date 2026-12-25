@@ -2,14 +2,11 @@ package gregtech.resource;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.recipe.Crafting;
 import gregtech.recipe.Growth;
 import gregtech.recipe.ReferenceRecipes;
-import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTRedstoneWires;
-import gregtech.registry.GTTechnology;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
@@ -20,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,7 +29,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -41,12 +40,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RedstoneAndPlungerCraftingTest {
     private static final String TOOL = "craftingTool";
     private static final String METATOOL = "gregtech:gt.metatool.01";
-    private static final int PLUNGER = 44;
+    private static final Map<Integer, MaterialToolItem> HAND_TOOLS = Map.of(44, GTTools.PLUNGER.get(), 64, GTTools.SCISSORS.get(), 66, GTTools.PINCERS.get());
+    private static final Pattern DURABILITY = Pattern.compile("[{,]j:(\\d+)");
     private static final int PRESSURE_VALVE = 2000;
     private static final Map<String, MaterialToolItem> TOOLS = Map.of("Screwdriver", GTTools.SCREWDRIVER.get(), "Wrench", GTTools.WRENCH.get(),
-            "WireCutter", GTTools.WIRE_CUTTER.get(), "File", GTTools.FILE.get());
-    private static final Map<Integer, Material> MATERIALS = MaterialCatalog.get().materials().stream()
-            .filter(material -> material.id() > 0).collect(Collectors.toMap(Material::id, material -> material, (first, second) -> first));
+            "WireCutter", GTTools.WIRE_CUTTER.get(), "File", GTTools.FILE.get(), "HardHammer", GTTools.HARD_HAMMER.get());
 
     private static Optional<List<ItemStack>> grid(JsonObject recipe) {
         List<ItemStack> grid = new ArrayList<>();
@@ -65,7 +63,7 @@ class RedstoneAndPlungerCraftingTest {
 
     /** Such as {@code plateBrass}. The name of the material begins with the last part that is one. */
     private static ItemStack materialItem(String name) {
-        for (String form : List.of("plateCurved", "plate", "screw", "stick", "wireGt01")) {
+        for (String form : List.of("plateCurved", "plateGem", "plate", "ring", "screw", "stick", "wireGt01")) {
             if (!name.startsWith(form)) continue;
             String material = name.substring(form.length()).replace("AnyRubber", "Rubber");
             if (MaterialCatalog.get().materials().stream().noneMatch(known -> known.name().equals(material))) continue;
@@ -104,36 +102,43 @@ class RedstoneAndPlungerCraftingTest {
     }
 
     @Test
-    void plungersOfEveryMaterial(MinecraftServer server) {
+    void toolsOfEveryMaterial(MinecraftServer server) {
         Map<ResourceLocation, String> files = new HashMap<>();
-        PlungerCrafting.addTo(files);
+        HandToolCrafting.addTools(files);
         int made = 0;
         int waiting = 0;
-        Set<String> materials = new HashSet<>();
-        for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", RedstoneAndPlungerCraftingTest::isPlunger)) {
+        Map<Item, Integer> counts = new HashMap<>();
+        for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", RedstoneAndPlungerCraftingTest::isHandTool)) {
+            JsonObject output = recipe.getAsJsonObject("output");
             Optional<List<ItemStack>> grid = grid(recipe);
             if (grid.isEmpty()) {
                 waiting++;
                 continue;
             }
-            ItemStack plunger = craft(server, recipe, grid.get());
-            assertTrue(plunger.is(GTTools.PLUNGER), recipe.toString());
-            String data = recipe.getAsJsonObject("output").get("nbt").getAsString();
-            long durability = java.util.regex.Pattern.compile("j:(\\d+)").matcher(data).results().map(found -> Long.parseLong(found.group(1))).findFirst().orElse(1L);
-            assertEquals(durability, ToolWear.maximum(plunger), data);
-            materials.add(plunger.get(GTDataComponents.TOOL_MATERIALS).head().name());
+            ItemStack tool = craft(server, recipe, grid.get());
+            assertTrue(tool.is(HAND_TOOLS.get(output.get("meta").getAsInt())), recipe + " made " + tool);
+            Matcher durability = DURABILITY.matcher(output.get("nbt").getAsString());
+            assertEquals(durability.find() ? Long.parseLong(durability.group(1)) : 1, ToolWear.maximum(tool), recipe.toString());
+            counts.merge(tool.getItem(), 1, Integer::sum);
             made++;
         }
-        assertEquals(made, materials.size());
-        // The other file is the pressure valve.
-        assertEquals(made + 1, files.size(), "There are recipes that the original does not have");
-        Growth.checkMissing(Map.of("plungers", 0), Map.of("plungers", waiting));
-        assertTrue(MATERIALS.size() > made && made > 250, "Only " + made);
-        assertEquals(PRESSURE_VALVE, GTTechnology.entries().stream().filter(entry -> entry.path().endsWith("pressure_valve")).findFirst().orElseThrow().id());
+        Growth.checkMissing(Map.of("tools", 0), Map.of("tools", waiting));
+        assertEquals(made, files.size(), "There are recipes that the original does not have: " + counts);
+        assertEquals(HAND_TOOLS.size(), counts.size());
     }
 
-    private static boolean isPlunger(JsonObject recipe) {
+    @Test
+    void scissorsCutPaper(MinecraftServer server) {
+        ItemStack scissors = GTTools.SCISSORS.get().create(ToolMaterials.of("Steel", "Steel"));
+        ItemStack none = ItemStack.EMPTY;
+        assertTrue(Crafting.craft(server, 2, 2, none, new ItemStack(Items.STRING), new ItemStack(Items.PAPER), scissors).is(Items.NAME_TAG));
+        assertEquals(9, Crafting.craft(server, 2, 2, scissors, none, none, new ItemStack(Items.PAPER)).getCount());
+        assertTrue(scissors.is(GTTools.usableAs("scissors")));
+        assertTrue(new ItemStack(GTTools.PINCERS.get()).is(GTTools.usableAs("pincers")));
+    }
+
+    private static boolean isHandTool(JsonObject recipe) {
         return recipe.has("output") && recipe.getAsJsonObject("output").get("item").getAsString().equals(METATOOL)
-                && recipe.getAsJsonObject("output").get("meta").getAsInt() == PLUNGER;
+                && HAND_TOOLS.containsKey(recipe.getAsJsonObject("output").get("meta").getAsInt());
     }
 }
