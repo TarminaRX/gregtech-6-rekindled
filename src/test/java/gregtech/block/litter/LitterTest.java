@@ -119,9 +119,8 @@ class LitterTest {
             glass.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(POS)));
             assertTrue(level.getBlockState(POS).is(GTPlacedRocks.ROCK.get()));
         }
-        assertEquals(4, messages.size(), messages.toString());
-        assertTrue(messages.get(1).contains("Copper") && messages.get(2).contains("Basalt"), messages.toString());
-        assertEquals(4, new HashSet<>(messages).size(), messages.toString());
+        // The test server knows no English.
+        assertEquals(List.of("message.gregtech.rock.rock", "message.gregtech.rock.bearing", "message.gregtech.rock.consists_of", "message.gregtech.rock.meteorite"), messages);
 
         player.setShiftKeyDown(true);
         glass.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(POS)));

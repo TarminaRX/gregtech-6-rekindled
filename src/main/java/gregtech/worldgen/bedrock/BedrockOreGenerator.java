@@ -30,7 +30,8 @@ import java.util.function.Function;
  * the level of the sea, and flowers and rocks on the surface.
  *
  * <p>The original counts all heights from the bottom of the world, where the bedrock is. So does this, although other ores stay above the
- * bottom of the old world. The trails only got longer: they still end where they did.
+ * bottom of the old world. The trails got longer, and wander off to the side more seldom to make up for it. So as many as before
+ * arrive at the level of the sea, which is about two in three.
  */
 public final class BedrockOreGenerator implements SeededGenerator {
     public static final String ORIGINAL_CLASS = "gregapi.worldgen.WorldgenOresBedrock";
@@ -162,8 +163,11 @@ public final class BedrockOreGenerator implements SeededGenerator {
     private void generateTrail(WorldGenLevel level, BlockPos corner, int top, Random random) {
         int x = FIRST + random.nextInt(6);
         int z = FIRST + random.nextInt(6);
-        for (int y = corner.getY() + MOUND_FROM.length; y < top; y++) {
-            switch (random.nextInt(7)) {
+        int start = corner.getY() + MOUND_FROM.length;
+        int originalLength = top - MOUND_FROM.length;
+        for (int y = start; y < top; y++) {
+            boolean canWander = random.nextInt(top - start) < originalLength;
+            switch (canWander ? random.nextInt(7) : -1) {
                 case 0 -> x++;
                 case 1 -> x--;
                 case 2 -> z++;

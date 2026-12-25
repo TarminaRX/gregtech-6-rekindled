@@ -163,7 +163,7 @@ class BedrockOreGenerationTest {
             }
             if (found > 0) sections++;
         }
-        assertTrue(sections >= 9, "Trails in " + sections + " of 14 parts of the way");
+        assertTrue(sections >= 11, "Trails in " + sections + " of 14 parts of the way");
     }
 
     private static int count(ServerLevel level, ChunkPos chunk, int from, int to, int fromY, int toY, Block block) {

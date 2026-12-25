@@ -86,7 +86,7 @@ class PlantTest {
     void craftsWhatTheOriginalDoes(MinecraftServer server) {
         int same = 0;
         List<Item> alone = new ArrayList<>();
-        for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", candidate -> candidate.getAsJsonArray("inputs").toString().contains("gt.block.flower."))) {
+        for (JsonObject recipe : ReferenceRecipes.readMatching("crafting.json.gz", candidate -> candidate.has("inputs") && candidate.get("inputs").toString().contains("gt.block.flower."))) {
             JsonArray inputs = recipe.getAsJsonArray("inputs");
             ItemStack[] grid = new ItemStack[inputs.size()];
             for (int i = 0; i < grid.length; i++) {
