@@ -8,9 +8,8 @@ import java.util.List;
 /**
  * Digs ore out of bedrock for ever.
  *
- * <p>Each piece costs {@value #ENERGY_PER_PIECE} RU and {@value #LUBRICANT_PER_PIECE} L of lubricant, and only one at a
- * time fits in. It takes up to 128 tries on average to hit all it can find: every entry of the list of ores has a chance
- * of 1 in 128, and the rest is plain rock.
+ * <p>Each piece costs {@value #ENERGY_PER_PIECE} RU and {@value #LUBRICANT_PER_PIECE} L of lubricant, and only one fits in at
+ * a time. Every entry of the list of ores has a chance of 1 in 128, and the rest is plain rock.
  *
  * <p><b>Rotation</b> goes in through the four parts next to the middle of the layer below the main block, and through
  * the main block. <b>Lubricant</b> goes in through all other titanium walls and the main block, whose tank holds

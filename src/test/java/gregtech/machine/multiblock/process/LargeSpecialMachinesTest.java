@@ -169,10 +169,13 @@ class LargeSpecialMachinesTest {
                     return true;
                 }
 
-                /** The original takes the one for choosing a byproduct from elsewhere. There is only one here. */
+                /**
+                 * The original chooses a byproduct with random numbers from elsewhere. That makes no difference here,
+                 * because each ore has one at most, but for hexorium, whose colour is random anyway.
+                 */
                 @Override
                 public int random(int bound) {
-                    return bound == 1 ? 0 : random.nextInt(bound);
+                    return bound <= 3 ? 0 : random.nextInt(bound);
                 }
 
                 @Override

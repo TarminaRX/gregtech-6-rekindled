@@ -49,6 +49,8 @@ final class Traces {
         }
     }
 
+    /** All have 800 ticks or more, but for tanks, which have a line for each of 10 tanks in 3 directions. */
+    private static final int SHORTEST_RUN = 30;
     private static final List<Run> ALL = read();
 
     private Traces() {}
@@ -59,6 +61,7 @@ final class Traces {
         for (Run run : ALL) {
             Columns header = new Columns(run.toString());
             if (!header.text().equals("#" + kind)) continue;
+            if (run.ticks.size() < SHORTEST_RUN) throw new IllegalStateException("There is almost nothing in " + run);
             found.add(new Run(header, run.ticks.stream().map(tick -> new Columns(tick.toString())).toList()));
         }
         if (found.isEmpty()) throw new IllegalStateException("No runs of " + kind);
