@@ -8,6 +8,7 @@ import gregtech.recipe.MortarRecipes;
 import gregtech.registry.GTAnvils;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTCasings;
+import gregtech.registry.GTCells;
 import gregtech.registry.GTClayware;
 import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTCrucibles;
@@ -96,6 +97,7 @@ public final class GregTech {
         GTLaserWire.register(modBus);
         GTRedstoneWires.register(modBus);
         GTTanks.register(modBus);
+        GTCells.register(modBus);
         GTMassStorage.register(modBus);
         GTRotation.register(modBus);
         GTElectric.register(modBus);

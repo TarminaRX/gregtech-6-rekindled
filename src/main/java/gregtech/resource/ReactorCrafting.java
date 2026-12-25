@@ -27,7 +27,6 @@ final class ReactorCrafting {
         OldItems.find(OldItems.TECHNOLOGICAL, STRONG_PISTON).stream().findFirst().ifPresent(piston -> add(files, GTReactors.LARGE_CORE.getId(),
                 new ShapedRecipe("PCP", "CMC", "PCP").with('M', part("casingMachineDense", "Lead")).with('C', ShapedRecipe.tag(CircuitTags.atLeast(5)))
                         .with('P', ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(piston)))));
-        // Nobody has made capsule cells yet. Until then there is no recipe for the counter.
         OldItems.find(OldItems.MACHINES, ALUMINIUM_CELL).stream().findFirst().ifPresent(cell -> add(files, GTReactors.EMPTY_GEIGER_COUNTER.getId(),
                 new ShapedRecipe("TXT", "PCP", "TdT").with('X', ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(cell))).with('P', part("plate", "Aluminium"))
                         .with('T', part("screw", "Aluminium")).with('C', ShapedRecipe.tag(CircuitTags.atLeast(1)))));
