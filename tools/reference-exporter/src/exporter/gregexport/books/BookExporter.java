@@ -118,6 +118,15 @@ public final class BookExporter {
 		}
 	}
 
+	private static List<String> translated(List<String> pages, Map<String, String> names) {
+		List<String> result = new ArrayList<>();
+		for (String page : pages) {
+			for (Map.Entry<String, String> name : names.entrySet()) page = page.replace(name.getKey(), name.getValue());
+			result.add(page);
+		}
+		return result;
+	}
+
 	private static List<String> pages(ItemStack book) {
 		List<String> pages = new ArrayList<>();
 		NBTTagCompound nbt = book.func_77978_p();
@@ -165,7 +174,25 @@ public final class BookExporter {
 
 	private static List<String> enchantments(List<ObjectStack<Enchantment>> enchantments) {
 		List<String> names = new ArrayList<>();
-		for (ObjectStack<Enchantment> enchantment : enchantments) names.add(enchantment.mObject.func_77316_c((int)enchantment.mAmount));
+		for (ObjectStack<Enchantment> enchantment : enchantments) names.add(nameOf(enchantment));
+		return names;
+	}
+
+	/**
+	 * As a client shows it. Without one, Minecraft does not know the names of the original's own enchantments, which the
+	 * original adds to its language file.
+	 */
+	private static String nameOf(ObjectStack<Enchantment> enchantment) {
+		return LanguageHandler.translate(enchantment.mObject.func_77320_a()) + " " + LanguageHandler.translate("enchantment.level." + enchantment.mAmount);
+	}
+
+	/** What the original writes into the book here, and what it writes for a player. */
+	private static Map<String, String> enchantmentNames(OreDictMaterial material) {
+		Map<String, String> names = new LinkedHashMap<>();
+		for (List<ObjectStack<Enchantment>> list : java.util.Arrays.asList(material.mEnchantmentTools, material.mEnchantmentWeapons, material.mEnchantmentAmmo,
+			material.mEnchantmentRanged, material.mEnchantmentFishing, material.mEnchantmentArmors)) {
+			for (ObjectStack<Enchantment> enchantment : list) names.put(enchantment.mObject.func_77316_c((int)enchantment.mAmount) + "\n", nameOf(enchantment) + "\n");
+		}
 		return names;
 	}
 
@@ -200,7 +227,7 @@ public final class BookExporter {
 				.with("material", material.mNameInternal)
 				.with("title", UT.NBT.getBookTitle(book))
 				.with("author", UT.NBT.getBookAuthor(book))
-				.with("pages", pages(book)));
+				.with("pages", translated(pages(book), enchantmentNames(material))));
 		}
 		return records;
 	}
