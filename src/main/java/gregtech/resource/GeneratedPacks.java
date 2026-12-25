@@ -72,6 +72,7 @@ public final class GeneratedPacks {
                 BuildingAssets.addTo(files);
                 PaperAssets.addTo(files);
                 GadgetAssets.addTo(files);
+                ToolAssets.addNamesTo(files);
             }
             case SERVER_DATA -> {
                 DyeTags.addTo(files);

@@ -55,9 +55,6 @@ final class GadgetData {
 
     private static final List<String> PHOSPHORUS = List.of("Phosphor", "Phosphorus", "BluePhosphorus", "RedPhosphorus", "WhitePhosphorus");
     private static final List<String> PLASTICS = List.of("Plastic", "Teflon", "PVC", "Bakelite", "HardPlastic");
-    private static final List<List<String>> REDSTONE = List.of(
-            List.of("dust", "Redstone"), List.of("gem", "Redstone"), List.of("gemFlawless", "Redstone"), List.of("plateGem", "Redstone"),
-            List.of("oreRaw", "Redstone"), List.of("dust", "Redstonia"), List.of("gem", "Redstonia"), List.of("plateGem", "Redstonia"));
     /** Wooden in name or nature, but no wood that burns like a match. */
     private static final Set<String> NOT_FOR_MATCHES = Set.of("Bark", "Fireleaf", "Ironwood", "LiveRoot", "PetrifiedWood", "Steeleaf");
     private static final String SMALL_GEM_ORE = "PROPERTIES.RANDOM_SMALL_GEM_ORE";
@@ -73,7 +70,7 @@ final class GadgetData {
         data.addTags();
         data.addLighters();
         data.addRobotTips();
-        data.addDevices();
+        data.addRemote();
         data.addCompasses();
         data.addLoot();
     }
@@ -127,15 +124,9 @@ final class GadgetData {
         add(GTGadgets.smallThings().get(FIRST_ROBOT_TIP + number), "", recipe, 1);
     }
 
-    private void addDevices() {
+    private void addRemote() {
         add(GTGadgets.smallThings().get(9000), "", new ShapedRecipe("TPE", "BCd", "xPT").with('T', part("screw", "Chromium")).with('P', part("plate", "Chromium"))
                 .with('E', technological(EMITTER_EV)).with('B', ShapedRecipe.tag(ItemTags.BUTTONS.location())).with('C', ShapedRecipe.tag(CircuitTags.atLeast(4))), 1);
-        add(GTGadgets.smallThings().get(10_003), "", new ShapedRecipe("TXT", "PCP", "TdT").with('T', part("screw", "SteelGalvanized"))
-                .with('X', part("wireFine", "AnyCopper")).with('P', part("plate", "SteelGalvanized")).with('C', ShapedRecipe.tag(CircuitTags.atLeast(1))), 1);
-        JsonArray redstone = new JsonArray();
-        REDSTONE.forEach(kind -> addPart(redstone, kind.getFirst(), kind.getLast()));
-        add(GTGadgets.smallThings().get(10_004), "", new ShapedRecipe("TXT", "PCP", "TdT").with('T', part("screw", "Brass"))
-                .with('X', part("gearGtSmall", "Brass")).with('P', part("plate", "Brass")).with('C', redstone), 1);
     }
 
     private void addCompasses() {

@@ -9,8 +9,8 @@ import gregtech.item.gadget.CompassItem;
 import gregtech.item.gadget.ExtinguisherItem;
 import gregtech.item.gadget.LighterItem;
 import gregtech.item.gadget.LootBagItem;
-import gregtech.item.gadget.MeterItem;
 import gregtech.item.gadget.RemoteActivatorItem;
+import gregtech.material.MaterialCatalog;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
@@ -21,6 +21,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -37,7 +38,7 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * Small things from the original's "gt.multiitem.randomtools" that lie in a pocket: lighters, compasses, meters, bags with
+ * Small things from the original's "gt.multiitem.randomtools" that lie in a pocket: lighters, compasses, bags with
  * loot and parts for crafting. {@code import_gadget_textures.py} reads the numbers and paths below.
  */
 public final class GTGadgets {
@@ -119,17 +120,21 @@ public final class GTGadgets {
         add(9000, "remote_activator", "Remote Activator", "Activates up to 64 Blocks within a Range of 128m", RemoteActivatorItem::new);
         hidden(9998, "chunk_eraser", "Chunk Eraser", "Deletes Chunks except for the very Bottom", () -> new ChunkEraserItem(false));
         hidden(9999, "worldgen_debug_wand", "Worldgen Debug Wand", "Deletes a single Chunk, except for bottom most Bedrock and GT6 Ores", () -> new ChunkEraserItem(true));
-        add(10_003, "electrometer", "Electrometer", "Measures Electricity", () -> new MeterItem(MeterItem.Kind.ELECTRICITY));
-        add(10_004, "tachometer", "Tachometer", "Measures Rotation Speed", () -> new MeterItem(MeterItem.Kind.ROTATION));
 
         for (CompassItem.Target target : CompassItem.Target.values()) {
             register(SMALL_THINGS, FIRST_COMPASS + target.ordinal(), "compass/" + target.name().toLowerCase(Locale.ROOT), target.englishName(), target.tooltip(),
                     List.of(), target != CompassItem.Target.NORTH, () -> new CompassItem(target));
         }
-        add(13_000, "bag/sapling", "Bagged Sapling", "Loot: A Sapling", () -> new LootBagItem(SAPLINGS));
-        add(13_001, "bag/seeds", "Seed Pouch", "Loot: Some random Seeds", () -> new LootBagItem(SEEDS));
-        add(13_002, "bag/gems", "Gem Pouch", "Loot: Gems, one of which Flawless", () -> new LootBagItem(FLAWLESS_GEMS, GEMS, GEMS));
-        add(13_003, "bag/misc", "Loot Pouch", "Loot: Misc Items", () -> new LootBagItem(MISC));
+        add(13_000, "bag/sapling", "Bagged Sapling", "Loot: A Sapling", () -> new LootBagItem(() -> List.of(new ItemStack(Items.OAK_SAPLING),
+                new ItemStack(Items.SPRUCE_SAPLING), new ItemStack(Items.BIRCH_SAPLING), new ItemStack(Items.JUNGLE_SAPLING, 4),
+                new ItemStack(Items.ACACIA_SAPLING), new ItemStack(Items.DARK_OAK_SAPLING, 4)), SAPLINGS));
+        add(13_001, "bag/seeds", "Seed Pouch", "Loot: Some random Seeds", () -> new LootBagItem(() -> List.of(new ItemStack(Items.WHEAT_SEEDS),
+                new ItemStack(Items.PUMPKIN_SEEDS), new ItemStack(Items.MELON_SEEDS)), SEEDS));
+        add(13_002, "bag/gems", "Gem Pouch", "Loot: Gems, one of which Flawless", () -> new LootBagItem(() -> List.of(part("gemFlawless", "Diamond"),
+                part("gem", "Emerald")), FLAWLESS_GEMS, GEMS, GEMS));
+        add(13_003, "bag/misc", "Loot Pouch", "Loot: Misc Items", () -> new LootBagItem(() -> List.of(MATCH_BOX.toStack(), old(OldItems.MACHINES, 32_713),
+                old("gregtech:gt.multiitem.cans", 74), part("chemtube", "MacGuffium"), old("gregtech:gt.multiitem.food", 31_999), part("rockGt", "SkyStone"),
+                part("dust", "Zeolite")), MISC));
 
         // Circuits of a mod that does not exist for this version. Machines can still make them.
         List<String> chips = List.of("Redstone", "Iron", "Gold", "Diamond", "Ender", "Quartz", "Comparator", "Emerald");
@@ -180,6 +185,14 @@ public final class GTGadgets {
     public static void addDescription(Item item, List<Component> lines) {
         String key = item.getDescriptionId() + ".tooltip";
         if (Language.getInstance().has(key)) lines.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static ItemStack part(String form, String material) {
+        return MaterialItemLookup.stack(form, MaterialCatalog.get().material(material), 1);
+    }
+
+    private static ItemStack old(String item, int meta) {
+        return OldItems.find(item, meta).stream().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
 
     private static LighterItem.Type refillable(int uses, int chance, Supplier<? extends Item> refillable, Supplier<? extends Item> empty) {

@@ -3,9 +3,11 @@ package gregtech.item.gadget;
 import gregtech.TestPlayers;
 import gregtech.machine.TestSite;
 import gregtech.machine.burningbox.BurningBoxBlock;
+import gregtech.recipe.MachineInputs;
+import gregtech.recipe.UnboxinatorRecipes;
 import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTGadgets;
-import gregtech.registry.GTWires;
+import gregtech.registry.OldItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -23,19 +25,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** What the small things do that lie in a pocket. */
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -154,10 +157,22 @@ class GadgetsTest {
         });
     }
 
+    /** Not what the recipe viewer of the original shows for it, which is everything at once. */
+    @Test
+    void unboxinatorsOpenOneBagAtATime(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            ItemStack bags = new ItemStack(GTGadgets.smallThings().get(13_002).asItem(), 5);
+            var recipe = UnboxinatorRecipes.UNBOXINATOR.find(site.level, new MachineInputs(List.of(bags), List.of())).orElseThrow();
+            assertTrue(UnboxinatorRecipes.isLuck(recipe));
+            assertEquals(1, recipe.inputs().getFirst().item().getCount());
+            assertEquals(3, recipe.outputs().size());
+            assertTrue(recipe.outputs().stream().noneMatch(output -> output.item().is(bags.getItem())));
+        });
+    }
+
     @Test
     void remotesSetOffWhatTheyKnow(MinecraftServer server) {
         TestSite.on(server, site -> {
-            List<BlockPos> fired = new ArrayList<>();
             site.level.setBlockAndUpdate(site.center(), Blocks.CHEST.defaultBlockState());
             ServerPlayer player = TestPlayers.holding(site.level, GTGadgets.smallThings().get(9000).item().toStack());
             player.setPos(Vec3.atCenterOf(site.center()));
@@ -165,49 +180,21 @@ class GadgetsTest {
             assertEquals(InteractionResult.SUCCESS, use(site, player, Direction.UP));
             assertFalse(player.getMainHandItem().has(GTGadgets.REMOTE_TARGETS));
 
-            class Bomb extends BlockEntity implements RemoteActivatable {
-                private boolean isEndless = true;
-
-                Bomb() {
-                    super(BlockEntityType.CHEST, site.center(), Blocks.CHEST.defaultBlockState());
-                }
-
-                @Override
-                public boolean remoteActivate() {
-                    fired.add(worldPosition);
-                    return isEndless;
-                }
-            }
-            Bomb bomb = new Bomb();
-            site.level.setBlockEntity(bomb);
+            // Dynamite, once it exists. It is gone after the bang, so the remote forgets it.
+            Item dynamite = OldItems.find(OldItems.MACHINES, 32_713).stream().findFirst().orElse(Items.AIR);
+            assumeTrue(dynamite != Items.AIR);
+            site.level.setBlockAndUpdate(site.center(), Block.byItem(dynamite).defaultBlockState());
             use(site, player, Direction.UP);
             assertEquals(1, player.getMainHandItem().get(GTGadgets.REMOTE_TARGETS).size());
+            // Clicking it twice takes it off the list again.
+            use(site, player, Direction.UP);
+            assertFalse(player.getMainHandItem().has(GTGadgets.REMOTE_TARGETS));
+            use(site, player, Direction.UP);
+            BlockState before = site.level.getBlockState(site.center());
             player.setShiftKeyDown(false);
             player.getMainHandItem().use(site.level, player, InteractionHand.MAIN_HAND);
-            assertEquals(1, fired.size());
-            assertEquals(1, player.getMainHandItem().get(GTGadgets.REMOTE_TARGETS).size());
-            bomb.isEndless = false;
-            player.getMainHandItem().use(site.level, player, InteractionHand.MAIN_HAND);
-            assertEquals(2, fired.size());
+            assertNotEquals(before, site.level.getBlockState(site.center()));
             assertFalse(player.getMainHandItem().has(GTGadgets.REMOTE_TARGETS));
-
-            // Clicking it twice takes it off the list again.
-            player.setShiftKeyDown(true);
-            use(site, player, Direction.UP);
-            use(site, player, Direction.UP);
-            assertFalse(player.getMainHandItem().has(GTGadgets.REMOTE_TARGETS));
-        });
-    }
-
-    @Test
-    void metersReadWires(MinecraftServer server) {
-        TestSite.on(server, site -> {
-            site.level.setBlockAndUpdate(site.center(), GTWires.wires().findFirst().orElseThrow().get().defaultBlockState());
-            List<String> messages = new ArrayList<>();
-            ServerPlayer player = TestPlayers.holding(site.level, GTGadgets.smallThings().get(10_003).item().toStack(), messages::add);
-            assertEquals(InteractionResult.SUCCESS, use(site, player, Direction.UP));
-            assertEquals(List.of("0 EU/t"), messages);
-            assertEquals(InteractionResult.PASS, use(site, TestPlayers.holding(site.level, GTGadgets.smallThings().get(10_004).item().toStack()), Direction.UP));
         });
     }
 

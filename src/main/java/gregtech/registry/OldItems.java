@@ -30,7 +30,6 @@ public final class OldItems {
     public static final String TECHNOLOGICAL = GregTech.MOD_ID + ":gt.multiitem.technological";
 
     private static final String PLANKS = GregTech.MOD_ID + ":gt.block.planks";
-    private static final int THERMOMETER = 10_000;
     private static final int VARIANTS = 16;
     private static final int SMOOTH_STONE = 8;
     private static final String MATERIAL_ITEMS = GregTech.MOD_ID + ":gt.meta.";
@@ -102,7 +101,6 @@ public final class OldItems {
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
         GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
         GTGadgets.smallThingsWithUsed().forEach((id, item) -> add(smallThings, id, item));
-        add(smallThings, THERMOMETER, GTTools.THERMOMETER);
         GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
         GTStoneGenerators.byId().forEach((id, module) -> add(smallThings, id, module));
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));

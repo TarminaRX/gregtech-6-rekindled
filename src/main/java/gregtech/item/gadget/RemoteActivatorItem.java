@@ -1,6 +1,7 @@
 package gregtech.item.gadget;
 
 import com.mojang.serialization.Codec;
+import gregtech.block.explosive.RemoteActivated;
 import gregtech.registry.GTGadgets;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -59,7 +60,7 @@ public final class RemoteActivatorItem extends Item {
             tell(player, "removed", true, clicked.pos());
         } else if (targets.stream().filter(target -> target.dimension() == level.dimension()).count() >= MOST_PER_DIMENSION) {
             tell(player, "full", false, clicked.pos());
-        } else if (level.getBlockEntity(clicked.pos()) instanceof RemoteActivatable) {
+        } else if (level.getBlockState(clicked.pos()).getBlock() instanceof RemoteActivated) {
             targets.add(clicked);
             tell(player, "added", true, clicked.pos());
         } else {
@@ -81,11 +82,15 @@ public final class RemoteActivatorItem extends Item {
         if (level.isClientSide) return InteractionResultHolder.success(remote);
         List<GlobalPos> targets = targets(remote);
         // What is out of reach stays on the list, and so does what is still there afterwards.
-        targets.removeIf(target -> target.dimension() == level.dimension() && isInReach(player.position(), target.pos())
-                && !(level.getBlockEntity(target.pos()) instanceof RemoteActivatable block && block.remoteActivate()));
+        targets.removeIf(target -> target.dimension() == level.dimension() && isInReach(player.position(), target.pos()) && !activate(level, target.pos()));
         save(remote, targets);
         level.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 1, 1);
         return InteractionResultHolder.consume(remote);
+    }
+
+    /** @return whether it can be set off again. False if there is nothing any more */
+    private static boolean activate(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof RemoteActivated block && block.activateRemotely(level, pos);
     }
 
     private static boolean isInReach(Vec3 from, BlockPos pos) {

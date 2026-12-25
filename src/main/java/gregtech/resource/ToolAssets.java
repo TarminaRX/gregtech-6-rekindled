@@ -27,7 +27,7 @@ public final class ToolAssets {
     private static final ToolMaterials ELECTRIC_FALLBACK = ToolMaterials.of("Steel", "StainlessSteel");
 
     private static final ToolMaterials GEM_PICKAXE_FALLBACK = ToolMaterials.of("Diamond", "Spruce");
-    private static final ToolMaterials WAND_FALLBACK = ToolMaterials.of("Heliodor", "Scorched");
+    private static final ToolMaterials WAND_FALLBACK = ToolMaterials.of("Heliodor", "WoodScorched");
     private static final ToolMaterials UNIVERSAL_SPADE_FALLBACK = ToolMaterials.of("Steel", "Steel");
 
     private ToolAssets() {}
@@ -71,12 +71,11 @@ public final class ToolAssets {
         ResourceLocation thermometer = GTTools.THERMOMETER.getId();
         GeneratedPack.addJson(files, thermometer.withPrefix("models/item/"),
                 GeneratedPack.flatItemModel(thermometer.withPrefix("item/tool/")));
-        addNames(files);
         return files;
     }
 
     /** Those of the tools in {@link GTTools} are in a file. */
-    private static void addNames(Map<ResourceLocation, String> files) {
+    static void addNamesTo(Map<ResourceLocation, String> files) {
         JsonObject names = new JsonObject();
         GTMoreTools.entries().forEach(entry -> {
             String key = entry.item().get().getDescriptionId();

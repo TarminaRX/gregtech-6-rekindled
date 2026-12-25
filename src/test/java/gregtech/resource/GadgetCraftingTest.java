@@ -29,7 +29,7 @@ class GadgetCraftingTest {
         List<JsonObject> recipes = OriginalGrid.recipesFor(output -> output.get("item").getAsString().equals(OldItems.SMALL_THINGS)
                 && GTGadgets.smallThings().containsKey(output.get("meta").getAsInt())
                 || output.get("item").getAsString().equals("minecraft:compass")).filter(recipe -> !recipe.toString().contains("stickIronMagnetic")).toList();
-        assertEquals(4 + 1 + 2 + 10 + 3 + 1 + 5, recipes.size());
+        assertEquals(4 + 1 + 2 + 10 + 1 + 1 + 5, recipes.size());
         int waiting = 0;
         for (JsonObject recipe : recipes) {
             ItemStack expected = OriginalGrid.output(recipe.getAsJsonObject("output"));
@@ -49,7 +49,7 @@ class GadgetCraftingTest {
 
     @Test
     void everythingOfTheOriginalThatNobodyElseHasExists(MinecraftServer server) {
-        int[][] ranges = {{0, 4}, {1998, 1999}, {5000, 5000}, {5002, 5015}, {5999, 5999}, {7990, 7998}, {8000, 8009}, {8500, 8509}, {9000, 9000}, {9998, 10_004},
+        int[][] ranges = {{0, 4}, {1998, 1999}, {5000, 5000}, {5002, 5015}, {5999, 5999}, {7990, 7998}, {8000, 8009}, {8500, 8509}, {9000, 9000}, {9998, 9999},
                 {11_000, 11_004}, {13_000, 13_003}};
         for (int[] range : ranges) {
             for (int id = range[0]; id <= range[1]; id++) assertEquals(1, OldItems.find(OldItems.SMALL_THINGS, id).size(), "number " + id);
