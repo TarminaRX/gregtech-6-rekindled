@@ -112,6 +112,8 @@ tasks.named('processResources') {
          'nanofab', 'plantalyzer', 'polarizer', 'press', 'pressurewasher', 'printer', 'replicator', 'roaster', 'rollbender',
          'rollingmill', 'scannermolecular', 'scannervisuals', 'sharpener', 'shredder', 'sifter', 'slicer', 'squeezer',
          'unboxinator', 'welder'].each { include "recipes/gt.recipe.${it}.json.gz" }
+        // What NEI only showed to explain something, for gregtech.recipe.viewer.
+        ['trees', 'bumblequeen', 'other'].each { include "recipes/gt.recipe.${it}.json.gz" }
         ['fluidbed', 'plasma', 'turbine', 'magic'].each { include "recipes/gt.recipe.fuels.${it}.json.gz" }
         into 'gregtech/reference'
     }

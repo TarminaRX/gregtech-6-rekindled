@@ -185,7 +185,8 @@ public final class ExportedRecipes implements FluidRecipeSource, CandidateSource
                 inputs, outputs, fluidInputs, fluidOutputs, recipe.eut(), recipe.duration())).toList();
     }
 
-    private static Collection<Item> itemsFor(ExportedRecipe.Stack stack) {
+    /** The items that an old one has become, by its name or else by its form and material. Empty if the port has none yet. */
+    public static Collection<Item> itemsFor(ExportedRecipe.Stack stack) {
         Collection<Item> items = OldItems.find(stack.item(), stack.meta());
         if (!items.isEmpty() || stack.prefix() == null) return items;
         MaterialCatalog catalog = MaterialCatalog.get();

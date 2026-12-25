@@ -42,6 +42,10 @@ class RecipeViewerTest {
 
     /** Recipes on each page when this test was written, each choice of an ingredient counted. */
     private static final Map<String, Integer> KNOWN = Map.ofEntries(
+            Map.entry("gt.recipe.cruciblesmelting", 80_999), Map.entry("gt.recipe.toolhead", 10_960), Map.entry("gt.recipe.byproductlist", 289),
+            Map.entry("gt.recipe.cruciblealloying", 238), Map.entry("gt.recipe.bumblequeen", 80), Map.entry("gt.recipe.bedrockorelist", 51),
+            Map.entry("gt.recipe.scannervisuals", 50), Map.entry("gt.recipe.printer", 22), Map.entry("gt.recipe.other", 18),
+            Map.entry("gt.recipe.trees", 15),
             Map.entry("gt.recipe.extruder", 324_079), Map.entry("gt.recipe.bath", 66_583), Map.entry("gt.recipe.press", 64_704),
             Map.entry("gt.recipe.mixer", 64_197), Map.entry("gt.recipe.shredder", 51_971), Map.entry("gt.recipe.cutter", 27_559),
             Map.entry("gt.recipe.boxinator", 27_291), Map.entry("gt.recipe.crusher", 23_331), Map.entry("gt.recipe.hammer", 22_076),
@@ -64,7 +68,7 @@ class RecipeViewerTest {
             Map.entry("gt.recipe.burnmixer", 29), Map.entry("gt.recipe.rollformer", 28), Map.entry("gt.recipe.fuels.engine", 21),
             Map.entry("gt.recipe.fusionreactor", 18), Map.entry("gt.recipe.lightning", 12), Map.entry("gt.recipe.fuels.hot", 12),
             Map.entry("gt.recipe.fuels.gas", 9), Map.entry("gt.recipe.distillationtower", 8), Map.entry("gt.recipe.coagulator", 5),
-            Map.entry("gt.recipe.catalyticcracking", 3), Map.entry("gt.recipe.cryodistillationtower", 3), Map.entry("gt.recipe.printer", 1));
+            Map.entry("gt.recipe.catalyticcracking", 3), Map.entry("gt.recipe.cryodistillationtower", 3));
 
     private record Built(RecipeIndex index, long milliseconds, ServerLevel level) {}
 
@@ -150,6 +154,7 @@ class RecipeViewerTest {
             Optional<RecipeMap> machine = RecipeMap.named(map.name());
             Optional<FuelMap> fuels = FuelMap.all().stream().filter(fuel -> fuel.name().equals(map.name())).findFirst();
             for (ShownRecipe shown : sample(built.index().all(map))) {
+                if (shown.isExplanation()) continue;
                 for (MachineRecipe recipe : withChoices(shown)) {
                     // Loot is different every time.
                     if (map.name().equals("gt.recipe.unboxinator") && UnboxinatorRecipes.isLuck(recipe)) continue;

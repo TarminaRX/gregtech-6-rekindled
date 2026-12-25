@@ -83,6 +83,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 import java.util.stream.Stream;
@@ -96,6 +97,10 @@ import java.util.stream.Stream;
 public final class ViewedMaps {
     private static final String RECIPE_MAP = "gt.recipemap";
     private static final String FUEL_MAP = "gt.fuelmap";
+    private static final int SAPLING_BAG = 13_000;
+    /** Maps with recipes that NEI only showed to explain something. */
+    static final Set<String> EXPLAINED = Set.of("gt.recipe.trees", "gt.recipe.bumblequeen", "gt.recipe.other",
+            "gt.recipe.scannervisuals", "gt.recipe.printer");
     private static final Set<String> ANVILS = Set.of("gt.recipe.anvil", "gt.recipe.anvil.bend.small", "gt.recipe.anvil.bend.big");
 
     /** What the original adds to the machines of a map by hand, in {@code Loader_Recipes_Hints}, {@code RM} and elsewhere. */
@@ -104,7 +109,9 @@ public final class ViewedMaps {
             "gt.recipe.hammer", () -> List.of(GTTools.HARD_HAMMER.get()),
             "gt.recipe.chisel", () -> List.of(GTTools.CHISEL.get()),
             "gt.recipe.toolhead", () -> List.of(GTTools.PICKAXE.get(), Items.CRAFTING_TABLE),
-            "gt.recipe.byproductlist", () -> List.of(Items.CAULDRON));
+            "gt.recipe.byproductlist", () -> List.of(Items.CAULDRON),
+            "gt.recipe.trees", () -> List.copyOf(OldItems.find(OldItems.SMALL_THINGS, SAPLING_BAG)),
+            "gt.recipe.other", () -> List.of(GTTools.MAGNIFYING_GLASS.get()));
 
     private static final Supplier<List<ViewedMap>> ALL = Suppliers.memoize(ViewedMaps::create);
     /**
@@ -148,22 +155,46 @@ public final class ViewedMaps {
         for (RecipeMapSettings settings : RecipeMapSettings.all()) {
             NeiLook look = NeiLook.of(settings.name());
             if (!look.isShown()) continue;
-            maps.add(new ViewedMap(settings, look, examplesOf(settings.name()), specialOf(settings.name()),
-                    Suppliers.memoize(() -> catalystsOf(settings.name()))));
+            maps.add(new ViewedMap(settings, look, examplesOf(settings.name()), explanationsOf(settings.name()), specialOf(settings.name()),
+                    slotsOf(settings.name()), Suppliers.memoize(() -> catalystsOf(settings.name()))));
         }
         return List.copyOf(maps);
     }
 
     private static Function<Level, Stream<MachineRecipe>> examplesOf(String name) {
+        Supplier<Stream<MachineRecipe>> list = switch (name) {
+            case "gt.recipe.cruciblealloying" -> OriginalLists::alloys;
+            case "gt.recipe.cruciblesmelting" -> OriginalLists::melting;
+            case "gt.recipe.byproductlist" -> OriginalLists::byproducts;
+            case "gt.recipe.bedrockorelist" -> OriginalLists::bedrockOres;
+            case "gt.recipe.toolhead" -> OriginalLists::toolHeads;
+            default -> null;
+        };
+        if (list != null) return level -> list.get();
         Optional<RecipeMap> map = RecipeMap.named(name);
         if (map.isPresent()) return map.get()::examples;
         for (FuelMap fuels : FuelMap.all()) if (fuels.name().equals(name)) return level -> fuels.examples();
         return level -> Stream.empty();
     }
 
+    /** The original wrote these by hand. They are in the jar, see build.gradle. */
+    private static Function<Level, Stream<MachineRecipe>> explanationsOf(String name) {
+        if (!EXPLAINED.contains(name)) return level -> Stream.empty();
+        return level -> ExportedExplanations.of(name).recipes().stream();
+    }
+
     private static ToLongFunction<MachineRecipe> specialOf(String name) {
-        if (name.equals("gt.recipe.fusionreactor")) return FusionRecipes::startEnergy;
-        return recipe -> 0;
+        return switch (name) {
+            case "gt.recipe.fusionreactor" -> FusionRecipes::startEnergy;
+            case "gt.recipe.cruciblealloying" -> OriginalLists::alloyTemperature;
+            case "gt.recipe.cruciblesmelting" -> OriginalLists::meltingTemperature;
+            default -> recipe -> 0;
+        };
+    }
+
+    /** The original's page of tool heads has the head above the rod in a grid of two by two. */
+    private static IntUnaryOperator slotsOf(String name) {
+        return name.equals("gt.recipe.toolhead") ? input -> input * 2 : input -> input;
     }
 
     /** Every machine whose settings name the map, as the original's registry added them, and the few it adds by hand. */
