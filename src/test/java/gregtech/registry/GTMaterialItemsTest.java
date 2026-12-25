@@ -1,5 +1,6 @@
 package gregtech.registry;
 
+import gregtech.food.FoodBarItem;
 import gregtech.item.MaterialItem;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
@@ -29,7 +30,8 @@ class GTMaterialItemsTest {
                 .filter(MaterialForm::hasItem)
                 .mapToLong(form -> catalog.materialsWithItem(form).count())
                 .sum();
-        long registered = BuiltInRegistries.ITEM.stream().filter(MaterialItem.class::isInstance).count();
+        // Bars of food are ingots that were food in the original.
+        long registered = BuiltInRegistries.ITEM.stream().filter(MaterialItem.class::isInstance).filter(item -> !(item instanceof FoodBarItem)).count();
         assertTrue(expected > 0);
         assertEquals(expected, registered);
     }

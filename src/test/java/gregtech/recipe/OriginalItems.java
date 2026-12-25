@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -15,9 +17,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Finds the items of the port that stand for an item in the exported recipes. */
 final class OriginalItems {
+    /** That of canned food. Other names only explain fake recipes to NEI. */
+    private static final Pattern CUSTOM_NAME = Pattern.compile("\\{display:\\{Name:\"([^\"]+)\"}}");
     /** Where items of 1.7.10 went, for all that have a new name or were split up. Double slabs lost their item. */
     private static final Map<String, List<String>> NEW_NAMES = Map.ofEntries(
             Map.entry("coal:1", List.of("charcoal")),
@@ -79,7 +85,13 @@ final class OriginalItems {
     }
 
     static Optional<ItemStack> stackFor(JsonObject old) {
-        return itemsFor(old).stream().findFirst().map(item -> new ItemStack(item, old.get("count").getAsInt()));
+        return itemsFor(old).stream().findFirst().map(item -> {
+            ItemStack stack = new ItemStack(item, old.get("count").getAsInt());
+            boolean can = old.get("item").getAsString().equals("gregtech:gt.multiitem.cans");
+            Matcher name = CUSTOM_NAME.matcher(can && old.has("nbt") ? old.get("nbt").getAsString() : "");
+            if (name.matches()) stack.set(DataComponents.CUSTOM_NAME, Component.literal(name.group(1)));
+            return stack;
+        });
     }
 
     private static List<String> dyed(String name) {

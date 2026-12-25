@@ -69,6 +69,7 @@ public final class GeneratedPacks {
                 SuitResources.addAssetsTo(files);
                 PowerAssets.addTo(files);
                 ContainerAssets.addTo(files);
+                LootAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
@@ -80,6 +81,7 @@ public final class GeneratedPacks {
                 PaintAssets.addTo(files);
                 MiscAssets.addTo(files);
                 PaperAssets.addTo(files);
+                FoodAssets.addTo(files);
                 GadgetAssets.addTo(files);
                 ToolAssets.addNamesTo(files);
             }
@@ -113,6 +115,7 @@ public final class GeneratedPacks {
                 MoreToolCrafting.addTo(files);
                 MoreToolTags.addTo(files);
                 GadgetData.addTo(files);
+                LootData.addTo(files);
                 ElectricToolData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
@@ -133,6 +136,9 @@ public final class GeneratedPacks {
                 DrinkData.addTo(files);
                 MiscData.addTo(files);
                 SmeltingRecipes.addTo(files);
+                FoodTags.addTo(files);
+                FoodCrafting.addTo(files);
+                FoodSmelting.addTo(files);
             }
         }
         return files;
