@@ -1,0 +1,194 @@
+{
+  "MultiTileEntityAutoclave": [
+    "3x3x3 Hollow of Dense Stainless Steel Walls",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input and Output at any Blocks"
+  ],
+  "MultiTileEntityBath": [
+    "5x5x2 of Stainless Steel Walls",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input and Output at any Blocks"
+  ],
+  "MultiTileEntityBedrockDrill": [
+    "3x3 Base of Bedrock Mining Drill Heads centered ontop Bedrock Ores",
+    "Full 3x4x3 of Dense Titanium Walls ontop",
+    "Main top-center inside the Titanium Tower facing upwards",
+    "Requires Lubricant, Power and a 3x3 place on Bedrock(-Ore) to mine",
+    "Also works on HBM's Bedrock Ores, even if it's not a full 3x3 of Bedrock"
+  ],
+  "MultiTileEntityCentrifuge": [
+    "3x3x2 of Centrifuge Parts",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input and Output at any Blocks"
+  ],
+  "MultiTileEntityCoagulator": [
+    "5x5x2 of Stainless Steel Walls",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input and Output at any Blocks"
+  ],
+  "MultiTileEntityCokeOven": [
+    "3x3x3 Hollow of 25 Fire Bricks filled with Air",
+    "Main Block centered on Side and facing outwards"
+  ],
+  "MultiTileEntityCrucible": [
+    "3x3x3 Hollow of Walls with opening on Top.",
+    "Main at Bottom-Center.",
+    "Energy IN from Bottom Layer, Stuff IN from Top Layer.",
+    "Molds usable at second Layer of Walls",
+    "KU at Bottom Layer will turn into Air for Steelmaking"
+  ],
+  "MultiTileEntityCrusher": [
+    "5x5x3 'Basin' of 56 Tungstensteel Walls",
+    "3x3x2 Filling with Crusher Wheels",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input only at Crusher Wheels, Output at Bottom Layer"
+  ],
+  "MultiTileEntityCryoDistillationTower": [
+    "3x3 Base of Heat Transmitters. They can also transfer Cold. ;)",
+    "3x3x8 of Distillation Tower Parts",
+    "Main centered on Side-Bottom of Tower facing outwards",
+    "Outputs automatically to the Holes on the Backside",
+    "Bottom Hole is for outputting all Items",
+    "Input only possible at Bottom Layer of Tower"
+  ],
+  "MultiTileEntityDistillationTower": [
+    "3x3 Base of Heat Transmitters",
+    "3x3x8 of Distillation Tower Parts",
+    "Main centered on Side-Bottom of Tower facing outwards",
+    "Outputs automatically to the Holes on the Backside",
+    "Bottom Hole is for outputting all Items",
+    "Input only possible at Bottom Layer of Tower"
+  ],
+  "MultiTileEntityElectrolyzer": [
+    "3x3x2 of Electrolyzer Parts",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Bottom Half accepts Input, Top Half and Main Block emit Output"
+  ],
+  "MultiTileEntityFermenter": [
+    "5x5 of Heat Transmitters as bottom Layer",
+    "5x5x2 of Stainless Steel Walls",
+    "Main Block centered on Side-Middle and facing outwards",
+    "Walls accept Input, Top Back emits Items, Bottom Back emits Fluids"
+  ],
+  "MultiTileEntityFusionReactor": [
+    "For Assembly Instructions read the Manual in the GUI.",
+    "144 Iridium Coils, 576 Regular Tungstensteel Walls, 50 Ventilation Units.",
+    "36 Regular Stainless Steel Walls, 53 Galvanized Steel Walls.",
+    "3 Versatile, 12 Logic and 12 Control Quadcore Processing Units.",
+    "Energy Output at the Electric Interfaces",
+    "Laser Input at the 'Glass' Ring",
+    "Items and Fluids are handeled at the normal Walls"
+  ],
+  "MultiTileEntityImplosionCompressor": [
+    "3x3x3 Hollow of 25 Dense Tungstensteel Walls filled with Air",
+    "Main Block centered on Side-Bottom and facing outwards"
+  ],
+  "MultiTileEntityLargeBoiler": [
+    "3x3 Base of Heat Transmitters",
+    "3x3x3 Hollow of the Block you crafted this one with",
+    "Main centered on Side-Bottom of Boiler facing outwards",
+    "Input only possible at Bottom Layer of Boiler"
+  ],
+  "MultiTileEntityLargeDynamo": [
+    "Two 3x3s with 2m inbetween made of the Block you crafted this of",
+    "a 3x3x2 of 18 Large Copper Coils inbetween",
+    "Main centered on one of the 3x3s facing outwards"
+  ],
+  "MultiTileEntityLargeHeatExchanger": [
+    "3x3 Ring of 8 Heat Transmitters with Dense Tungsten Wall inside",
+    "3x3 Ring of 8 Dense Tungsten Walls with Main inside",
+    "Energy Output split over the 8 Heat Transmitters (Top)",
+    "Input at Bottom Layer, Fluid Output at Main Block"
+  ],
+  "MultiTileEntityLargeTurbineGas": [
+    "3x3x4 of 35 ",
+    "Main centered on the 3x3 facing outwards",
+    "Input only possible at frontal 3x3",
+    "Exhaust Gas has to be removed!"
+  ],
+  "MultiTileEntityLargeTurbineSteam": [
+    "3x3x4 of 35 ",
+    "Main centered on the 3x3 facing outwards",
+    "Input only possible at frontal 3x3",
+    "Distilled Water can be pumped out at Bottom Layer"
+  ],
+  "MultiTileEntityLightningRod": [
+    "Bottom: 3x3 of Tungsten Walls with Main at Center",
+    "Then: Full 3x3 of Large Niobium-Titanium Coils",
+    "Then: Full 3x3 of Tungsten Walls",
+    "Then: Full 3x3 of Large Niobium-Titanium Coils",
+    "Top: 3x3 of Tungsten Walls",
+    "Centered Above: 1x1 Pillar of simple Lightning Rod Blocks",
+    "The Tip of the Rod has to be at Y = 100 or above",
+    "Optimum Efficiency at a Rod Length of 100m",
+    "Reduced Efficiency if too close to another Lightning Rod (256m)"
+  ],
+  "MultiTileEntityLogisticsCore": [
+    "5x5x5 Frame made out of 44 Galvanized Steel Walls (Power Input Here)",
+    "3x3x3 Core of 27 of any Multiblock Processor Units (Customizable)",
+    "The Six 3x3 Walls need to be 53 Ventilation Units",
+    "Main centered at any Side facing outwards",
+    "At least one of each Processor Type needed (Or use a Versatile one)",
+    "You can replace CPUs with Walls should you not be able to afford that many.",
+    "Logic Processors increase Operation Count by 1",
+    "Control Processors increase Maximum Network Range by 1m (Cubic AoE)",
+    "Storage Processors increase Buffer Size by 1 Stack or 16000L",
+    "Conversion Processors increase Throughput by 1 Stack or 16000L"
+  ],
+  "MultiTileEntityMatterFabricator": [
+    "5x5x5 'Hollow' of 97 Dense Lead Walls",
+    "3x3x3 'Hollow' with 26 Osmium Coils inside the 5x5x5",
+    "5x5 Ring of 16 Ventilation Units ontop",
+    "4 Control Quadcore Processor Units in that Ring",
+    "4 Conversion Quadcore Processor Units in that Ring",
+    "1 Versatile Quadcore Processor Unit in the center of that Ring",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Stuff can go in and out on any of the Dense Lead Walls"
+  ],
+  "MultiTileEntityMixer": [
+    "3x3x2 of Stainless Steel Walls",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Top Half accepts Input, Bottom Half and Main Block emit Output"
+  ],
+  "MultiTileEntityOven": [
+    "3x3 of Invar Walls",
+    "3x3 Hollow of 8 Large Nichrome or Carborundum Coils (No Mixing)",
+    "3x3 of Invar Walls",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "The Coils are not accepting any Inputs or Outputs."
+  ],
+  "MultiTileEntityShredder": [
+    "5x5x3 'Basin' of 56 Tungstensteel Walls",
+    "3x3x2 Filling with Shredder Blades",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input only at Shredder Blades, Output at Bottom Layer"
+  ],
+  "MultiTileEntitySluice": [
+    "Two 3x7 Layers of Titanium Walls",
+    "3x7 Layer of Sluice Parts ontop of that",
+    "Main Block centered on Slim-Side-Bottom and facing outwards",
+    "Input only at the Top of the Far Side",
+    "Output only at the Bottom of the Close Side"
+  ],
+  "MultiTileEntitySqueezer": [
+    "5x5x3 Hollow of 65 Steel Walls",
+    "Main Block centered on Side-Bottom and facing outwards",
+    "Input at Top Layer, Output at Bottom Layer"
+  ],
+  "MultiTileEntityTank3x3x3": [
+    "3x3x3 Hollow of the corresponding Walls made of this Material",
+    "This Block centered on Side/Top/Bottom and facing outwards",
+    "Auto-Emits Fluids from the Main Block if not against Gravity"
+  ],
+  "MultiTileEntityTank5x5x5": [
+    "5x5x5 Hollow of the corresponding Walls made of this Material",
+    "This Block centered on Side/Top/Bottom and facing outwards",
+    "Auto-Emits Fluids from the Main Block if not against Gravity"
+  ],
+  "MultiTileEntityVonDaGraagg": [
+    "cornerless 5x5x2 Base of 41 Dense Galvanized Steel Wall with Main at bottom Center",
+    "A 5m long Pole of Large Copper Coil with +1 Dense Steel Wall ontop",
+    "Wrap a cornerless 3x3x3 of 16 Dense Steel Wall around the Top",
+    "Prevents Mob Spawns except on Mossy Cobblestone, Range depends on Input."
+  ]
+}
