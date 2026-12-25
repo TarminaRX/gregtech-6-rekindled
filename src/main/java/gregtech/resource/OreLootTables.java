@@ -60,9 +60,9 @@ final class OreLootTables {
                     "type": "minecraft:block",
                     "pools": [{
                         "rolls": 1,
-                        "entries": [{ "type": "gregtech:small_ore", "material": "%s", "ground": "%s" }]
+                        "entries": [{ "type": "gregtech:small_ore", "material": "%s"%s }]
                     }]
-                }""".formatted(material.name(), type.groundMaterial())).getAsJsonObject();
+                }""".formatted(material.name(), type.groundMaterial().equals(OreBlockType.NOTHING) ? "" : ", \"ground\": \"" + type.groundMaterial() + "\"")).getAsJsonObject();
     }
 
     private static JsonObject fortuneDrop(ResourceLocation item) {

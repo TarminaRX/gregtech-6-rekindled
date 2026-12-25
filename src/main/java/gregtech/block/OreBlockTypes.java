@@ -26,6 +26,8 @@ public final class OreBlockTypes {
             loose("gravel", "oreGravel", "Stone", OreGround.GRAVEL, vanilla("gravel"), 0.6F, 0.8F),
             loose("sand", "oreSand", "Sand", OreGround.SAND, vanilla("sand"), 0.4F, 0.6F),
             loose("red_sand", "oreRedSand", "RedSand", OreGround.SAND, vanilla("red_sand"), 0.4F, 0.6F),
+            // Where dirty water soaks into sand with ores.
+            loose("mud", "oreMud", OreBlockType.NOTHING, OreGround.MUD, HostTexture.own("ground/mud"), 0.3F, 0.5F),
             unbreakable("bedrock", "oreBedrock", vanilla("bedrock"), 3_600_000),
             rock("GraniteBlack", "oreBlackgranite", 3.0F, 6.0F, 1.5F, 3.0F),
             rock("GraniteRed", "oreRedgranite", 3.0F, 6.0F, 1.5F, 3.0F),
@@ -41,7 +43,10 @@ public final class OreBlockTypes {
             rock("Kimberlite", "oreKimberlite", 2.0F, 3.0F, 1.0F, 1.5F),
             rock("Quartzite", "oreQuartzite", 0.5F, 0.75F, 0.25F, 0.37F),
             rock("Slate", "oreSlate", 0.5F, 0.75F, 0.25F, 0.37F),
-            rock("Shale", "oreShale", 0.5F, 0.75F, 0.25F, 0.37F)
+            rock("Shale", "oreShale", 0.5F, 0.75F, 0.25F, 0.37F),
+            // Not in the ground, but bedrock drills find their rubble.
+            rock("Prismarine", "oreLightprismarine", 0.5F, 0.75F, 0.25F, 0.37F),
+            rock("PrismarineDark", "oreDarkprismarine", 0.5F, 0.75F, 0.25F, 0.37F)
     ).flatMap(List::stream).toList();
 
     private OreBlockTypes() {}

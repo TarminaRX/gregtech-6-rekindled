@@ -22,7 +22,7 @@ public final class RockTypes {
             new RockType("Slate", "gregtech:gt.stone.slate", 0.75F, 0.5F, 1, false),
             new RockType("Shale", "gregtech:gt.stone.shale", 0.75F, 0.5F, 0, false));
 
-    /** Only machines and players make these. No ore exists in them, and nothing here may generate them. */
+    /** Only machines and players make these, and nothing here may generate them. */
     private static final List<RockType> PRISMARINE = List.of(
             new RockType("Prismarine", "gregtech:gt.stone.prismarine.light", 0.75F, 0.5F, 0, false),
             new RockType("PrismarineDark", "gregtech:gt.stone.prismarine.dark", 0.75F, 0.5F, 1, false));
