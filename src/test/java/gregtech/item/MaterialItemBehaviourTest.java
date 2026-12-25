@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -76,6 +77,23 @@ class MaterialItemBehaviourTest {
         ItemEntity ingot = new ItemEntity(level, CAULDRON.getX() + 0.5, CAULDRON.getY() + 0.5, CAULDRON.getZ() + 0.5, item("ingot", "Bronze", 1));
         assertFalse(CauldronWashing.wash(ingot));
         level.setBlockAndUpdate(CAULDRON, Blocks.AIR.defaultBlockState());
+    }
+
+    @Test
+    void bedrockiumWeighsDownAndFirestoneSetsFires(MinecraftServer server) {
+        ServerLevel level = TestLevels.overworld(server);
+        ServerPlayer player = TestPlayers.holding(level, item("oreRaw", "Bedrockium", 1));
+        InventoryHazards.check(player);
+        assertEquals(3, player.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier());
+        assertEquals(140, player.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getDuration());
+
+        level.setBlockAndUpdate(CAULDRON, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(CAULDRON.below(), Blocks.STONE.defaultBlockState());
+        assertFalse(InventoryHazards.setOnFire(level, CAULDRON, true));
+        level.setBlockAndUpdate(CAULDRON.east(), Blocks.OAK_PLANKS.defaultBlockState());
+        assertTrue(InventoryHazards.setOnFire(level, CAULDRON, true));
+        assertTrue(level.getBlockState(CAULDRON).is(Blocks.FIRE));
+        for (BlockPos pos : List.of(CAULDRON, CAULDRON.below(), CAULDRON.east())) level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
     }
 
     @Test
