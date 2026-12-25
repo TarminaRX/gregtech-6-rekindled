@@ -10,6 +10,8 @@ import gregtech.machine.multiblock.special.FusionReactorBlock;
 import gregtech.machine.multiblock.special.FusionReactorBlockEntity;
 import gregtech.machine.multiblock.special.LightningRodBlock;
 import gregtech.machine.multiblock.special.LightningRodBlockEntity;
+import gregtech.machine.multiblock.special.LogisticsCoreBlock;
+import gregtech.machine.multiblock.special.LogisticsCoreBlockEntity;
 import gregtech.machine.multiblock.special.VonDaGraaggBlock;
 import gregtech.machine.multiblock.special.VonDaGraaggBlockEntity;
 import gregtech.recipe.FusionRecipes;
@@ -30,6 +32,7 @@ public final class SpecialMultiblocks {
     public static final DeferredBlock<BedrockDrillBlock> BEDROCK_DRILL = main(17999, BedrockDrillBlock::new);
     public static final DeferredBlock<LightningRodBlock> LIGHTNING_ROD = main(17998, LightningRodBlock::new);
     public static final DeferredBlock<VonDaGraaggBlock> VON_DA_GRAAGG = main(17996, VonDaGraaggBlock::new);
+    public static final DeferredBlock<LogisticsCoreBlock> LOGISTICS_CORE = main(17997, LogisticsCoreBlock::new);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FusionReactorBlockEntity>> FUSION_REACTOR_ENTITY =
             entity("fusion_reactor", FusionReactorBlockEntity::new, FUSION_REACTOR);
@@ -39,6 +42,8 @@ public final class SpecialMultiblocks {
             entity("lightning_rod", LightningRodBlockEntity::new, LIGHTNING_ROD);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VonDaGraaggBlockEntity>> VON_DA_GRAAGG_ENTITY =
             entity("von_da_graagg_generator", VonDaGraaggBlockEntity::new, VON_DA_GRAAGG);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LogisticsCoreBlockEntity>> LOGISTICS_CORE_ENTITY =
+            entity("logistics_core", LogisticsCoreBlockEntity::new, LOGISTICS_CORE);
 
     private SpecialMultiblocks() {}
 
@@ -70,5 +75,6 @@ public final class SpecialMultiblocks {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BEDROCK_DRILL_ENTITY.get(), BedrockDrillBlockEntity::fluidAccess);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, BEDROCK_DRILL_ENTITY.get(), BedrockDrillBlockEntity::energyReceiver);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, VON_DA_GRAAGG_ENTITY.get(), VonDaGraaggBlockEntity::energyReceiver);
+        event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, LOGISTICS_CORE_ENTITY.get(), LogisticsCoreBlockEntity::energyReceiver);
     }
 }
