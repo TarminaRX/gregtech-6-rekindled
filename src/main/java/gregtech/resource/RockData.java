@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import gregtech.GregTech;
 import gregtech.block.RockOreType;
 import gregtech.block.RockShape;
 import gregtech.block.RockType;
@@ -11,18 +12,24 @@ import gregtech.material.MaterialCatalog;
 import gregtech.material.ResourceNames;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTRocks;
+import gregtech.registry.GTSlabs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-/** Creates the drops and tags of the rocks. */
+/** Creates the drops, tags and crafting recipes of the rocks. */
 final class RockData {
-    private static final ResourceLocation COBBLESTONES = common("cobblestones");
+    private static final ResourceLocation COBBLESTONES = common("cobblestones/normal");
+    private static final ResourceLocation MOSSY_COBBLESTONES = common("cobblestones/mossy");
     private static final ResourceLocation STONES = common("stones");
     private static final ResourceLocation ORES = common("ores");
+    private static final ResourceLocation STONE_BRICKS = ResourceLocation.withDefaultNamespace("stone_bricks");
+    private static final ResourceLocation SLABS = ResourceLocation.withDefaultNamespace("slabs");
+    private static final ResourceLocation MINED_WITH_CHISEL = GregTech.id("mineable/chisel");
     /** Fortune has a different range for every level, so each needs an entry. Nothing in vanilla goes above 3. */
     private static final int HIGHEST_FORTUNE = 10;
 
@@ -37,33 +44,46 @@ final class RockData {
     static void addTo(Map<ResourceLocation, String> files) {
         RockData data = new RockData(files);
         GTRocks.rocks().forEach((rock, shapes) -> shapes.forEach((shape, block) -> data.addRock(rock, shape, block)));
+        GTSlabs.rocks().forEach((rock, shapes) -> shapes.values().forEach(slab -> data.addSlab(rock, slab)));
         GTRocks.rockOres().forEach(data::addRockOre);
+        StoneGroups.addTo(data.itemTags);
         data.blockTags.forEach((tag, blocks) -> TagFiles.add(files, "tags/block/", tag, blocks));
         data.itemTags.forEach((tag, items) -> TagFiles.add(files, "tags/item/", tag, items));
+        StoneCrafting.addTo(files);
     }
 
     private void addRock(RockType rock, RockShape shape, DeferredBlock<?> block) {
         String id = block.getId().toString();
-        addMiningTags(rock.toolLevel(), id);
-        if (rock.witherProof()) add(blockTags, BlockTags.WITHER_IMMUNE.location(), id);
-        if (shape == RockShape.STONE) {
-            // Lets caves, geodes and plants of neighbouring chunks treat it like stone.
-            add(blockTags, BlockTags.BASE_STONE_OVERWORLD.location(), id);
-            add(blockTags, STONES, id);
-            add(itemTags, STONES, id);
-        } else {
-            add(blockTags, COBBLESTONES, id);
-            add(itemTags, COBBLESTONES, id);
+        addTags(rock, id);
+        for (var tags : List.of(blockTags, itemTags)) {
+            switch (shape) {
+                case STONE -> add(tags, STONES, id);
+                case COBBLESTONE -> add(tags, COBBLESTONES, id);
+                case MOSSY_COBBLESTONE -> add(tags, MOSSY_COBBLESTONES, id);
+                case SMOOTH -> {}
+                default -> add(tags, STONE_BRICKS, id);
+            }
         }
-        if (shape == RockShape.COBBLESTONE) {
-            // Most of the ground is not vanilla stone any more, so tools and furnaces have to accept this.
-            add(itemTags, ResourceLocation.withDefaultNamespace("stone_crafting_materials"), id);
-            add(itemTags, ResourceLocation.withDefaultNamespace("stone_tool_materials"), id);
-        }
+        // Lets caves, geodes and plants of neighbouring chunks treat it like stone.
+        if (shape == RockShape.STONE) add(blockTags, BlockTags.BASE_STONE_OVERWORLD.location(), id);
 
         String cobblestone = GTRocks.rocks().get(rock).get(RockShape.COBBLESTONE).getId().toString();
         GeneratedPack.addJson(files, block.getId().withPrefix("loot_table/blocks/"),
                 shape == RockShape.STONE ? table(silkTouch(id), item(cobblestone)) : table(item(id)));
+    }
+
+    private void addSlab(RockType rock, DeferredBlock<?> slab) {
+        String id = slab.getId().toString();
+        addTags(rock, id);
+        add(blockTags, SLABS, id);
+        add(itemTags, SLABS, id);
+        GeneratedPack.addJson(files, slab.getId().withPrefix("loot_table/blocks/"), table(item(id)));
+    }
+
+    private void addTags(RockType rock, String id) {
+        addMiningTags(rock.toolLevel(), id);
+        add(blockTags, MINED_WITH_CHISEL, id);
+        if (rock.witherProof()) add(blockTags, BlockTags.WITHER_IMMUNE.location(), id);
     }
 
     private void addRockOre(RockOreType type, DeferredBlock<?> block) {
@@ -92,7 +112,7 @@ final class RockData {
         ToolLevels.tagOf(toolLevel).ifPresent(tag -> add(blockTags, tag.location(), id));
     }
 
-    private static void add(Map<ResourceLocation, JsonArray> tags, ResourceLocation tag, String entry) {
+    static void add(Map<ResourceLocation, JsonArray> tags, ResourceLocation tag, String entry) {
         tags.computeIfAbsent(tag, name -> new JsonArray()).add(entry);
     }
 

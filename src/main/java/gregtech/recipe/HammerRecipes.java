@@ -24,8 +24,7 @@ import java.util.Map;
  * What a hammer smashes: ores, stone, glass and more. Mining with a hard hammer uses these recipes. The ones for
  * hammering on an anvil are in {@link AnvilRecipes}.
  *
- * <p>Blocks that are younger than Minecraft 1.7.10 have no recipe. Those of the original's own stones have to be added
- * together with the stones.
+ * <p>Blocks that are younger than Minecraft 1.7.10 have no recipe. Our own rocks are in {@link RockSmashing}.
  */
 public final class HammerRecipes {
     private static final long ENERGY_PER_TICK = 16;
@@ -41,7 +40,7 @@ public final class HammerRecipes {
     private static final FixedRecipes BLOCKS = createBlockRecipes();
 
     /** The original asks the fixed recipes first. */
-    public static final RecipeMap HAMMER = RecipeMap.of("gt.recipe.hammer", List.of(BLOCKS, new OreCrushing()));
+    public static final RecipeMap HAMMER = RecipeMap.of("gt.recipe.hammer", List.of(BLOCKS, new RockSmashing(), new OreCrushing()));
 
     private HammerRecipes() {}
 

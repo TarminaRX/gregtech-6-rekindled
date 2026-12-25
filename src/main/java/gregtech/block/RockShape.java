@@ -1,10 +1,25 @@
 package gregtech.block;
 
-/** The natural shapes of this mod's rocks. The original has 13 more, such as bricks and tiles. */
+/** The shapes that every rock of this mod comes in. Their order is that of the damage values in the original. */
 public enum RockShape {
     STONE("stone", "", ""),
     COBBLESTONE("cobblestone", "", " Cobblestone"),
-    MOSSY_COBBLESTONE("mossy_cobblestone", "Mossy ", " Cobblestone");
+    MOSSY_COBBLESTONE("mossy_cobblestone", "Mossy ", " Cobblestone"),
+    BRICKS("bricks", "", " Bricks"),
+    CRACKED_BRICKS("cracked_bricks", "Cracked ", " Bricks"),
+    MOSSY_BRICKS("mossy_bricks", "Mossy ", " Bricks"),
+    CHISELED("chiseled", "Chiseled ", ""),
+    SMOOTH("smooth", "Smooth ", ""),
+    /** Bricks with an iron rod in them. */
+    REINFORCED_BRICKS("reinforced_bricks", "Reinforced ", " Bricks"),
+    /** Bricks that give a redstone signal. */
+    REDSTONE_BRICKS("redstone_bricks", "Redstoned ", " Bricks"),
+    TILES("tiles", "", " Tiles"),
+    SMALL_TILES("small_tiles", "Small ", " Tiles"),
+    SMALL_BRICKS("small_bricks", "Small ", " Bricks"),
+    WINDMILL_TILES_A("windmill_tiles_a", "", " Windmill Tiles A"),
+    WINDMILL_TILES_B("windmill_tiles_b", "", " Windmill Tiles B"),
+    SQUARE_BRICKS("square_bricks", "", " Square Bricks");
 
     private final String path;
     private final String before;
@@ -28,5 +43,76 @@ public enum RockShape {
     /** The damage value it had in the original. */
     public int originalMeta() {
         return ordinal();
+    }
+
+    /** Whether the ground consists of it. Creatures only spawn on these. */
+    public boolean isNatural() {
+        return ordinal() <= MOSSY_COBBLESTONE.ordinal();
+    }
+
+    /** Whether there is nothing in it but the rock, so that it can stand for it when something is made of stone. */
+    public boolean isPure() {
+        return this != REINFORCED_BRICKS && this != REDSTONE_BRICKS;
+    }
+
+    public boolean isMossy() {
+        return this == MOSSY_COBBLESTONE || this == MOSSY_BRICKS;
+    }
+
+    /** Rough enough for mushrooms. */
+    public boolean isRough() {
+        return isNatural() || this == CRACKED_BRICKS || this == MOSSY_BRICKS;
+    }
+
+    /** What moss makes of it, or the shape itself if moss does not grow there. */
+    public RockShape withMoss() {
+        return switch (this) {
+            case COBBLESTONE -> MOSSY_COBBLESTONE;
+            case BRICKS, CRACKED_BRICKS -> MOSSY_BRICKS;
+            default -> this;
+        };
+    }
+
+    /** What fire leaves of it. */
+    public RockShape withoutMoss() {
+        return switch (this) {
+            case MOSSY_COBBLESTONE -> COBBLESTONE;
+            case MOSSY_BRICKS -> BRICKS;
+            default -> this;
+        };
+    }
+
+    public RockShape chiseled() {
+        return switch (this) {
+            case STONE -> SMOOTH;
+            case BRICKS -> CRACKED_BRICKS;
+            case CRACKED_BRICKS -> COBBLESTONE;
+            case MOSSY_BRICKS -> MOSSY_COBBLESTONE;
+            case SMOOTH -> CHISELED;
+            case TILES, SMALL_BRICKS, SQUARE_BRICKS -> SMALL_TILES;
+            case WINDMILL_TILES_A -> WINDMILL_TILES_B;
+            case WINDMILL_TILES_B -> WINDMILL_TILES_A;
+            default -> this;
+        };
+    }
+
+    public RockShape filed() {
+        return switch (this) {
+            case STONE -> SMOOTH;
+            case BRICKS -> SMALL_BRICKS;
+            case TILES, SMALL_BRICKS, SQUARE_BRICKS -> SMALL_TILES;
+            case WINDMILL_TILES_A -> WINDMILL_TILES_B;
+            case WINDMILL_TILES_B -> WINDMILL_TILES_A;
+            default -> this;
+        };
+    }
+
+    /** What a hit with a hammer makes of a block in the world. Stone stays, because the hammer is for prospecting there. */
+    public RockShape hammered() {
+        return switch (this) {
+            case STONE, COBBLESTONE, MOSSY_COBBLESTONE, REINFORCED_BRICKS, REDSTONE_BRICKS -> this;
+            case CRACKED_BRICKS, SMOOTH -> COBBLESTONE;
+            default -> CRACKED_BRICKS;
+        };
     }
 }
