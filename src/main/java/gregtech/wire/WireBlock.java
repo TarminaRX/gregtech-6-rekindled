@@ -78,7 +78,7 @@ public final class WireBlock extends ConnectorBlock {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (type.hurtsOnTouch() && !level.isClientSide && level.getBlockEntity(pos) instanceof WireBlockEntity wire) {
+        if (type.hurtsOnTouch() && !level.isClientSide && !isInDryFoam(level, pos) && level.getBlockEntity(pos) instanceof WireBlockEntity wire) {
             ElectricShock.apply(entity, wire.powerLastTick());
         }
     }

@@ -20,6 +20,7 @@ import gregtech.cover.Cover;
 import gregtech.item.DescribedItem;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialUnits;
+import gregtech.pipe.ConnectorFoam;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -30,10 +31,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,6 +75,7 @@ public final class GTBuildingBlocks {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, GregTech.MOD_ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, GregTech.MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GregTech.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GregTech.MOD_ID);
 
     /** What a rail does besides guiding minecarts. */
@@ -177,6 +181,14 @@ public final class GTBuildingBlocks {
     /** The number of a {@link FoamSprayItem.Mode}. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SPRAY_MODE = registerNumber("spray_mode");
 
+    /** What is around a pipe, a wire or an axle, and the same on its item. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ConnectorFoam>> CONNECTOR_FOAM = ATTACHMENTS.register("connector_foam", () ->
+            AttachmentType.<ConnectorFoam>builder(() -> {
+                throw new IllegalStateException("Foam has to be sprayed on");
+            }).serialize(new ConnectorFoam.Serializer()).sync(new ConnectorFoam.SyncHandler()).build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ConnectorFoam>> FOAM_ON_ITEM =
+            COMPONENTS.registerComponentType("connector_foam", builder -> builder.persistent(ConnectorFoam.CODEC).networkSynchronized(ConnectorFoam.STREAM_CODEC));
+
     public static final DeferredItem<DescribedItem> EMPTY_CAN = ITEMS.register("spray_can/empty", DescribedItem::new);
 
     static {
@@ -218,6 +230,7 @@ public final class GTBuildingBlocks {
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
         COMPONENTS.register(modBus);
+        ATTACHMENTS.register(modBus);
         TABS.register(modBus);
         GTScaffolds.register(modBus);
     }

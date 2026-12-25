@@ -125,6 +125,11 @@ public class ColoredBlock extends Block implements Foamable, ToolTarget {
     }
 
     @Override
+    public boolean takesFoam() {
+        return kind.isFoam();
+    }
+
+    @Override
     public boolean hasFoam(Level level, BlockPos pos, BlockState state) {
         return kind.isFoam();
     }

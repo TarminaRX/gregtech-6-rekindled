@@ -142,7 +142,7 @@ final class CoveredModel extends BakedModelWrapper<BakedModel> {
         return faces.isEmpty() ? model.getParticleIcon() : faces.getFirst().getSprite();
     }
 
-    private static BakedQuad colored(BakedQuad quad, int argb) {
+    static BakedQuad colored(BakedQuad quad, int argb) {
         int[] vertices = quad.getVertices().clone();
         int abgr = argb & 0xFF00FF00 | argb << 16 & 0xFF0000 | argb >> 16 & 0xFF;
         int size = vertices.length / 4;

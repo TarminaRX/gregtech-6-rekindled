@@ -8,6 +8,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** A block of construction foam, or one that can be covered with it. All of this is only called on the server. */
 public interface Foamable {
+    /** Whether a can sprays at the block itself. Otherwise the foam goes next to it, as with any wall. */
+    default boolean takesFoam() {
+        return true;
+    }
+
     boolean hasFoam(Level level, BlockPos pos, BlockState state);
 
     /**
