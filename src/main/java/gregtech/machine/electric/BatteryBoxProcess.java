@@ -17,6 +17,11 @@ public final class BatteryBoxProcess {
         /** Whether packets of the box can go in and out at all. */
         boolean fits();
 
+        /** Whether it can be charged. */
+        default boolean canCharge() {
+            return fits();
+        }
+
         long insert(long packets);
 
         long extract(long packets);
@@ -43,6 +48,7 @@ public final class BatteryBoxProcess {
     private final long capacity;
     private long energy;
     private int usable;
+    private int chargeable;
     private long receivable;
     private int limit;
 
@@ -98,11 +104,12 @@ public final class BatteryBoxProcess {
     /** Has to be called whenever its batteries are others than before. */
     void count(List<Battery> batteries) {
         usable = (int) batteries.stream().filter(Battery::fits).count();
+        chargeable = (int) batteries.stream().filter(Battery::canCharge).count();
     }
 
     void tick(Surroundings surroundings) {
         if (energy >= voltage && usable > 0) energy -= voltage * surroundings.emit(voltage, limit == 0 ? usable : Math.min(limit, usable));
-        receivable = usable * voltage * INPUT_PACKETS_PER_BATTERY;
+        receivable = chargeable * voltage * INPUT_PACKETS_PER_BATTERY;
     }
 
     /** Works like {@link gregtech.energy.EnergyReceiver#insert}. */

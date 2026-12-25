@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Arrays;
 
-/** A dynamo, heater, cooler, magnet or laser. They only show whether they are running. */
+/** A dynamo, heater, cooler, magnet, laser or absorber of light. They only show whether they are running. */
 public final class PlainConverterBlock extends ElectricConverterBlock {
     public static final BooleanProperty ACTIVE = RotationConverterBlock.ACTIVE;
 
@@ -55,12 +55,12 @@ public final class PlainConverterBlock extends ElectricConverterBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return kind() == ConverterKind.HEATER ? HEATER_SHAPES[state.getValue(FACING).ordinal()] : super.getCollisionShape(state, level, pos, context);
+        return kind().isHeater() ? HEATER_SHAPES[state.getValue(FACING).ordinal()] : super.getCollisionShape(state, level, pos, context);
     }
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (kind() == ConverterKind.HEATER && !level.isClientSide && state.getValue(ACTIVE)) HeatDamage.apply(entity, burn);
+        if (kind().isHeater() && !level.isClientSide && state.getValue(ACTIVE)) HeatDamage.apply(entity, burn);
     }
 
     private static VoxelShape heater(Direction facing) {

@@ -2,6 +2,7 @@ package gregtech.machine.electric;
 
 import gregtech.energy.ElectricPort;
 import gregtech.energy.EnergyType;
+import gregtech.energy.LightPort;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.rotation.ConverterBlock;
 import gregtech.machine.rotation.ConverterProcess;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /** A machine that turns electricity into something else, or the other way round. Its {@link ConverterKind} says how. */
-public abstract class ElectricConverterBlock extends ConverterBlock implements ElectricPort {
+public abstract class ElectricConverterBlock extends ConverterBlock implements ElectricPort, LightPort {
     /** One way for energy to leave. */
     record Outlet(Sides sides, EnergyType type) {}
 
@@ -64,7 +65,8 @@ public abstract class ElectricConverterBlock extends ConverterBlock implements E
         var parameters = definition().parameters();
         long packets = parameters.contains("gt.multiplier") ? parameters.getLong("gt.multiplier") : 1;
         return new ConverterProcess(parameters.getLong("gt.input"), parameters.getLong("gt.output"), packets,
-                ConverterProcess.Rules.of(input, outlets.getFirst().type(), parameters.getBoolean("gt.wasteenergy")));
+                new ConverterProcess.Rules(parameters.getBoolean("gt.wasteenergy"), input == EnergyType.ELECTRICITY || input == EnergyType.FLUX,
+                        outlets.getFirst().type().addsUpFromSmallPackets()));
     }
 
     /** The state that shows what it does. */
@@ -83,10 +85,24 @@ public abstract class ElectricConverterBlock extends ConverterBlock implements E
         return uses(EnergyType.ELECTRICITY, state, side);
     }
 
+    @Override
+    public final boolean shines(BlockState state, Direction side) {
+        return gives(EnergyType.LIGHT, state.getValue(FACING), side);
+    }
+
+    private boolean gives(EnergyType type, Direction facing, Direction side) {
+        return outlets.stream().anyMatch(outlet -> outlet.type == type && outlet.sides.contains(facing, side));
+    }
+
+    /** Whether anything on this side has to do with flux. */
+    final boolean usesFlux(BlockState state, Direction side) {
+        return uses(EnergyType.FLUX, state, side);
+    }
+
     private boolean uses(EnergyType type, BlockState state, Direction side) {
         Direction facing = state.getValue(FACING);
         return input == type && kind.input().contains(facing, side)
-                || outlets.stream().anyMatch(outlet -> outlet.type == type && outlet.sides.contains(facing, side));
+                || gives(type, facing, side);
     }
 
     @Override

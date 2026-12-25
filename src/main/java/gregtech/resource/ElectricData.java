@@ -44,7 +44,7 @@ final class ElectricData {
     private static final int LAST_SIMPLE_TRANSFORMER = 2;
 
     /** Keeps what the block entity knows, such as the charge of a battery. */
-    private static final String BATTERY_DROPS = """
+    static final String BATTERY_DROPS = """
             {
               "type": "minecraft:block",
               "pools": [{
@@ -58,7 +58,7 @@ final class ElectricData {
               }]
             }""";
     /** Only remembers how it is set if that is unusual, so that others stack. */
-    private static final String ENGINE_DROPS = """
+    static final String ENGINE_DROPS = """
             {
               "type": "minecraft:block",
               "pools": [{
@@ -103,19 +103,13 @@ final class ElectricData {
         addRecipes(files);
     }
 
-    private static void addDrops(Map<ResourceLocation, String> files, ResourceLocation block, String table) {
+    static void addDrops(Map<ResourceLocation, String> files, ResourceLocation block, String table) {
         GeneratedPack.addJson(files, block.withPrefix("loot_table/blocks/"), JsonParser.parseString(table).getAsJsonObject());
     }
 
     private static void addTags(Map<ResourceLocation, String> files) {
         Map<ResourceLocation, JsonArray> tags = new HashMap<>();
-        GTElectric.machines().forEach(block -> {
-            if (!block.get().definition().harvestTool().equals("wrench")) {
-                throw new IllegalStateException("Not picked up with a wrench: " + block.get().definition().displayName());
-            }
-            addToTag(tags, GregTech.id("machines/mined_with_wrench"), block.getId());
-            ToolLevels.tagOf(block.get().definition().harvestLevel()).ifPresent(level -> addToTag(tags, level.location(), block.getId()));
-        });
+        GTElectric.machines().forEach(block -> addWrenchTags(tags, block));
         GTElectric.batteries().forEach(battery -> addToTag(tags, BlockTags.MINEABLE_WITH_PICKAXE.location(), battery.getId()));
         tags.forEach((tag, blocks) -> GeneratedPack.addToTag(files, tag.withPrefix("tags/block/"), blocks));
 
@@ -125,6 +119,15 @@ final class ElectricData {
             GeneratedPack.addToTag(files, tag.withPrefix("tags/item/"), array(crystal.getId().toString()));
             GeneratedPack.addToTag(files, MaterialItemTags.tagOf(gem.form()).withPrefix("tags/item/"), array("#" + tag));
         });
+    }
+
+    /** For anything with a front, which a wrench of the right quality picks up. */
+    static void addWrenchTags(Map<ResourceLocation, JsonArray> tags, DeferredBlock<? extends MachineBlock> block) {
+        if (!block.get().definition().harvestTool().equals("wrench")) {
+            throw new IllegalStateException("Not picked up with a wrench: " + block.get().definition().displayName());
+        }
+        addToTag(tags, GregTech.id("machines/mined_with_wrench"), block.getId());
+        ToolLevels.tagOf(block.get().definition().harvestLevel()).ifPresent(level -> addToTag(tags, level.location(), block.getId()));
     }
 
     private static void addRecipes(Map<ResourceLocation, String> files) {
@@ -168,7 +171,7 @@ final class ElectricData {
         return ShapedRecipe.tag(MaterialItemTags.tagOf(MaterialCatalog.get().form(form), material));
     }
 
-    private static void addToTag(Map<ResourceLocation, JsonArray> tags, ResourceLocation tag, ResourceLocation block) {
+    static void addToTag(Map<ResourceLocation, JsonArray> tags, ResourceLocation tag, ResourceLocation block) {
         tags.computeIfAbsent(tag, name -> new JsonArray()).add(block.toString());
     }
 
