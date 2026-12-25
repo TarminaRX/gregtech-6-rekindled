@@ -42,7 +42,11 @@ final class MiscCrafting {
         add(files, GTMiscBlocks.miniPortals().get(PortalKind.NETHER).getId(), new ShapedRecipe("OOO", "OsO", "OOO").with('O', part("stickLong", "Obsidian")));
         add(files, GTMiscBlocks.miniPortals().get(PortalKind.END).getId(), new ShapedRecipe("ESE", "STS", "ESE")
                 .with('E', item(Items.ENDER_EYE)).with('S', part("stickLong", "Endstone")).with('T', item(Items.GHAST_TEAR)));
-        add(files, GTMiscBlocks.GREG_O_LANTERN.getId(), new ShapedRecipe("Pk", "T ").with('P', item(Items.PUMPKIN)).with('T', item(Items.TORCH)));
+        // Those of the original had a face already when they grew.
+        JsonArray pumpkin = new JsonArray();
+        pumpkin.add(item(Items.CARVED_PUMPKIN));
+        pumpkin.add(item(Items.PUMPKIN));
+        add(files, GTMiscBlocks.GREG_O_LANTERN.getId(), new ShapedRecipe("Pk", "T ").with('P', pumpkin).with('T', item(Items.TORCH)));
         OldItems.find(OldItems.TECHNOLOGICAL, MAGIC_CIRCUIT).stream().findFirst().ifPresent(circuit -> add(files, GTMiscBlocks.MAGIC_FIELD_ABSORBER.getId(),
                 new ShapedRecipe("WOW", "LBL", "CMC").with('W', part("wireFine", "Gold")).with('O', part("plate", "Obsidian")).with('L', part("gem", "Lapis"))
                         .with('B', item(Items.BEACON)).with('C', item(circuit)).with('M', part("casingMachine", "Palladium"))));
