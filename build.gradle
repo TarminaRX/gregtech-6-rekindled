@@ -83,7 +83,7 @@ tasks.named('processResources') {
                 'alloys.json', 'molds.json', 'item-contents.json',
                 'drink-stats.json', 'food-stats.json', 'food-items.json', 'food-doses.json', 'sandwich-ingredients.json', 'loot.json'
         include 'books.json.gz'
-        include 'material-origins.json'
+        include 'material-origins.json', 'material-aliases.json'
         // The ones that gregtech.recipe.exported reads.
         ['autoclave', 'autocrafting', 'bath', 'bedrockorelist', 'boxinator', 'bumblelyzer', 'burnmixer', 'canner',
          'catalyticcracking', 'centrifuge', 'coagulator', 'cokeoven', 'compressor', 'crusher', 'cryodistillationtower',

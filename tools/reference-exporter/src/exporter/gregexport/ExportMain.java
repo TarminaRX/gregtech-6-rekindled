@@ -13,6 +13,7 @@ import gregexport.fluids.FluidExporter;
 import gregexport.food.FoodExporter;
 import gregexport.loot.LootExporter;
 import gregexport.reactor.ReactorSamples;
+import gregexport.tooltips.MaterialAliasExporter;
 import gregexport.tooltips.MaterialOriginExporter;
 import gregexport.tooltips.TooltipExporter;
 import gregexport.worldgen.TreeSamples;
@@ -54,6 +55,7 @@ public final class ExportMain {
 			BeeSamples.export(output);
 			TooltipExporter.export(output);
 			MaterialOriginExporter.export(output);
+			MaterialAliasExporter.export(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
 			TreeSamples.export(output);
