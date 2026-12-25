@@ -80,7 +80,7 @@ class MultiblockCraftingTest {
         return Character.isLowerCase(letter) ? "craftingTool" + TOOLS.get(letter) : blueprint.key().get(letter).original();
     }
 
-    /** Whatever does not exist yet has to be a block of a large machine, or the air vent. */
+    /** Whatever does not exist yet has to be a block of a large machine, or one of these. */
     @Test
     void allOtherIngredientsExist(MinecraftServer server) {
         Set<String> missing = new HashSet<>();
@@ -88,8 +88,8 @@ class MultiblockCraftingTest {
             blueprint.key().values().stream().filter(ingredient -> ingredient.today().get().isEmpty()).forEach(ingredient -> missing.add(ingredient.original()));
         }
         missing.removeIf(name -> name.matches(OldItems.MACHINES + ":1[78]\\d{3}"));
-        Growth.checkMissing(Map.of("air vent", 1, "storage blocks", 4),
-                missing.stream().collect(Collectors.toMap(name -> name.startsWith("blockPlate") ? "storage blocks" : "air vent", name -> 1, Integer::sum)));
+        Growth.checkMissing(Map.of("air vent", 1, "plateWoodTreated", 1, "storage blocks", 4), missing.stream().collect(Collectors.toMap(
+                name -> name.startsWith("blockPlate") ? "storage blocks" : name.endsWith(":1022") ? "air vent" : name, name -> 1, Integer::sum)));
     }
 
     @Test

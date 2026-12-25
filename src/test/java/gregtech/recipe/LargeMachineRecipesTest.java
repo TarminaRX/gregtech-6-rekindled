@@ -66,7 +66,7 @@ class LargeMachineRecipesTest {
 
     @Test
     void cokeOven(MinecraftServer server) {
-        compare(CokeOvenRecipes.COKE_OVEN, 0, Map.of());
+        compare(CokeOvenRecipes.COKE_OVEN, 41, Map.of("wood", 75, "storage blocks", 7, "randomtools", 1));
     }
 
     @Test

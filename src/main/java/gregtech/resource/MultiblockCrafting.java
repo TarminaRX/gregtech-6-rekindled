@@ -34,6 +34,7 @@ final class MultiblockCrafting {
 
     /** Only the fire bricks take any clay, so there is no {@link MaterialGroup} for it. */
     private static final List<String> CLAYS = List.of("Clay", "ClayBrown", "ClayRed", "Bentonite", "Palygorskite", "Kaolinite");
+    private static final int TREATED_PLANKS = 10;
     /** Wooden buckets of nine kinds of wood. The first number is that of an empty one. */
     private static final int WOODEN_BUCKETS = 2000;
     private static final int BUCKET_VARIANTS = 100;
@@ -143,7 +144,7 @@ final class MultiblockCrafting {
     private static void addWallsAndTanks(List<Blueprint> all) {
         all.add(new Blueprint(WALLS, "CBC", "BWB", "CBC").with('C', clayDust()).with('B', "ingot", "ClayBrick")
                 .with('W', new Ingredient("container1000water", () -> Optional.of(ShapedRecipe.tag(WATER)))));
-        all.add(new Blueprint(WALLS + 1, "P P", "sLh", "P P").with('P', "plate", "WoodTreated").with('L', "plate", "Lead"));
+        all.add(new Blueprint(WALLS + 1, "P P", "sLh", "P P").with('P', treatedPlanks()).with('L', "plate", "Lead"));
         METALS.forEach((number, metal) -> all.add(new Blueprint(WALLS + number, "wPP", "hPP").with('P', "plate", metal)));
 
         all.add(new Blueprint(SMALL_TANKS + 1, " R ", "rMs", " R ").with('M', block(WALLS + 1)).with('R', "ring", "Lead"));
@@ -284,6 +285,17 @@ final class MultiblockCrafting {
             JsonArray dusts = new JsonArray();
             CLAYS.forEach(clay -> ShapedRecipe.materialItem(MaterialCatalog.get().form("dust"), MaterialCatalog.get().material(clay)).ifPresent(dusts::add));
             return dusts.isEmpty() ? Optional.empty() : Optional.of(dusts);
+        });
+    }
+
+    /** Ordinary and fireproof ones, which count as plates of treated wood. */
+    private static Ingredient treatedPlanks() {
+        return new Ingredient("plateWoodTreated", () -> {
+            JsonArray planks = new JsonArray();
+            for (String block : List.of("gregtech:gt.block.planks", "gregtech:gt.block.planks.fireproof")) {
+                OldItems.find(block, TREATED_PLANKS).forEach(item -> planks.add(ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(item))));
+            }
+            return planks.isEmpty() ? Optional.empty() : Optional.of(planks);
         });
     }
 
