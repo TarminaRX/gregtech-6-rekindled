@@ -1,6 +1,6 @@
-# Contracts: large machines, storage blocks and crates
+# Contracts: large machines, second round
 
-Five agents work at the same time, each in its own worktree. This file says who owns what. It is deleted after the last merge.
+Six agents work at the same time, each in its own worktree. This file says who owns what. It is deleted after the last merge.
 
 ## Rules for everybody
 
@@ -15,12 +15,14 @@ Five agents work at the same time, each in its own worktree. This file says who 
 
 | | Area | Files |
 |---|---|---|
-| A | The system: main blocks, parts, forming, and how parts lead to the machine. Distillation tower, cryo distillation tower and coke oven as the first machines | `machine/multiblock/` (but the files of C and E), `GTMultiblocks`, `BasicMachineBlockEntity`, `MachineTanks`, `MachineProcess` and the rest of `machine/basic` |
-| B | Storage blocks and crates | `GTStorageBlocks` and everything new for them, `MaterialItemLookup`, `MaterialAssets`, `MaterialItemTags` |
-| C | Structures of all 35 kinds of large machine, as data | `machine/multiblock/structure/` |
-| D | Recipes that only large machines have, fuels, and crafting recipes of all parts and main blocks | `DistillationTowerRecipes`, `CryoDistillationTowerRecipes`, `CokeOvenRecipes`, `ImplosionRecipes`, `FusionRecipes`, new fuel classes, `MultiblockCrafting` |
-| E | Arithmetic of large boilers, turbines, dynamos, heat exchangers, fusion reactors and tanks, without Minecraft | `machine/multiblock/process/` |
-| F | Covers: the system, the air vent, and pumps, conveyors and robot arms as covers | `cover/` (new package), `GTCovers`, `CoverItems`, `CoverCrafting`. Covers hang on block entities as NeoForge data attachments, so that the classes of A and others need no change |
+| B | Storage blocks and crates (still running) | `GTStorageBlocks` and everything new for them, `MaterialItemLookup`, `MaterialAssets`, `MaterialItemTags` |
+| F | Covers (still running) | `cover/`, `GTCovers`, `CoverItems`, `CoverCrafting` |
+| G | Large machines with recipes. All 17 are registered; G makes the special ones right. Also the system itself | `machine/basic`, `LargeMachineBlock`, `LargeMachineBlockEntity`, and the other classes directly in `machine/multiblock`, `GTMultiblocks` |
+| H | Large boilers, steam and gas turbines, dynamos, heat exchanger | `LargePowerMachines`, `machine/multiblock/power/` |
+| I | Large tanks and crucibles | `LargeTanks`, `machine/multiblock/tank/`, `machine/melting`, `machine/crucible` |
+| J | Fusion reactor, bedrock drill, lightning rod, Von da Graagg generator, logistics core | `SpecialMultiblocks`, `machine/multiblock/special/` |
+
+H, I and J may change classes in `machine/multiblock/process`, each those for their own machines. Pictures come from `import_multiblock_textures.py`: whoever needs more writes an importer of their own.
 
 ## Names that others rely on
 
@@ -28,3 +30,15 @@ Five agents work at the same time, each in its own worktree. This file says who 
 - Main blocks: `gregtech:multiblock/<name in snake case>`, such as `multiblock/cryo_distillation_tower`. If there are several of different materials, `multiblock/<kind>/<material>`.
 - `Structures.of(int mainBlock)` in `machine/multiblock/structure` gives the `Structure` of a main block by its number in the original. C provides it. A writes the three it needs in a class of its own for its tests, and the integrator switches over.
 - Storage blocks: `gregtech:storage/<raw, gem, dust, ingot, plate, plate_gem, solid>/<material>`. Crates: `gregtech:crate/<...>/<material>` for 16 pieces and `gregtech:crate_64/<...>/<material>` for 64.
+
+## How to add a large machine that has no recipes
+
+1. Extend `MultiblockMainBlock` and `MultiblockMainBlockEntity`. Forming, building by hand, the magnifying glass and tooltips are done. Write `work()`, which also runs while the machine is incomplete, so ask `formation().isFormed()`.
+2. In your registry class: a list of blocks made with `GTMultiblocks.main(number, path, factory)`, a `BlockEntityType` in `GTMultiblocks.BLOCK_ENTITIES`, and the capabilities of the main block itself in `registerCapabilities`.
+3. Override `partItems`, `partFluids` or `partEnergy` for what goes through parts, and `givesEnergy` so that wires and axles connect to `ENERGY_OUT` parts. Send energy from `formation().at(right, up, back)`.
+
+- A side of a part counts as the same direction in the world on the main block.
+- `MachineBlock` faces horizontally. For up and down, override `facingProperty()` and `getStateForPlacement`.
+- Extra conditions go into `isRight`. A structure of variable height needs its own `structure` and `owns`.
+- `machine/multiblock/process` has the arithmetic, checked against the original's own code. The class comments say which sides and parts take and give what.
+- Test with `MultiblockSite`, which has room for 15 by 15 blocks. `FormationTest` covers every main block by itself.

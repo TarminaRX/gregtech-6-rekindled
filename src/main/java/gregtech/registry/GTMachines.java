@@ -101,9 +101,12 @@ public final class GTMachines {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GregTech.MOD_ID);
 
+    /** What ovens do, small and large ones. */
+    static final RecipeMap FURNACE = RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()));
+
     /** Every kind of basic machine. A new one needs a line here and its textures, see import_machine_textures.py. */
     private static final List<BasicMachineType> BASIC_MACHINE_TYPES = List.of(
-            new BasicMachineType("oven", RecipeMap.of("mc.recipe.furnace", List.of(new FurnaceRecipeSource()))),
+            new BasicMachineType("oven", FURNACE),
             new BasicMachineType("crusher", CrusherRecipes.CRUSHER),
             new BasicMachineType("sifter", SifterRecipes.SIFTER),
             new BasicMachineType("squeezer", SqueezerRecipes.SQUEEZER),

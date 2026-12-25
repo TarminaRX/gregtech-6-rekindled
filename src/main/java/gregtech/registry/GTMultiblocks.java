@@ -10,10 +10,23 @@ import gregtech.machine.multiblock.LargeMachineBlock;
 import gregtech.machine.multiblock.LargeMachineBlockEntity;
 import gregtech.machine.multiblock.MultiblockPartBlock;
 import gregtech.machine.multiblock.MultiblockPartBlockEntity;
+import gregtech.recipe.AutoclaveRecipes;
+import gregtech.recipe.BathRecipes;
+import gregtech.recipe.CentrifugeRecipes;
+import gregtech.recipe.CoagulatorRecipes;
 import gregtech.recipe.CokeOvenRecipes;
+import gregtech.recipe.CrusherRecipes;
 import gregtech.recipe.CryoDistillationTowerRecipes;
 import gregtech.recipe.DistillationTowerRecipes;
+import gregtech.recipe.ElectrolyzerRecipes;
+import gregtech.recipe.FermenterRecipes;
+import gregtech.recipe.ImplosionRecipes;
+import gregtech.recipe.MatterFabricatorRecipes;
+import gregtech.recipe.MixerRecipes;
 import gregtech.recipe.RecipeMap;
+import gregtech.recipe.ShredderRecipes;
+import gregtech.recipe.SluiceRecipes;
+import gregtech.recipe.SqueezerRecipes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -51,7 +64,7 @@ public final class GTMultiblocks {
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(GregTech.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
-    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+    static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, GregTech.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GregTech.MOD_ID);
@@ -68,8 +81,22 @@ public final class GTMultiblocks {
     /** Large machines with recipes, by the number of their main block. A new one only needs a line here. */
     private static final List<DeferredBlock<LargeMachineBlock>> LARGE_MACHINES = List.of(
             largeMachine(17000, CokeOvenRecipes.COKE_OVEN),
+            largeMachine(17100, CentrifugeRecipes.CENTRIFUGE),
             largeMachine(17101, DistillationTowerRecipes.DISTILLATION_TOWER),
-            largeMachine(17111, CryoDistillationTowerRecipes.CRYO_DISTILLATION_TOWER));
+            largeMachine(17102, MixerRecipes.MIXER),
+            largeMachine(17103, ElectrolyzerRecipes.ELECTROLYZER),
+            largeMachine(17104, BathRecipes.BATH),
+            largeMachine(17105, CoagulatorRecipes.COAGULATOR),
+            largeMachine(17106, GTMachines.FURNACE),
+            largeMachine(17107, SluiceRecipes.SLUICE),
+            largeMachine(17108, CrusherRecipes.CRUSHER),
+            largeMachine(17109, ShredderRecipes.SHREDDER),
+            largeMachine(17110, ImplosionRecipes.IMPLOSION),
+            largeMachine(17111, CryoDistillationTowerRecipes.CRYO_DISTILLATION_TOWER),
+            largeMachine(17112, AutoclaveRecipes.AUTOCLAVE),
+            largeMachine(17113, FermenterRecipes.FERMENTER),
+            largeMachine(17114, SqueezerRecipes.SQUEEZER),
+            largeMachine(17199, MatterFabricatorRecipes.MATTER_FABRICATOR));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MultiblockPartBlockEntity>> PART_ENTITY =
             BLOCK_ENTITIES.register("multiblock_part", () -> BlockEntityType.Builder
@@ -89,6 +116,9 @@ public final class GTMultiblocks {
     private GTMultiblocks() {}
 
     public static void register(IEventBus modBus) {
+        LargePowerMachines.load();
+        LargeTanks.load();
+        SpecialMultiblocks.load();
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
@@ -134,7 +164,7 @@ public final class GTMultiblocks {
      *
      * @param path what comes after {@code multiblock/}
      */
-    private static <T extends MachineBlock> DeferredBlock<T> main(
+    static <T extends MachineBlock> DeferredBlock<T> main(
             int number, Function<MachineDefinition, String> path, Function<MachineDefinition, T> factory) {
         MachineDefinition definition = MachineDefinitions.matching(machine -> machine.id() == number).getFirst();
         DeferredBlock<T> block = register("multiblock/" + path.apply(definition), definition, factory);
@@ -160,7 +190,7 @@ public final class GTMultiblocks {
                 ? Optional.of(toPath(name.substring(before.length(), name.length() - after.length()))) : Optional.empty();
     }
 
-    private static String toPath(String name) {
+    static String toPath(String name) {
         return name.toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
     }
 
@@ -175,5 +205,8 @@ public final class GTMultiblocks {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, LARGE_MACHINE_ENTITY.get(), LargeMachineBlockEntity::automationAccess);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, LARGE_MACHINE_ENTITY.get(), LargeMachineBlockEntity::fluidAccess);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, LARGE_MACHINE_ENTITY.get(), LargeMachineBlockEntity::energyReceiver);
+        LargePowerMachines.registerCapabilities(event);
+        LargeTanks.registerCapabilities(event);
+        SpecialMultiblocks.registerCapabilities(event);
     }
 }
