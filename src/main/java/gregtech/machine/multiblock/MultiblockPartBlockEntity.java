@@ -44,7 +44,7 @@ public final class MultiblockPartBlockEntity extends BlockEntity implements Item
 
     /** The machine it belongs to, complete or not. Null if there is none, or if it is not loaded. */
     public @Nullable MultiblockMain main() {
-        if (target == null || level == null || level.isClientSide) return null;
+        if (target == null || level == null || level.isClientSide || isRemoved()) return null;
         if (main instanceof BlockEntity known && !known.isRemoved()) return main;
         main = null;
         if (!level.isLoaded(target)) return null;
