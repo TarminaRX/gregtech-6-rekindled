@@ -102,7 +102,8 @@ public final class GeneralRules {
     @SubscribeEvent
     static void toolBreaks(PlayerDestroyItemEvent event) {
         Player player = event.getEntity();
-        if (!Server.TOOL_BREAK_FATIGUE.get() || player.level().isClientSide || player.hasInfiniteMaterials()) return;
+        // Dispensers and other placing without a player post it as well.
+        if (player == null || !Server.TOOL_BREAK_FATIGUE.get() || player.level().isClientSide || player.hasInfiniteMaterials()) return;
         if (event.getOriginal().getItem() instanceof SwordItem || event.getOriginal().getItem() instanceof DiggerItem) tire(player);
     }
 
