@@ -1,6 +1,7 @@
 package gregtech.tool;
 
 import gregtech.block.ToolLevels;
+import gregtech.material.MaterialEnchantments.Leveled;
 import gregtech.material.MaterialTags;
 import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
@@ -12,6 +13,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup.RegistryLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -36,6 +39,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -43,6 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -59,6 +64,7 @@ public class MaterialToolItem extends Item {
     private static final float SPEED_WITHOUT_MATERIAL = 1;
     private static final int BAR_WIDTH = 13;
     private static final float GREEN_HUE = 1 / 3F;
+    private static final String EMPTY = "Empty";
 
     private final ToolProperties properties;
 
@@ -288,6 +294,36 @@ public class MaterialToolItem extends Item {
         return false;
     }
 
+    /** What this kind of tool has by itself, whatever its material gives. */
+    protected List<Leveled> ownEnchantments(ItemStack tool) {
+        return List.of();
+    }
+
+    /** What it has by its material, see {@link ToolEnchantments}. Nothing while it cannot be used, as in the original. */
+    public final List<Leveled> materialEnchantments(ItemStack tool) {
+        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
+        // "Empty" heads cannot do anything in the original.
+        if (materials == null || !isUsable(tool) || materials.head().name().equals(EMPTY)) return List.of();
+        return ToolEnchantments.of(properties.enchantedAs(), materials.head(), ownEnchantments(tool));
+    }
+
+    @Override
+    public int getEnchantmentLevel(ItemStack tool, Holder<Enchantment> enchantment) {
+        int stored = super.getEnchantmentLevel(tool, enchantment);
+        return stored > 0 ? stored : ToolEnchantments.levelOf(materialEnchantments(tool), enchantment);
+    }
+
+    @Override
+    public ItemEnchantments getAllEnchantments(ItemStack tool, RegistryLookup<Enchantment> lookup) {
+        return ToolEnchantments.combine(materialEnchantments(tool), super.getAllEnchantments(tool, lookup), lookup);
+    }
+
+    /** The original never lets its tools shine. */
+    @Override
+    public boolean isFoil(ItemStack tool) {
+        return false;
+    }
+
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack before, ItemStack after, boolean slotChanged) {
         return slotChanged || !ItemStack.isSameItem(before, after);
@@ -312,12 +348,29 @@ public class MaterialToolItem extends Item {
         return Math.clamp(1 - (float) ToolWear.current(tool) / ToolWear.maximum(tool), 0, 1);
     }
 
+    /** Enchantments come last, as in the original. Subclasses add their own lines in {@link #appendToolText}. */
     @Override
     public void appendHoverText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        appendToolText(tool, context, lines, flag);
+        appendEnchantments(tool, context, lines);
+    }
+
+    protected void appendToolText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         appendDescription(lines);
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
-        if (materials == null) return;
         appendMaterialText(tool, materials, lines);
+    }
+
+    /** Where the game of 1.7.10 lists what is stored on the stack. The game lists what really is stored there itself. */
+    protected final void appendEnchantments(ItemStack tool, TooltipContext context, List<Component> lines) {
+        if (context.registries() == null) return;
+        var lookup = context.registries().lookup(Registries.ENCHANTMENT);
+        if (lookup.isEmpty()) return;
+        ItemEnchantments stored = tool.getTagEnchantments();
+        for (Leveled enchantment : materialEnchantments(tool)) {
+            lookup.get().get(ToolEnchantments.key(enchantment)).filter(holder -> stored.getLevel(holder) == 0)
+                    .ifPresent(holder -> lines.add(Enchantment.getFullname(holder, enchantment.level())));
+        }
     }
 
     protected final void appendDescription(List<Component> lines) {
@@ -327,16 +380,61 @@ public class MaterialToolItem extends Item {
         }
     }
 
-    protected final void appendMaterialText(ItemStack tool, ToolMaterials materials, List<Component> lines) {
+    /** The lines of the original's {@code MultiItemTool.addAdditionalToolTips}, with its colours. */
+    protected final void appendMaterialText(ItemStack tool, @Nullable ToolMaterials materials, List<Component> lines) {
+        float damage = attackDamage(tool);
+        if (materials == null) {
+            // A tool without materials, as in the creative tab, shows what its kind adds.
+            lines.add(line("durability_multiplier", value(properties.durabilityMultiplier(), ChatFormatting.GREEN)));
+            lines.add(line("base_level", value(properties.baseQuality(), ChatFormatting.YELLOW)));
+            lines.add(line("melee_line", meleeDamage(damage)));
+            lines.add(line("speed_multiplier", value(properties.speedMultiplier(), ChatFormatting.LIGHT_PURPLE)));
+            if (properties.has(Effect.COLLECTS_DROPS)) lines.add(line("collects_drops").withStyle(ChatFormatting.DARK_GRAY));
+            if (properties.has(Effect.IGNORES_ARMOR)) lines.add(line("ignores_armor").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
         long maximum = ToolWear.maximum(tool);
         long remaining = maximum - ToolWear.current(tool);
-        lines.add(line("durability", String.format("%,d", remaining), String.format("%,d", maximum)));
-        lines.add(line("level", materials.head().displayName(), miningLevel(tool)));
-        lines.add(line("melee_damage", attackDamage(tool), (attackDamage(tool) + 1) / 2));
-        lines.add(line("mining_speed", miningSpeed(tool)));
-        lines.add(line("crafting_uses", Math.ceilDiv(reserve(tool), properties.wear().perCraft())));
+        lines.add(line("durability_line", value(number(remaining) + " / " + number(maximum), ChatFormatting.GREEN)));
+        lines.add(line("level", value(materials.head().displayName(), ChatFormatting.WHITE), miningLevel(tool)).withStyle(ChatFormatting.YELLOW));
+        lines.add(line("melee_line", meleeDamage(damage)));
+        lines.add(line("mining_speed", value(miningSpeed(tool), ChatFormatting.LIGHT_PURPLE)));
+        lines.add(line("crafting_uses", value(Math.ceilDiv(reserve(tool), properties.wear().perCraft()), ChatFormatting.GREEN)));
+        if (isUnburnable(materials)) lines.add(line("unburnable").withStyle(ChatFormatting.GREEN));
         if (collectsDrops(tool)) lines.add(line("collects_drops").withStyle(ChatFormatting.DARK_GRAY));
         if (properties.has(Effect.IGNORES_ARMOR)) lines.add(line("ignores_armor").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private static Component meleeDamage(float damage) {
+        return value("+" + damage, ChatFormatting.BLUE).append(line("hearts", (damage + 1) / 2).withStyle(ChatFormatting.RED));
+    }
+
+    private static MutableComponent value(Object value, ChatFormatting colour) {
+        return Component.literal(String.valueOf(value)).withStyle(colour);
+    }
+
+    /** As the original writes numbers: with "_" between thousands, from ten thousand on. */
+    static String number(long value) {
+        if (value > -10_000 && value < 10_000) return Long.toString(value);
+        String digits = Long.toString(Math.abs(value));
+        StringBuilder text = new StringBuilder(value < 0 ? "-" : "");
+        for (int i = 0; i < digits.length(); i++) {
+            if (i > 0 && (digits.length() - i) % 3 == 0) text.append('_');
+            text.append(digits.charAt(i));
+        }
+        return text.toString();
+    }
+
+    /** Tools of such a material do not burn as items, see {@link #canBeHurtBy}. */
+    static boolean isUnburnable(ToolMaterials materials) {
+        return materials.head().hasTag(MaterialTags.UNBURNABLE) || materials.handle().hasTag(MaterialTags.UNBURNABLE);
+    }
+
+    @Override
+    public boolean canBeHurtBy(ItemStack tool, DamageSource source) {
+        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
+        boolean fire = source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE);
+        return !(fire && materials != null && isUnburnable(materials)) && super.canBeHurtBy(tool, source);
     }
 
     /** How much work is left in it. */

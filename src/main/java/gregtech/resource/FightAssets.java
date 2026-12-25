@@ -15,6 +15,13 @@ final class FightAssets {
         names.addProperty("enchantment.gregtech.disjunction", "Disjunction");
         names.addProperty("enchantment.gregtech.dissolving", "Dissolving");
         names.addProperty("enchantment.gregtech.radioactivity", "Radioactivity");
+        names.addProperty("tooltip.gregtech.tool.durability_line", "Durability: %s");
+        names.addProperty("tooltip.gregtech.tool.melee_line", "Melee Damage: %s");
+        names.addProperty("tooltip.gregtech.tool.hearts", " (= %s Hearts)");
+        names.addProperty("tooltip.gregtech.tool.durability_multiplier", "Durability: x%s");
+        names.addProperty("tooltip.gregtech.tool.base_level", "Level: +%s");
+        names.addProperty("tooltip.gregtech.tool.speed_multiplier", "Mining Speed: x%s");
+        names.addProperty("tooltip.gregtech.tool.unburnable", "Unburnable!");
         GeneratedPack.addEnglishNames(files, names);
     }
 }

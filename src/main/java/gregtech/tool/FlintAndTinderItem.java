@@ -59,8 +59,8 @@ public final class FlintAndTinderItem extends MaterialToolItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(tool, context, lines, flag);
+    protected void appendToolText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        super.appendToolText(tool, context, lines, flag);
         lines.add(Component.translatable("tooltip.gregtech.tool.spark_chance", chanceOf(tool)).withStyle(ChatFormatting.GRAY));
     }
 }

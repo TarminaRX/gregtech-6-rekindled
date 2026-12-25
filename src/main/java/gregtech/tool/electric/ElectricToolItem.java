@@ -139,7 +139,7 @@ public final class ElectricToolItem extends MaterialToolItem implements EnergyIt
     }
 
     @Override
-    public void appendHoverText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    protected void appendToolText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         if (isUsable(tool)) appendDescription(lines);
         else lines.add(Component.translatable("item.gregtech.electric_tool.empty.tooltip").withStyle(ChatFormatting.GRAY));
@@ -148,7 +148,7 @@ public final class ElectricToolItem extends MaterialToolItem implements EnergyIt
             lines.add(Component.translatable("tooltip.gregtech.electric.battery", String.format("%,d", reserve(tool)),
                     String.format("%,d", power.capacity()), EnergyType.ELECTRICITY.unit(), power.voltage()).withStyle(ChatFormatting.WHITE));
         }
-        if (materials != null) appendMaterialText(tool, materials, lines);
+        appendMaterialText(tool, materials, lines);
         if (type.path().startsWith("jack_hammer") && isUsable(tool)) lines.add(Component.translatable("item.gregtech.electric_tool.switch"));
     }
 

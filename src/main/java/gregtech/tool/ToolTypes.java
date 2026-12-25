@@ -3,6 +3,7 @@ package gregtech.tool;
 import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialEnchantments.Use;
 import gregtech.material.MaterialTags;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTSounds;
@@ -40,7 +41,7 @@ public final class ToolTypes {
 
     private static final ToolLayer ROD = ofForm(HANDLE, "stick");
 
-    public static final ToolProperties HARD_HAMMER = ToolProperties.withHead("toolHeadHammer", "hard_hammer")
+    public static final ToolProperties HARD_HAMMER = ToolProperties.withHead("toolHeadHammer", "hard_hammer").enchantedAs(Use.TOOL, Use.WEAPON)
             .heads(material -> !isSoft(material)) // The original makes soft hammers out of those.
             .wear(25, 50, 400, 200, 100).damage(5).speed(0.75F).exhaustion(0.6F).recovery(2)
             .speedOn(state -> state.is(Blocks.SPAWNER), 128)
@@ -48,7 +49,7 @@ public final class ToolTypes {
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHammer"));
 
     /** Switches machines and containers between their modes. */
-    public static final ToolProperties SOFT_HAMMER = ToolProperties.withHead("toolHeadHammer", "soft_hammer")
+    public static final ToolProperties SOFT_HAMMER = ToolProperties.withHead("toolHeadHammer", "soft_hammer").enchantedAs(Use.WEAPON)
             .heads(ToolTypes::isSoft)
             .wear(50, 100, 800, 200, 100).damage(3).speed(0.1F).recovery(2).durability(8)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHammer"));
@@ -82,7 +83,7 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS).places(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench)
             .drawnWith(ofPicture(HANDLE, "handle_saw"), ofForm(HEAD, "toolHeadSaw"));
 
-    public static final ToolProperties SCREWDRIVER = ToolProperties.withHead("toolHeadScrewdriver", "screwdriver")
+    public static final ToolProperties SCREWDRIVER = ToolProperties.withHead("toolHeadScrewdriver", "screwdriver").enchantedAs()
             .wear(200, 100, 400, 200, 100).damage(1.5F)
             .useSound(GTSounds.SCREWDRIVER)
             .drawnWith(ofForm(HEAD, "toolHeadScrewdriver"), ofPicture(HANDLE, "handle_screwdriver"));
@@ -94,12 +95,12 @@ public final class ToolTypes {
             .drawnWith(ofForm(HEAD, "toolHeadChisel"), ofPicture(HANDLE, "handle_chisel"));
 
     public static final ToolProperties HAND_DRILL = ToolProperties.inOnePiece(
-                    amountOf("toolHeadArrow") + 2 * amountOf("bolt"), "hand_drill")
+                    amountOf("toolHeadArrow") + 2 * amountOf("bolt"), "hand_drill").enchantedAs()
             .damage(0.5F).speed(0.5F).durability(0.25F)
             .effects(Effect.COLLECTS_DROPS)
             .drawnWith(ofPicture(HEAD, "hand_drill"));
 
-    public static final ToolProperties KNIFE = ToolProperties.inOnePiece(MaterialUnits.UNIT, "sword")
+    public static final ToolProperties KNIFE = ToolProperties.inOnePiece(MaterialUnits.UNIT, "sword").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(100, 100, 100, 200, 100).damage(2).speed(0.5F)
             .effects(Effect.COLLECTS_DROPS)
             .drawnWith(ofPicture(HEAD, "knife"));
@@ -121,7 +122,7 @@ public final class ToolTypes {
             .drawnWith(ofPicture(HEAD, "wire_cutter"));
 
     /** Takes covers off, see {@code gregtech.cover}. Also for rails and everything that lies around on the ground. */
-    public static final ToolProperties CROWBAR = ToolProperties.inOnePiece(3 * MaterialUnits.UNIT / 2, "crowbar")
+    public static final ToolProperties CROWBAR = ToolProperties.inOnePiece(3 * MaterialUnits.UNIT / 2, "crowbar").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(50, 100, 100, 200, 100).damage(2)
             .effects(Effect.COLLECTS_DROPS)
             .useSound(() -> SoundEvents.ITEM_BREAK)
@@ -147,7 +148,7 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS)
             .useSound(() -> SoundEvents.UI_BUTTON_CLICK.value())
             .drawnWith(ofPicture(HEAD, "pincers"));
-    public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
+    public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));
 
@@ -179,7 +180,7 @@ public final class ToolTypes {
             .effects(Effect.PLUGS_LEAKS).places(InventoryPlacing::placeTorch)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadSpade"));
     /** Shovel, crowbar, saw and sword in one. */
-    public static final ToolProperties UNIVERSAL_SPADE = ToolProperties.inOnePiece(amountOf("toolHeadUniversalSpade"), "universal_spade")
+    public static final ToolProperties UNIVERSAL_SPADE = ToolProperties.inOnePiece(amountOf("toolHeadUniversalSpade"), "universal_spade").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(100, 100, 400, 100, 200).damage(3).speed(0.75F)
             .rightClick(ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, 50)
             .useSound(() -> SoundEvents.ITEM_BREAK)
@@ -192,13 +193,13 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadPlow"));
 
-    public static final ToolProperties AXE = ToolProperties.withHead("toolHeadAxe", "axe")
+    public static final ToolProperties AXE = ToolProperties.withHead("toolHeadAxe", "axe").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(50, 1, 100, 200, 100).damage(3)
             .speedOn(state -> state.is(TREE_TRUNKS), 2)
             .speedOn(state -> state.is(SOFT_PLANTS) || state.is(BlockTags.LEAVES), 0.25F)
             .effects(Effect.FELLS_TREES).places(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadAxe"));
-    public static final ToolProperties DOUBLE_AXE = ToolProperties.withHead("toolHeadAxeDouble", "axe")
+    public static final ToolProperties DOUBLE_AXE = ToolProperties.withHead("toolHeadAxeDouble", "axe").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(50, 1, 100, 200, 100).damage(6).durability(1.5F).recovery(1.5F)
             .speedOn(state -> state.is(TREE_TRUNKS), 2)
             .speedOn(state -> state.is(SOFT_PLANTS) || state.is(BlockTags.LEAVES), 0.25F)
@@ -211,20 +212,20 @@ public final class ToolTypes {
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHoe"));
 
     /** "Because a Scythe doesn't make Sense." Mows everything around, see {@link SweepingItem}. */
-    public static final ToolProperties SENSE = ToolProperties.withHead("toolHeadSense", "sense")
+    public static final ToolProperties SENSE = ToolProperties.withHead("toolHeadSense", "sense").enchantedAs(Use.TOOL, Use.WEAPON)
             .damage(3).durability(4)
             .effects(Effect.BEHEADS)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadSense"));
 
     /** A blunt hammer from the stone age, see {@link ClubItem}. */
-    public static final ToolProperties CLUB = ToolProperties.inOnePiece(6 * MaterialUnits.UNIT, "hard_hammer")
+    public static final ToolProperties CLUB = ToolProperties.inOnePiece(6 * MaterialUnits.UNIT, "hard_hammer").enchantedAs(Use.WEAPON)
             .wear(50, 100, 800, 50, 100).damage(5).speed(0.5F).exhaustion(0.6F).recovery(1.5F)
             .speedOn(state -> state.is(Blocks.SPAWNER), 128)
             .effects(Effect.BREAKS_GOLEMS)
             .drawnWith(ofPicture(HEAD, "club"));
 
     /** Mines nothing, but whoever dies of it leaves more behind, see {@link ButcheryKnifeItem}. */
-    public static final ToolProperties BUTCHERY_KNIFE = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "butchery_knife")
+    public static final ToolProperties BUTCHERY_KNIFE = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "butchery_knife").enchantedAs(Use.WEAPON)
             .wear(200, 100, 100, 400, 100).speed(0.1F).recovery(2)
             .drawnWith(ofPicture(HEAD, "butcheryknife"));
 
@@ -248,7 +249,7 @@ public final class ToolTypes {
             .drawnWith(ofPicture(HEAD, "flint_tinder"));
 
     /** Continues a wall or floor, see {@link BuilderWandItem}. */
-    public static final ToolProperties BUILDER_WAND = ToolProperties.withHead("toolHeadBuilderwand", "builder_wand")
+    public static final ToolProperties BUILDER_WAND = ToolProperties.withHead("toolHeadBuilderwand", "builder_wand").enchantedAs()
             .wear(1, 100, 100, 100, 100).durability(0.1F)
             .effects(Effect.COLLECTS_DROPS, Effect.BREAKS_HARMLESSLY)
             .useSound(() -> SoundEvents.EXPERIENCE_ORB_PICKUP)
