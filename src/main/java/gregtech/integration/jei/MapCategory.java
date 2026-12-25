@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.material.ResourceNames;
 import gregtech.recipe.RecipeInput;
 import gregtech.recipe.RecipeOutput;
+import gregtech.recipe.viewer.IndexedRecipe;
 import gregtech.recipe.viewer.NeiLayout;
 import gregtech.recipe.viewer.NeiText;
 import gregtech.recipe.viewer.ShownRecipe;
@@ -38,7 +39,7 @@ import java.util.List;
  * <p>NEI drew from 5 pixels left of the screen and 16 above it, and began the screen at its fourth row. All positions here
  * are those of the screen, moved by that.
  */
-final class MapCategory implements IRecipeCategory<ShownRecipe> {
+final class MapCategory implements IRecipeCategory<IndexedRecipe> {
     static final int WIDTH = 176;
     static final int HEIGHT = 150;
     /** Rows of the machine's screen that NEI left out at the top, and how far down it drew the rest. */
@@ -55,7 +56,7 @@ final class MapCategory implements IRecipeCategory<ShownRecipe> {
     private static final ResourceLocation FRAME = GregTech.id("textures/gui/machine/nei.png");
 
     private final ViewedMap map;
-    private final RecipeType<ShownRecipe> type;
+    private final RecipeType<IndexedRecipe> type;
     private final IDrawableStatic frame;
     private final IDrawableStatic screen;
     private final IDrawable icon;
@@ -69,8 +70,8 @@ final class MapCategory implements IRecipeCategory<ShownRecipe> {
         this.icon = gui.createDrawableItemStack(catalysts.isEmpty() ? new ItemStack(Items.FURNACE) : catalysts.getFirst());
     }
 
-    static RecipeType<ShownRecipe> typeOf(ViewedMap map) {
-        return RecipeType.create(GregTech.MOD_ID, map.path(), ShownRecipe.class);
+    static RecipeType<IndexedRecipe> typeOf(ViewedMap map) {
+        return RecipeType.create(GregTech.MOD_ID, map.path(), IndexedRecipe.class);
     }
 
     /** The machine's screen, under the name that the importer gives it. */
@@ -85,7 +86,7 @@ final class MapCategory implements IRecipeCategory<ShownRecipe> {
     }
 
     @Override
-    public RecipeType<ShownRecipe> getRecipeType() {
+    public RecipeType<IndexedRecipe> getRecipeType() {
         return type;
     }
 
@@ -110,7 +111,8 @@ final class MapCategory implements IRecipeCategory<ShownRecipe> {
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, ShownRecipe shown, IFocusGroup focuses) {
+    public void setRecipe(IRecipeLayoutBuilder builder, IndexedRecipe recipe, IFocusGroup focuses) {
+        ShownRecipe shown = recipe.shown();
         List<NeiLayout.Position> inputs = NeiLayout.itemInputs(map.settings());
         for (int i = 0; i < Math.min(inputs.size(), shown.recipe().inputs().size()); i++) {
             RecipeInput input = shown.recipe().inputs().get(i);
@@ -151,7 +153,8 @@ final class MapCategory implements IRecipeCategory<ShownRecipe> {
     }
 
     @Override
-    public void draw(ShownRecipe shown, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+    public void draw(IndexedRecipe recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX, double mouseY) {
+        ShownRecipe shown = recipe.shown();
         frame.draw(graphics);
         screen.draw(graphics, 0, SCREEN_TOP);
         var font = Minecraft.getInstance().font;

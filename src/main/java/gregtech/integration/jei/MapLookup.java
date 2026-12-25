@@ -1,7 +1,7 @@
 package gregtech.integration.jei;
 
 import gregtech.recipe.viewer.RecipeIndex;
-import gregtech.recipe.viewer.ShownRecipe;
+import gregtech.recipe.viewer.IndexedRecipe;
 import gregtech.recipe.viewer.ShownRecipes;
 import gregtech.recipe.viewer.ViewedMap;
 import mezz.jei.api.ingredients.ITypedIngredient;
@@ -15,10 +15,10 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Answers JEI for one page from the index, as NEI asked the original's recipe maps for an item. JEI never holds the
- * recipes of a page that nobody looks at.
+ * Answers JEI for one page from the index, as NEI asked the original's recipe maps for an item. JEI gets recipes that are
+ * read only when it draws them, because it keeps all of a page in a list, and the extruder alone has 320,000.
  */
-final class MapLookup implements ISimpleRecipeManagerPlugin<ShownRecipe> {
+final class MapLookup implements ISimpleRecipeManagerPlugin<IndexedRecipe> {
     private final ViewedMap map;
 
     MapLookup(ViewedMap map) {
@@ -36,27 +36,27 @@ final class MapLookup implements ISimpleRecipeManagerPlugin<ShownRecipe> {
     }
 
     @Override
-    public List<ShownRecipe> getRecipesForInput(ITypedIngredient<?> ingredient) {
+    public List<IndexedRecipe> getRecipesForInput(ITypedIngredient<?> ingredient) {
         return index().map(index -> {
             Optional<ItemStack> stack = ingredient.getItemStack();
-            if (stack.isPresent()) return index.using(map, stack.get());
-            return fluidOf(ingredient).map(fluid -> index.using(map, fluid.getFluid())).orElse(List.of());
+            if (stack.isPresent()) return index.usingUnread(map, stack.get());
+            return fluidOf(ingredient).map(fluid -> index.usingUnread(map, fluid.getFluid())).orElse(List.of());
         }).orElse(List.of());
     }
 
     @Override
-    public List<ShownRecipe> getRecipesForOutput(ITypedIngredient<?> ingredient) {
+    public List<IndexedRecipe> getRecipesForOutput(ITypedIngredient<?> ingredient) {
         return index().map(index -> {
             Optional<ItemStack> stack = ingredient.getItemStack();
-            if (stack.isPresent()) return index.producing(map, stack.get());
-            return fluidOf(ingredient).map(fluid -> index.producing(map, fluid.getFluid())).orElse(List.of());
+            if (stack.isPresent()) return index.producingUnread(map, stack.get());
+            return fluidOf(ingredient).map(fluid -> index.producingUnread(map, fluid.getFluid())).orElse(List.of());
         }).orElse(List.of());
     }
 
     /** Read one by one as JEI turns the pages. */
     @Override
-    public List<ShownRecipe> getAllRecipes() {
-        return index().map(index -> index.all(map)).orElse(List.of());
+    public List<IndexedRecipe> getAllRecipes() {
+        return index().map(index -> index.allUnread(map)).orElse(List.of());
     }
 
     private static Optional<RecipeIndex> index() {

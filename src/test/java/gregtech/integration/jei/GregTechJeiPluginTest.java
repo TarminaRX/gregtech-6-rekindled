@@ -3,6 +3,7 @@ package gregtech.integration.jei;
 import gregtech.GregTech;
 import gregtech.TestLevels;
 import gregtech.recipe.pieces.PieceRules;
+import gregtech.recipe.viewer.IndexedRecipe;
 import gregtech.recipe.viewer.RecipeIndex;
 import gregtech.recipe.viewer.ShownRecipe;
 import gregtech.recipe.viewer.ShownRecipes;
@@ -55,8 +56,9 @@ class GregTechJeiPluginTest {
         for (ViewedMap map : ViewedMaps.all()) {
             MapCategory category = new MapCategory(map, fakeGui());
             assertTrue(types.add(category.getRecipeType().getUid()), "Two pages are " + category.getRecipeType().getUid());
-            for (ShownRecipe shown : sample(index.all(map))) {
-                List<Slot> slots = layout(category, shown);
+            for (IndexedRecipe recipe : sample(index.allUnread(map))) {
+                ShownRecipe shown = recipe.shown();
+                List<Slot> slots = layout(category, recipe);
                 drawn++;
                 long inputs = count(slots, RecipeIngredientRole.INPUT);
                 long outputs = count(slots, RecipeIngredientRole.OUTPUT);
@@ -84,7 +86,8 @@ class GregTechJeiPluginTest {
         List<String> wrong = new ArrayList<>();
         for (ViewedMap map : ViewedMaps.all()) {
             MapLookup lookup = new MapLookup(map);
-            for (ShownRecipe shown : sample(index.all(map))) {
+            for (IndexedRecipe recipe : sample(index.allUnread(map))) {
+                ShownRecipe shown = recipe.shown();
                 for (var output : shown.recipe().outputs()) {
                     ITypedIngredient<ItemStack> item = typed(output.item());
                     if (!lookup.isHandledOutput(item) || lookup.getRecipesForOutput(item).isEmpty()) wrong.add(map.name() + " makes no " + output.item());
@@ -97,6 +100,26 @@ class GregTechJeiPluginTest {
             assertEquals(index.count(map), lookup.getAllRecipes().size());
         }
         assertEquals(List.of(), wrong.stream().limit(30).toList());
+    }
+
+    /** JEI keeps a whole page in a list when somebody opens it, as by the arrow of a machine. That has to stay small. */
+    @Test
+    void theLargestPageIsCheapToOpen(MinecraftServer server) {
+        index(server);
+        MapLookup extruder = new MapLookup(ViewedMaps.named("gt.recipe.extruder").orElseThrow());
+        Runtime runtime = Runtime.getRuntime();
+        System.gc();
+        long before = runtime.totalMemory() - runtime.freeMemory();
+        long start = System.nanoTime();
+        // What JEI does with the recipes of a plugin.
+        List<IndexedRecipe> page = extruder.getAllRecipes().stream().distinct().toList();
+        long milliseconds = (System.nanoTime() - start) / 1_000_000;
+        System.gc();
+        long bytes = runtime.totalMemory() - runtime.freeMemory() - before;
+        GregTech.LOGGER.info("Opening all {} recipes of the extruder takes {} ms and {} MB", page.size(), milliseconds, bytes >> 20);
+        assertTrue(page.size() > 300_000);
+        assertTrue(bytes < 64L << 20, bytes + " bytes");
+        assertTrue(milliseconds < 5000, milliseconds + " ms");
     }
 
     @Test
@@ -121,14 +144,14 @@ class GregTechJeiPluginTest {
         return slots.stream().filter(slot -> slot.role() == role).count();
     }
 
-    private static List<ShownRecipe> sample(List<ShownRecipe> all) {
+    private static List<IndexedRecipe> sample(List<IndexedRecipe> all) {
         if (all.size() <= SAMPLES_PER_MAP) return List.copyOf(all);
-        List<ShownRecipe> sample = new ArrayList<>();
+        List<IndexedRecipe> sample = new ArrayList<>();
         for (int i = 0; i < SAMPLES_PER_MAP; i++) sample.add(all.get((int) ((long) i * (all.size() - 1) / (SAMPLES_PER_MAP - 1))));
         return sample;
     }
 
-    private static List<Slot> layout(MapCategory category, ShownRecipe shown) {
+    private static List<Slot> layout(MapCategory category, IndexedRecipe shown) {
         List<Slot> slots = new ArrayList<>();
         IRecipeLayoutBuilder builder = proxy(IRecipeLayoutBuilder.class, (method, args) -> {
             if (method.equals("addSlot") && args.length == 3) {

@@ -240,7 +240,7 @@ public final class RecipeIndex {
         for (FluidStack fluid : fluids) FluidStack.STREAM_CODEC.encode(buffer, fluid);
     }
 
-    private ShownRecipe read(int number) {
+    ShownRecipe read(int number) {
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(
                 Unpooled.wrappedBuffer(data, offsets[number], offsets[number + 1] - offsets[number]), registries);
         List<RecipeInput> inputs = new ArrayList<>();
@@ -317,6 +317,42 @@ public final class RecipeIndex {
         return failures;
     }
 
+    /** The same as {@link #all}, {@link #producing} and {@link #using}, but not read yet. */
+    public List<IndexedRecipe> allUnread(ViewedMap map) {
+        int index = maps.indexOf(map);
+        if (index == NONE) return List.of();
+        int start = mapStarts[index];
+        int end = mapStarts[index + 1];
+        return new AbstractList<>() {
+            @Override
+            public IndexedRecipe get(int position) {
+                if (position < 0 || position >= end - start) throw new IndexOutOfBoundsException(position);
+                return new IndexedRecipe(RecipeIndex.this, start + position);
+            }
+
+            @Override
+            public int size() {
+                return end - start;
+            }
+        };
+    }
+
+    public List<IndexedRecipe> producingUnread(ViewedMap map, ItemStack stack) {
+        return entries(producing, map, keysOf(stack));
+    }
+
+    public List<IndexedRecipe> producingUnread(ViewedMap map, Fluid fluid) {
+        return entries(producing, map, Set.of(fluid));
+    }
+
+    public List<IndexedRecipe> usingUnread(ViewedMap map, ItemStack stack) {
+        return entries(using, map, keysOf(stack));
+    }
+
+    public List<IndexedRecipe> usingUnread(ViewedMap map, Fluid fluid) {
+        return entries(using, map, Set.of(fluid));
+    }
+
     /** Recipes of a page that make an item, a fluid, or what a container holds. */
     public List<ShownRecipe> producing(ViewedMap map, ItemStack stack) {
         return find(producing, map, keysOf(stack));
@@ -366,8 +402,22 @@ public final class RecipeIndex {
     }
 
     private List<ShownRecipe> find(Reference2ObjectMap<Object, int[]> index, ViewedMap map, Set<Object> keys) {
+        IntArrayList found = numbers(index, map, keys);
+        List<ShownRecipe> recipes = new ArrayList<>(found.size());
+        for (int i = 0; i < found.size(); i++) recipes.add(read(found.getInt(i)));
+        return recipes;
+    }
+
+    private List<IndexedRecipe> entries(Reference2ObjectMap<Object, int[]> index, ViewedMap map, Set<Object> keys) {
+        IntArrayList found = numbers(index, map, keys);
+        List<IndexedRecipe> recipes = new ArrayList<>(found.size());
+        for (int i = 0; i < found.size(); i++) recipes.add(new IndexedRecipe(this, found.getInt(i)));
+        return recipes;
+    }
+
+    private IntArrayList numbers(Reference2ObjectMap<Object, int[]> index, ViewedMap map, Set<Object> keys) {
         int mapNumber = maps.indexOf(map);
-        if (mapNumber == NONE) return List.of();
+        if (mapNumber == NONE) return new IntArrayList();
         int start = mapStarts[mapNumber];
         int end = mapStarts[mapNumber + 1];
         IntArrayList found = new IntArrayList();
@@ -377,9 +427,7 @@ public final class RecipeIndex {
             for (int i = lowerBound(numbers, start); i < numbers.length && numbers[i] < end; i++) found.add(numbers[i]);
         }
         if (keys.size() > 1) found = new IntArrayList(found.intStream().sorted().distinct().toArray());
-        List<ShownRecipe> recipes = new ArrayList<>(found.size());
-        for (int i = 0; i < found.size(); i++) recipes.add(read(found.getInt(i)));
-        return recipes;
+        return found;
     }
 
     private static int lowerBound(int[] numbers, int value) {

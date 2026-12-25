@@ -4,8 +4,8 @@ import gregtech.GregTech;
 import gregtech.client.BasicMachineScreen;
 import gregtech.machine.storage.table.CraftingTableMenu;
 import gregtech.recipe.viewer.HiddenItems;
+import gregtech.recipe.viewer.IndexedRecipe;
 import gregtech.recipe.viewer.RecipeViewerLinks;
-import gregtech.recipe.viewer.ShownRecipe;
 import gregtech.recipe.viewer.ShownRecipes;
 import gregtech.recipe.viewer.ViewedMap;
 import gregtech.recipe.viewer.ViewedMaps;
@@ -61,7 +61,7 @@ public final class GregTechJeiPlugin implements IModPlugin {
     private static final int PLAYER_INVENTORY = 36;
     private static final int PLAYER_INVENTORY_SIZE = 36;
 
-    private static final Map<String, RecipeType<ShownRecipe>> TYPES = new HashMap<>();
+    private static final Map<String, RecipeType<IndexedRecipe>> TYPES = new HashMap<>();
     private static volatile IJeiRuntime runtime;
 
     @Override
@@ -147,14 +147,14 @@ public final class GregTechJeiPlugin implements IModPlugin {
     }
 
     /** @param map full name in the original */
-    static Optional<RecipeType<ShownRecipe>> typeOf(String map) {
+    static Optional<RecipeType<IndexedRecipe>> typeOf(String map) {
         return Optional.ofNullable(TYPES.get(map));
     }
 
     /** Opens the page of a recipe map, as clicking on the anvil's foot or the mortar's rim did in the original. */
     public static boolean show(String map) {
         IJeiRuntime current = runtime;
-        Optional<RecipeType<ShownRecipe>> type = typeOf(map);
+        Optional<RecipeType<IndexedRecipe>> type = typeOf(map);
         if (current == null || type.isEmpty()) return false;
         current.getRecipesGui().showTypes(List.of(type.get()));
         return true;
