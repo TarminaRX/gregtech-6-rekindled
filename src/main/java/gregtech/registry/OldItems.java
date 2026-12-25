@@ -83,7 +83,8 @@ public final class OldItems {
         for (int variant = first; variant <= last; variant++) {
             // The upper half of the damage values of slabs means the same as the lower half.
             int kind = oldName.endsWith("_slab") ? variant % (VARIANTS / 2) : variant;
-            String flattened = ItemStackTheFlatteningFix.updateItem(oldName, kind);
+            // The game itself never understood its own misspelled name.
+            String flattened = ItemStackTheFlatteningFix.updateItem(oldName.replace("cooked_fished", "cooked_fish"), kind);
             String name = flattened == null ? oldName : flattened;
             BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(RENAMED.getOrDefault(name, name))).ifPresent(items::add);
         }
@@ -107,6 +108,7 @@ public final class OldItems {
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
         GTSensors.instrumentsById().forEach((id, instrument) -> add(smallThings, id, instrument));
         GTBuildingBlocks.cans().forEach((id, can) -> add(smallThings, id, can));
+        add(smallThings, GTFood.EMPTY_CAN_ID, GTFood.EMPTY_CAN);
         GTPaint.cans().forEach((id, can) -> add(smallThings, id, can));
         GTWoodenBuckets.byId().forEach((id, bucket) -> add(smallThings, id, bucket));
         for (GTStorage.Key key : GTStorage.Key.values()) add(smallThings, key.originalId(), key.item());
@@ -145,6 +147,7 @@ public final class OldItems {
         items.putAll(GTSuits.byOriginalId());
         GTGround.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTPlants.byOriginalId());
+        GTFood.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         GTBales.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTBuildingBlocks.byOriginalId());
         GTBees.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
@@ -191,6 +194,7 @@ public final class OldItems {
         // Clayware adds those that a furnace makes.
         GTHandwork.byId().forEach((id, block) -> { if (!GTClayware.byOriginalId().containsKey(MACHINES + ":" + id)) add(machines, id, block); });
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
+        add(machines, GTFood.SANDWICH_ID, GTFood.SANDWICH_BLOCK);
         GTBushes.byMachineId().forEach((id, item) -> add(machines, id, item));
         GTWoods.panels().forEach((id, panel) -> add(machines, id, panel.item()));
         GTBuildingBlocks.byMachineId().forEach((id, item) -> add(machines, id, item));

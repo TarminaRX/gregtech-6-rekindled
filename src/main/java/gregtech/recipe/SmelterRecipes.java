@@ -1,5 +1,6 @@
 package gregtech.recipe;
 
+import gregtech.block.misc.CoinItem;
 import gregtech.fluid.FluidDefinition;
 import gregtech.fluid.MaterialFluids;
 import gregtech.machine.crucible.ItemContents;
@@ -92,11 +93,11 @@ public final class SmelterRecipes implements RecipeSource {
 
     /**
      * Ore has to be cleaned first, and worn tools are refused as in the original. Nothing that holds a fluid melts, except
-     * empty buckets, and of all other containers only the empty ones do.
+     * empty buckets, and of all other containers only the empty ones do. Coins only melt in crucibles.
      */
     private static boolean isMeltable(ItemStack input) {
         boolean holdsFluid = input.getCapability(Capabilities.FluidHandler.ITEM) != null && !input.is(Items.BUCKET);
-        if (holdsFluid || input.isDamaged() || input.hasCraftingRemainingItem()) return false;
+        if (holdsFluid || input.getItem() instanceof CoinItem || input.isDamaged() || input.hasCraftingRemainingItem()) return false;
         return ItemContents.formOf(input).map(SmelterRecipes::isMeltable).orElse(true);
     }
 

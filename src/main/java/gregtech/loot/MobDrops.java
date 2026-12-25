@@ -53,7 +53,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What monsters leave behind in the original besides vanilla's drops: junk, bags of loot, books, and lead instead of iron.
- * See its {@code Override_Drops}. Meat, hooves, horns and tusks of animals are {@code gregtech.food.AnimalDrops}, and heads
+ * See its {@code Override_Drops}. Meat, hooves, horns and tusks of animals and carrots of rabbits are
+ * {@code gregtech.food.AnimalDrops}, and heads
  * are {@code Beheading}. Mobs of other mods that the original knew, such as miners who carried dynamite and beer, do not
  * exist for this version.
  */
@@ -72,8 +73,6 @@ public final class MobDrops {
     private static final int DICTIONARY = 32_766;
     private static final List<Integer> RAISINS = List.of(101, 61, 71, 64, 67, 101);
     private static final List<Integer> SPIDER_COOKIES = List.of(2005, 2003, 2005);
-    private static final int CARROT_PERCENT = 10;
-    private static final int PERCENT = 100;
 
     private static final Set<Item> WOODEN_TOOLS = Set.of(Items.WOODEN_SWORD, Items.WOODEN_PICKAXE, Items.WOODEN_SHOVEL, Items.WOODEN_AXE, Items.WOODEN_HOE);
     private static final Set<Item> STONE_TOOLS = Set.of(Items.STONE_SWORD, Items.STONE_PICKAXE, Items.STONE_SHOVEL, Items.STONE_AXE, Items.STONE_HOE);
@@ -170,7 +169,7 @@ public final class MobDrops {
                 if (playerKill || isRare) drops.add(old(BOTTLES, CLOUDED_BOTTLE, 1 + random.nextInt(looting + 1)));
             }
             case Rabbit rabbit -> {
-                if (random.nextInt(PERCENT) <= CARROT_PERCENT + looting) drops.add(new ItemStack(Items.CARROT));
+                // Their carrots are food's.
                 return false;
             }
             case Hoglin hoglin -> {

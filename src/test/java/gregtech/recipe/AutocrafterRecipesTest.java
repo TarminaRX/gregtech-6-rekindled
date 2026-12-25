@@ -87,10 +87,11 @@ public class AutocrafterRecipesTest {
     @Test
     void containersComeBack(MinecraftServer server) {
         Level level = TestLevels.overworld(server);
-        // Milk does not stack, so nobody can put three into one slot. The original has the same problem with it.
-        ItemStack cake = planFor(level, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.SUGAR, Items.EGG, Items.SUGAR, Items.WHEAT, Items.WHEAT, Items.WHEAT);
-        assertEquals("3 milk_bucket + 2 sugar + 1 egg + 3 wheat > 1 cake + 1 bucket + 1 bucket + 1 bucket, 1024 ticks",
-                describe(level, cake, new ItemStack(Items.MILK_BUCKET, 3), stack(Items.EGG), stack(Items.WHEAT), stack(Items.SUGAR)));
+        // Food replaces the cake of vanilla, so honey stands in for milk.
+        Item honey = Items.HONEY_BOTTLE;
+        ItemStack block = planFor(level, honey, honey, Items.AIR, honey, honey);
+        assertEquals("4 honey_bottle > 1 honey_block + 1 glass_bottle + 1 glass_bottle + 1 glass_bottle + 1 glass_bottle, 1024 ticks",
+                describe(level, block, new ItemStack(honey, 16)));
     }
 
     @Test
@@ -128,10 +129,12 @@ public class AutocrafterRecipesTest {
     @Test
     void onlySticksWithPlansWork(MinecraftServer server) {
         Level level = TestLevels.overworld(server);
-        ItemStack plan = planFor(level, Items.WHEAT, Items.WHEAT, Items.WHEAT);
+        // Bread comes from dough only.
+        Item wheat = Items.WHEAT;
+        ItemStack plan = planFor(level, wheat, wheat, wheat, wheat, wheat, wheat, wheat, wheat, wheat);
         UsbData data = UsbData.of(plan).orElseThrow();
         for (int version = 1; version <= 4; version++) {
-            assertEquals("3 wheat > 1 bread, 1024 ticks", describe(level, data.writeTo(GTTechnology.get(32000 + version).toStack()), stack(Items.WHEAT)));
+            assertEquals("9 wheat > 1 hay_block, 1024 ticks", describe(level, data.writeTo(GTTechnology.get(32000 + version).toStack()), stack(Items.WHEAT)));
             // Cables have nothing on them, and drives belong into a switch.
             assertEquals("nothing", describe(level, data.writeTo(GTTechnology.get(32010 + version).toStack()), stack(Items.WHEAT)));
             assertEquals("nothing", describe(level, data.writeTo(GTTechnology.get(32020 + version).toStack()), stack(Items.WHEAT)));
@@ -150,7 +153,7 @@ public class AutocrafterRecipesTest {
     void searchingIsFast(MinecraftServer server) {
         Level level = TestLevels.overworld(server);
         // The second is worse, because no recipe matches.
-        for (ItemStack plan : List.of(planFor(level, Items.WHEAT, Items.WHEAT, Items.WHEAT), planFor(level, Items.DIRT, Items.EGG))) {
+        for (ItemStack plan : List.of(planFor(level, Items.WHEAT, Items.WHEAT, Items.WHEAT, Items.WHEAT, Items.WHEAT, Items.WHEAT, Items.WHEAT, Items.WHEAT, Items.WHEAT), planFor(level, Items.DIRT, Items.EGG))) {
             MachineInputs inputs = new MachineInputs(machine(plan, stack(Items.WHEAT)), List.of());
             long first = System.nanoTime();
             AutocrafterRecipes.AUTOCRAFTER.find(level, inputs);

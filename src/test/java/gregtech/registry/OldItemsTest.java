@@ -51,6 +51,6 @@ class OldItemsTest {
         assertEquals(Set.of(Items.MELON), OldItems.find("minecraft:melon_block", OldItems.ANY_META));
         assertEquals(Set.of(Items.MELON_SLICE), OldItems.find("minecraft:melon", OldItems.ANY_META));
         assertEquals(Set.of(Items.COCOA_BEANS), OldItems.find("minecraft:dye", 3));
-        assertEquals(Set.of(), OldItems.find("gregtech:gt.multiitem.food", 0));
+        assertEquals(Set.of(GTFood.food(0).get()), OldItems.find("gregtech:gt.multiitem.food", 0));
     }
 }
