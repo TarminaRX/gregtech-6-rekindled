@@ -12,7 +12,7 @@ src/main/java/gregtech/
   material/                Materials, forms and amounts. No Minecraft classes allowed.
   block/                   Block classes, and the types of ore with their numbers
   item/                    Item classes
-  tool/                    Tools made of a head and a handle, their wear and their crafting
+  tool/                    Tools made of a head and a handle, their wear and their crafting; electric ones in `electric/`
   block/                   Blocks with behaviour, one package for each kind
   recipe/                  Machine recipes and the rules that produce them
     exported/              Recipes that are a plain list in the original, straight from the export
@@ -27,6 +27,9 @@ src/main/java/gregtech/
     steam/                 Steam boilers and steam engines. Their two "Process" classes need no game
     rotation/              Steam turbines, axles, gearboxes, rotation engines, the crank. Three "Process" classes and AxleLoad need no game
     electric/              Dynamos, motors, heaters, transformers, batteries, battery boxes, solar panels. The "Process" classes and BatteryCell need no game
+    fuel/, autotool/       Heat exchangers and diesel engines; automatic hammers and igniters
+    reactor/               Nuclear reactors, their rods and radiation. `ReactorProcess` needs no game
+    flux/                  Machines that trade with the energy of other mods
     storage/               Chests, safes, drawers, lockers and crafting tables; mass storage and shelves
     hopper/, pipeline/     What moves items and fluids: hoppers, long distance pipelines, pumps
     extender/              Blocks that stand for another one: extenders, bridges and filters
@@ -128,6 +131,10 @@ New systems get their own package next to these. Add a package when its first re
 **Pipes, axles and gearboxes draw themselves.** `BoxModel` puts faces together at runtime. `PipeModel` uses it for the arms of a pipe or a wire, so the files only contain one model for each size and texture set.
 
 **Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability. `FluidContainers` fills and empties whatever a hand can hold, also milk and potions, which are not fluids in vanilla.
+
+## Things attached to a block
+
+Covers and construction foam are data attached to block entities. Clients hear of a new block only at the end of a tick, and ignore data for blocks they do not know yet. Whatever can be placed together with its block must be sent once more after that, as `CoverTicker.announceAgain` and `FoamedConnectors.announceAgain` do. No test sees this mistake, only somebody who looks.
 
 ## Something new in the world
 
