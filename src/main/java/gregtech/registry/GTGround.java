@@ -8,7 +8,10 @@ import gregtech.block.ground.DyedGrassBlock;
 import gregtech.block.ground.LooseGroundBlock;
 import gregtech.block.ground.SoftGroundBlock;
 import gregtech.item.DescribedItem;
+import gregtech.item.MaterialBlockItem;
 import gregtech.material.Material;
+import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialForm;
 import gregtech.material.ResourceNames;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -37,6 +40,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -51,6 +55,8 @@ public final class GTGround {
     private static final String GRASS = GregTech.MOD_ID + ":gt.block.grass";
     private static final String CRYSTALS = GregTech.MOD_ID + ":gt.block.crystalores";
     private static final String FOOD = GregTech.MOD_ID + ":gt.multiitem.food";
+
+    private static final String DUST_BLOCK = "blockDust";
 
     private static final float DIRT = 0.5F;
     private static final float GRASS_STRENGTH = 0.6F;
@@ -128,12 +134,25 @@ public final class GTGround {
         return Collections.unmodifiableMap(BALLS);
     }
 
+    /** Black sand is what nine piles of its dust are pressed into. */
+    static Optional<Item> find(MaterialForm form, Material material) {
+        if (!form.name().equals(DUST_BLOCK)) return Optional.empty();
+        return BLACK_SANDS.stream().filter(sand -> material.name().equals(sand.material)).findFirst().map(Ground::asItem);
+    }
+
     /** All items by their names and damage values in the original. */
     public static Map<String, Map<Integer, Item>> byOriginalId() {
         Map<String, Map<Integer, Item>> items = new HashMap<>();
         ALL.forEach(ground -> items.computeIfAbsent(ground.oldName, name -> new HashMap<>()).put(ground.meta, ground.asItem()));
         BALLS.values().forEach(ball -> items.computeIfAbsent(FOOD, name -> new HashMap<>()).put(ball.meta, ball.asItem()));
         return items;
+    }
+
+    /** The original keeps many different things under one name, of which other classes have some. */
+    static Map<Integer, Item> join(Map<Integer, Item> first, Map<Integer, Item> second) {
+        Map<Integer, Item> all = new HashMap<>(first);
+        all.putAll(second);
+        return all;
     }
 
     public static boolean isCrystal(BlockState state) {
@@ -219,7 +238,10 @@ public final class GTGround {
     private static Ground ground(Kind kind, String oldName, int meta, String path, String name, @Nullable String material,
                                  Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
         DeferredBlock<Block> block = BLOCKS.register(path, () -> factory.apply(properties));
-        ITEMS.registerSimpleBlockItem(block);
+        // Machines treat black sand as a block of dust, and crystals as dense ore.
+        String form = kind == Kind.SAND ? DUST_BLOCK : kind == Kind.CRYSTAL ? "oreDense" : null;
+        if (form == null) ITEMS.registerSimpleBlockItem(block);
+        else ITEMS.register(path, () -> new MaterialBlockItem(block.get(), MaterialCatalog.get().form(form), MaterialCatalog.get().material(material), Item.DEFAULT_MAX_STACK_SIZE));
         Ground ground = new Ground(kind, oldName, meta, name, material, block);
         ALL.add(ground);
         return ground;

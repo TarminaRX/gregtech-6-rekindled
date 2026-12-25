@@ -23,6 +23,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -157,6 +158,20 @@ class WaterlikeTest {
         }
     }
 
+    @Test
+    void spongesAndBubblesWorkInIt(MinecraftServer server) {
+        for (WorldFluidKind kind : KINDS) {
+            try (FluidSite site = new FluidSite(server)) {
+                fill(site, kind.block(), -5, 5);
+                site.set(3, -1, 3, Blocks.SOUL_SAND);
+                BubbleColumnBlock.updateColumn(site.level, FluidSite.at(3, 0, 3), site.get(3, -1, 3));
+                assertTrue(site.get(3, 0, 3).is(Blocks.BUBBLE_COLUMN) && site.get(3, 2, 3).is(Blocks.BUBBLE_COLUMN), "Bubbles rise in " + kind);
+                site.set(0, 0, 0, Blocks.SPONGE);
+                assertTrue(site.get(0, 0, 0).is(Blocks.WET_SPONGE) && site.get(1, 0, 0).isAir(), "Sponges soak up " + kind);
+            }
+        }
+    }
+
     /** The rule of vanilla for cod, squid and the like, at sea level. */
     @Test
     void fishSpawnInTheSea(MinecraftServer server) {
@@ -194,6 +209,11 @@ class WaterlikeTest {
                 boolean isRiver = kind == WorldFluidKind.RIVER;
                 assertEquals(isRiver, after.is(Items.WATER_BUCKET), kind.toString());
                 assertEquals(isRiver ? Blocks.AIR : kind.block(), site.get(0, 0, 0).getBlock(), kind.toString());
+                // Without a player it is a dispenser that asks.
+                site.set(0, 0, 0, FluidSite.of(kind, 8));
+                BlockState state = site.get(0, 0, 0);
+                assertEquals(isRiver, !((WorldFluidBlock) kind.block()).pickupBlock(null, site.level, FluidSite.at(0, 0, 0), state).isEmpty());
+                assertEquals(isRiver, site.get(0, 0, 0).isAir(), kind.toString());
             }
         } finally {
             TestPlayers.dismissAll();

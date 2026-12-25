@@ -168,11 +168,12 @@ class GroundGenerationTest {
             int sand = 0;
             for (int i = 0; i < 160_000 && (turf == 0 || sand == 0); i++) {
                 ChunkPos pos = new ChunkPos(i % 400 - 200, i / 400 - 200);
+                boolean hasTurf = turf == 0 && NewChunk.random(level.getSeed(), "swamp.turf", NewChunk.OVERWORLD, pos).nextInt(32) == 0;
+                boolean hasSand = sand == 0 && NewChunk.random(level.getSeed(), "river.magnetite", NewChunk.OVERWORLD, pos).nextInt(64) == 0;
+                if (!hasTurf && !hasSand) continue;
                 Holder<Biome> biome = level.getUncachedNoiseBiome(QuartPos.fromSection(pos.x) + 1, QuartPos.fromBlock(64), QuartPos.fromSection(pos.z) + 1);
-                if (turf == 0 && biome.is(Biomes.SWAMP) && NewChunk.random(level.getSeed(), "swamp.turf", 0, pos).nextInt(32) == 0) {
-                    turf += around(level, pos, state -> state.is(GTGround.TURF.block().get()));
-                }
-                if (sand == 0 && biome.is(Biomes.RIVER) && NewChunk.random(level.getSeed(), "river.magnetite", 0, pos).nextInt(64) == 0) {
+                if (hasTurf && biome.is(Biomes.SWAMP)) turf += around(level, pos, state -> state.is(GTGround.TURF.block().get()));
+                if (hasSand && biome.is(Biomes.RIVER)) {
                     sand += around(level, pos, state -> GTGround.BLACK_SANDS.stream().anyMatch(kind -> state.is(kind.block().get())));
                 }
             }

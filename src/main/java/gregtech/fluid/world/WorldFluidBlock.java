@@ -84,8 +84,6 @@ public abstract class WorldFluidBlock extends LiquidBlock {
     /** Buckets of vanilla do not work on these, because there are no full ones. */
     @Override
     public ItemStack pickupBlock(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state) {
-        // Without a player it is something like a sponge, which just wants it gone.
-        if (player == null) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
         return ItemStack.EMPTY;
     }
 
