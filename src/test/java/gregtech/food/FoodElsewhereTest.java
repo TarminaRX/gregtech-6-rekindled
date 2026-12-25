@@ -2,8 +2,13 @@ package gregtech.food;
 
 import gregtech.TestLevels;
 import gregtech.TestPlayers;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 import gregtech.machine.crucible.ItemContents;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.ReferenceDataLoader;
 import gregtech.registry.GTFood;
 import gregtech.registry.GTWoods;
 import gregtech.registry.MaterialItemLookup;
@@ -16,6 +21,8 @@ import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,6 +55,25 @@ class FoodElsewhereTest {
     @Test
     void ribsAreMeatAndBone() {
         assertEquals(2, ItemContents.of(GTFood.food(1200).toStack()).orElseThrow().size());
+    }
+
+    /** Recipes, loot and dungeons look food up by its old number. */
+    @Test
+    void everyOldNumberIsFound() {
+        JsonArray all = ReferenceDataLoader.read("food-items.json", new TypeToken<JsonArray>() {});
+        List<String> missing = new ArrayList<>();
+        int found = 0;
+        for (JsonElement element : all) {
+            JsonObject item = element.getAsJsonObject();
+            String name = item.get("item").getAsString();
+            if (!name.equals(FoodType.FOOD) && !name.equals(FoodType.CANS)) continue;
+            if (OldItems.find(name, item.get("meta").getAsInt()).isEmpty()) missing.add(name + ":" + item.get("meta"));
+            else found++;
+        }
+        assertEquals(List.of(), missing);
+        assertEquals(266 + 57, found);
+        assertEquals(Set.of(GTFood.EMPTY_CAN.get()), OldItems.find(OldItems.SMALL_THINGS, 998));
+        assertEquals(Set.of(GTFood.SANDWICH_BLOCK.get().asItem()), OldItems.find(OldItems.MACHINES, 32_105));
     }
 
     @Test
