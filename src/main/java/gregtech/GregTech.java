@@ -28,6 +28,7 @@ import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTFluxMachines;
+import gregtech.registry.GTFood;
 import gregtech.registry.GTGadgets;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTHandwork;
@@ -149,6 +150,7 @@ public final class GregTech {
         GTMiscBlocks.register(modBus);
         GTPaper.register(modBus);
         GTBooks.register(modBus);
+        GTFood.register(modBus);
         GTGadgets.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);

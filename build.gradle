@@ -80,7 +80,8 @@ tasks.named('processResources') {
     // The data exported from the original mod is the single source of truth, so it ships as is.
     from('reference') {
         include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json', 'fluids.json', 'material-fluids.json', 'recipe-maps.json',
-                'alloys.json', 'molds.json', 'item-contents.json', 'drink-stats.json'
+                'alloys.json', 'molds.json', 'item-contents.json',
+                'drink-stats.json', 'food-stats.json', 'food-items.json', 'food-doses.json', 'sandwich-ingredients.json', 'loot.json'
         include 'books.json.gz'
         // The ones that gregtech.recipe.exported reads.
         ['autoclave', 'autocrafting', 'bath', 'bedrockorelist', 'boxinator', 'bumblelyzer', 'burnmixer', 'canner',

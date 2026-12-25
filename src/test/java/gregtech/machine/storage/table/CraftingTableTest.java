@@ -164,19 +164,26 @@ class CraftingTableTest {
         });
     }
 
+    /** Walls of clay need water. Food replaces the cake of vanilla, which needed milk. */
+    private static void clayWalls(Table table, ItemStack water, int count) {
+        ItemStack dust = StorageSite.item("dust/clay").copyWithCount(count);
+        ItemStack brick = of(Items.BRICK, count);
+        table.grid(dust.copy(), brick.copy(), dust.copy(), brick.copy(), water, brick.copy(), dust.copy(), brick.copy(), dust.copy());
+    }
+
     @Test
     void emptyBucketsStay(MinecraftServer server) {
         StorageSite.on(server, site -> {
             Table table = open(site);
-            ItemStack milk = of(Items.MILK_BUCKET, 1);
-            table.grid(milk.copy(), milk.copy(), milk.copy(), of(Items.SUGAR, 5), of(Items.EGG, 5), of(Items.SUGAR, 5),
-                    of(Items.WHEAT, 5), of(Items.WHEAT, 5), of(Items.WHEAT, 5));
-            table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertTrue(table.menu.getCarried().is(Items.CAKE));
-            assertEquals(3, table.count(Items.BUCKET));
+            clayWalls(table, of(Items.WATER_BUCKET, 1), 5);
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
             assertEquals(1, table.menu.getCarried().getCount());
-            assertEquals(4, table.count(Items.EGG));
+            assertEquals(1, table.count(Items.BUCKET));
+            assertEquals(16, table.count(Items.BRICK));
+            // An empty bucket makes nothing.
+            table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
+            assertEquals(1, table.menu.getCarried().getCount());
+            assertEquals(16, table.count(Items.BRICK));
         });
     }
 
@@ -236,13 +243,12 @@ class CraftingTableTest {
             Table table = open(site);
             site.place(site.center().west(), "drum/bronze", BlockEntity.class);
             IFluidHandler drum = site.site().level.getCapability(Capabilities.FluidHandler.BLOCK, site.center().west(), Direction.UP);
-            FluidStack milk = FluidContainers.contentsOf(of(Items.MILK_BUCKET, 1));
-            drum.fill(milk.copyWithAmount(3000), FluidAction.EXECUTE);
-            table.grid(of(Items.MILK_BUCKET, 1), of(Items.MILK_BUCKET, 1), of(Items.MILK_BUCKET, 1), of(Items.SUGAR, 1), of(Items.EGG, 1), of(Items.SUGAR, 1),
-                    of(Items.WHEAT, 1), of(Items.WHEAT, 1), of(Items.WHEAT, 1));
+            FluidStack water = FluidContainers.contentsOf(of(Items.WATER_BUCKET, 1));
+            drum.fill(water.copyWithAmount(1000), FluidAction.EXECUTE);
+            clayWalls(table, of(Items.WATER_BUCKET, 1), 1);
             table.click(CraftingTableMenu.RESULT, LEFT, ClickType.PICKUP);
-            assertTrue(table.menu.getCarried().is(Items.CAKE));
-            assertEquals(3, table.count(Items.MILK_BUCKET));
+            assertEquals(1, table.menu.getCarried().getCount());
+            assertEquals(1, table.count(Items.WATER_BUCKET));
             assertTrue(drum.getFluidInTank(0).isEmpty());
         });
     }

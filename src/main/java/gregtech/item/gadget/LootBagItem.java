@@ -1,5 +1,6 @@
 package gregtech.item.gadget;
 
+import gregtech.machine.storage.DungeonLoot;
 import gregtech.registry.GTGadgets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -16,15 +17,21 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
-/** Holds something of a loot table for each time that it names one. Nobody knows what before it is opened. */
+/**
+ * Holds one stack of a kind of treasure for each time that it names one, as {@code Behavior_Drop_Loot} did. Nobody knows
+ * what before it is opened.
+ */
 public final class LootBagItem extends Item {
+    /** The tables that bags name, and the kinds of treasure of the original that they stand for. */
+    private static final Map<String, String> OLD_NAMES = Map.of("bag/saplings", "gt.saplings", "bag/seeds", "gt.seeds", "bag/gems", "gt.gems",
+            "bag/flawless_gems", "gt.flawless", "bag/misc", "gt.misc");
     private final Supplier<List<ItemStack>> examples;
     private final List<ResourceLocation> tables;
 
@@ -54,9 +61,14 @@ public final class LootBagItem extends Item {
 
     /** What is in one bag this time. */
     public List<ItemStack> roll(ServerLevel level) {
-        LootParams nothing = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
-        return tables.stream().flatMap(table -> level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, table))
-                .getRandomItems(nothing).stream()).toList();
+        return tables.stream().map(table -> DungeonLoot.rollOne(level, BlockPos.ZERO, kindOf(table))).filter(stack -> !stack.isEmpty()).toList();
+    }
+
+    /** The kind of treasure of the original that a table of a bag stands for, or the table itself. */
+    static ResourceKey<LootTable> kindOf(ResourceLocation table) {
+        String oldName = OLD_NAMES.get(table.getPath());
+        DungeonLoot.Kind kind = oldName == null ? null : DungeonLoot.byOldName().get(oldName);
+        return kind != null ? kind.table() : ResourceKey.create(Registries.LOOT_TABLE, table);
     }
 
     private static ItemEntity dropped(ServerLevel level, Vec3 place, ItemStack stack) {
