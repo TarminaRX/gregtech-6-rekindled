@@ -49,7 +49,7 @@ final class LitterAssets {
             GeneratedPack.addJson(files, id.withPrefix("blockstates/"), JsonParser.parseString("""
                     { "variants": { "": { "model": "%s" } } }""".formatted(id.withPrefix("block/"))).getAsJsonObject());
             GeneratedPack.addJson(files, id.withPrefix("models/block/"), JsonParser.parseString("""
-                    { "loader": "gregtech:litter", "textures": { "particle": "%s", "snow": "minecraft:block/snow" } }"""
+                    { "loader": "gregtech:litter", "render_type": "minecraft:solid", "textures": { "particle": "%s", "snow": "minecraft:block/snow" } }"""
                     .formatted(isRock ? "minecraft:block/stone" : "minecraft:block/oak_log")).getAsJsonObject());
         });
         GeneratedPack.addEnglishNames(files, names);

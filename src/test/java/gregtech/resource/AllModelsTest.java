@@ -38,6 +38,9 @@ class AllModelsTest {
     }
 
     private void checkModel(ResourceLocation file, JsonObject model) {
+        if (model.has("loader") && model.get("loader").getAsString().startsWith(GregTech.MOD_ID) && !model.has("render_type")) {
+            mistakes.add(file + " does not say how to draw it");
+        }
         if (model.has("elements")) {
             for (JsonElement element : model.getAsJsonArray("elements")) {
                 if (element.getAsJsonObject().getAsJsonObject("faces").isEmpty()) mistakes.add(file + " has an element without a side");
