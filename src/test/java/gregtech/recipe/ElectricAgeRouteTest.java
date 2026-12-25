@@ -1,7 +1,7 @@
 package gregtech.recipe;
 
+import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTTrees;
-import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
@@ -52,12 +52,18 @@ class ElectricAgeRouteTest {
         assertEquals(Set.of(), made("plate").stream().filter("graphene"::equals).collect(Collectors.toSet()));
         assertEquals(Set.of(), made("crystal_processor"));
 
-        // With the emitters and the processor that these gases make possible, the voltages above follow.
-        for (int part : List.of(11004, 11005, 30504)) player.owned.addAll(OldItems.find(OldItems.TECHNOLOGICAL, part));
+        assertTrue(player.largeMachines().containsAll(Set.of("coke_oven", "distillation_tower", "cryo_distillation_tower")), player.largeMachines().toString());
+
+        // A vent catches air, a tower splits it, and the voltages above follow.
+        player.canCatchAir = true;
         player.runAndCraftEverything(server);
         assertEquals(new TreeSet<>(VOLTAGES), made("nanoscale_fabricator"));
         assertTrue(made("plate").contains("graphene") && made("wire_gt01").contains("graphene"));
         for (String kind : List.of("motor", "pump", "conveyor", "piston", "robot_arm", "emitter", "sensor")) assertTrue(made("component/" + kind).contains("luv"), kind);
+        // Large machines are run by processors. The matter fabricator also takes vents, which are covers.
+        Set<String> large = GTMultiblocks.largeMachines().stream().map(machine -> machine.getId().getPath().replace("multiblock/", ""))
+                .filter(machine -> !machine.equals("large_matter_fabricator")).collect(Collectors.toSet());
+        assertTrue(player.largeMachines().containsAll(large), player.largeMachines().toString());
     }
 
     private Set<String> made(String kind) {
