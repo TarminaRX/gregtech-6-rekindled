@@ -66,6 +66,10 @@ final class SeededGenerators {
         }
     }
 
+    List<String> names() {
+        return generators.stream().map(SeededGenerator::name).toList();
+    }
+
     /** The ores that the bedrock of a chunk has. It does not have to exist yet. */
     List<BedrockOreGenerator> bedrockOres(long seed, ChunkPos chunk) {
         List<BedrockOreGenerator> found = new ArrayList<>();
