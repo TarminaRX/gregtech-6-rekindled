@@ -1,6 +1,8 @@
 package gregtech.machine.reactor;
 
-import gregtech.machine.reactor.SensorProcess.Mode;
+import gregtech.machine.sensor.SensorProcess;
+import gregtech.machine.sensor.SensorProcess.Mode;
+import gregtech.machine.sensor.SensorSettings;
 import gregtech.registry.GTReactors;
 import gregtech.registry.GTTools;
 import net.minecraft.core.BlockPos;

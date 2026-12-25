@@ -24,7 +24,6 @@ final class ReactorAssets {
     private static final ResourceLocation CORE = GregTech.id("block/reactor/core");
     private static final ResourceLocation ROD = GregTech.id("block/reactor/rod");
     private static final ResourceLocation FUEL_ROD = GregTech.id("block/reactor/fuel_rod");
-    private static final String SENSOR_TEXTURES = "block/machine/sensor/geiger_counter/";
 
     private ReactorAssets() {}
 
@@ -43,7 +42,7 @@ final class ReactorAssets {
             CrucibleAssets.addBlock(files, rod, variants("", model), model);
             names.addProperty(block.getDescriptionId(), block.definition().displayName());
         });
-        addSensor(files);
+        SensorAssets.addSensor(files, GTReactors.GEIGER_SENSOR);
         names.addProperty(GTReactors.GEIGER_SENSOR.get().getDescriptionId(), GTReactors.GEIGER_SENSOR.get().definition().displayName());
         GTReactors.countersById().values().forEach(counter -> addItem(files, counter.getId()));
         GTReactors.radiationSuit().values().forEach(piece -> addItem(files, piece.getId()));
@@ -67,7 +66,7 @@ final class ReactorAssets {
         return blockModel(elements);
     }
 
-    private static ModelBox plateAt(Direction side, EnumSet<Direction> visible) {
+    static ModelBox plateAt(Direction side, EnumSet<Direction> visible) {
         return switch (side) {
             case DOWN -> new ModelBox(0, 0, 0, BLOCK, WALL, BLOCK, visible);
             case UP -> new ModelBox(0, BLOCK - WALL, 0, BLOCK, BLOCK, BLOCK, visible);
@@ -130,34 +129,7 @@ final class ReactorAssets {
         return model;
     }
 
-    // Sensor
-
-    private static void addSensor(Map<ResourceLocation, String> files) {
-        ResourceLocation base = GTReactors.GEIGER_SENSOR.getId().withPrefix("block/");
-        JsonObject variants = new JsonObject();
-        for (Direction front : Direction.values()) {
-            ResourceLocation model = base.withSuffix("/" + front.getName());
-            GeneratedPack.addJson(files, model.withPrefix("models/"), sensor(front));
-            variants.add("facing=" + front.getName(), reference("model", model));
-        }
-        CrucibleAssets.addBlock(files, GTReactors.GEIGER_SENSOR, variants, base.withSuffix("/" + Direction.NORTH.getName()));
-    }
-
-    private static JsonObject sensor(Direction front) {
-        ModelBox panel = plateAt(front.getOpposite(), EnumSet.allOf(Direction.class));
-        ModelBox display = plateAt(front.getOpposite(), EnumSet.of(front));
-        JsonArray elements = new JsonArray();
-        elements.add(panel.element(side -> side == front ? "#front" : side == front.getOpposite() ? "#back" : "#side", false, false));
-        elements.add(display.element(side -> "#overlay", false, false));
-        JsonObject textures = new JsonObject();
-        for (String part : new String[] {"front", "back", "side", "overlay"}) textures.addProperty(part, GregTech.id(SENSOR_TEXTURES + part).toString());
-        textures.addProperty("particle", "#back");
-        JsonObject model = blockModel(elements);
-        model.add("textures", textures);
-        return model;
-    }
-
-    private static JsonObject blockModel(JsonArray elements) {
+    static JsonObject blockModel(JsonArray elements) {
         JsonObject model = new JsonObject();
         model.addProperty("parent", "minecraft:block/block");
         model.addProperty("render_type", "minecraft:cutout");
@@ -165,13 +137,13 @@ final class ReactorAssets {
         return model;
     }
 
-    private static JsonObject variants(String state, ResourceLocation model) {
+    static JsonObject variants(String state, ResourceLocation model) {
         JsonObject variants = new JsonObject();
         variants.add(state, reference("model", model));
         return variants;
     }
 
-    private static JsonObject reference(String key, ResourceLocation model) {
+    static JsonObject reference(String key, ResourceLocation model) {
         JsonObject reference = new JsonObject();
         reference.addProperty(key, model.toString());
         return reference;
