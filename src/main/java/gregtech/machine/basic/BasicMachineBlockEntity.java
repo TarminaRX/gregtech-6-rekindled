@@ -6,6 +6,7 @@ import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.OverchargeSounds;
+import gregtech.machine.CustomNames;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.ItemMover;
 import gregtech.machine.MachineBlockEntity;
@@ -645,7 +646,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable(block.type().titleKey());
+        return CustomNames.of(this, Component.translatable(block.type().titleKey()));
     }
 
     @Override

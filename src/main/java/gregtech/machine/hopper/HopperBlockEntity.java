@@ -1,5 +1,6 @@
 package gregtech.machine.hopper;
 
+import gregtech.machine.CustomNames;
 import gregtech.block.anvil.AnvilBlockEntity;
 import gregtech.cover.CoverAccess;
 import gregtech.machine.AutomationAccess;
@@ -270,7 +271,7 @@ public abstract class HopperBlockEntity extends BlockEntity implements ItemNeigh
 
     @Override
     public final Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        return CustomNames.of(this, getBlockState().getBlock().getName());
     }
 
     @Override

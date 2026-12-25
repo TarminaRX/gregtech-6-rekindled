@@ -1,5 +1,6 @@
 package gregtech.machine.computer;
 
+import gregtech.machine.CustomNames;
 import gregtech.cover.Adjustable;
 import gregtech.item.UsbData;
 import gregtech.machine.AutomationAccess;
@@ -123,7 +124,7 @@ public final class DataSwitchBlockEntity extends BlockEntity implements UsbPort,
 
     @Override
     public Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        return CustomNames.of(this, getBlockState().getBlock().getName());
     }
 
     @Override
