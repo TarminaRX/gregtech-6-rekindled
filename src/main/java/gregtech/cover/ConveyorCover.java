@@ -2,6 +2,7 @@ package gregtech.cover;
 
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.ItemMover;
+import gregtech.pipe.item.ItemPipeBlock;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -28,6 +29,17 @@ public class ConveyorCover extends MovingCover {
     @Override
     protected boolean fits(CoverSide side) {
         return CoverHosts.hasItems(side);
+    }
+
+    /** Item pipes push everything out by themselves. */
+    @Override
+    final boolean onlyPullsIn(CoverSide side) {
+        return side.host().getBlockState().getBlock() instanceof ItemPipeBlock;
+    }
+
+    @Override
+    protected void onPlaced(CoverSide side) {
+        if (onlyPullsIn(side)) pullIn(side, true);
     }
 
     @Override
