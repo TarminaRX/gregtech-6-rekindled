@@ -8,7 +8,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "Gregorius Techneticies (original mod), TarminaRX (port)"
 description = '''
-An unofficial port of GregTech 6 to modern Minecraft. Same materials, recipes and machines, rebuilt on current internals.
+From the first hammer blow to fusion power: an unofficial port of GregTech 6 to modern Minecraft. Same materials, recipes and machines, rebuilt on current internals.
 '''
 
 [[mixins]]
