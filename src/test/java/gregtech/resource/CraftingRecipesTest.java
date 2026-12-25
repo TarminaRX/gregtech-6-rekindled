@@ -85,8 +85,7 @@ class CraftingRecipesTest {
             Map.entry("craftingToolRollingPin", GTTools.ROLLING_PIN.get()),
             Map.entry("craftingToolBendingCylinder", GTTools.BENDING_CYLINDER.get()));
     /** The newest machines, whose recipes are still being written. */
-    private static final Set<String> BEING_WRITTEN = Set.of("electric_mixer", "electric_loom", "electric_sifter", "slicer", "lightning_processor", "boxinator",
-            "unboxinator", "autocrafter", "nanoscale_fabricator", "matter_fabricator", "matter_replicator", "molecular_scanner", "freezer", "cryo_mixer",
+    private static final Set<String> BEING_WRITTEN = Set.of("boxinator", "unboxinator", "autocrafter", "nanoscale_fabricator", "matter_fabricator", "matter_replicator", "molecular_scanner",
             "printer", "visual_scanner", "plantalyzer", "bumblelyzer");
     private static final int BENDING_CYLINDERS = 200;
     /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
@@ -129,6 +128,8 @@ class CraftingRecipesTest {
     private static final int SLICER_BLADES = 8;
     /** Rings of wax and rubber, and the machines that take only time. */
     private static final int RUBBER = 9 + 3;
+    /** Freezers and cryo mixers. */
+    private static final int COLD_MACHINES = 2 * 5;
     private static final int THERMOMETER_ID = 10_000;
     /** Axles, gearboxes and the like by their number in the original. */
     private static final Map<Integer, DeferredBlock<?>> TURNING_BLOCKS = GTRotation.all().entrySet().stream()
@@ -173,7 +174,7 @@ class CraftingRecipesTest {
         assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + 2 * 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
                 + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
-                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + ELECTRIC_TWINS + SLICER_BLADES + RUBBER, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + ELECTRIC_TWINS + SLICER_BLADES + RUBBER + COLD_MACHINES, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.

@@ -20,15 +20,15 @@
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
 | Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
-| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,478 of 22,002, melter 5,984 of 6,791, extruder 290,813 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,315 of 6,435, crystallisation crucible all 132, laminator 282 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
+| Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,486 of 22,002, melter 5,984 of 6,791, extruder 290,813 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,315 of 6,435, crystallisation crucible all 132, laminator 282 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
 | Joining and splitting pieces | Partly | All 183 rules, such as nine nuggets for an ingot or four small piles for dust. They match the export for 49,925 combinations of item and place in the grid. The others wait for storage blocks, wires for redstone and ores in other grounds. See below |
-| Crafting | Partly | 19,555 of 20,084 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, shredders, mixers and their like, molds, extruder shapes, selector tags, fluid pipes, drums, everything that turns, wires and electric machines match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Crafting | Partly | 19,598 of 20,084 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, shredders, mixers and their like, molds, extruder shapes, selector tags, fluid pipes, drums, everything that turns, wires and electric machines match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, wire cutter, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
-| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, the strokes of engines to crucibles, rotation from turbines and cranks through axles and gearboxes, and electricity through wires |
+| Energy | Partly | Heat from burning boxes to ovens, crucibles and steam boilers, the strokes of engines to crucibles, rotation from turbines and cranks through axles and gearboxes, electricity through wires, and cold from coolers |
 | Solid burning boxes | Partly | All 27, tested against the original's formulas. See below |
 | Steam boilers | Partly | All 26 boiler tanks, tested tick by tick against the original's code, and all their recipes. See below |
 | Steam engines | Partly | All 28, tested the same way, and all their recipes. See below |
@@ -37,7 +37,7 @@
 | Gearboxes | Partly | All 13. All 256 ways to put gears and an axle into one are tested against the original's code. 12 of 13 recipes match. See below |
 | Rotation transformers, rotation engines | Partly | All 13 of each, tested the same way. 12 of 13 recipes match for each. See below |
 | Electric wires and cables | Partly | All 620. How current spreads, loses voltage and burns wires was compared with the original's own code in 3,000 random networks. All recipes for a crafting grid match. Seen in the game |
-| Electric dynamos, motors, heaters, engines, coolers, magnets, lasers | Partly | All 35, tested tick by tick against the original's code. All 35 recipes match. Lasers take a tube of CO2. Nothing uses cold yet. See below |
+| Electric dynamos, motors, heaters, engines, coolers, magnets, lasers | Partly | All 35, tested tick by tick against the original's code. All 35 recipes match. Lasers take a tube of CO2. Coolers drive freezers and cryo mixers. See below |
 | Electric transformers | Partly | All 9, tested the same way, and all their recipes |
 | Batteries, battery boxes | Partly | All 37 batteries and energium crystals, as items and as blocks, and all 20 boxes, tested the same way. All 25 recipes of batteries and all 14 of boxes match, and so do those of battery cells |
 | Electric components | Partly | All 80, such as motors, pumps and sensors, with names, pictures and contents. All 70 recipes match slot by slot. Pumps, conveyors and robot arms do not work as covers yet |
@@ -46,6 +46,8 @@
 | Bath | Partly | 55,454 of 59,855 recipes, among them soldering, galvanizing, washing ore, dyeing and what it decides at runtime. Tested tick by tick. Seen in the game. See below |
 | Rubber | Partly | The rubber tree with its resin holes, sap bags, wood and generation in cold forests, and coagulator 3 of 5, autoclave 390 of 392, generifier 8,968 of 10,235. Seen in the game. See below |
 | Circuits | Partly | All 9, and 12 things with USB, which store nothing yet. Laser engraver 491 of 1,787, laser welder 4,677 of 4,762, all 10 machines with their recipes, tested tick by tick with a real laser. Seen in the game |
+| Electric mixer, loom, sifter, slicer, lightning processor | Partly | All 25, tested tick by tick on a battery box. All crafting recipes match. Lightning processor all 12, slicer 6 of 33, which waits for food. Mixer, loom and sifter share the recipes of the others |
+| Freezer, cryo mixer | Partly | All 10, tested tick by tick on a cooler with batteries. Freezer 640 of 957, cryo mixer 49 of 57. All crafting recipes match. Frozen logs, ice cream and storage blocks are missing |
 | Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine 2,535 of 3,609, injector 78 of 638, electrolyzer 269 of 290. With laser tubes and battery cells. Seen in the game |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
 | Ovens | Partly | All 4 tiers, items only. See below |
@@ -359,7 +361,7 @@ As in the original, **a turbine gives nothing at all if it gets more than about 
 
 - **Baths:** treated and polished planks, slabs and stairs, whose blocks do not exist. Painted machines and pipes. Panels (2,496 recipes), concrete and storage blocks. Large vats, bathing pots and their tables
 - Recipes that a bath or a canning machine decides at runtime are not listed anywhere, so a recipe viewer cannot show them. Leather takes the colours of today's dyes, which differ slightly from those of 1.7.10
-- **Hot ingots** cannot be polarized or galvanized. In the original that only works after a recipe viewer has listed all recipes
+- **Hot ingots** cannot be polarized, galvanized or frozen. In the original that only works after a recipe viewer has listed all recipes
 - **Rubber trees:** fireproof wood, clubs, bookshelves, crates and panels of it. Beams leave no ashes. As in the original, they only start on ground between heights 61 and 138, and replace whatever is not a full opaque block
 - **Lasers:** 1,275 recipes for shapes of rocks, 21 for modules that generate stone, 63 for item pipes, 22 for walls of large machines. Boards and chipsets for BuildCraft are left out
 

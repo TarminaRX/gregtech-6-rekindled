@@ -54,6 +54,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -150,12 +151,14 @@ class SurvivalRouteTest {
             SPINNING_MACHINES.stream().map(machine -> machine + "/tungstensteel")).flatMap(Function.identity()).collect(Collectors.toSet());
 
     /** The recipes of machines with so many slots that trying every combination would take too long. Foam is of no use yet. */
-    private static final Supplier<Map<String, List<MachineRecipe>>> LISTED_RECIPES = Suppliers.memoize(() -> Map.of(
-            "mixer", MixerRecipes.exported().recipes(), "electric_mixer", MixerRecipes.exported().recipes(), "burner_mixer", ExportedRecipes.of("gt.recipe.burnmixer").recipes(),
-            "loom", ExportedRecipes.of("gt.recipe.loom").recipes(), "electric_loom", ExportedRecipes.of("gt.recipe.loom").recipes(),
-            "slicer", ExportedRecipes.of("gt.recipe.slicer").recipes(), "lightning_processor", ExportedRecipes.of("gt.recipe.lightning").recipes(),
-            "canning_machine", ExportedRecipes.of("gt.recipe.canner").recipes(),
-            "injector", ExportedRecipes.of("gt.recipe.injector").recipes(), "electrolyzer", ExportedRecipes.of("gt.recipe.electrolyzer").recipes()));
+    private static final Supplier<Map<String, List<MachineRecipe>>> LISTED_RECIPES = Suppliers.memoize(() -> {
+        Map<String, List<MachineRecipe>> recipes = new HashMap<>();
+        for (String machine : List.of("mixer", "electric_mixer")) recipes.put(machine, MixerRecipes.exported().recipes());
+        Map.of("burner_mixer", "burnmixer", "loom", "loom", "electric_loom", "loom", "slicer", "slicer", "lightning_processor", "lightning",
+                "canning_machine", "canner", "injector", "injector", "electrolyzer", "electrolyzer", "cryo_mixer", "cryomixer")
+                .forEach((machine, map) -> recipes.put(machine, ExportedRecipes.of("gt.recipe." + map).recipes()));
+        return recipes;
+    });
 
     private static final Supplier<List<MachineRecipe>> LAMINATING = Suppliers.memoize(() -> ExportedRecipes.of("gt.recipe.laminator").recipes());
 
@@ -362,6 +365,8 @@ class SurvivalRouteTest {
         Set<String> all = firstMachines();
         all.addAll(WITH_TUNGSTEN);
         all.addAll(Set.of("shredder/bronze", "shredder/steel"));
+        // The first two tiers wait for galvanized steel and aluminium.
+        all.addAll(Set.of("freezer/t3", "freezer/t4", "cryo_mixer/t3", "cryo_mixer/t4"));
         assertEquals(all, craftedMachines());
     }
 
