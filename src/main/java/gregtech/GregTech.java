@@ -13,6 +13,7 @@ import gregtech.registry.GTCreativeTabs;
 import gregtech.registry.GTCrucibles;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTElectric;
+import gregtech.registry.GTElectricTools;
 import gregtech.registry.GTExtenders;
 import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFeatures;
@@ -75,6 +76,7 @@ public final class GregTech {
         GTCreativeTabs.register(modBus);
         GTDataComponents.register(modBus);
         GTTools.register(modBus);
+        GTElectricTools.register(modBus);
         GTSounds.register(modBus);
         GTAnvils.register(modBus);
         GTMortars.register(modBus);

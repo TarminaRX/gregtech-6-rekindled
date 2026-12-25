@@ -44,27 +44,27 @@ public final class ToolWear {
     /** Wears a tool that may only break later, because the action it is used for is not over yet. */
     static void add(ItemStack tool, long amount, LivingEntity user) {
         if (amount <= 0 || user.hasInfiniteMaterials() || !tool.has(GTDataComponents.TOOL_MATERIALS)) return;
-        tool.set(GTDataComponents.TOOL_WEAR, current(tool) + amount);
+        pay(tool, amount);
     }
 
     /** Wears a tool and breaks it if that was too much. An amount of 0 only checks. */
-    static void addAndBreak(ItemStack tool, long amount, LivingEntity user) {
+    public static void addAndBreak(ItemStack tool, long amount, LivingEntity user) {
         if (user.hasInfiniteMaterials()) return;
-        boolean breaks = isTooMuch(tool, amount);
-        add(tool, amount, user);
+        boolean breaks = !tool.has(GTDataComponents.TOOL_MATERIALS) ? amount >= maximum(tool) : pay(tool, amount);
         if (breaks) breakTool(tool, user);
+    }
+
+    /** @return whether that was too much for the tool */
+    private static boolean pay(ItemStack tool, long amount) {
+        long wear = tool.getItem() instanceof MaterialToolItem item ? item.pay(tool, amount) : amount;
+        if (wear > 0) tool.set(GTDataComponents.TOOL_WEAR, current(tool) + wear);
+        return current(tool) >= maximum(tool);
     }
 
     /** What is left of a tool after using it in a crafting grid: the worn tool, or scrap if it broke. */
     static ItemStack afterCrafting(ItemStack tool, long amount) {
-        if (isTooMuch(tool, amount)) return scrapOf(tool, RandomSource.create());
         ItemStack worn = tool.copyWithCount(1);
-        worn.set(GTDataComponents.TOOL_WEAR, current(tool) + amount);
-        return worn;
-    }
-
-    private static boolean isTooMuch(ItemStack tool, long additionalWear) {
-        return current(tool) + additionalWear >= maximum(tool);
+        return pay(worn, amount) ? scrapOf(tool, RandomSource.create()) : worn;
     }
 
     private static void breakTool(ItemStack tool, LivingEntity user) {

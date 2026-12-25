@@ -19,13 +19,22 @@ public final class SawItem extends MaterialToolItem {
 
     @Override
     protected int convertDrops(BlockDropsEvent event, ItemStack tool, List<ItemStack> drops) {
-        BlockState state = event.getState();
-        boolean ice = state.is(BlockTags.ICE) && drops.isEmpty();
-        if (!ice && !state.is(BlockTags.LEAVES) && !state.is(Blocks.BOOKSHELF)) return 0;
-        drops.clear();
-        drops.add(new ItemStack(state.getBlock()));
-        if (state.is(Blocks.ICE)) removeMeltwater(event.getLevel(), event.getPos());
+        if (!cutLeavesOrIce(event, drops) && event.getState().is(Blocks.BOOKSHELF)) takeWhole(event, drops);
         return 0;
+    }
+
+    /** @return whether it was one of them */
+    public static boolean cutLeavesOrIce(BlockDropsEvent event, List<ItemStack> drops) {
+        BlockState state = event.getState();
+        if (!state.is(BlockTags.LEAVES) && !(state.is(BlockTags.ICE) && drops.isEmpty())) return false;
+        takeWhole(event, drops);
+        if (state.is(Blocks.ICE)) removeMeltwater(event.getLevel(), event.getPos());
+        return true;
+    }
+
+    private static void takeWhole(BlockDropsEvent event, List<ItemStack> drops) {
+        drops.clear();
+        drops.add(new ItemStack(event.getState().getBlock()));
     }
 
     /** Ice turns into water right after it dropped its items, so this has to wait for a moment. */

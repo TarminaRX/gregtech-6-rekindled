@@ -2,7 +2,6 @@ package gregtech.client;
 
 import gregtech.material.MatterState;
 import gregtech.registry.GTDataComponents;
-import gregtech.registry.GTTools;
 import gregtech.resource.ToolAssets;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolLayer;
@@ -28,19 +27,20 @@ final class ToolRendering {
 
     static void useMaterialModels(ModelEvent.ModifyBakingResult event) {
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
-        GTTools.all().forEach(tool -> models.computeIfPresent(ModelResourceLocation.inventory(tool.getId()),
+        ToolAssets.tools().forEach(tool -> models.computeIfPresent(ModelResourceLocation.inventory(tool.getId()),
                 (id, model) -> new ToolModel(model, tool.get().properties().layers(), models)));
     }
 
     static void addTints(RegisterColorHandlersEvent.Item event) {
-        GTTools.all().forEach(tool -> event.register(ToolRendering::tint, tool));
+        ToolAssets.tools().forEach(tool -> event.register(ToolRendering::tint, tool));
     }
 
     /** Only the lower picture of each layer is tinted. The one above it keeps its own colours. */
     private static int tint(ItemStack tool, int tintIndex) {
         if (tintIndex % ToolModel.PICTURES_PER_LAYER != 0) return NO_TINT;
-        List<ToolLayer> layers = ((MaterialToolItem) tool.getItem()).properties().layers();
-        ToolMaterials materials = tool.getOrDefault(GTDataComponents.TOOL_MATERIALS, ToolAssets.FALLBACK);
+        MaterialToolItem item = (MaterialToolItem) tool.getItem();
+        List<ToolLayer> layers = item.properties().layers();
+        ToolMaterials materials = tool.getOrDefault(GTDataComponents.TOOL_MATERIALS, ToolAssets.fallbackOf(item));
         return layers.get(tintIndex / ToolModel.PICTURES_PER_LAYER).part().of(materials).colors().opaqueArgb(MatterState.SOLID);
     }
 }

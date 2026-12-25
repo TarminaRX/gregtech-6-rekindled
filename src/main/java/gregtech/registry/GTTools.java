@@ -7,6 +7,7 @@ import gregtech.tool.AxeItem;
 import gregtech.tool.BladeItem;
 import gregtech.tool.ChiselItem;
 import gregtech.tool.CrowbarItem;
+import gregtech.tool.Felling;
 import gregtech.tool.HardHammerItem;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.PlungerItem;
@@ -107,12 +108,13 @@ public final class GTTools {
                 .displayItems((parameters, output) -> {
                     ALL.forEach(output::accept);
                     output.accept(THERMOMETER);
+                    GTElectricTools.all().forEach(output::accept);
                 })
                 .build());
         TABS.register(modBus);
         NeoForge.EVENT_BUS.addListener(ToolDrops::convert);
         NeoForge.EVENT_BUS.addListener(ToolCombat::ignoreArmor);
-        NeoForge.EVENT_BUS.addListener(AxeItem::slowDownByHeight);
+        NeoForge.EVENT_BUS.addListener(Felling::slowDownByHeight);
     }
 
     public static List<DeferredItem<? extends MaterialToolItem>> all() {

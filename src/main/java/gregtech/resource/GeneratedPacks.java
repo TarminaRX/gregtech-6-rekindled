@@ -91,6 +91,7 @@ public final class GeneratedPacks {
                 LaserWireResources.addDataTo(files);
                 RedstoneWireData.addTo(files);
                 HandToolCrafting.addTo(files);
+                ElectricToolData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 ContainerData.addTo(files);

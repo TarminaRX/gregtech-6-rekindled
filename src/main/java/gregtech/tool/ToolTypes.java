@@ -27,9 +27,9 @@ import static gregtech.tool.ToolLayer.ofPicture;
  */
 public final class ToolTypes {
     /** Vines, pumpkins and other plants that are no trouble for a blade, but hold up a saw or axe. */
-    static final TagKey<Block> SOFT_PLANTS = tag("soft_plants");
+    public static final TagKey<Block> SOFT_PLANTS = tag("soft_plants");
     /** Trunks, including those of huge mushrooms. */
-    static final TagKey<Block> TREE_TRUNKS = tag("tree_trunks");
+    public static final TagKey<Block> TREE_TRUNKS = tag("tree_trunks");
 
     private static final ToolLayer ROD = ofForm(HANDLE, "stick");
 
@@ -159,12 +159,19 @@ public final class ToolTypes {
             .wear(50, 1, 100, 200, 100).damage(3)
             .speedOn(state -> state.is(TREE_TRUNKS), 2)
             .speedOn(state -> state.is(SOFT_PLANTS) || state.is(BlockTags.LEAVES), 0.25F)
+            .effects(Effect.FELLS_TREES)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadAxe"));
 
     public static final ToolProperties HOE = ToolProperties.withHead("toolHeadHoe", "hoe")
             .wear(50, 100, 100, 200, 100).damage(1.5F).recovery(0.5F)
             .rightClick(ItemAbilities.HOE_TILL, SoundEvents.HOE_TILL, 100)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHoe"));
+
+    /** Takes saplings instead of leaves, see {@link LeafTrimming}. */
+    public static final ToolProperties BRANCH_CUTTER = ToolProperties.inOnePiece(5 * MaterialUnits.UNIT, "branch_cutter")
+            .damage(2.5F).speed(0.25F).durability(0.25F)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ofPicture(HEAD, "grafter"));
 
     private ToolTypes() {}
 

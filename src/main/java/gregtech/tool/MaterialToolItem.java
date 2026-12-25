@@ -15,6 +15,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +43,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * A tool whose head and handle can be of any material. There is one item for each kind of tool, and
@@ -82,7 +86,7 @@ public class MaterialToolItem extends Item {
     }
 
     /** What blocks take it for when it is used on them. */
-    protected ToolProperties usedAs() {
+    public ToolProperties usedAs() {
         return properties;
     }
 
@@ -92,9 +96,28 @@ public class MaterialToolItem extends Item {
         return tool;
     }
 
-    protected static int miningLevel(ItemStack tool) {
+    /** False if it only lies in the hand, like an electric tool without any power. */
+    public boolean isUsable(ItemStack tool) {
+        return true;
+    }
+
+    /**
+     * Pays for some work.
+     *
+     * @param amount what it costs, in the units of {@link ToolProperties.Wear}
+     * @return how much of it wears the tool. Whatever has a battery pays with power instead
+     */
+    protected long pay(ItemStack tool, long amount) {
+        return amount;
+    }
+
+    private static int headQuality(ItemStack tool) {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         return materials == null ? 0 : materials.head().toolQuality();
+    }
+
+    protected final int miningLevel(ItemStack tool) {
+        return properties.baseQuality() + headQuality(tool);
     }
 
     /** Some materials give every tool this ability. */
@@ -111,7 +134,7 @@ public class MaterialToolItem extends Item {
     }
 
     private float attackDamage(ItemStack tool) {
-        return properties.attackDamage() + miningLevel(tool);
+        return properties.attackDamage() + headQuality(tool);
     }
 
     @Override
@@ -119,7 +142,7 @@ public class MaterialToolItem extends Item {
         if (state.getDestroySpeed(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) == 0) return INSTANT_SPEED;
         if (!isMineable(state) || miningLevel(tool) < ToolLevels.requiredBy(state)) return 0;
         // Obsidian is the one block that gets faster to mine with every level.
-        int bonus = state.is(Tags.Blocks.OBSIDIANS) ? Math.max(1, miningLevel(tool) - 2) : 1;
+        int bonus = state.is(Tags.Blocks.OBSIDIANS) ? Math.max(1, headQuality(tool) - 2) : 1;
         return miningSpeed(tool) * bonus * properties.speedFactor(state);
     }
 
@@ -132,7 +155,9 @@ public class MaterialToolItem extends Item {
     @Override
     public boolean mineBlock(ItemStack tool, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
         if (!level.isClientSide) {
-            double wear = properties.wear().perBlock() * (double) state.getDestroySpeed(level, pos);
+            float hardness = state.getDestroySpeed(level, pos);
+            if (hardness > 0) play(properties.sounds().mining(), level, pos);
+            double wear = properties.wear().perBlock() * (double) hardness;
             ToolWear.add(tool, (long) Math.ceil(wear), miner);
         }
         return isCorrectToolForDrops(tool, state);
@@ -155,7 +180,9 @@ public class MaterialToolItem extends Item {
 
     @Override
     public boolean hurtEnemy(ItemStack tool, LivingEntity target, LivingEntity attacker) {
-        target.invulnerableTime = Math.max(1, (int) (target.invulnerableTime * properties.recoveryFactor()));
+        float recovery = target instanceof Creeper && properties.has(Effect.MASSACRES_CREEPERS) ? 1 / 3F : properties.recoveryFactor();
+        target.invulnerableTime = Math.max(1, (int) (target.invulnerableTime * recovery));
+        play(properties.sounds().hitting(), attacker.level(), target.blockPosition());
         if (attacker instanceof Player player) player.causeFoodExhaustion(properties.exhaustionPerHit());
         return true;
     }
@@ -184,6 +211,11 @@ public class MaterialToolItem extends Item {
         ToolWear.addAndBreak(tool, wear, context.getPlayer());
         playUseSound(level, pos);
         return InteractionResult.SUCCESS;
+    }
+
+    /** Only does something on the server, which tells everybody near. */
+    private static void play(Supplier<SoundEvent> sound, Level level, BlockPos pos) {
+        if (!level.isClientSide && sound.get() != SoundEvents.EMPTY) level.playSound(null, pos, sound.get(), SoundSource.PLAYERS, 1, 1);
     }
 
     protected final void playUseSound(Level level, BlockPos pos) {
@@ -258,22 +290,34 @@ public class MaterialToolItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack tool, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        appendDescription(lines);
+        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
+        if (materials == null) return;
+        appendMaterialText(tool, materials, lines);
+    }
+
+    protected final void appendDescription(List<Component> lines) {
         String description = getDescriptionId() + ".tooltip";
         if (Language.getInstance().has(description)) {
             lines.add(Component.translatable(description).withStyle(ChatFormatting.GRAY));
         }
-        ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
-        if (materials == null) return;
+    }
 
+    protected final void appendMaterialText(ItemStack tool, ToolMaterials materials, List<Component> lines) {
         long maximum = ToolWear.maximum(tool);
         long remaining = maximum - ToolWear.current(tool);
         lines.add(line("durability", String.format("%,d", remaining), String.format("%,d", maximum)));
         lines.add(line("level", materials.head().displayName(), miningLevel(tool)));
         lines.add(line("melee_damage", attackDamage(tool), (attackDamage(tool) + 1) / 2));
         lines.add(line("mining_speed", miningSpeed(tool)));
-        lines.add(line("crafting_uses", Math.ceilDiv(remaining, properties.wear().perCraft())));
+        lines.add(line("crafting_uses", Math.ceilDiv(reserve(tool), properties.wear().perCraft())));
         if (collectsDrops(tool)) lines.add(line("collects_drops").withStyle(ChatFormatting.DARK_GRAY));
         if (properties.has(Effect.IGNORES_ARMOR)) lines.add(line("ignores_armor").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** How much work is left in it. */
+    protected long reserve(ItemStack tool) {
+        return ToolWear.maximum(tool) - ToolWear.current(tool);
     }
 
     private static MutableComponent line(String key, Object... values) {
