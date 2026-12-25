@@ -24,12 +24,15 @@ public final class ToolDrops {
             return;
         }
 
+        boolean collects = item.collectsDrops(tool);
         List<ItemStack> before = event.getDrops().stream().map(ItemEntity::getItem).toList();
         List<ItemStack> drops = new ArrayList<>(before);
         int conversions = item.convertDrops(event, tool, drops);
+        // Harvesting the blocks around may already have been too much for it.
+        boolean isBroken = tool.isEmpty();
         if (!drops.equals(before)) replaceDrops(event, drops);
-        if (item.collectsDrops(tool)) collect(event.getDrops(), player);
-        ToolWear.addAndBreak(tool, conversions * item.properties().wear().perConversion(), player);
+        if (collects) collect(event.getDrops(), player);
+        if (!isBroken) ToolWear.addAndBreak(tool, conversions * item.properties().wear().perConversion(), player);
     }
 
     private static void replaceDrops(BlockDropsEvent event, List<ItemStack> drops) {

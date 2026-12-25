@@ -2,6 +2,7 @@ package gregtech.recipe;
 
 import gregtech.fluid.MaterialFluids;
 import gregtech.item.UsbData;
+import gregtech.machine.computer.UsbItems;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
@@ -25,7 +26,7 @@ import java.util.stream.Stream;
 /**
  * Turns matter into a material that a molecular scanner wrote on a USB stick, and biomass into plants and food.
  *
- * <p>The original can also read the data through a USB cable from a computer next to the machine. There are none yet.
+ * <p>The data can also come through a USB cable from a switch next to the machine.
  */
 public final class ReplicatorRecipes {
     private static final String MAP = "gt.recipe.replicator";
@@ -109,7 +110,7 @@ public final class ReplicatorRecipes {
 
         @Override
         public boolean accepts(Level level, ItemStack input) {
-            return MolecularScannerRecipes.isStick(input);
+            return MolecularScannerRecipes.isStick(input) || UsbItems.CABLE.includes(input, MolecularScannerRecipes.USB_TIER);
         }
 
         @Override

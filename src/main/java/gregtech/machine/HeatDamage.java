@@ -1,6 +1,7 @@
 package gregtech.machine;
 
 import gregtech.GregTech;
+import gregtech.suit.Protection;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
@@ -22,7 +23,7 @@ public final class HeatDamage {
     /** @return whether it can hurt this at all */
     public static boolean apply(Entity entity, float damage) {
         if (!(entity instanceof LivingEntity living) || !living.isAlive()) return false;
-        if (living.getType() == EntityType.BLAZE || living.hasEffect(MobEffects.FIRE_RESISTANCE)) return false;
+        if (living.getType() == EntityType.BLAZE || living.hasEffect(MobEffects.FIRE_RESISTANCE) || Protection.HEAT.covers(living)) return false;
         living.hurt(living.damageSources().source(HEAT), damage);
         return true;
     }
@@ -41,7 +42,7 @@ public final class HeatDamage {
     /** @param factor how much worse it is than a mere touch */
     public static boolean touch(Entity entity, long temperature, float factor, float limit) {
         if (temperature > HOT) return apply(entity, Math.clamp(factor * burn(temperature), 1, limit));
-        if (temperature >= COLD || !(entity instanceof LivingEntity living) || !living.isAlive()) return false;
+        if (temperature >= COLD || !(entity instanceof LivingEntity living) || !living.isAlive() || Protection.FROST.covers(living)) return false;
         living.hurt(living.damageSources().source(FROST), Math.clamp(factor * (270 - temperature) / 25F, 1, limit));
         return true;
     }

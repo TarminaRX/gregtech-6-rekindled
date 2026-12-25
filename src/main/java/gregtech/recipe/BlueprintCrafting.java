@@ -5,7 +5,8 @@ import gregtech.GregTech;
 import gregtech.item.UsbData;
 import gregtech.recipe.pieces.PieceRule;
 import gregtech.recipe.pieces.PieceRules;
-import gregtech.registry.GTTechnology;
+import gregtech.machine.computer.UsbItems;
+import gregtech.registry.GTPaper;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.MaterialItemLookup.Content;
 import gregtech.tool.MaterialToolItem;
@@ -47,8 +48,6 @@ final class BlueprintCrafting implements RecipeSource {
     private static final long ENERGY_PER_TICK = 16;
     private static final int DURATION = 1024;
     private static final int LARGEST_DIVISOR = DURATION / 16;
-    private static final int FIRST_STICK = 32001;
-    private static final int USB_VERSIONS = 4;
     /** The original has ordinary recipes for these. All others are splitting and joining, which is for boxinators. */
     private static final Set<Item> UNPACKED = Set.of(Items.IRON_BLOCK, Items.GOLD_BLOCK, Items.COAL_BLOCK, Items.DIAMOND_BLOCK,
             Items.EMERALD_BLOCK, Items.LAPIS_BLOCK, Items.REDSTONE_BLOCK);
@@ -78,7 +77,8 @@ final class BlueprintCrafting implements RecipeSource {
 
     @Override
     public boolean isPlan(ItemStack stack) {
-        return isStick(stack);
+        // Machines see a stick instead of a cable that leads to one, see UsbCables.
+        return isStick(stack) || UsbItems.CABLE.includes(stack, 1);
     }
 
     @Override
@@ -86,9 +86,9 @@ final class BlueprintCrafting implements RecipeSource {
         return true;
     }
 
-    /** Whether an item can hold a plan. Cables could read one from a neighbour, but there are no such blocks yet. */
+    /** Whether an item can hold a plan. */
     private static boolean isStick(ItemStack stack) {
-        return IntStream.range(0, USB_VERSIONS).anyMatch(version -> stack.is(GTTechnology.get(FIRST_STICK + version)));
+        return UsbItems.STICK.includes(stack, 1) || stack.is(GTPaper.BLUEPRINT.asItem());
     }
 
     private static Optional<CompoundTag> planOn(ItemStack stick) {

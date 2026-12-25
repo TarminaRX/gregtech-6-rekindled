@@ -49,6 +49,7 @@ final class CannerContainers {
             FluidContainers.fill(empty, contents).filter(filled -> ItemStack.matches(filled.container(), full))
                     .ifPresent(filled -> recipes.add(fill(empty, full, contents)));
         });
+        FluidContainers.substitutes().forEach(other -> recipes.add(fill(new ItemStack(other.empty()), other.full(), other.fluid())));
         return recipes;
     }
 

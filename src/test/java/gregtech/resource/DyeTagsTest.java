@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonObject;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.MaterialItemLookup;
+import gregtech.registry.OldItems;
 import gregtech.material.MaterialCatalog;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
@@ -29,6 +30,12 @@ class DyeTagsTest {
                         .filter(item -> item.get("item").getAsString().startsWith("gregtech:gt.meta."))
                         .forEach(item -> expected.add(MaterialItemLookup.stack(item.get("prefix").getAsString(),
                                 MaterialCatalog.get().material(item.get("material").getAsString()), 1).getItem()));
+            }
+            // Bottles of dye, and whatever else has come since.
+            for (JsonObject entry : ReferenceRecipes.readMatching("oredict.json.gz", entry -> entry.get("name").getAsString().equalsIgnoreCase(name))) {
+                ReferenceRecipes.stream(entry.getAsJsonArray("items")).map(item -> item.getAsJsonObject())
+                        .filter(item -> item.get("item").getAsString().startsWith("gregtech:") && !item.get("item").getAsString().startsWith("gregtech:gt.meta."))
+                        .forEach(item -> expected.addAll(OldItems.find(item.get("item").getAsString(), item.get("meta").getAsInt())));
             }
             Set<Item> actual = new HashSet<>();
             BuiltInRegistries.ITEM.getTagOrEmpty(color.getTag()).forEach(item -> {

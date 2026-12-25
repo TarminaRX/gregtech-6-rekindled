@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["T ", " F"],
+  "key": {"T": {"tag": "c:nuggets/steel"}, "F": {"item": "minecraft:flint"}},
+  "result": {"id": "minecraft:flint_and_steel", "count": 1}
+}

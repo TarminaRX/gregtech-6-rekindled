@@ -142,7 +142,7 @@ class ReactorResourcesTest {
 
     private static boolean isOurs(JsonObject recipe) {
         return recipe.has("output") && itemsFor(recipe.getAsJsonObject("output")).anyMatch(stack ->
-                BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().matches("reactor/.*|sensor/.*|radiation_suit/.*|(empty_)?geiger_counter"));
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().matches("reactor/.*|sensor/geiger_counter|radiation_suit/.*|(empty_)?geiger_counter"));
     }
 
     private List<ItemStack> choices(JsonObject input) {

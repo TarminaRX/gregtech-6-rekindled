@@ -21,12 +21,16 @@ import java.util.List;
 import static gregtech.GregTech.id;
 
 /** Opens crates and takes storage blocks apart when it breaks them, as an unboxinator would. It also turns rails. */
-public final class CrowbarItem extends MaterialToolItem {
+public class CrowbarItem extends MaterialToolItem {
     private static final TagKey<Block> OPENED = TagKey.create(Registries.BLOCK, id("opened_with_crowbar"));
     private static final long RAIL_EFFORT = 2000;
 
     public CrowbarItem() {
-        super(ToolTypes.CROWBAR);
+        this(ToolTypes.CROWBAR);
+    }
+
+    protected CrowbarItem(ToolProperties properties) {
+        super(properties);
     }
 
     @Override

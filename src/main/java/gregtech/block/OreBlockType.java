@@ -19,7 +19,7 @@ import net.minecraft.world.level.material.PushReaction;
  * @param baseHardness   hardness at tool level 0
  * @param baseResistance blast resistance at tool level 0
  * @param lowestLevel    the tool level that the ground needs, whatever the ore is
- * @param groundMaterial name of the material that small ores sometimes drop as dust
+ * @param groundMaterial name of the material that small ores sometimes drop as dust, or {@link #NOTHING}
  * @param dragonProof    whether the ender dragon cannot fly through it
  * @param experience     experience for mining it
  */
@@ -29,6 +29,8 @@ public record OreBlockType(
         IntProvider experience) {
     /** The original stored the level in four bits. */
     static final int HIGHEST_TOOL_LEVEL = 15;
+    /** Mud leaves no dust. */
+    public static final String NOTHING = "";
     /** The hardness of bedrock. */
     static final float UNBREAKABLE = -1;
 

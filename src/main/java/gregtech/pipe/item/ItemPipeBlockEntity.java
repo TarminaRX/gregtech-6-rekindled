@@ -4,7 +4,9 @@ import gregtech.cover.CoverAccess;
 import gregtech.cover.CoverSide;
 import gregtech.cover.Covers;
 import gregtech.cover.ItemFilterCover;
+import gregtech.cover.Gauge;
 import gregtech.cover.ItemNetwork;
+import gregtech.cover.ProgressSource;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.basic.ItemNeighbour;
 import gregtech.pipe.ConnectorBlock;
@@ -42,7 +44,7 @@ import java.util.function.Consumer;
  * them, wherever those are in the network. Until it is empty it only takes more from the side that the first ones came from,
  * and never gives anything back there.
  */
-public final class ItemPipeBlockEntity extends BlockEntity implements ItemRouting.Stop<ItemPipeBlockEntity>, ItemNetwork {
+public final class ItemPipeBlockEntity extends BlockEntity implements ItemRouting.Stop<ItemPipeBlockEntity>, ItemNetwork, ProgressSource {
     private static final Direction[] SIDES = Direction.values();
     private static final int NO_SIDE = -1;
 
@@ -59,6 +61,7 @@ public final class ItemPipeBlockEntity extends BlockEntity implements ItemRoutin
     private @Nullable Direction cameFrom;
     /** The same half a second ago. Items wait for at least that long. */
     private @Nullable Direction cameFromBefore;
+    private static final int ITEMS_PER_STACK = 64;
     private final BitSet filledSlots = new BitSet();
     /** Whether the {@link ItemPipeTicker} looks after it. */
     boolean isTicking;
@@ -118,6 +121,12 @@ public final class ItemPipeBlockEntity extends BlockEntity implements ItemRoutin
     @Override
     public long stepSize() {
         return type.stepSize();
+    }
+
+    /** What has passed in this second, if every stack was full. */
+    @Override
+    public Gauge progress() {
+        return new Gauge(bandwidth.used(ItemPipeTicker.timeIn(level)) * ITEMS_PER_STACK, Math.max(1L, type.slots()) * ITEMS_PER_STACK);
     }
 
     /** Whether another stack may pass in this second. */

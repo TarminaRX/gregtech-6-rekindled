@@ -19,8 +19,10 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /** Makes {@link SmallOreDrops} usable in loot tables, so that data packs can still replace them. */
@@ -30,18 +32,18 @@ public final class SmallOreLoot extends LootPoolSingletonContainer {
 
     public static final MapCodec<SmallOreLoot> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     MATERIAL.fieldOf("material").forGetter(loot -> loot.material),
-                    MATERIAL.fieldOf("ground").forGetter(loot -> loot.ground))
+                    MATERIAL.optionalFieldOf("ground").forGetter(loot -> Optional.ofNullable(loot.ground)))
             .and(singletonFields(instance))
             .apply(instance, SmallOreLoot::new));
 
     private final Material material;
-    private final Material ground;
+    private final @Nullable Material ground;
 
-    private SmallOreLoot(Material material, Material ground, int weight, int quality,
+    private SmallOreLoot(Material material, Optional<Material> ground, int weight, int quality,
                          List<LootItemCondition> conditions, List<LootItemFunction> functions) {
         super(weight, quality, conditions, functions);
         this.material = material;
-        this.ground = ground;
+        this.ground = ground.orElse(null);
     }
 
     @Override

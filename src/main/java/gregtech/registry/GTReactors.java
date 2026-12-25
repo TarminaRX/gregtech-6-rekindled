@@ -17,7 +17,7 @@ import gregtech.machine.reactor.RodState;
 import gregtech.machine.reactor.RodType;
 import gregtech.machine.reactor.RodType.Kind;
 import gregtech.machine.reactor.RodTypes;
-import gregtech.machine.reactor.SensorSettings;
+import gregtech.machine.sensor.SensorSettings;
 import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
@@ -71,7 +71,7 @@ public final class GTReactors {
 
     public static final DeferredBlock<ReactorCoreBlock> SMALL_CORE = BLOCKS.register("reactor/core_1x1", () -> new ReactorCoreBlock(only("MultiTileEntityReactorCore1x1"), 1));
     public static final DeferredBlock<ReactorCoreBlock> LARGE_CORE = BLOCKS.register("reactor/core_2x2", () -> new ReactorCoreBlock(only("MultiTileEntityReactorCore2x2"), 4));
-    public static final DeferredBlock<GeigerSensorBlock> GEIGER_SENSOR = BLOCKS.register("sensor/geiger_counter", () -> new GeigerSensorBlock(only("MultiTileEntityGeigerCounter")));
+    public static final DeferredBlock<GeigerSensorBlock> GEIGER_SENSOR = BLOCKS.register("sensor/geiger_counter", () -> new GeigerSensorBlock());
 
     private static final Map<Integer, DeferredBlock<ReactorRodBlock>> RODS = registerRods();
 

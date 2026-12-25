@@ -5,6 +5,7 @@ import gregtech.material.MaterialTags;
 import gregtech.material.MaterialUnits;
 import gregtech.material.MaterialUnits.Rounding;
 import gregtech.registry.GTDataComponents;
+import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.ToolProperties.Effect;
 import gregtech.tool.ToolProperties.RightClick;
 import net.minecraft.ChatFormatting;
@@ -19,6 +20,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -111,7 +113,13 @@ public class MaterialToolItem extends Item {
         return amount;
     }
 
-    private static int headQuality(ItemStack tool) {
+    /** What is left when it breaks. */
+    protected ItemStack remains(ToolMaterials materials, RandomSource random) {
+        int quarterUnits = (int) (4 * properties.materialAmount() / MaterialUnits.UNIT);
+        return MaterialItemLookup.stack("scrapGt", materials.head(), 1 + random.nextInt(1 + quarterUnits));
+    }
+
+    protected static int headQuality(ItemStack tool) {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         return materials == null ? 0 : materials.head().toolQuality();
     }
@@ -205,9 +213,16 @@ public class MaterialToolItem extends Item {
         if (level.isClientSide || context.getPlayer() == null || !(level.getBlockState(pos).getBlock() instanceof ToolTarget block)) {
             return InteractionResult.PASS;
         }
-        long effort = block.useTool(usedAs(), context);
+        return useOnTarget(tool, context, block, usedAs(), properties.wear().perUse());
+    }
+
+    /** @param wearPerUse what it costs at normal effort */
+    protected final InteractionResult useOnTarget(ItemStack tool, UseOnContext context, ToolTarget block, ToolProperties usedAs, long wearPerUse) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        long effort = block.useTool(usedAs, context);
         if (effort <= 0) return InteractionResult.PASS;
-        long wear = MaterialUnits.convert(effort, Hammerable.NORMAL_EFFORT, properties.wear().perUse(), Rounding.UP);
+        long wear = MaterialUnits.convert(effort, Hammerable.NORMAL_EFFORT, wearPerUse, Rounding.UP);
         ToolWear.addAndBreak(tool, wear, context.getPlayer());
         playUseSound(level, pos);
         return InteractionResult.SUCCESS;
@@ -223,8 +238,17 @@ public class MaterialToolItem extends Item {
         level.playSound(null, pos, properties.useSound().get(), SoundSource.BLOCKS, 1, randomPitch);
     }
 
+    /** Things from the inventory are only put down on the server, which tells the client. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
+        boolean mayPlace = !context.getLevel().isClientSide && context.getPlayer() != null;
+        if (mayPlace && properties.has(Effect.PLUGS_LEAKS) && InventoryPlacing.plugLeak(context)) return InteractionResult.SUCCESS;
+        InteractionResult result = workGround(context);
+        if (result != InteractionResult.PASS || !mayPlace) return result;
+        return properties.placings().stream().anyMatch(placing -> placing.test(context)) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
+    private InteractionResult workGround(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         if (context.getClickedFace() == Direction.DOWN || !level.getBlockState(pos.above()).isAir()) return InteractionResult.PASS;

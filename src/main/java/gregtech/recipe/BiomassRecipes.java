@@ -25,6 +25,11 @@ final class BiomassRecipes implements FluidRecipeSource {
     private static final long ENERGY_PER_TICK = 16;
     /** The name of the result. */
     static final String BIOMASS = "ic2biomass";
+    private static final String FOOD = "gregtech:gt.multiitem.food";
+    private static final String BALES_OF_GRASS = "gregtech:gt.block.bale.grass";
+    private static final String BALES_OF_CROPS = "gregtech:gt.block.bale.crop";
+    private static final int BUSH = 32_759;
+    private static final int LANTERN = 32_758;
     /** So much of a fluid goes with a whole bale of plants. */
     private static final int FLUID_PER_BALE = 1080;
 
@@ -99,7 +104,6 @@ final class BiomassRecipes implements FluidRecipeSource {
         return plants;
     }
 
-    /** The bales and grass of the original are missing here until they exist. */
     private static Map<Item, Plant> findPlants() {
         Map<Item, Plant> plants = new HashMap<>();
         add(plants, new Plant(1, 64), "hay_block", "melon_block");
@@ -113,6 +117,15 @@ final class BiomassRecipes implements FluidRecipeSource {
         IndicatorPlants.forEachGlowtus(glowtus -> plants.put(glowtus, new Plant(IndicatorPlants.GLOWTUS_PER_BALE, 64)));
         plants.put(GTWoods.NUT_REMAINS.get(), new Plant(8, 64));
         addVariants(plants, new Plant(9, 64), "tallgrass", 1, 2);
+        addIfPresent(plants, new Plant(1, 64), BALES_OF_GRASS, 0, 1);
+        addIfPresent(plants, new Plant(1, 16), BALES_OF_GRASS, 2, 3);
+        addIfPresent(plants, new Plant(1, 64), BALES_OF_CROPS, 0, 1, 2, 3);
+        addIfPresent(plants, new Plant(1, 64), OldItems.MACHINES, BUSH, LANTERN);
+        addIfPresent(plants, new Plant(9, 64), FOOD, 12000, 12001, 12004, 12005, 12006, 12007);
+        // Moldy and rotten grass
+        addIfPresent(plants, new Plant(9, 16), FOOD, 12002, 12003);
+        // Remains of plants, fruit and vegetables, and the cores of four apples
+        addIfPresent(plants, new Plant(8, 64), FOOD, 12100, 12101, 12102, 212, 222, 232, 242);
         addVariants(plants, new Plant(16, 64), "dye", 2, 3);
         for (String crop : List.of("Wheat", "Barley", "Rye", "Rice", "Oat", "AbyssalOat", "Corn", "Potato")) addDust(plants, crop, 64);
         for (String waste : List.of("MeatRotten", "FishRotten")) addDust(plants, waste, 16);
@@ -129,6 +142,11 @@ final class BiomassRecipes implements FluidRecipeSource {
             if (items.isEmpty()) throw new IllegalStateException("There is no plant called " + oldName);
             items.forEach(item -> plants.putIfAbsent(item, plant));
         }
+    }
+
+    /** For what other classes may not have registered yet. */
+    private static void addIfPresent(Map<Item, Plant> plants, Plant plant, String oldName, int... metas) {
+        for (int meta : metas) OldItems.find(oldName, meta).forEach(item -> plants.putIfAbsent(item, plant));
     }
 
     private static void addDust(Map<Item, Plant> plants, String material, int speed) {

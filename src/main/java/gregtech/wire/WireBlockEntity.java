@@ -1,5 +1,7 @@
 package gregtech.wire;
 
+import gregtech.cover.Gauge;
+import gregtech.cover.ProgressSource;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
@@ -26,7 +28,7 @@ import java.util.List;
  * something about it or right next to it changes, all of those are thrown away. Nothing of this is saved. As in the
  * original, a wire that was close to burning is as good as new when it is loaded again.
  */
-public final class WireBlockEntity extends BlockEntity implements WireNode {
+public final class WireBlockEntity extends BlockEntity implements WireNode, ProgressSource {
     private static final Direction[] DIRECTIONS = Direction.values();
     /** A network of wires with great losses has a different route for every few volts. */
     private static final int MOST_ROUTES_PER_SIDE = 8;
@@ -84,6 +86,12 @@ public final class WireBlockEntity extends BlockEntity implements WireNode {
     /** What went through in the last tick, in EU. */
     public long powerLastTick() {
         return load.powerLastTick(level.getGameTime());
+    }
+
+    /** In packets, of all that it can carry. */
+    @Override
+    public Gauge progress() {
+        return new Gauge(load.amperesLastTick(level.getGameTime()), ((WireBlock) getBlockState().getBlock()).type().amperage());
     }
 
     private boolean isConnected(Direction side) {

@@ -59,9 +59,9 @@ class GTOreBlocksTest {
 
     @Test
     void registersEveryOreOfTheOriginal(MinecraftServer server) {
-        // 618 materials in reference/oredict.json.gz for each of 23 normal, 23 small and 19 broken blocks.
-        assertEquals(618 * 65, BuiltInRegistries.BLOCK.stream().filter(GTOreBlocksTest::isOre).count());
-        assertEquals(65, GTOreBlocks.all().size());
+        // 618 materials in reference/oredict.json.gz for each of 26 normal, 26 small and 21 broken blocks.
+        assertEquals(618 * 73, BuiltInRegistries.BLOCK.stream().filter(GTOreBlocksTest::isOre).count());
+        assertEquals(73, GTOreBlocks.all().size());
         GTOreBlocks.all().forEach((type, blocks) -> {
             assertEquals(Set.copyOf(type.form().blockMaterials()),
                     Set.copyOf(blocks.keySet().stream().map(Material::name).toList()), type.path());

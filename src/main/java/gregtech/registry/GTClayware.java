@@ -18,19 +18,18 @@ import java.util.Optional;
 /**
  * Things shaped from clay and hardened in a furnace.
  *
- * <p>The ceramic bowl is where the original mixes things by hand. That needs fluids, so for now it cannot be placed and
- * only serves to craft mortars. Its future block can take over the identifier without breaking worlds.
+ * <p>What the bowl and the juicer of clay become are blocks, see {@link GTHandwork}.
  */
 public final class GTClayware {
-    private static final int CERAMIC_STACK_SIZE = 16;
-
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
 
     public static final DeferredItem<Item> CLAY_BOWL = ITEMS.register("clay_bowl", RawClay::new);
     public static final DeferredItem<Item> CERAMIC_BOWL =
-            ITEMS.registerSimpleItem("ceramic_bowl", new Item.Properties().stacksTo(CERAMIC_STACK_SIZE));
+            DeferredItem.createItem(GregTech.id("ceramic_bowl"));
 
     private static final Map<String, DeferredItem<Item>> BY_ORIGINAL_ID = Map.of(
+            "gregtech:gt.multiitem.randomtools:994", GTHandwork.CLAY_JUICER,
+            "gregtech:gt.multitileentity:32722", DeferredItem.createItem(GTHandwork.JUICER.getId()),
             "gregtech:gt.multiitem.randomtools:995", CLAY_BOWL,
             "gregtech:gt.multitileentity:32706", CERAMIC_BOWL);
 
@@ -54,12 +53,11 @@ public final class GTClayware {
     private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (!event.getTabKey().location().equals(GregTech.id("misc_tool_blocks"))) return;
         event.accept(CLAY_BOWL);
-        event.accept(CERAMIC_BOWL);
     }
 
     /** Clay that still has to be hardened. */
-    private static final class RawClay extends Item {
-        private RawClay() {
+    static final class RawClay extends Item {
+        RawClay() {
             super(new Properties());
         }
 

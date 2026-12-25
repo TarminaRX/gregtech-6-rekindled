@@ -21,8 +21,6 @@ import gregtech.machine.multiblock.special.LightningRodBlockEntity;
 import gregtech.machine.multiblock.special.LogisticsCoreBlockEntity;
 import gregtech.machine.multiblock.special.VonDaGraaggBlockEntity;
 import gregtech.machine.processing.MachineProcess;
-import gregtech.machine.rotation.AxleBlock;
-import gregtech.machine.rotation.AxleBlockEntity;
 import gregtech.machine.rotation.GearboxBlockEntity;
 import gregtech.machine.rotation.RotationConverterBlockEntity;
 import gregtech.machine.rotation.SteamTurbineBlockEntity;
@@ -39,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>A block entity can implement {@link Switchable}, {@link MachineStatus}, {@link EnergyStore} and {@link ProgressSource}
  * itself. The others here know nothing about covers.
  */
-final class Machines {
+public final class Machines {
     private static final int BATTERY_BOX_TICKS = 320;
     private static final int GRAAGG_RANGE = 256;
     private static final long DRILL_CAPACITY = 40_000;
@@ -47,7 +45,7 @@ final class Machines {
     private Machines() {}
 
     /** Null if it cannot be switched off. */
-    static @Nullable Switchable switchOf(@Nullable BlockEntity block) {
+    public static @Nullable Switchable switchOf(@Nullable BlockEntity block) {
         return switch (block) {
             case Switchable machine -> machine;
             case LargeConverterBlockEntity converter -> new Switchable() {
@@ -81,7 +79,7 @@ final class Machines {
     }
 
     /** Null if it has nothing to tell. */
-    static @Nullable MachineStatus statusOf(@Nullable BlockEntity block) {
+    public static @Nullable MachineStatus statusOf(@Nullable BlockEntity block) {
         return switch (block) {
             case BasicMachineBlockEntity machine -> new RunningMachine(machine);
             case MachineStatus status -> status;
@@ -171,7 +169,6 @@ final class Machines {
             case BasicMachineBlockEntity machine -> progressOf(machine);
             case BatteryBoxBlockEntity box -> new Gauge(box.process().energy(),
                     box.process().input().recommended() * BATTERY_BOX_TICKS * box.inventory().getSlots());
-            case AxleBlockEntity axle -> new Gauge(axle.energyLastTick(), ((AxleBlock) axle.getBlockState().getBlock()).type().maximumPower());
             case VonDaGraaggBlockEntity graagg -> new Gauge(graagg.process().range(), GRAAGG_RANGE);
             case null, default -> null;
         };

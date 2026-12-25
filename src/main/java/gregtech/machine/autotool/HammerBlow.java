@@ -5,6 +5,7 @@ import gregtech.GregTech;
 import gregtech.block.RockBlock;
 import gregtech.block.ToolLevels;
 import gregtech.block.anvil.AnvilBlock;
+import gregtech.machine.handwork.CoinageMoldBlock;
 import gregtech.recipe.HammerRecipes;
 import gregtech.recipe.MachineRecipe;
 import gregtech.tool.Hammerable;
@@ -57,8 +58,9 @@ record HammerBlow(ServerLevel level, BlockPos pos, Direction side) {
     Result strike(long energy, int quality) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof Hammerable block && click(block, state)) return Result.HIT;
-        // Nothing breaks an anvil but wear.
-        if (state.getBlock() instanceof AnvilBlock || !isForHammers(state)) return Result.MISSED;
+        // Nothing breaks an anvil but wear. A mold for coins is one on its top.
+        boolean isAnvil = state.getBlock() instanceof AnvilBlock || state.getBlock() instanceof CoinageMoldBlock && side == Direction.UP;
+        if (isAnvil || !isForHammers(state)) return Result.MISSED;
         float hardness = state.getDestroySpeed(level, pos);
         if (ToolLevels.requiredBy(state) > quality || hardness < 0 || hardness * ENERGY_PER_HARDNESS > energy) return Result.BOUNCED;
         smash(state);

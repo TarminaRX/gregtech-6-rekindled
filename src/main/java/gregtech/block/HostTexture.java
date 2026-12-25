@@ -23,6 +23,12 @@ public record HostTexture(ResourceLocation top, ResourceLocation bottom, Resourc
         return new HostTexture(texture, texture, texture);
     }
 
+    /** Any other block of this mod that looks the same from all sides. */
+    static HostTexture own(String name) {
+        ResourceLocation texture = GregTech.id("block/" + name);
+        return new HostTexture(texture, texture, texture);
+    }
+
     private static ResourceLocation vanillaTexture(String name) {
         return ResourceLocation.withDefaultNamespace("block/" + name);
     }

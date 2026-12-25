@@ -22,10 +22,10 @@ import java.util.Optional;
 /** Creates the recipes of printers, scanners and analyzers. */
 final class ScannerCrafting {
     private static final int DIAMOND_PROCESSOR = 30501;
-    /** Canisters of different metals that are full of honey. */
-    private static final int FIRST_HONEY_CANISTER = 2008;
-    private static final int LAST_HONEY_CANISTER = 2808;
-    private static final int NEXT_METAL = 100;
+    /** Buckets of different woods that are full of honey. */
+    private static final int FIRST_HONEY_BUCKET = 2008;
+    private static final int LAST_HONEY_BUCKET = 2808;
+    private static final int NEXT_WOOD = 100;
     private static final List<String> VOLTAGES = List.of("lv", "mv", "hv", "ev", "iv");
     private static final List<String> CABLES = List.of("Tin", MaterialGroup.COPPER.originalName(), "Gold", "Aluminium", "Platinum");
 
@@ -68,7 +68,7 @@ final class ScannerCrafting {
     /** Those that exist. */
     private static JsonArray honey() {
         JsonArray canisters = new JsonArray();
-        for (int id = FIRST_HONEY_CANISTER; id <= LAST_HONEY_CANISTER; id += NEXT_METAL) {
+        for (int id = FIRST_HONEY_BUCKET; id <= LAST_HONEY_BUCKET; id += NEXT_WOOD) {
             OldItems.find(OldItems.SMALL_THINGS, id).forEach(item -> canisters.add(ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(item))));
         }
         return canisters;

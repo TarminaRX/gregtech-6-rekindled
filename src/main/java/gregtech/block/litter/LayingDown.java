@@ -105,7 +105,8 @@ public final class LayingDown {
         }
     }
 
-    private static boolean isInsignificant(BlockState state) {
+    /** Plants, snow and the like, which nobody misses. */
+    public static boolean isInsignificant(BlockState state) {
         return state.isAir() || state.is(Blocks.VINE) || state.is(Blocks.SNOW) || state.getBlock() instanceof BaseFireBlock
                 || state.is(Blocks.SHORT_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.WATER) && state.getFluidState().is(FluidTags.WATER);
     }

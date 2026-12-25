@@ -12,7 +12,8 @@ import net.minecraft.world.level.material.MapColor;
 public enum OreGround {
     ROCK(BlockTags.MINEABLE_WITH_PICKAXE, SoundType.STONE, MapColor.STONE, NoteBlockInstrument.BASEDRUM),
     GRAVEL(BlockTags.MINEABLE_WITH_SHOVEL, SoundType.GRAVEL, MapColor.SAND, NoteBlockInstrument.SNARE),
-    SAND(BlockTags.MINEABLE_WITH_SHOVEL, SoundType.SAND, MapColor.SAND, NoteBlockInstrument.SNARE);
+    SAND(BlockTags.MINEABLE_WITH_SHOVEL, SoundType.SAND, MapColor.SAND, NoteBlockInstrument.SNARE),
+    MUD(BlockTags.MINEABLE_WITH_SHOVEL, SoundType.GRAVEL, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.HARP);
 
     private final TagKey<Block> mineableTag;
     private final SoundType sound;

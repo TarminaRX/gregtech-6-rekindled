@@ -21,7 +21,6 @@ FOLDERS = {
     "blocks/machines/generators/burning_solid": "block/machine/burning_solid",
     # Their overlays are left out, because those are completely transparent.
     "blocks/machines/tools/mortar/colored": "block/machine/mortar",
-    "blocks/machines/tools/mixing_bowl/colored": "block/machine/mixing_bowl",
     "blocks/machines/tanks/drum": "block/machine/drum",
     "blocks/machines/tanks/barrel": "block/machine/barrel",
     "blocks/machines/tanks/plasticcan": "block/machine/plastic_canister",

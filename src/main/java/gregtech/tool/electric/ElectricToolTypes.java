@@ -4,6 +4,7 @@ import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTSounds;
 import gregtech.tool.Felling;
+import gregtech.tool.InventoryPlacing;
 import gregtech.tool.LeafTrimming;
 import gregtech.tool.OreCrushing;
 import gregtech.tool.SawItem;

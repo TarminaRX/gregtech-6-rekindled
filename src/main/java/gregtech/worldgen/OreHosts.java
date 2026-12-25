@@ -6,6 +6,7 @@ import gregtech.block.RockShape;
 import gregtech.block.RockTypes;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
+import gregtech.registry.GTGround;
 import gregtech.registry.GTOreBlocks;
 import gregtech.registry.GTRocks;
 import net.minecraft.world.level.block.Block;
@@ -28,6 +29,7 @@ final class OreHosts {
         hosts.put(Blocks.GRAVEL, "gravel");
         hosts.put(Blocks.SAND, "sand");
         hosts.put(Blocks.RED_SAND, "red_sand");
+        hosts.put(GTGround.MUD.block().get(), "mud");
         RockTypes.all().forEach(rock -> hosts.put(GTRocks.rocks().get(rock).get(RockShape.STONE).get(), rock.path()));
     }
 
