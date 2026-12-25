@@ -101,6 +101,7 @@ public final class OldItems {
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
         GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
         GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
+        GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
         for (GTStorage.Key key : GTStorage.Key.values()) add(smallThings, key.originalId(), key.item());
         items.put(SMALL_THINGS, smallThings);
 
@@ -152,6 +153,7 @@ public final class OldItems {
         GTRedstoneWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
+        GTReactors.byId().forEach((id, block) -> add(machines, id, block));
         GTStorage.byId().forEach((id, block) -> add(machines, id, block));
         GTMultiblocks.parts().forEach((id, part) -> add(machines, id, part));
         GTMultiblocks.mains().forEach((id, main) -> add(machines, id, main));

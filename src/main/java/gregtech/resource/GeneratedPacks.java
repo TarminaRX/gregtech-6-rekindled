@@ -58,6 +58,7 @@ public final class GeneratedPacks {
                 RedstoneWireAssets.addTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
+                ReactorAssets.addTo(files);
                 ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
                 LogisticsAssets.addTo(files);
@@ -93,6 +94,7 @@ public final class GeneratedPacks {
                 HandToolCrafting.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
+                ReactorData.addTo(files);
                 ContainerData.addTo(files);
                 MultiblockData.addTo(files);
                 LogisticsData.addTo(files);
