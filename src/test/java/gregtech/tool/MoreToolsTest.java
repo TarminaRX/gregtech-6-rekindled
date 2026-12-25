@@ -4,6 +4,10 @@ import gregtech.TestPlayers;
 import gregtech.block.RockShape;
 import gregtech.machine.TestSite;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialUnits;
+import gregtech.registry.GTBales;
+import gregtech.registry.GTBees;
+import gregtech.registry.GTBushes;
 import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTMoreTools;
@@ -53,7 +57,7 @@ class MoreToolsTest {
         Map<DeferredItem<? extends MaterialToolItem>, List<Block>> blocks = Map.of(
                 GTMoreTools.CLUB, List.of(Blocks.STONE, Blocks.COBBLESTONE), GTMoreTools.SCOOP, List.of(Blocks.BEE_NEST, Blocks.BEEHIVE),
                 GTMoreTools.UNIVERSAL_SPADE, List.of(Blocks.DIRT, Blocks.SAND, Blocks.OAK_LOG, Blocks.RAIL, Blocks.COBWEB, Blocks.WHITE_WOOL, Blocks.TNT, Blocks.SNOW),
-                GTMoreTools.SENSE, List.of(Blocks.OAK_LEAVES, Blocks.VINE, Blocks.WHEAT, Blocks.DANDELION),
+                GTMoreTools.SENSE, List.of(Blocks.OAK_LEAVES, Blocks.VINE, Blocks.WHEAT, Blocks.DANDELION, GTBushes.BUSH.get()),
                 GTMoreTools.PLOW, List.of(Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.FIRE), GTMoreTools.DOUBLE_AXE, List.of(Blocks.OAK_LOG),
                 GTMoreTools.CONSTRUCTION_PICKAXE, List.of(Blocks.BRICKS, Blocks.STONE), GTMoreTools.GEM_PICKAXE, List.of(Blocks.IRON_ORE),
                 GTMoreTools.SPADE, List.of(Blocks.GRASS_BLOCK, Blocks.CLAY, Blocks.GRAVEL, Blocks.FARMLAND, GTGround.MUD.block().get()));
@@ -67,13 +71,22 @@ class MoreToolsTest {
         }
     }
 
-    /** The hives of bees are added to the same tag elsewhere, so this file must not throw them out. */
+    /** Those of the mod are added to the same tag elsewhere. */
     @Test
-    void scoopsLeaveTheirTagOpenForHives(MinecraftServer server) throws java.io.IOException {
-        try (var file = MoreToolsTest.class.getResourceAsStream("/data/gregtech/tags/block/mineable/scoop.json")) {
-            assertFalse(new String(file.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("replace"));
-        }
+    void scoopsTakeHivesOfAllKinds(MinecraftServer server) {
         assertTrue(steel(GTMoreTools.SCOOP).is(GTTools.usableAs("scoop")));
+        assertTrue(steel(GTMoreTools.SCOOP).isCorrectToolForDrops(GTBees.HIVE.get().defaultBlockState()));
+        assertTrue(steel(GTMoreTools.SCOOP).isCorrectToolForDrops(Blocks.BEE_NEST.defaultBlockState()));
+    }
+
+    @Test
+    void bladesGetMoreOutOfGrass(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            for (var tool : List.of(GTMoreTools.SENSE, GTTools.KNIFE, GTTools.SWORD)) {
+                site.level.setBlockAndUpdate(site.center().below(), Blocks.GRASS_BLOCK.defaultBlockState());
+                assertMines(site, tool, Blocks.SHORT_GRASS, GTBales.GRASS.asItem());
+            }
+        });
     }
 
     @Test
@@ -88,7 +101,7 @@ class MoreToolsTest {
                 GTMoreTools.SPADE, 100L).forEach((tool, wear) -> assertEquals(wear, ToolWear.current(steel(tool).getCraftingRemainingItem()), tool.getId().toString()));
         Map.of(GTMoreTools.SENSE, 4F, GTMoreTools.DOUBLE_AXE, 1.5F, GTMoreTools.GEM_PICKAXE, 0.25F, GTMoreTools.BUILDER_WAND, 0.1F, GTMoreTools.POCKET_MULTITOOL, 4F)
                 .forEach((tool, factor) -> assertEquals((long) (51_200 * factor), ToolWear.maximum(steel(tool)), tool.getId().toString()));
-        assertEquals(34, GTMoreTools.pocketTools().get(PocketTools.CHISEL).get().properties().materialAmount() / (gregtech.material.MaterialUnits.UNIT / 3) + 1);
+        assertEquals(34, GTMoreTools.pocketTools().get(PocketTools.CHISEL).get().properties().materialAmount() / (MaterialUnits.UNIT / 3) + 1);
     }
 
     @Test

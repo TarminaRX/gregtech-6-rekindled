@@ -6,8 +6,8 @@ import gregtech.machine.burningbox.BurningBoxBlock;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.UnboxinatorRecipes;
 import gregtech.registry.GTBuildingBlocks;
+import gregtech.registry.GTExplosives;
 import gregtech.registry.GTGadgets;
-import gregtech.registry.OldItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -38,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** What the small things do that lie in a pocket. */
 @ExtendWith(EphemeralTestServerProvider.class)
@@ -180,10 +179,8 @@ class GadgetsTest {
             assertEquals(InteractionResult.SUCCESS, use(site, player, Direction.UP));
             assertFalse(player.getMainHandItem().has(GTGadgets.REMOTE_TARGETS));
 
-            // Dynamite, once it exists. It is gone after the bang, so the remote forgets it.
-            Item dynamite = OldItems.find(OldItems.MACHINES, 32_713).stream().findFirst().orElse(Items.AIR);
-            assumeTrue(dynamite != Items.AIR);
-            site.level.setBlockAndUpdate(site.center(), Block.byItem(dynamite).defaultBlockState());
+            // Dynamite is gone after the bang, so the remote forgets it.
+            site.level.setBlockAndUpdate(site.center(), GTExplosives.DYNAMITE.get().defaultBlockState());
             use(site, player, Direction.UP);
             assertEquals(1, player.getMainHandItem().get(GTGadgets.REMOTE_TARGETS).size());
             // Clicking it twice takes it off the list again.
