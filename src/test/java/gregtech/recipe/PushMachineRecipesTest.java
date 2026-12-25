@@ -33,9 +33,8 @@ class PushMachineRecipesTest {
     @Test
     void compressorsMatchTheOriginal(MinecraftServer server) {
         PushRecipeComparison compared = compare(CompressorRecipes.COMPRESSOR, ReferenceRecipes.all("compressor"));
-        assertEquals(Map.of("storage blocks", 321, "food, crops and balls of clay", 25, "soil and bales", 2, "small items", 1),
-                compared.missing);
-        assertEquals(1123, compared.matching);
+        Growth.check(Map.of("storage blocks", 321, "food, crops and balls of clay", 25, "soil and bales", 2, "small items", 1),
+                compared.missing, 1123, compared.matching);
     }
 
     @Test

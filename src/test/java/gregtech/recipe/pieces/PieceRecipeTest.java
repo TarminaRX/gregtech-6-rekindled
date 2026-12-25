@@ -98,6 +98,7 @@ class PieceRecipeTest {
         });
         // Recipes of today's Minecraft that the original did not have or had taken out. They only win in this arrangement.
         assertEquals(Map.of("1 minecraft:bone_meal after 0", "1 minecraft:white_dye", "1 minecraft:bone_meal after 1", "1 minecraft:white_dye",
+                "9 minecraft:bone_meal after 0", "1 minecraft:bone_block",
                 "2 minecraft:iron_ingot after 0", "1 minecraft:heavy_weighted_pressure_plate",
                 "2 minecraft:gold_ingot after 0", "1 minecraft:light_weighted_pressure_plate",
                 "6 minecraft:iron_ingot after 0", "16 minecraft:iron_bars", "6 gregtech:ingot/copper after 0", "2 minecraft:copper_trapdoor"), different);

@@ -129,8 +129,7 @@ final class BiomassRecipes implements FluidRecipeSource {
 
     private static void addDust(Map<Item, Plant> plants, String material, int speed) {
         plants.put(find("dust", material).orElseThrow(), new Plant(9, speed));
-        // Storage blocks of dust do not exist yet.
-        find("blockDust", material).ifPresent(block -> plants.put(block, new Plant(1, speed)));
+        plants.put(find("blockDust", material).orElseThrow(), new Plant(1, speed));
     }
 
     private static Optional<Item> find(String form, String material) {

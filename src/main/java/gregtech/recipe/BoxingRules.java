@@ -7,7 +7,6 @@ import gregtech.material.MaterialTags;
 import gregtech.recipe.FormRecipe.Portion;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.MaterialItemLookup;
-import gregtech.registry.MaterialItemLookup.Content;
 import gregtech.registry.OldItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -166,10 +165,8 @@ final class BoxingRules implements RecipeSource {
     }
 
     private Stream<MachineRecipe> recipesWith(ItemStack pieces) {
-        Optional<Content> content = MaterialItemLookup.contentOf(pieces);
-        if (content.isEmpty()) return Stream.empty();
-        return byForm.getOrDefault(content.get().form(), List.of()).stream()
-                .map(rule -> apply(rule, pieces, content.get().material())).filter(Objects::nonNull);
+        return MaterialItemLookup.contentsOf(pieces).stream().flatMap(content -> byForm.getOrDefault(content.form(), List.of()).stream()
+                .map(rule -> apply(rule, pieces, content.material())).filter(Objects::nonNull));
     }
 
     /** Null if the material does not have it, or if an item is missing. */
