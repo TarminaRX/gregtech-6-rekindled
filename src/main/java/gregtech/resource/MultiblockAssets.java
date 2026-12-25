@@ -64,6 +64,8 @@ final class MultiblockAssets {
             }
             names.addProperty(main.get().getDescriptionId(), main.get().definition().displayName());
         });
+        LargePowerAssets.addTo(files);
+        LargePowerAssets.TEXTS.forEach(names::addProperty);
         GeneratedPack.addEnglishNames(files, names);
     }
 
