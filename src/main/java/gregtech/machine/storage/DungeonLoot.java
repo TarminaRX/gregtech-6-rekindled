@@ -1,13 +1,16 @@
 package gregtech.machine.storage;
 
 import gregtech.GregTech;
+import gregtech.loot.OldChestSlots;
 import gregtech.loot.OldChests;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -20,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -30,6 +35,7 @@ import java.util.stream.Stream;
 public final class DungeonLoot {
     private static final int TRIES = 32;
     private static final String OWN_PREFIX = "gt.";
+    private static final int SHELF_SIDE = 14;
 
     /**
      * A kind of treasure.
@@ -91,6 +97,25 @@ public final class DungeonLoot {
             if (!items.isEmpty()) return items.get(level.random.nextInt(items.size()));
         }
         return ItemStack.EMPTY;
+    }
+
+    /**
+     * What one side of a bookshelf of the original's dungeons gets, by slot of that side: a roll of a kind of treasure
+     * into 14 slots, and for each of those a random slot of the shelf, if nothing went there before. Books go there one
+     * each, and everything else, empty slots as well, becomes a plain book. See {@code MultiTileEntityBookShelf}.
+     *
+     * @param isBook what the shelf takes as it is
+     */
+    public static Map<Integer, ItemStack> shelfSide(ServerLevel level, BlockPos pos, ResourceKey<LootTable> table, Predicate<ItemStack> isBook) {
+        List<ItemStack> rolled = new ArrayList<>(OldChestSlots.withSlots(SHELF_SIDE, () -> roll(level, pos, table, 0)));
+        while (rolled.size() < SHELF_SIDE) rolled.add(ItemStack.EMPTY);
+        // Where they landed among the 14 does not matter, only in which order they are handed out.
+        Util.shuffle(rolled, level.random);
+        Map<Integer, ItemStack> side = new TreeMap<>();
+        for (ItemStack stack : rolled) {
+            side.putIfAbsent(level.random.nextInt(SHELF_SIDE), !stack.isEmpty() && isBook.test(stack) ? stack.copyWithCount(1) : new ItemStack(Items.BOOK));
+        }
+        return side;
     }
 
     /** A single stack of any treasure. */

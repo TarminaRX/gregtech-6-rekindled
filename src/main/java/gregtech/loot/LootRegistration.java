@@ -8,7 +8,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /** Registers what treasure needs with the game. */
-@EventBusSubscriber(modid = GregTech.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = GregTech.MOD_ID)
 public final class LootRegistration {
     /** The loot modifier that lets stacks land in chests like in 1.7.10. */
     public static final ResourceLocation OLD_CHEST_SLOTS = GregTech.id("old_chest_slots");

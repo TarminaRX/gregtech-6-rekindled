@@ -18,6 +18,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 import java.util.function.IntUnaryOperator;
+import java.util.function.Supplier;
 
 /**
  * In 1.7.10 every stack of a chest went into a random slot, over whatever was there already. This does the same to the
@@ -27,6 +28,7 @@ public final class OldChestSlots extends LootModifier {
     public static final MapCodec<OldChestSlots> CODEC = RecordCodecBuilder.mapCodec(instance -> codecStart(instance).apply(instance, OldChestSlots::new));
     /** Those of vanilla and minecarts have that many. */
     public static final int USUAL_SLOTS = 27;
+    private static final ThreadLocal<Integer> SLOTS = new ThreadLocal<>();
 
     public OldChestSlots(LootItemCondition[] conditions) {
         super(conditions);
@@ -47,7 +49,20 @@ public final class OldChestSlots extends LootModifier {
         return left;
     }
 
+    /** Rolls for something that is not a block with slots, such as the 14 slots that the original rolled one side of a shelf into. */
+    public static <T> T withSlots(int slots, Supplier<T> roll) {
+        Integer before = SLOTS.get();
+        SLOTS.set(slots);
+        try {
+            return roll.get();
+        } finally {
+            SLOTS.set(before);
+        }
+    }
+
     private static int slotsAt(LootContext context) {
+        Integer chosen = SLOTS.get();
+        if (chosen != null) return chosen;
         Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
         if (origin == null) return USUAL_SLOTS;
         BlockPos pos = BlockPos.containing(origin);
