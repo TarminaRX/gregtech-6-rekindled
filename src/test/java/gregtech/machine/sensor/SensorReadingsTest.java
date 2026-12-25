@@ -179,7 +179,7 @@ class SensorReadingsTest {
             assertEquals(new Gauge(0, 0), site.read(SensorType.KILO_GIBBLOMETER, pos, WEST));
             assertEquals((long) crucible.process().contents().weight(), site.read(SensorType.MEDIUM_WEIGHTOMETER, pos, WEST).value());
 
-            SteamBoilerBlockEntity boiler = site.site.place(pos, "steam_boiler/bronze", SteamBoilerBlockEntity.class);
+            SteamBoilerBlockEntity boiler = site.site.place(pos, "boiler/steam/lead", SteamBoilerBlockEntity.class);
             assertEquals(new Gauge(0, boiler.process().capacity() / 1_000), site.read(SensorType.GIBBLOMETER, pos, WEST));
 
             FluidPipeBlockEntity pipe = site.site.place(pos, "fluid_pipe/medium/bronze", FluidPipeBlockEntity.class);

@@ -129,7 +129,7 @@ class DataSwitchTest {
             player.getInventory().setItem(9, stick(1).copyWithCount(3));
             DataSwitchMenu menu = port.createMenu(1, player.getInventory(), player);
             assertEquals(16 + 36, menu.slots.size());
-            menu.quickMoveStack(player, 16);
+            for (int stick = 0; stick < 3; stick++) menu.quickMoveStack(player, 16);
             assertEquals(3, countSticks(port), "One in each slot");
             assertTrue(player.getInventory().getItem(9).isEmpty());
             menu.quickMoveStack(player, 0);

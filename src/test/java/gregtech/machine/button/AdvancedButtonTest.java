@@ -111,7 +111,9 @@ class AdvancedButtonTest {
             use(site, GTTools.SOFT_HAMMER.get(), false);
             assertEquals(14, signal(site, FRONT), "It gives a signal until somebody presses it");
             press(site);
-            assertEquals(14, signal(site, FRONT), "As in the original, only for as long as it takes to notice");
+            assertEquals(0, signal(site, FRONT));
+            site.site.tick(42, button);
+            assertEquals(14, signal(site, FRONT));
             use(site, GTTools.SOFT_HAMMER.get(), true);
             assertTrue(button.settings().glowsUnpressed());
             use(site, GTTools.MAGNIFYING_GLASS.get(), false);
