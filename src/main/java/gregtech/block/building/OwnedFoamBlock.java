@@ -170,6 +170,6 @@ public final class OwnedFoamBlock extends Block implements EntityBlock, Foamable
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         Boolean isOwned = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(OWNED);
-        if (Boolean.TRUE.equals(isOwned)) lines.add(Component.translatable("tooltip.gregtech.owner_controlled").withStyle(ChatFormatting.GOLD));
+        if (Boolean.TRUE.equals(isOwned)) lines.add(Component.translatable("tooltip.gregtech.container.owner_controlled").withStyle(ChatFormatting.GOLD));
     }
 }

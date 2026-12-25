@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -63,6 +64,11 @@ public final class FoamSprayItem extends FoamCanItem {
             player.displayClientMessage(Component.translatable(next.translationKey()), false);
         }
         return InteractionResultHolder.sidedSuccess(can, level.isClientSide);
+    }
+
+    @Override
+    protected MutableComponent state(boolean isUsed) {
+        return isOwned ? super.state(isUsed).append(Component.translatable("tooltip.gregtech.spray_can.owned")) : super.state(isUsed);
     }
 
     @Override

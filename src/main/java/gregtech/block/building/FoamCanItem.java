@@ -4,6 +4,7 @@ import gregtech.registry.GTBuildingBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -92,9 +93,18 @@ public class FoamCanItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    protected MutableComponent state(boolean isUsed) {
+        return Component.translatable("tooltip.gregtech.spray_can." + (isUsed ? "used" : "full"));
+    }
+
+    protected MutableComponent description() {
+        return Component.translatable(getDescriptionId() + ".tooltip");
+    }
+
     @Override
     public void appendHoverText(ItemStack can, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+        lines.add(state(can.has(GTBuildingBlocks.SPRAY_LEFT)).withStyle(ChatFormatting.GRAY));
+        lines.add(description().withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.gregtech.spray_can.left", left(can) / BLOCK + "." + left(can) % BLOCK).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("tooltip.gregtech.spray_can.unstackable").withStyle(ChatFormatting.GRAY));
     }
