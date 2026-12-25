@@ -64,8 +64,8 @@ public final class SandwichBlockEntity extends BlockEntity implements TapFillabl
         if (bottle.isEmpty()) return 0;
         int needed = Math.ceilDiv(bottle.get().amount() * sandwich.count(), PORTIONS_PER_BOTTLE);
         if (needed > added.getAmount()) return 0;
-        ItemStack enough = bottle.get().container().copyWithCount(Math.ceilDiv(sandwich.count(), PORTIONS_PER_BOTTLE));
-        return add(enough) > 0 ? needed : 0;
+        // The original hands over a single bottle, so more than four sandwiches get no sauce from a tap.
+        return add(bottle.get().container()) > 0 ? needed : 0;
     }
 
     @Override

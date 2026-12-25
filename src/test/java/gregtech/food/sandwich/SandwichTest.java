@@ -175,6 +175,20 @@ class SandwichTest {
     }
 
     @Test
+    void aTapPoursAsMuchAsOneBottle(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            FluidStack ketchup = new FluidStack(GTFluids.get("ketchup"), 1000);
+            SandwichBlockEntity four = start(site, TestPlayers.holding(site.level, ItemStack.EMPTY), 4);
+            int bottle = four.pourIn(ketchup);
+            assertTrue(bottle > 0);
+            assertEquals(2, four.sandwich().ingredients().size());
+            SandwichBlockEntity two = start(site, TestPlayers.holding(site.level, ItemStack.EMPTY), 2);
+            assertEquals(bottle / 2, two.pourIn(ketchup));
+            assertEquals(0, start(site, TestPlayers.holding(site.level, ItemStack.EMPTY), 5).pourIn(ketchup));
+        });
+    }
+
+    @Test
     void everyIngredientHasALook() {
         assertTrue(SandwichLayer.ingredients().size() > 80, SandwichLayer.ingredients().size() + " ingredients");
         SandwichLayer.ingredients().forEach((item, layer) -> assertTrue(layer != null && layer.thickness() > 0, item.toString()));
