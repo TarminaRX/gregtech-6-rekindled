@@ -36,6 +36,8 @@ final class MultiblockAssets {
             Map.entry("tooltip.gregtech.multiblock.efficiency", "Efficiency: %s%%"),
             Map.entry("tooltip.gregtech.multiblock.input", "Energy IN: %s %s/t (%s to %s)"),
             Map.entry("tooltip.gregtech.multiblock.input.up_to", "Energy IN: %1$s %2$s/t (up to %4$s)"),
+            Map.entry("tooltip.gregtech.multiblock.output", "Energy OUT: %s %s/p (up to %s Amps)"),
+            Map.entry("tooltip.gregtech.multiblock.per_strike", "%s %s per Lightning Strike"),
             Map.entry("tooltip.gregtech.multiblock.ignition", "Requires ignition by Flint and Tinder or similar!"),
             Map.entry("tooltip.gregtech.multiblock.build", "Click with the Parts in Hand to ease building"),
             Map.entry("tooltip.gregtech.multiblock.magnifying_glass", "Use Magnifying Glass to see Details"),
@@ -43,7 +45,16 @@ final class MultiblockAssets {
             Map.entry("message.gregtech.multiblock.no_main", "There is no Multiblock Controller for this Block."),
             Map.entry("message.gregtech.multiblock.formed", "Structure is formed already!"),
             Map.entry("message.gregtech.multiblock.formed_now", "Structure did form just now!"),
-            Map.entry("message.gregtech.multiblock.not_formed", "Structure did not form!"));
+            Map.entry("message.gregtech.multiblock.not_formed", "Structure did not form!"),
+            Map.entry("message.gregtech.multiblock.no_lubricant", "WARNING: NO LUBRICANT!!!"),
+            Map.entry("message.gregtech.multiblock.lubricant", "%s L of %s"),
+            Map.entry("message.gregtech.multiblock.square_radius", "Square Radius: %sm of 256m"),
+            Map.entry("message.gregtech.logistics_core.power", "Power: %s EU"),
+            Map.entry("message.gregtech.logistics_core.consumption", "Consumption: %s EU/t, plus more per moved Item/Fluid"),
+            Map.entry("message.gregtech.logistics_core.logic", "%s Logic Processors"),
+            Map.entry("message.gregtech.logistics_core.control", "%s Control Processors (Range: %sm, Cubic AoE)"),
+            Map.entry("message.gregtech.logistics_core.storage", "%s Storage Processors (Note: For now useless)"),
+            Map.entry("message.gregtech.logistics_core.conversion", "%s Conversion Processors"));
 
     private MultiblockAssets() {}
 
@@ -108,8 +119,8 @@ final class MultiblockAssets {
                     side -> texture + "overlay" + (side.equals(front) ? "_front/" : "/") + pictureOf(side));
             variants.add(main.facingProperty().getName() + "=" + facing.getSerializedName(), variant(model, facing.getAxis().isHorizontal() ? facing : null));
         }
-        String shown = main.facingProperty().getPossibleValues().contains(Direction.NORTH) ? "front"
-                : main.facingProperty().getPossibleValues().contains(Direction.UP) ? "top" : "bottom";
+        Direction usual = main.defaultBlockState().getValue(main.facingProperty());
+        String shown = usual.getAxis().isHorizontal() ? "front" : usual == Direction.UP ? "top" : "bottom";
         addBlock(files, id, variants, texture + shown);
     }
 

@@ -56,6 +56,9 @@
 | Large machines | Partly | All 45 parts and all 17 machines with recipes form, and the towers and the coke oven were tested tick by tick. Six were seen in the game |
 | Large boilers, turbines, dynamos, heat exchanger | Partly | All 18, tested tick by tick from coal to a battery box. Seen in the game, but not running. Missing: plunger, switching by covers, the tap on the hot tank of the heat exchanger |
 | Large tanks, large crucibles | Partly | All 25 tanks and 8 crucibles, tested tick by tick up to steel in a mold. Seen in the game. Missing: plunger |
+| Fusion reactor, lightning rod, Von da Graagg generator | Done | Tested tick by tick, the reactor with all 18 recipes, start light and electricity. Not seen in the game yet |
+| Bedrock drill | Partly | Works on plain bedrock. Bedrock ores do not generate yet. Prismarine rocks and rubble of deepslate ores are missing |
+| Logistics core | Partly | Structure, power and display values. The network and its covers are missing |
 | Recipes that only large machines have | Partly | Distillation tower all 8, cryo distillation tower all 3, fusion reactor all 18, coke oven 48 of 124, implosion compressor 268 of 1,072 |
 | Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine 2,535 of 3,609, injector 80 of 638, electrolyzer all 290. With laser tubes and battery cells. Seen in the game |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
