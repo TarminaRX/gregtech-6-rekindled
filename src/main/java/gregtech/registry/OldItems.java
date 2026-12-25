@@ -134,6 +134,8 @@ public final class OldItems {
         GTWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
+        GTMultiblocks.parts().forEach((id, part) -> add(machines, id, part));
+        GTMultiblocks.mains().forEach((id, main) -> add(machines, id, main));
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));

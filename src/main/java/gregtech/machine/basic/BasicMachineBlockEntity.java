@@ -27,6 +27,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -45,8 +46,10 @@ import java.util.Set;
  * Runs a basic machine: looks for recipes, puts energy into them and delivers the results.
  *
  * <p>To save time it only looks for recipes when something has changed, and otherwise once a minute.
+ *
+ * <p>Large machines work the same way. They only override whether they are complete and where things leave them.
  */
-public final class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider {
+public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider, ItemNeighbour {
     /** After loading, a machine keeps its progress for this long, so that its energy source can start first. */
     private static final int START_UP_TICKS = 40;
     /** For this long after finishing something, the machine looks for the next recipe every tick. */
@@ -75,7 +78,11 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private boolean justFinished;
 
     public BasicMachineBlockEntity(BlockPos pos, BlockState state) {
-        super(GTMachines.BASIC_MACHINE_ENTITY.get(), pos, state,
+        this(GTMachines.BASIC_MACHINE_ENTITY.get(), pos, state);
+    }
+
+    protected BasicMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state,
                 ((BasicMachineBlock) state.getBlock()).type().recipes().settings().inputSlots(),
                 ((BasicMachineBlock) state.getBlock()).type().recipes().settings().outputSlots(),
                 ((BasicMachineBlock) state.getBlock()).type().recipes().needsPlan());
@@ -112,12 +119,25 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         return justFinished;
     }
 
-    void tick() {
-        if (ticksSinceLoading == 0 && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
+    /** Whether it may work. Large machines have to be complete. */
+    protected boolean isReady() {
+        return true;
+    }
+
+    /** The same, but looks more closely instead of relying on what it knows. */
+    protected boolean checkReady() {
+        return true;
+    }
+
+    /** Called when it looks different, because it starts, stops, or has something to do. */
+    protected void onActivityChanged() {}
+
+    protected void tick() {
+        if (ticksSinceLoading == 0 && checkReady() && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
         ticksSinceLoading++;
         process.passTime();
         pushFluids();
-        if (process.hasEnoughEnergy()) {
+        if (process.hasEnoughEnergy() && isReady()) {
             show(work() ? MachineActivity.ACTIVE : MachineActivity.RUNNING);
         } else {
             if (ticksSinceLoading > START_UP_TICKS) {
@@ -153,7 +173,9 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
             pushItems();
         }
         process.interrupt();
-        if (shouldLookWhileIdle()) moveItemsWithoutStarting(true);
+        if (!shouldLookWhileIdle()) return;
+        if (!isReady()) checkReady();
+        moveItemsWithoutStarting(true);
     }
 
     private boolean isRunning() {
@@ -175,6 +197,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private void show(MachineActivity activity) {
         if (activity() == activity) return;
         level.setBlockAndUpdate(worldPosition, getBlockState().setValue(BasicMachineBlock.ACTIVITY, activity));
+        onActivityChanged();
     }
 
     // Recipes
@@ -248,7 +271,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         pendingOutputs.addAll(recipe.roll(level.random, runs));
         for (FluidStack fluid : recipe.fluidOutputs()) pendingFluids.add(fluid.copyWithAmount(fluid.getAmount() * runs));
         process.start(recipe.energyPerTick(), recipe.duration(), runs);
-        wakeNeighbours(block.sides().inputs());
+        wakeNeighbours(block.sides().inputs(), false);
         return true;
     }
 
@@ -300,7 +323,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
             process.finish();
             justFinished = true;
             attentiveTicks = ATTENTIVE_TICKS;
-            wakeNeighbours(block.sides().outputs());
+            wakeNeighbours(block.sides().outputs(), true);
         } else {
             process.waitForRoom();
         }
@@ -314,18 +337,36 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         inventoryChanged = true;
     }
 
+    /** What is next to one of its own sides. */
+    protected final Outlet neighbour(RelativeSide side) {
+        return new Outlet(worldPosition, side.toDirection(facing()));
+    }
+
+    /** Where it fetches items or fluids by itself, or null if it does not reach anything. */
+    protected @Nullable Outlet inlet(RelativeSide side) {
+        return neighbour(side);
+    }
+
+    /** Where it puts items by itself, or null if there is no such place. */
+    protected @Nullable Outlet itemOutlet(RelativeSide side) {
+        return neighbour(side);
+    }
+
+    /** Where it puts a fluid by itself, or null if there is no such place. */
+    protected @Nullable Outlet fluidOutlet(RelativeSide side, FluidStack fluid) {
+        return neighbour(side);
+    }
+
     private void pullItems() {
         RelativeSide side = block.sides().autoInput();
-        if (side == null) return;
-        Direction direction = side.toDirection(facing());
-        ItemMover.pull(level, worldPosition, direction, automationAccess(direction));
+        Outlet inlet = side == null ? null : inlet(side);
+        if (inlet != null) ItemMover.pull(level, inlet.from(), inlet.direction(), automationAccess(side.toDirection(facing())));
     }
 
     private void pushItems() {
         RelativeSide side = block.sides().autoOutput();
-        if (side == null) return;
-        Direction direction = side.toDirection(facing());
-        ItemMover.push(level, worldPosition, direction, automationAccess(direction));
+        Outlet outlet = side == null ? null : itemOutlet(side);
+        if (outlet != null) ItemMover.push(level, outlet.from(), outlet.direction(), automationAccess(side.toDirection(facing())));
     }
 
     /** Empties the output slots, but takes breaks when nothing moves. */
@@ -354,16 +395,17 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     }
 
     /** Tells machines next to the given sides that there may be new items or new room for them here. */
-    private void wakeNeighbours(Set<RelativeSide> sides) {
+    private void wakeNeighbours(Set<RelativeSide> sides, boolean outputs) {
         for (RelativeSide side : sides) {
-            Direction direction = side.toDirection(facing());
-            if (level.getBlockEntity(worldPosition.relative(direction)) instanceof BasicMachineBlockEntity neighbour) {
-                neighbour.onNeighbourItemsChanged(direction.getOpposite());
+            Outlet outlet = outputs ? itemOutlet(side) : inlet(side);
+            if (outlet != null && level.getBlockEntity(outlet.target()) instanceof ItemNeighbour neighbour) {
+                neighbour.onNeighbourItemsChanged(outlet.targetSide());
             }
         }
     }
 
-    private void onNeighbourItemsChanged(Direction direction) {
+    @Override
+    public final void onNeighbourItemsChanged(Direction direction) {
         RelativeSide side = RelativeSide.of(facing(), direction);
         if (block.sides().inputs().contains(side) || block.sides().outputs().contains(side)) inventoryChanged = true;
     }
@@ -404,15 +446,15 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         return block.type().recipes().accepts(level, fluid);
     }
 
-    private @Nullable IFluidHandler neighbourTank(@Nullable RelativeSide side) {
-        if (side == null) return null;
-        Direction direction = side.toDirection(facing());
-        return level.getCapability(Capabilities.FluidHandler.BLOCK, worldPosition.relative(direction), direction.getOpposite());
+    /** The tank at an outlet, or null. */
+    protected final @Nullable IFluidHandler tankAt(@Nullable Outlet outlet) {
+        return outlet == null ? null : level.getCapability(Capabilities.FluidHandler.BLOCK, outlet.target(), outlet.targetSide());
     }
 
     private void pullFluids() {
-        if (tanks.inputs().isEmpty()) return;
-        IFluidHandler source = neighbourTank(block.sides().fluids().autoInput());
+        RelativeSide side = block.sides().fluids().autoInput();
+        if (tanks.inputs().isEmpty() || side == null) return;
+        IFluidHandler source = tankAt(inlet(side));
         if (source == null) return;
         for (int i = 0; i < source.getTanks(); i++) {
             FluidStack offered = source.getFluidInTank(i);
@@ -423,11 +465,11 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
 
     /** Happens every tick, whether the machine is running or not. */
     private void pushFluids() {
-        if (tanks.outputs().stream().allMatch(FluidTank::isEmpty)) return;
-        IFluidHandler target = neighbourTank(block.sides().fluids().autoOutput());
-        if (target == null) return;
+        RelativeSide side = block.sides().fluids().autoOutput();
+        if (side == null) return;
         for (FluidTank tank : tanks.outputs()) {
-            if (!tank.isEmpty()) tank.drain(target.fill(tank.getFluid().copy(), FluidAction.EXECUTE), FluidAction.EXECUTE);
+            IFluidHandler target = tank.isEmpty() ? null : tankAt(fluidOutlet(side, tank.getFluid()));
+            if (target != null) tank.drain(target.fill(tank.getFluid().copy(), FluidAction.EXECUTE), FluidAction.EXECUTE);
         }
     }
 

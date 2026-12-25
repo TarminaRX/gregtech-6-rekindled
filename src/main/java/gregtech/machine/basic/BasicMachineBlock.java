@@ -4,7 +4,6 @@ import gregtech.machine.Lighters;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.processing.ProcessSettings;
-import gregtech.registry.GTMachines;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
@@ -30,7 +29,7 @@ import net.neoforged.neoforge.common.ItemAbility;
 import org.jetbrains.annotations.Nullable;
 
 /** One tier of a single-block machine that uses energy to turn items into other items. */
-public final class BasicMachineBlock extends MachineBlock implements ToolTarget {
+public class BasicMachineBlock extends MachineBlock implements ToolTarget {
     public static final EnumProperty<MachineActivity> ACTIVITY = EnumProperty.create("activity", MachineActivity.class);
 
     private final BasicMachineType type;
@@ -45,7 +44,7 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
         registerDefaultState(defaultBlockState().setValue(ACTIVITY, MachineActivity.INACTIVE));
     }
 
-    public BasicMachineType type() {
+    public final BasicMachineType type() {
         return type;
     }
 
@@ -60,12 +59,12 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
         return own.isEmpty() ? type.screenTexture() : BasicMachineType.screenTexture(own);
     }
 
-    public ProcessSettings processSettings() {
+    public final ProcessSettings processSettings() {
         return processSettings;
     }
 
     /** Whether somebody has to light it before it starts. */
-    public boolean needsIgnition() {
+    public final boolean needsIgnition() {
         return definition().parameters().getBoolean("gt.needignite");
     }
 
@@ -74,7 +73,7 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
         return definition().parameters().getBoolean("gt.useouttank");
     }
 
-    public SideSettings sides() {
+    public final SideSettings sides() {
         return sides;
     }
 
@@ -97,8 +96,7 @@ public final class BasicMachineBlock extends MachineBlock implements ToolTarget 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, GTMachines.BASIC_MACHINE_ENTITY.get(),
-                (tickLevel, pos, tickState, machine) -> machine.tick());
+        return level.isClientSide ? null : (tickLevel, pos, tickState, machine) -> ((BasicMachineBlockEntity) machine).tick();
     }
 
     /** Nothing can switch these modes yet, so they are what every machine starts out with. */
