@@ -5,6 +5,7 @@ import gregtech.material.MaterialCatalog;
 import gregtech.material.ProcessingStep;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,12 +36,13 @@ final class SmallOreDrops {
         this.silkTouch = silkTouch;
     }
 
-    static List<ItemStack> create(Material ore, Material ground, int x, int y, int z, int fortune, boolean silkTouch) {
+    /** @param ground null if its dust is not worth anything */
+    static List<ItemStack> create(Material ore, @Nullable Material ground, int x, int y, int z, int fortune, boolean silkTouch) {
         Random random = new Random(x ^ y ^ z);
         for (int i = 0; i < NUMBERS_TO_SKIP; i++) random.nextInt(10000);
 
         List<ItemStack> drops = new SmallOreDrops(crushed(ore), random, fortune, silkTouch).oreDrops();
-        if (random.nextInt(3 + fortune) > 1) drops.add(stack("dust", crushed(ground), 1));
+        if (ground != null && random.nextInt(3 + fortune) > 1) drops.add(stack("dust", crushed(ground), 1));
         drops.removeIf(ItemStack::isEmpty);
         return drops;
     }

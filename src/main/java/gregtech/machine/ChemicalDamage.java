@@ -1,6 +1,7 @@
 package gregtech.machine;
 
 import gregtech.GregTech;
+import gregtech.suit.Protection;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
@@ -21,7 +22,7 @@ public final class ChemicalDamage {
 
     /** @return whether it can hurt this at all; skeletons have nothing left to lose */
     public static boolean apply(Entity entity, float damage) {
-        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living instanceof AbstractSkeleton) return false;
+        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living instanceof AbstractSkeleton || Protection.GAS.isWornBy(living)) return false;
         living.hurt(living.damageSources().source(CHEMICAL), damage);
         MobEffectInstance earlier = living.getEffect(MobEffects.POISON);
         int duration = (int) (damage * POISON_TICKS_PER_DAMAGE) + (earlier == null ? 0 : earlier.getDuration());

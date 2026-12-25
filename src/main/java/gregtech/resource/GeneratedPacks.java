@@ -66,6 +66,7 @@ public final class GeneratedPacks {
                 ReactorAssets.addTo(files);
                 SensorAssets.addTo(files);
                 ComputerResources.addAssetsTo(files);
+                SuitResources.addAssetsTo(files);
                 PowerAssets.addTo(files);
                 ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
@@ -77,6 +78,7 @@ public final class GeneratedPacks {
                 WoodAssets.addTo(files);
                 BuildingAssets.addTo(files);
                 PaintAssets.addTo(files);
+                MiscAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {
@@ -112,6 +114,7 @@ public final class GeneratedPacks {
                 ReactorData.addTo(files);
                 SensorData.addTo(files);
                 ComputerResources.addDataTo(files);
+                SuitResources.addDataTo(files);
                 PowerData.addTo(files);
                 ContainerData.addTo(files);
                 MultiblockData.addTo(files);
@@ -123,6 +126,7 @@ public final class GeneratedPacks {
                 WoodData.addTo(files);
                 BuildingData.addTo(files);
                 DrinkData.addTo(files);
+                MiscData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

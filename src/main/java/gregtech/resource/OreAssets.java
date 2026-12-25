@@ -15,6 +15,7 @@ import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /** Creates the block states, models and English names of all ore blocks. */
@@ -31,6 +32,9 @@ final class OreAssets {
 
     static void addTo(Map<ResourceLocation, String> files) {
         JsonObject englishNames = new JsonObject();
+        // The text of a file is a single object, however many blocks have it.
+        String placeholder = MaterialAssets.placeholderModel().toString();
+        Map<ResourceLocation, String> blockStates = new HashMap<>();
         GTOreBlocks.all().forEach((type, blocks) -> {
             englishNames.addProperty(GTCreativeTabs.titleKey(type.form()), type.form().category());
             blocks.forEach((material, block) -> {
@@ -38,9 +42,11 @@ final class OreAssets {
                 ResourceLocation model = sharedModel(type, material);
                 englishNames.addProperty(
                         Util.makeDescriptionId("block", id), MaterialCatalog.get().englishName(type.form(), material));
-                GeneratedPack.addJson(files, id.withPrefix("blockstates/"), blockState(model));
-                GeneratedPack.addJson(files, id.withPrefix("models/item/"), MaterialAssets.placeholderModel());
-                GeneratedPack.addJson(files, model.withPrefix("models/"), oreModel(type, material));
+                files.put(id.withPath(path -> "blockstates/" + path + ".json"), blockStates.computeIfAbsent(model, shared -> {
+                    GeneratedPack.addJson(files, shared.withPrefix("models/"), oreModel(type, material));
+                    return blockState(shared).toString();
+                }));
+                files.put(id.withPath(path -> "models/item/" + path + ".json"), placeholder);
             });
         });
         GeneratedPack.addEnglishNames(files, englishNames);

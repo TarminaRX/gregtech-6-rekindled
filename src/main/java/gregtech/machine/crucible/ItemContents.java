@@ -2,6 +2,8 @@ package gregtech.machine.crucible;
 
 import com.google.gson.JsonPrimitive;
 import com.google.gson.reflect.TypeToken;
+import gregtech.block.misc.CoinData;
+import gregtech.block.misc.CoinItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
@@ -16,8 +18,10 @@ import gregtech.registry.GTReactors;
 import gregtech.registry.GTPlants;
 import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTGround;
+import gregtech.registry.GTMiscBlocks;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTSlabs;
+import gregtech.registry.GTSuits;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTTrees;
 import gregtech.registry.GTWoods;
@@ -114,8 +118,10 @@ public final class ItemContents {
             List<MaterialAmount> pane = type == ArmorItem.Type.HELMET ? of(new ItemStack(Items.GLASS_PANE)).orElse(List.of()) : List.of();
             BY_ITEM.put(piece.get(), new Entry(null, null, true, Stream.concat(Stream.of(lead), pane.stream()).toList()));
         });
+        GTSuits.contents(item -> BY_ITEM.get(item).contents()).forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, true, contents)));
         GTWoods.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
         GTBuildingBlocks.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
+        GTMiscBlocks.contents().forEach((item, contents) -> BY_ITEM.put(item, new Entry(null, null, false, contents)));
     }
 
     private ItemContents() {}
@@ -125,6 +131,8 @@ public final class ItemContents {
 
     /** The materials in one piece, or empty if nothing is known about it. Such things are simply lost. */
     public static Optional<List<MaterialAmount>> of(ItemStack stack) {
+        CoinData coin = CoinItem.dataOf(stack);
+        if (coin != null) return Optional.of(coin.contents());
         Entry entry = BY_ITEM.get(stack.getItem());
         if (entry == null) {
             return formOf(stack).map(content -> of(content.form(), content.material()));

@@ -140,6 +140,7 @@ public final class OldItems {
         }
         items.putAll(GTTrees.byOriginalId());
         GTReactors.suitByOriginalName().forEach((name, piece) -> items.put(name, Map.of(0, piece)));
+        items.putAll(GTSuits.byOriginalId());
         GTGround.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         items.putAll(GTPlants.byOriginalId());
         GTBales.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
@@ -147,6 +148,7 @@ public final class OldItems {
         GTBees.byOriginalId().forEach((name, own) -> items.merge(name, own, GTGround::join));
         GTBottles.byId().forEach((id, bottle) -> add(items.computeIfAbsent(GTBottles.ORIGINAL_ID, name -> new HashMap<>()), id, bottle));
         add(items.get(GTBottles.ORIGINAL_ID), GTBottles.MERCURY, GTTanks.MERCURY_BOTTLE);
+        items.putAll(GTMiscBlocks.byOriginalId());
         GTWoods.byOriginalId().forEach((id, woods) -> woods.forEach((meta, item) -> add(items.computeIfAbsent(id, name -> new HashMap<>()), meta, item)));
         add(items.computeIfAbsent(PLANKS, name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.EMPTY_CRATE);
         add(items.computeIfAbsent(PLANKS + ".fireproof", name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.FIREPROOF_EMPTY_CRATE);
@@ -191,6 +193,7 @@ public final class OldItems {
         GTWoods.panels().forEach((id, panel) -> add(machines, id, panel.item()));
         GTBuildingBlocks.byMachineId().forEach((id, item) -> add(machines, id, item));
         GTBees.byMachineId().forEach((id, item) -> add(machines, id, item));
+        GTMiscBlocks.byMachineId().forEach((id, item) -> add(machines, id, item));
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));
         return machines;
