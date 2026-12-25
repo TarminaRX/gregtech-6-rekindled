@@ -27,8 +27,13 @@ final class Plunging {
      * @return how much went away, which is also how much effort it took
      */
     static long empty(BlockEntity block) {
-        long emptied = switch (block) {
-            case Plungeable plungeable -> plungeable.plunge();
+        long emptied = block instanceof Plungeable plungeable ? plungeable.plunge() : emptyKnown(block);
+        if (emptied > 0) block.setChanged();
+        return emptied;
+    }
+
+    private static long emptyKnown(BlockEntity block) {
+        return switch (block) {
             // Everything in all of its tanks.
             case FluidPipeBlockEntity pipe -> emptyAll(pipe.access(null));
             case BedrockDrillBlockEntity drill -> emptyAll(drill.fluidAccess(null));
@@ -40,8 +45,6 @@ final class Plunging {
             case LargeGasTurbineBlockEntity turbine -> turbine.process().plunge();
             default -> 0;
         };
-        if (emptied > 0) block.setChanged();
-        return emptied;
     }
 
     private static long emptyAll(IFluidHandler tanks) {
