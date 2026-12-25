@@ -27,7 +27,7 @@ public final class Coinage {
         return mint.apply(material);
     }
 
-    private static ItemStack ordinaryCoin(Material material) {
+    static ItemStack ordinaryCoin(Material material) {
         return BuiltInRegistries.ITEM.getOptional(GregTech.id("coin/" + ResourceNames.toSnakeCase(material.name())))
                 .map(ItemStack::new).orElse(ItemStack.EMPTY);
     }
