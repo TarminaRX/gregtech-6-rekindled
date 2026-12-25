@@ -10,14 +10,9 @@
     "B": {
       "item": "minecraft:brick"
     },
-    "F": [
-      {
-        "item": "minecraft:flint_and_steel"
-      },
-      {
-        "item": "minecraft:fire_charge"
-      }
-    ]
+    "F": {
+      "tag": "gregtech:firestarters"
+    }
   },
   "result": {
     "id": "gregtech:burning_box/solid/brick",
