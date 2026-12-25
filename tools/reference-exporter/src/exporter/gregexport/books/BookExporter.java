@@ -49,6 +49,8 @@ public final class BookExporter {
 		parts.put("dictionaries", dictionaryData());
 		parts.put("tags", tags());
 		parts.put("materialOrder", materialOrder());
+		parts.put("otherSources", otherSources());
+		parts.put("sourceOrders", sourceOrders());
 		output.writeObjectOfArrays("books.json.gz", parts);
 		output.writeArray("book-dictionaries.json.gz", dictionaries());
 	}
@@ -216,6 +218,64 @@ public final class BookExporter {
 			order.add(Json.fields().with("name", material.mNameInternal).with("hash", material.hashCode()));
 		}
 		return order;
+	}
+
+	private static final String[] STEPS = {"crushing", "pulver", "smelting", "solidifying", "smashing", "cutting", "working", "forging", "burning",
+		"bending", "compressing"};
+
+	/**
+	 * Materials that materials.json does not have, but that a dictionary lists as something that becomes its material:
+	 * their names and what each step makes of them.
+	 */
+	private static List<Json.Fields> otherSources() {
+		java.util.Set<OreDictMaterial> withDictionary = new java.util.HashSet<>(withDictionary());
+		java.util.Set<OreDictMaterial> known = gregexport.data.MaterialReferences.all();
+		List<Json.Fields> sources = new ArrayList<>();
+		java.util.Set<OreDictMaterial> done = new java.util.HashSet<>();
+		for (OreDictMaterial material : OreDictMaterial.MATERIAL_MAP.values()) {
+			if (known.contains(material) || !done.add(material) || material.mTargetRegistration != material) continue;
+			gregapi.oredict.OreDictMaterialStack[] stacks = {material.mTargetCrushing, material.mTargetPulver, material.mTargetSmelting,
+				material.mTargetSolidifying, material.mTargetSmashing, material.mTargetCutting, material.mTargetWorking, material.mTargetForging,
+				material.mTargetBurning, material.mTargetBending, material.mTargetCompressing};
+			Json.Fields targets = Json.fields();
+			for (int i = 0; i < stacks.length; i++) {
+				if (stacks[i].mAmount > 0 && stacks[i].mMaterial != material && withDictionary.contains(stacks[i].mMaterial)) {
+					targets.with(STEPS[i], Json.fields().with("material", stacks[i].mMaterial.mNameInternal).with("amount", stacks[i].mAmount));
+				}
+			}
+			if (!targets.isEmpty()) sources.add(Json.fields().with("name", material.mNameInternal).with("displayName", material.getLocal()).with("targets", targets));
+		}
+		return sources;
+	}
+
+	/**
+	 * The order of the original's hash sets of what becomes a material in each step, where it holds two or more that a
+	 * dictionary lists. It decides between equal amounts and depends on the history of each set.
+	 */
+	private static List<Json.Fields> sourceOrders() {
+		List<Json.Fields> orders = new ArrayList<>();
+		for (OreDictMaterial material : withDictionary()) {
+			java.util.Set<?>[] sets = {material.mTargetedCrushing, material.mTargetedPulver, material.mTargetedSmelting, material.mTargetedSolidifying,
+				material.mTargetedSmashing, material.mTargetedCutting, material.mTargetedWorking, material.mTargetedForging, material.mTargetedBurning,
+				material.mTargetedBending, material.mTargetedCompressing};
+			for (int i = 0; i < sets.length; i++) {
+				List<String> names = new ArrayList<>();
+				for (Object member : sets[i]) {
+					OreDictMaterial other = (OreDictMaterial)member;
+					gregapi.oredict.OreDictMaterialStack target = target(other, i);
+					if (other.mTargetRegistration == other && other != material && target.mMaterial == material && target.mAmount > 0) names.add(other.mNameInternal);
+				}
+				if (names.size() > 1) orders.add(Json.fields().with("material", material.mNameInternal).with("step", STEPS[i]).with("names", names));
+			}
+		}
+		return orders;
+	}
+
+	private static gregapi.oredict.OreDictMaterialStack target(OreDictMaterial material, int step) {
+		gregapi.oredict.OreDictMaterialStack[] stacks = {material.mTargetCrushing, material.mTargetPulver, material.mTargetSmelting,
+			material.mTargetSolidifying, material.mTargetSmashing, material.mTargetCutting, material.mTargetWorking, material.mTargetForging,
+			material.mTargetBurning, material.mTargetBending, material.mTargetCompressing};
+		return stacks[step];
 	}
 
 	private static List<Json.Fields> dictionaries() {
