@@ -9,6 +9,7 @@ import gregexport.data.NameExporter;
 import gregexport.data.OreDictionaryExporter;
 import gregexport.data.PrefixExporter;
 import gregexport.drinks.DrinkExporter;
+import gregexport.enchantments.EnchantmentExporter;
 import gregexport.fluids.FluidExporter;
 import gregexport.food.FoodExporter;
 import gregexport.loot.LootExporter;
@@ -50,6 +51,7 @@ public final class ExportMain {
 			FoodExporter.export(output);
 			ReactorSamples.export(output);
 			BeeSamples.export(output);
+			EnchantmentExporter.export(output);
 			// Last, so that it cannot change any of the other files.
 			WorldgenExporter.export(output);
 			TreeSamples.export(output);
