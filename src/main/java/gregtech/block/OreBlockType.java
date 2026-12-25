@@ -28,7 +28,9 @@ public record OreBlockType(
         float baseHardness, float baseResistance, int lowestLevel, String groundMaterial, boolean dragonProof,
         IntProvider experience) {
     /** The original stored the level in four bits. */
-    private static final int HIGHEST_TOOL_LEVEL = 15;
+    static final int HIGHEST_TOOL_LEVEL = 15;
+    /** The hardness of bedrock. */
+    static final float UNBREAKABLE = -1;
 
     public MaterialForm form() {
         return MaterialCatalog.get().form(formName);
@@ -44,6 +46,11 @@ public record OreBlockType(
         return path() + "/" + ResourceNames.toSnakeCase(material.name());
     }
 
+    /** Such ores stay where they are, whatever happens, and drop nothing. */
+    public boolean isUnbreakable() {
+        return baseHardness == UNBREAKABLE;
+    }
+
     public boolean falls() {
         return kind == OreKind.BROKEN || ground.isLoose();
     }
@@ -55,7 +62,7 @@ public record OreBlockType(
     }
 
     public float hardness(Material material) {
-        return Math.max(1, baseHardness * (1 + toolLevel(material)));
+        return isUnbreakable() ? UNBREAKABLE : Math.max(1, baseHardness * (1 + toolLevel(material)));
     }
 
     /**
@@ -65,6 +72,7 @@ public record OreBlockType(
      * method that explosions ask. Their number is therefore already on the scale of today's Minecraft.
      */
     public float explosionResistance(Material material) {
+        if (isUnbreakable()) return baseResistance;
         return material.hasTag(MaterialTags.EXPLOSIVE) ? 0 : baseResistance * (1 + toolLevel(material));
     }
 
@@ -73,6 +81,7 @@ public record OreBlockType(
                 .strength(hardness(material), explosionResistance(material))
                 // The original ores had block entities, which pistons cannot move.
                 .pushReaction(PushReaction.BLOCK);
+        if (isUnbreakable()) properties.noLootTable().isValidSpawn((state, level, pos, entity) -> false);
         return falls() ? new FallingOreBlock(experience, properties) : new OreBlock(experience, properties);
     }
 }

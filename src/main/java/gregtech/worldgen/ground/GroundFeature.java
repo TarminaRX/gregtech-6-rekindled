@@ -1,6 +1,7 @@
 package gregtech.worldgen.ground;
 
 import com.mojang.serialization.Codec;
+import gregtech.registry.GTPlacedRocks;
 import gregtech.worldgen.NewChunk;
 import gregtech.worldgen.fluid.PylonGenerator;
 import gregtech.worldgen.fluid.SpringGenerator;
@@ -77,6 +78,7 @@ public final class GroundFeature extends Feature<GroundFeature.Configuration> {
             case NetherClayGenerator.ORIGINAL_CLASS -> new NetherClayGenerator();
             case NetherCrystalGenerator.ORIGINAL_CLASS -> new NetherCrystalGenerator(original);
             case ColtanGenerator.ORIGINAL_CLASS -> new ColtanGenerator(original);
+            case NetherRockGenerator.ORIGINAL_CLASS -> new NetherRockGenerator(original.name(), GTPlacedRocks::generateRock);
             default -> null;
         };
     }

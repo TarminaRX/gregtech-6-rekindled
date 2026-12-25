@@ -26,6 +26,11 @@ public final class GeneratedPacks {
 
     public static void addPacks(AddPackFindersEvent event) {
         PackType type = event.getPackType();
+        Map<ResourceLocation, String> files = createFiles(type);
+        event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
+    }
+
+    static Map<ResourceLocation, String> createFiles(PackType type) {
         Map<ResourceLocation, String> files = switch (type) {
             case CLIENT_RESOURCES -> merge(MaterialAssets.create(), ToolAssets.create(), AnvilAssets.create());
             case SERVER_DATA -> merge(MaterialItemTags.create(), ToolData.create(), AnvilData.create());
@@ -44,13 +49,21 @@ public final class GeneratedPacks {
                 StorageBlockAssets.addTo(files);
                 CrucibleAssets.addTo(files);
                 TankAssets.addTo(files);
+                MassStorageAssets.addTo(files);
                 FluidAssets.addTo(files);
                 PipeAssets.addTo(files);
+                TransportAssets.addTo(files);
                 WireAssets.addTo(files);
+                LaserWireResources.addAssetsTo(files);
+                RedstoneWireAssets.addTo(files);
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
+                ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
+                LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
+                PlantAssets.addTo(files);
+                LitterAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {
@@ -68,17 +81,26 @@ public final class GeneratedPacks {
                 StorageBlockData.addTo(files);
                 CrucibleData.addTo(files);
                 TankData.addTo(files);
+                MassStorageData.addTo(files);
                 FluidAssets.addTagsTo(files);
                 PipeData.addTo(files);
+                TransportData.addTo(files);
                 WireData.addTo(files);
+                LaserWireResources.addDataTo(files);
+                RedstoneWireData.addTo(files);
+                HandToolCrafting.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
+                ContainerData.addTo(files);
                 MultiblockData.addTo(files);
+                LogisticsData.addTo(files);
                 TreeData.addTo(files);
+                PlantData.addTo(files);
+                LitterAssets.addTagsTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }
-        event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
+        return files;
     }
 
     @SafeVarargs

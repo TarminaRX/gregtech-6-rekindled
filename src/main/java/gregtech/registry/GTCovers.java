@@ -86,6 +86,7 @@ public final class GTCovers {
         private static Map<Item, Cover> create() {
             Map<Item, Cover> covers = new HashMap<>();
             CoverItems.addTo(covers);
+            GTLogistics.addCoversTo(covers);
             return covers;
         }
     }

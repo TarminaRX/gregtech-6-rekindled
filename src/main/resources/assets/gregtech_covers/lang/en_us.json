@@ -29,5 +29,14 @@
   "message.gregtech.cover.machine.runs_when_on": "Runs when Input is ON",
   "message.gregtech.cover.machine.runs_when_off": "Runs when Input is OFF",
   "message.gregtech.cover.controller.runs_when_on": "Covers work when Input is ON",
-  "message.gregtech.cover.controller.runs_when_off": "Covers work when Input is OFF"
+  "message.gregtech.cover.controller.runs_when_off": "Covers work when Input is OFF",
+  "tooltip.gregtech.cover.pressure_valve": "Releases Fluids when Pipe is full.",
+  "tooltip.gregtech.cover.pressure_valve.liquids": "Liquids require Tank in front!",
+  "tooltip.gregtech.cover.pressure_valve.gases": "Gases require Air or Tank in front!",
+  "message.gregtech.cover.buttons.reset": "Buttons will reset",
+  "message.gregtech.cover.buttons.stay": "Buttons stay pressed",
+  "message.gregtech.cover.detector.normal": "Emits when Condition TRUE",
+  "message.gregtech.cover.detector.inverted": "Emits when Condition FALSE",
+  "message.gregtech.cover.scale.normal": "Redstone scales up",
+  "message.gregtech.cover.scale.inverted": "Redstone scales down"
 }

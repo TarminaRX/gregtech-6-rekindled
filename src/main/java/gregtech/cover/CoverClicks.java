@@ -100,7 +100,7 @@ final class CoverClicks {
                 return;
             }
         }
-        if (isMainHand && !CoverHosts.reactsBeforeCovers(click.block) && click.install()) {
+        if (isMainHand && !CoverHosts.reactsBeforeCovers(click.block, click.face) && click.install()) {
             finish(event, InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         }
     }
@@ -158,7 +158,7 @@ final class CoverClicks {
         Player player = event.getPlayer();
         if (player == null || ignoresBlock(player)) return;
         Click click = Click.of(event.getUseOnContext());
-        if (click != null && CoverHosts.reactsBeforeCovers(click.block) && click.install()) {
+        if (click != null && CoverHosts.reactsBeforeCovers(click.block, click.face) && click.install()) {
             event.cancelWithResult(ItemInteractionResult.sidedSuccess(event.getLevel().isClientSide));
         }
     }

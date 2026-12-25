@@ -18,8 +18,11 @@ TARGET = PROJECT / "src/main/resources/assets/gregtech/textures/block/cover"
 PLATES = PROJECT / "src/main/java/gregtech/cover/Plates.java"
 
 # The folders of covers that the port has.
-COVERS = ["autoredstoneswitch", "autoswitch", "blank", "conveyor", "coverswitch", "crafting", "drain", "filterfluid", "filteritem",
-          "pump", "redstoneemitter", "redstoneswitch", "robotarm", "selectortag", "shutter", "vent"]
+COVERS = ["autoredstoneswitch", "autoswitch", "autotimerswitch", "blank", "buttonselector", "conveyor", "coverswitch", "crafting",
+          "detectorrunningactively", "detectorrunningpassively", "detectorrunningpossible", "detectorrunningsuccessfully", "drain",
+          "energydisplay", "energyredstone", "filterfluid", "filteritem", "manualselector", "pressurevalve", "progressredstone", "pump",
+          "redstoneconductor", "redstoneemitter", "redstonerepeater", "redstoneselector", "redstoneswitch", "redstonetorch",
+          "retrieveritem", "robotarm", "selectortag", "shutter", "statusdisplay", "vent", "warning"]
 
 
 def copy(source: Path, target: Path) -> None:
@@ -32,9 +35,9 @@ def copy(source: Path, target: Path) -> None:
 
 def main() -> None:
     covers = SOURCE / "machines/covers"
-    pictures = [covers / "base.png"] + [picture for cover in COVERS for picture in sorted((covers / cover).glob("*.png"))]
+    pictures = [covers / "base.png", covers / "canvas.png"] + [picture for cover in COVERS for picture in sorted((covers / cover).rglob("*.png"))]
     for picture in pictures:
-        copy(picture, TARGET / picture.relative_to(covers))
+        copy(picture, TARGET / str(picture.relative_to(covers)).lower())
 
     designs = re.search(r"DESIGNS = Map.of\((.*?)\);", PLATES.read_text(encoding="utf-8"), re.DOTALL).group(1)
     forms = {form for blocks in re.findall(r"List.of\((.*?)\)", designs) for form in re.findall(r'"(\w+)"', blocks)}

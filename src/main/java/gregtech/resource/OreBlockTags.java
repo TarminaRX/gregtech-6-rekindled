@@ -41,6 +41,12 @@ final class OreBlockTags {
     }
 
     private void addBlock(OreBlockType type, Material material, String block) {
+        if (type.isUnbreakable()) {
+            // Not an ore for recipes and for tools that look for ores, because nobody can mine it.
+            add(behaviorTags, BlockTags.DRAGON_IMMUNE.location(), block);
+            add(behaviorTags, BlockTags.WITHER_IMMUNE.location(), block);
+            return;
+        }
         ResourceLocation ores = type.kind() == OreKind.SMALL ? SMALL_ORES : ORES;
         ResourceLocation oresOfMaterial = ores.withSuffix("/" + ResourceNames.toSnakeCase(material.name()));
         add(oreTags, oresOfMaterial, block);

@@ -54,6 +54,7 @@ class ToolBehaviorTest {
                 Map.entry(GTTools.FILE, Blocks.IRON_BARS), Map.entry(GTTools.SCREWDRIVER, Blocks.LADDER),
                 Map.entry(GTTools.CROWBAR, Blocks.RAIL), Map.entry(GTTools.KNIFE, Blocks.COBWEB), Map.entry(GTTools.CHISEL, Blocks.STONE_BRICKS),
                 Map.entry(GTTools.MONKEY_WRENCH, Blocks.HOPPER), Map.entry(GTTools.SOFT_HAMMER, Blocks.REDSTONE_LAMP),
+                Map.entry(GTTools.PLUNGER, Blocks.DRAGON_EGG), Map.entry(GTTools.PINCERS, Blocks.DRAGON_EGG), Map.entry(GTTools.SCISSORS, Blocks.WHITE_WOOL),
                 Map.entry(GTTools.WIRE_CUTTER, GTWires.wires().findFirst().orElseThrow().get()));
         blocks.forEach((tool, block) -> {
             assertTrue(steel(tool).isCorrectToolForDrops(block.defaultBlockState()), tool.getId().toString());

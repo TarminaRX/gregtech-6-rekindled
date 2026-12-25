@@ -83,7 +83,8 @@ public final class BasinBlock extends FoundryBlock implements EntityBlock, Metal
 
     @Override
     public long useTool(ToolProperties tool, UseOnContext context) {
-        return tool == ToolTypes.THERMOMETER && context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BasinBlockEntity basin
-                ? ToolTarget.tellTemperature(context, basin.temperature()) : 0;
+        if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof BasinBlockEntity basin)) return 0;
+        if (tool == ToolTypes.THERMOMETER) return ToolTarget.tellTemperature(context, basin.temperature());
+        return tool == ToolTypes.PINCERS && context.getClickedFace() == Direction.UP && basin.giveCastingTo(context.getPlayer(), context.getHand()) ? 2000 : 0;
     }
 }

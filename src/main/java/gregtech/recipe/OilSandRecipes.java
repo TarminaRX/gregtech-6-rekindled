@@ -20,9 +20,9 @@ final class OilSandRecipes implements CandidateSource {
     private static final int OIL = 500;
     private static final int SAND = 4;
 
-    /** Raw ore and ore blocks, but not small ores. */
+    /** Raw ore and ore blocks, but not small ores and those in bedrock. */
     static boolean isOilSand(String form, String material) {
-        return form.startsWith("ore") && !form.equals("oreSmall") && material.equals("OilSand");
+        return form.startsWith("ore") && !form.equals("oreSmall") && !form.equals("oreBedrock") && material.equals("OilSand");
     }
 
     private static Optional<Content> oilSandIn(ItemStack input) {

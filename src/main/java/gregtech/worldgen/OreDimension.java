@@ -1,6 +1,6 @@
 package gregtech.worldgen;
-
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.ChunkPos;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -35,6 +35,14 @@ public enum OreDimension implements StringRepresentable {
 
     DimensionGenerator generator() {
         return Loaded.GENERATORS.get(this);
+    }
+
+    /**
+     * Whether the bedrock of a chunk has an ore, which leaves no room for a spring. Follows from the seed alone, so it does not matter
+     * whether that chunk is finished.
+     */
+    public boolean hasOreInBedrock(long seed, ChunkPos chunk) {
+        return !generator().seeded().bedrockOres(seed, chunk).isEmpty();
     }
 
     /** Finds mistakes in the data at startup instead of in the first new chunk. Needs all blocks to be registered. */

@@ -9,6 +9,7 @@ import gregtech.fluid.world.WaterlikeBlock;
 import gregtech.fluid.world.WorldFluidKind;
 import gregtech.registry.GTGround;
 import gregtech.worldgen.NewChunk;
+import gregtech.worldgen.OreDimension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
@@ -83,7 +84,9 @@ class GroundGenerationTest {
         });
     }
 
+    /** The generator of the spring in a chunk, or empty if there is none. */
     private static String firstSpring(long seed, ChunkPos pos) {
+        if (OreDimension.OVERWORLD.hasOreInBedrock(seed, pos)) return "";
         for (OriginalGenerator original : SPRINGS) {
             if (NewChunk.random(seed, original.name(), NewChunk.OVERWORLD, pos).nextInt(original.probability()) == 0) return original.name();
         }

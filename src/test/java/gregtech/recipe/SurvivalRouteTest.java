@@ -209,7 +209,8 @@ class SurvivalRouteTest {
     void oresAreEnoughForAllToolsAndTheFirstBurningBoxes(MinecraftServer server) {
         startWithOres();
         craftEverything(server);
-        GTTools.all().forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
+        // Rubber for a plunger takes trees and a machine.
+        GTTools.all().stream().filter(tool -> tool != GTTools.PLUNGER).forEach(tool -> assertTrue(owned.contains(tool.get()), tool.getId().toString()));
         assertTrue(craftedMachines().containsAll(MACHINES_WITHOUT_ALLOYS));
     }
 

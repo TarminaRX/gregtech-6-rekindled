@@ -7,6 +7,7 @@ import gregtech.registry.GTDataComponents;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTTanks;
 import gregtech.tool.Hammerable;
+import gregtech.tool.Plungeable;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
 import gregtech.tool.ToolTypes;
@@ -30,13 +31,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
 
 /** The contents of a barrel, what they do to it, and what happens to them while it is sealed. */
-public final class BarrelBlockEntity extends BlockEntity {
+public final class BarrelBlockEntity extends BlockEntity implements Plungeable {
     private static final String CONTENTS_TAG = "contents";
     private static final long NOT_FERMENTING = 0;
     private static final long EMPTY_TEMPERATURE = 293;
@@ -133,6 +135,14 @@ public final class BarrelBlockEntity extends BlockEntity {
             IFluidHandler neighbour = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(side), side.getOpposite());
             if (neighbour != null) FluidUtil.tryFluidTransfer(neighbour, tank, Integer.MAX_VALUE, true);
         }
+    }
+
+    /** Also works through a seal, but then the contents have to start again. */
+    @Override
+    public long plunge() {
+        sealedTicks = 0;
+        ticksUntilReady = NOT_FERMENTING;
+        return tank.drain(FluidType.BUCKET_VOLUME, FluidAction.EXECUTE).getAmount();
     }
 
     long useTool(ToolProperties tool, UseOnContext context) {

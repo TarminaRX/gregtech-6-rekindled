@@ -2,12 +2,16 @@ package gregtech.worldgen.ground;
 
 import gregtech.block.OreKind;
 import gregtech.worldgen.NewChunk;
+import gregtech.worldgen.SeededGenerator;
+import gregtech.worldgen.bedrock.BedrockOreGenerator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
 
 /** There is a single place in the world with much coltan. Small ores show the way from far around, and large ones are right there. */
@@ -22,6 +26,8 @@ final class ColtanGenerator implements GroundGenerator {
     private final OriginalGenerator original;
     private final List<Function<Block, BlockState>> small = ores(OreKind.SMALL);
     private final List<Function<Block, BlockState>> large = ores(OreKind.NORMAL);
+    private final BedrockOreGenerator vein = new BedrockOreGenerator("ore.special.coltan", 1, "Coltan", false, null, 0,
+            NewChunk.ore("Coltan", OreKind.NORMAL), NewChunk.ore("Coltan", OreKind.SMALL));
 
     ColtanGenerator(OriginalGenerator original) {
         this.original = original;
@@ -41,6 +47,10 @@ final class ColtanGenerator implements GroundGenerator {
     @Override
     public void generate(NewChunk chunk) {
         BlockPos center = center(chunk.level().getSeed());
+        ChunkPos pos = chunk.chunk().getPos();
+        if (pos.equals(new ChunkPos(center))) {
+            vein.generateOre(new SeededGenerator.Site(chunk.level(), pos, chunk.dimension(), chunk.random(vein.name()), Set.of()));
+        }
         long distance = square(center.getX() - chunk.minX()) + square(center.getZ() - chunk.minZ());
         if (distance > square(original.range())) return;
         Random random = chunk.random(original.name());

@@ -10,6 +10,7 @@ import gregtech.machine.tank.LargeTank;
 import gregtech.registry.GTFluids;
 import gregtech.registry.LargePowerMachines;
 import gregtech.tool.ToolTarget;
+import gregtech.tool.Plungeable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /** Connects a {@link LargeBoilerProcess} to the world. */
-public final class LargeBoilerBlockEntity extends MultiblockMainBlockEntity implements EnergyReceiver {
+public final class LargeBoilerBlockEntity extends MultiblockMainBlockEntity implements EnergyReceiver, Plungeable {
     private final LargeBoilerProcess process;
     private final LargeBoilerProcess.Surroundings surroundings = new World();
     private final IFluidHandler tanks = new Tanks();
@@ -140,6 +141,16 @@ public final class LargeBoilerBlockEntity extends MultiblockMainBlockEntity impl
         if (burn > 0) HeatDamage.apply(player, burn);
         setChanged();
         return process.removeLimescale();
+    }
+
+    /** Lets the water out, or if there is none, the steam. */
+    @Override
+    public long plunge() {
+        long amount = water.isEmpty() ? process.process().steam() : water.getFluidAmount();
+        if (water.isEmpty()) process.removeSteam(amount);
+        else water.setFluid(FluidStack.EMPTY);
+        setChanged();
+        return amount;
     }
 
     long inspect(UseOnContext context) {

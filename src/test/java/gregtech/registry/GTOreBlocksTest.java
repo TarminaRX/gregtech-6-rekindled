@@ -59,9 +59,9 @@ class GTOreBlocksTest {
 
     @Test
     void registersEveryOreOfTheOriginal(MinecraftServer server) {
-        // 618 materials in reference/oredict.json.gz for each of 22 normal, 22 small and 19 broken blocks.
-        assertEquals(618 * 63, BuiltInRegistries.BLOCK.stream().filter(GTOreBlocksTest::isOre).count());
-        assertEquals(63, GTOreBlocks.all().size());
+        // 618 materials in reference/oredict.json.gz for each of 23 normal, 23 small and 19 broken blocks.
+        assertEquals(618 * 65, BuiltInRegistries.BLOCK.stream().filter(GTOreBlocksTest::isOre).count());
+        assertEquals(65, GTOreBlocks.all().size());
         GTOreBlocks.all().forEach((type, blocks) -> {
             assertEquals(Set.copyOf(type.form().blockMaterials()),
                     Set.copyOf(blocks.keySet().stream().map(Material::name).toList()), type.path());
@@ -129,8 +129,8 @@ class GTOreBlocksTest {
         GTOreBlocks.all().forEach((type, blocks) -> blocks.values().forEach(block -> {
             List<ItemStack> drops = Block.getDrops(
                     block.get().defaultBlockState(), level, BlockPos.ZERO, null, null, pickaxe(level));
-            // Small ores have a test of their own.
-            if (type.kind() != OreKind.SMALL) assertEquals(1, drops.size(), block.getId().toString());
+            // Small ores have a test of their own, and nothing but a drill gets anything out of bedrock.
+            if (type.kind() != OreKind.SMALL) assertEquals(type.isUnbreakable() ? 0 : 1, drops.size(), block.getId().toString());
         }));
     }
 

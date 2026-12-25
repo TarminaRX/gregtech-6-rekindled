@@ -59,7 +59,8 @@ public final class SpringGenerator implements GroundGenerator {
         for (Spring spring : springs) {
             Random random = chunk.random(spring.name);
             if (random.nextInt(spring.rarity) != 0) continue;
-            if (!hasPlainBedrock(chunk)) return;
+            // The second question is about coltan, which has a place of its own.
+            if (chunk.hasOreInBedrock() || !hasPlainBedrock(chunk)) return;
             generateLake(chunk, spring, random);
             for (int i = 0; i < INDICATORS; i++) generateIndicator(chunk, spring, random);
             return;

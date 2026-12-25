@@ -150,6 +150,11 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public int setting() {
+        return setting;
+    }
+
+    @Override
     public Component getDisplayName() {
         return getBlockState().getBlock().getName();
     }

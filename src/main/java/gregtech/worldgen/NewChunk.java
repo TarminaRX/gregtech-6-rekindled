@@ -108,6 +108,11 @@ public final class NewChunk {
         return ChunkRandom.create(seed ^ generator.hashCode(), dimension, pos.x, pos.z);
     }
 
+    /** Whether there is ore in the bedrock below, which leaves no room for a spring. */
+    public boolean hasOreInBedrock() {
+        return (dimension == NETHER ? OreDimension.NETHER : OreDimension.OVERWORLD).hasOreInBedrock(level.getSeed(), chunk.getPos());
+    }
+
     /** The original's noise, a number from 0 to {@code options - 1}. */
     public int noise(int x, int y, int z, int options) {
         return noise.choose(x, y, z, options);

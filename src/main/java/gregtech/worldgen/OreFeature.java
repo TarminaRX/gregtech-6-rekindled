@@ -34,7 +34,7 @@ public final class OreFeature extends Feature<OreFeature.Configuration> {
         WorldGenLevel level = context.level();
         ChunkAccess chunk = level.getChunk(context.origin());
         context.config().dimension().generator()
-                .generate(chunk, (x, z) -> OldBiomes.namesOf(surfaceBiome(level, x, z)), level.getSeed());
+                .generate(level, chunk, (x, z) -> OldBiomes.namesOf(surfaceBiome(level, x, z)), level.getSeed());
         return true;
     }
 

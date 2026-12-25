@@ -160,6 +160,10 @@ public final class Covers {
         hasNews = false;
     }
 
+    void afterBlock(long time) {
+        for (CoverSide side : sides) if (side != null && side.cover().ticks()) side.cover().afterBlock(side, time);
+    }
+
     /** Whether a block next to this one has changed since the last tick. */
     boolean hasNews() {
         return hasNews;

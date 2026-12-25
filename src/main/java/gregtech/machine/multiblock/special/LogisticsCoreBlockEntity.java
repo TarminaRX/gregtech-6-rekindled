@@ -2,6 +2,7 @@ package gregtech.machine.multiblock.special;
 
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.logistics.LogisticsNetwork;
 import gregtech.machine.multiblock.MultiblockMainBlockEntity;
 import gregtech.machine.multiblock.MultiblockPartBlockEntity;
 import gregtech.machine.multiblock.Structure;
@@ -14,7 +15,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -24,8 +27,7 @@ import java.util.Map;
 /**
  * Counts the processors of a logistics core and connects a {@link LogisticsCoreProcess} to the world.
  *
- * <p>It does not move anything yet. The network it belongs to is made of covers and blocks that do not exist, and
- * {@link #work} is where it would look for them. Displays, which are covers as well, will ask {@link #display}.
+ * <p>Once in a second a {@link LogisticsNetwork} finds everything that is connected and moves things. Displays ask {@link #display}.
  */
 public final class LogisticsCoreBlockEntity extends MultiblockMainBlockEntity {
     /** The kinds of processors that a display can show. */
@@ -37,8 +39,8 @@ public final class LogisticsCoreBlockEntity extends MultiblockMainBlockEntity {
     /** One of these does the work of four, but only of one kind. */
     private static final int SPECIAL_POWER = 4;
     private static final Processors NONE = new Processors(0, 0, 0, 0);
-    /** Its own walls are already a bit away from the centre, and count as the first step. */
-    private static final int OWN_REACH = 1;
+    /** How far the main block is from the centre. */
+    private static final int DISTANCE_TO_CENTER = 2;
 
     private final LogisticsCoreProcess process = new LogisticsCoreProcess();
     private final EnergyInput electricity = EnergyInput.exploding(this, EnergyType.ELECTRICITY,
@@ -63,10 +65,15 @@ public final class LogisticsCoreBlockEntity extends MultiblockMainBlockEntity {
     protected void work(long ticksSinceLoading) {
         if (level.getGameTime() % LogisticsCoreProcess.TICKS_BETWEEN_MOVES == 0) {
             boolean works = formation().isFormed() && process.canWork(processors);
-            used = works ? new Processors(0, OWN_REACH, 0, 0) : NONE;
+            // Displays still show the last second meanwhile.
+            used = works ? LogisticsNetwork.work((ServerLevel) level, this, center()) : NONE;
         }
         process.payUpkeep(processors);
         setChanged();
+    }
+
+    private BlockPos center() {
+        return worldPosition.relative(getBlockState().getValue(BlockStateProperties.FACING).getOpposite(), DISTANCE_TO_CENTER);
     }
 
     private long insert(long voltage, long packets, boolean simulate) {

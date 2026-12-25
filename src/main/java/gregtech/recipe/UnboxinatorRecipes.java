@@ -1,17 +1,40 @@
 package gregtech.recipe;
 
+import gregtech.machine.storage.DungeonLoot;
 import gregtech.recipe.exported.ExportedRecipes;
+import gregtech.registry.GTStorage;
+import gregtech.registry.GTStorageBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Optional;
 
-/**
- * Unpacks them again. In the original it also opens bags and crates of random loot, which do not exist yet. Those need
- * empty output slots.
- */
+/** Unpacks them again, and opens crates of random loot. In the original it also opens bags of it, which do not exist yet. */
 public final class UnboxinatorRecipes {
     private static final String MAP = "gt.recipe.unboxinator";
+    private static final long ENERGY_PER_TICK = 16;
+    private static final int DURATION = 16;
 
-    public static final RecipeMap UNBOXINATOR = RecipeMap.of(MAP, List.of(ExportedRecipes.of(MAP), BoxingRules.unpacking()));
+    public static final RecipeMap UNBOXINATOR = RecipeMap.of(MAP, List.of(UnboxinatorRecipes::openCrate, ExportedRecipes.of(MAP), BoxingRules.unpacking()));
 
     private UnboxinatorRecipes() {}
+
+    /** Whether the result is a matter of luck. It must not depend on what is in the output slots, so those have to be empty. */
+    public static boolean isLuck(MachineRecipe recipe) {
+        return recipe.inputs().getFirst().item().is(GTStorage.LOOT_CRATE.asItem());
+    }
+
+    /** Different every time. Without a world, as for a recipe viewer, it only shows that something is inside. */
+    private static Optional<MachineRecipe> openCrate(Level level, List<ItemStack> inputs) {
+        ItemStack crate = GTStorage.LOOT_CRATE.toStack();
+        if (inputs.isEmpty() || !inputs.getFirst().is(crate.getItem())) return Optional.empty();
+        ItemStack loot = level instanceof ServerLevel world ? DungeonLoot.rollAny(world, BlockPos.ZERO) : crate;
+        if (loot.isEmpty()) return Optional.empty();
+        return Optional.of(new MachineRecipe(List.of(RecipeInput.used(crate)),
+                List.of(RecipeOutput.certain(loot), RecipeOutput.certain(GTStorageBlocks.EMPTY_CRATE.toStack())),
+                List.of(), List.of(), ENERGY_PER_TICK, DURATION));
+    }
 }
