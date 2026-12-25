@@ -84,9 +84,6 @@ class CraftingRecipesTest {
             Map.entry("craftingToolKnife", GTTools.KNIFE.get()),
             Map.entry("craftingToolRollingPin", GTTools.ROLLING_PIN.get()),
             Map.entry("craftingToolBendingCylinder", GTTools.BENDING_CYLINDER.get()));
-    /** The newest machines, whose recipes are still being written. */
-    private static final Set<String> BEING_WRITTEN = Set.of("nanoscale_fabricator", "matter_fabricator", "matter_replicator", "molecular_scanner",
-            "plantalyzer", "bumblelyzer");
     private static final int BENDING_CYLINDERS = 200;
     /** Five sizes of 35 materials, and two kinds of bundles of all 40. */
     private static final int PIPES = 5 * 35 + 2 * 40;
@@ -130,6 +127,8 @@ class CraftingRecipesTest {
     private static final int RUBBER = 9 + 3;
     /** Boxinators, unboxinators, autocrafters, printers and scanners. */
     private static final int PACKING_AND_PRINTING = 5 * 5;
+    /** Quantum energizers, fabricators and replicators in five tiers each, and the molecular scanner. */
+    private static final int MATTER = 4 * 5 + 1;
     /** Freezers and cryo mixers. */
     private static final int COLD_MACHINES = 2 * 5;
     private static final int THERMOMETER_ID = 10_000;
@@ -168,15 +167,14 @@ class CraftingRecipesTest {
             }
         }
         // Known gaps, see docs/PARITY.md: sticks straight from planks, and flint arrow heads.
-        assertEquals(Map.of("stick", 8, "tool_head_arrow", 1), different.entrySet().stream().filter(entry -> !BEING_WRITTEN.contains(entry.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+        assertEquals(Map.of("stick", 8, "tool_head_arrow", 1), different);
         // Mostly wood that does not exist yet. Five wooden pipes are missing as well. Wooden barrels also take glue, and
         // taps and funnels a small bending cylinder. Gears of
         // stone and other wood need their blocks, and four wooden things that turn need treated planks or a beam.
         assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + 2 * 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
                 + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
-                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + ELECTRIC_TWINS + SLICER_BLADES + RUBBER + COLD_MACHINES + PACKING_AND_PRINTING, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + ELECTRIC_TWINS + SLICER_BLADES + RUBBER + COLD_MACHINES + PACKING_AND_PRINTING + MATTER, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.

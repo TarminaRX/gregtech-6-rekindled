@@ -18,13 +18,13 @@
 | Fluids | Partly | All 683, with their exported numbers, names and textures. They only exist in tanks, drums and the containers of vanilla: buckets, water and potion bottles, mushroom stew. The only bottles of the original are those with mercury, lubricant and cooking oils. Cells and drinking are missing, and so are the few that can lie in the world |
 | Anvil recipes | Partly | All 9,228 match, including the chance for scrap. All 723 for bending on the wide end and all 507 on the thin end match |
 | Hammer recipes | Partly | Crushing ore is checked by hand, and also works for the ores of vanilla. Of the 309 fixed recipes, all 34 for vanilla blocks match. 272 wait for the original's 17 stones with 16 variants each, and 3 for the modules that generate stone, basalt and blackstone |
-| Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 42 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
+| Mortar recipes | Partly | Grinding materials: 5,747 of 5,757 match. Fixed recipes: 62 of 561 match, including their chances. The rest waits for items that do not exist yet, see below |
 | Random recipe results | Done | Each piece has its own chance, as in the original. The anvil, the hard hammer and basic machines use it, and crushers and sifters need it for many recipes. Mortars use it as well, and roasters |
 | Recipes of machines that run on heat | Partly | Every recipe whose items exist matches, and nothing else works. Smelter 19,486 of 22,002, melter 5,984 of 6,791, extruder 290,813 of 325,595, dryer 75 of 217, roaster 107 of 115, distillery all 1,517, fermenter 2,315 of 6,435, crystallisation crucible all 132, laminator 282 of 498, steam cracker all 7,746, catalytic cracker all 3. See below |
 | Other machine recipes | Missing | Exported: see `reference/SUMMARY.md`. The original picks 272 clashing results by chance; tests must accept each variant in `order-dependent.json` |
 | Smelting | Partly | 778 of 1101 recipes, 15 more are vanilla's own. See below |
 | Joining and splitting pieces | Partly | All 183 rules, such as nine nuggets for an ingot or four small piles for dust. They match the export for 49,925 combinations of item and place in the grid. The others wait for storage blocks, wires for redstone and ores in other grounds. See below |
-| Crafting | Partly | 19,598 of 20,084 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, shredders, mixers and their like, molds, extruder shapes, selector tags, fluid pipes, drums, everything that turns, wires and electric machines match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
+| Crafting | Partly | 19,644 of 20,084 shaped recipes for tools, their heads, buzzsaw blades, rods, bolts, screws, rings, gears, rotors, gem plates, lenses, tiny plates, rounds, fine wire, casings, burning boxes, ovens, mortars, steam boilers, steam engines, the machines that run on them, machines that run on heat, machines that turn, cut, roll and bend, shredders, mixers and their like, molds, extruder shapes, selector tags, fluid pipes, drums, everything that turns, wires and electric machines match, and so do the 6,896 ways to put a head on a rod. Anvils as well. See below for what is left. Everything else is exported |
 | Tools | Partly | Sword, pickaxe, shovel, axe, hoe, saw, hammer, soft hammer, wrench, monkey wrench, file, screwdriver, knife, rolling pin, chisel, bending cylinder, wire cutter, magnifying glass, hand drill and thermometer. Durability matches the export for every exported combination |
 | Anvils | Partly | All 35, with their durability and names. 32 can be crafted |
 | Mortars | Partly | All 5, with their recipes, the ceramic bowl they are made from and the rolling pin that shapes it. See below for small gaps |
@@ -43,11 +43,15 @@
 | Electric components | Partly | All 80, such as motors, pumps and sensors, with names, pictures and contents. All 70 recipes match slot by slot. Pumps, conveyors and robot arms do not work as covers yet |
 | Solar panels | Partly | Both, with their recipes |
 | Magnetism | Partly | All 10 polarizers and magnetic separators, tested tick by tick on an electric magnet. Polarizer 910 of 943, magnetic separator 173 of 179. All crafting recipes match, also magnetic rods by hand. Seen in the game |
-| Bath | Partly | 55,454 of 59,855 recipes, among them soldering, galvanizing, washing ore, dyeing and what it decides at runtime. Tested tick by tick. Seen in the game. See below |
+| Bath | Partly | 55,511 of 59,855 recipes, among them soldering, galvanizing, washing ore, dyeing and what it decides at runtime. Tested tick by tick. Seen in the game. See below |
 | Rubber | Partly | The rubber tree with its resin holes, sap bags, wood and generation in cold forests, and coagulator 3 of 5, autoclave 390 of 392, generifier 8,968 of 10,235. Seen in the game. See below |
-| Circuits | Partly | All 9, and 12 things with USB, which store nothing yet. Laser engraver 491 of 1,787, laser welder 4,677 of 4,762, all 10 machines with their recipes, tested tick by tick with a real laser. Seen in the game |
+| Circuits | Partly | All 9, and 12 things with USB, which scanners write on. Laser engraver 491 of 1,787, laser welder 4,677 of 4,762, all 10 machines with their recipes, tested tick by tick with a real laser. Seen in the game |
 | Electric mixer, loom, sifter, slicer, lightning processor | Partly | All 25, tested tick by tick on a battery box. All crafting recipes match. Lightning processor all 12, slicer 6 of 33, which waits for food. Mixer, loom and sifter share the recipes of the others |
 | Freezer, cryo mixer | Partly | All 10, tested tick by tick on a cooler with batteries. Freezer 640 of 957, cryo mixer 49 of 57. All crafting recipes match. Frozen logs, ice cream and storage blocks are missing |
+| Boxinator, unboxinator, autocrafter | Partly | All 15, with their crafting recipes, tested tick by tick on a battery box. Boxinator 7,883 of 27,291, unboxinator 9,017 of 17,513. The autocrafter works from a plan on a USB stick or a blueprint |
+| Nanoscale fabricator, quantum energizer | Done | All 10, with their crafting recipes. Nanoscale fabricator all 64 |
+| Matter fabricator, replicator, molecular scanner | Partly | All 11, with their crafting recipes. Matter fabricator 507 of 920, replicator 119 of 307 and any scanned material. Scanning and replicating were compared with answers of the original's own code |
+| Printer, visual scanner, plantalyzer, bumblelyzer | Partly | All 20, 15 of their crafting recipes. Books, maps, blueprints and pictures of blocks go onto USB sticks and back onto paper. The original's own books are missing. A plantalyzer has nothing to do without other mods, as in the original, and a bumblelyzer waits for bumblebees |
 | Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine 2,535 of 3,609, injector 78 of 638, electrolyzer 269 of 290. With laser tubes and battery cells. Seen in the game |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
 | Ovens | Partly | All 4 tiers, items only. See below |
@@ -151,7 +155,7 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Boilers and engines of tungsten and tungstensteel | Not checked again since tungsten is within reach |
 | The distillery of invar | Kanthal |
 | Sockets of crystal processors | Neon, which has to be taken out of the air |
-| Components for LuV and more | Graphene, from a nanoscale fabricator |
+| Nanoscale fabricators, so graphene and components for LuV and more | Neon, krypton and xenon, from a cryo distillation tower |
 
 What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer. Those of steel and better need real lubricant, which a mixer makes of redstone and seed oil, so they are within reach as well.
 
@@ -380,7 +384,12 @@ As in the original, **a turbine gives nothing at all if it gets more than about 
 
 As in the original, **too much current burns a wire without leaving anything behind**: 16 overloads are enough, and one is forgiven every 512 ticks. Too much voltage does the same. A turbine with plenty of steam can turn a dynamo up to twice as fast as recommended, so a dynamo for 22 V can give 44 V, which burns tin (32 V) but not lead (64 V). An LV dynamo does nothing below 16 RU, which a bronze turbine does not reach once anything is lost. In a loop only the way that current tries first is used: down, up, north, south, west, east.
 
-60 machines that use electricity directly (printer, scanner, autocrafter, mixer, loom, sifter, slicer, lightning processor, plantalyzer, bumblelyzer, boxinator, unboxinator) are missing. `BasicMachineBlock` already takes electricity in packets. They need `ElectricPort` or `EnergyReceiver.takes`, their recipes, their textures and circuits to craft them.
+Every machine of a single block that the original has for recipes is here. What they still lack:
+
+- **Autocrafters:** plans from a USB switch next to the machine. The tips of robot arms never wear out in them, once they exist they belong into the tag `gregtech:autocrafter_endless`
+- **Blueprints:** nothing can draw the first one, because that takes the advanced crafting table
+- **Printers:** binding printed pages, material dictionaries, USB cables. Canvases cannot be placed as covers
+- **Unboxinators:** crates and loot
 
 **Forge Energy:** the original could convert to Redstone Flux by a setting that is off by default (`EMIT_EU_AS_RF`, 4 RF for 1 EU). An adapter would sit where a wire hands current to a machine, in `WireBlockEntity.consumerAt`, together with `WireBlock.canConnectTo`, and in `EnergyNeighbours.get` for machines without a wire in between. It has to choose the packet size itself, because Forge Energy has none.
 

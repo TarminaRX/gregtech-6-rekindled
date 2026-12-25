@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ElectricMachinesTest {
     @Test
     void allOfThemExist(MinecraftServer server) {
-        assertEquals(6 * 5 + 9, GTElectric.converters().count());
+        assertEquals(7 * 5 + 9, GTElectric.converters().count());
         assertEquals(5, GTElectric.engines().size());
         assertEquals(20, GTElectric.batteryBoxes().count());
         assertEquals(2, GTElectric.solarPanels().size());
