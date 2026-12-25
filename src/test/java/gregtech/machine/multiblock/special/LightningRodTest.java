@@ -165,12 +165,14 @@ class LightningRodTest {
     void newRodsAreFoundWhenItRains(MinecraftServer server) {
         test(server, 90, 319, site -> {
             var rod = build(site, site.center().atY(100), 1);
+            // The first tick always looks.
+            site.site().tick(1, rod);
             // Like this, the part does not tell anybody that it is there.
             site.level().captureBlockSnapshots = true;
             site.put(rod.getBlockPos().above(6), ROD_PART);
             site.level().captureBlockSnapshots = false;
             site.level().capturedBlockSnapshots.clear();
-            site.site().tick(1_199, rod);
+            site.site().tick(1_198, rod);
             assertEquals(1, rod.rods());
             setWeather(site.level(), 1, 0);
             site.site().tick(300, rod);
