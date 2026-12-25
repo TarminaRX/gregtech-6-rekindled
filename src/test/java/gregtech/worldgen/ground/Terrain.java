@@ -29,6 +29,8 @@ final class Terrain {
         try {
             test.accept(level);
         } finally {
+            // New villages tell the server about their beds and bells later. In a closed level that would wait forever.
+            while (server.pollTask()) Thread.onSpinWait();
             TerrainLevel.close(level);
         }
     }
