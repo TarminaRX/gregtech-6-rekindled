@@ -1,6 +1,7 @@
 package gregtech.pipe;
 
 import gregtech.GregTech;
+import gregtech.registry.GTBuildingBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,8 @@ final class FoamedConnectors {
         final Map<Long, Entry> all = new ConcurrentHashMap<>();
         /** What still has to dry. Only used by the server's thread. */
         final Map<Long, Entry> fresh = new ConcurrentHashMap<>();
+        /** Clients hear of new blocks at the end of a tick, and ignore foam on blocks that they do not know. */
+        final List<BlockEntity> toAnnounce = new ArrayList<>();
     }
 
     private static final Map<Level, InLevel> BY_LEVEL = new ConcurrentHashMap<>();
@@ -67,6 +70,11 @@ final class FoamedConnectors {
         boolean wasDry = ConnectorFoam.isDryAt(level, pos);
         note(level, block, foam);
         if (wasDry != (foam != null && foam.isDry())) relight(level, pos);
+    }
+
+    /** Tells clients once more at the end of this tick, in case the block has only just been placed. */
+    static void announceAgain(ServerLevel level, BlockEntity block) {
+        BY_LEVEL.computeIfAbsent(level, key -> new InLevel()).toAnnounce.add(block);
     }
 
     private static void note(Level level, BlockEntity block, @Nullable ConnectorFoam foam) {
@@ -124,9 +132,13 @@ final class FoamedConnectors {
 
     @SubscribeEvent
     static void onTick(LevelTickEvent.Post event) {
-        if (!isUsed || !(event.getLevel() instanceof ServerLevel level) || !level.tickRateManager().runsNormally()) return;
+        if (!isUsed || !(event.getLevel() instanceof ServerLevel level) || BY_LEVEL.get(level) == null) return;
         InLevel foams = BY_LEVEL.get(level);
-        if (foams == null || foams.fresh.isEmpty()) return;
+        for (BlockEntity block : foams.toAnnounce) {
+            if (!block.isRemoved() && ConnectorFoam.of(block) != null) block.syncData(GTBuildingBlocks.CONNECTOR_FOAM);
+        }
+        foams.toAnnounce.clear();
+        if (foams.fresh.isEmpty() || !level.tickRateManager().runsNormally()) return;
         for (Entry entry : new ArrayList<>(foams.fresh.values())) {
             BlockPos pos = entry.block.getBlockPos();
             if (entry.block.isRemoved()) foams.fresh.remove(pos.asLong(), entry);
