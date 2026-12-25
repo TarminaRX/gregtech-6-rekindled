@@ -80,7 +80,7 @@ public final class Radiation {
         if (level <= 0 || amount <= 0 || !(entity instanceof LivingEntity living) || !living.isAlive()) return false;
         if (living.getType().is(EntityTypeTags.UNDEAD) || living.getType().is(EntityTypeTags.ARTHROPOD) || isProtected(living)) return false;
         if (living instanceof Player player) {
-            player.setData(GTReactors.RADIATION_DOSE, Math.clamp(player.getData(GTReactors.RADIATION_DOSE) + (long) level * amount, 0, HIGHEST_DOSE));
+            changeDose(player, (long) level * amount);
             return true;
         }
         int amplifier = (int) Math.min(STRONGEST_ILLNESS, 5L * level / 7);
@@ -90,6 +90,11 @@ public final class Radiation {
             living.addEffect(new MobEffectInstance(illness.effect, (int) Math.min(Integer.MAX_VALUE, ticks), amplifier));
         }
         return true;
+    }
+
+    /** Adds to what a player has collected, or takes away from it. Suits do not help against what one eats. */
+    public static void changeDose(Player player, long change) {
+        if (change != 0) player.setData(GTReactors.RADIATION_DOSE, Math.clamp(player.getData(GTReactors.RADIATION_DOSE) + change, 0, HIGHEST_DOSE));
     }
 
     public static boolean isProtected(LivingEntity entity) {

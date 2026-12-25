@@ -101,6 +101,7 @@ public final class MaterialItemLookup {
                 .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTStorageBlocks.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTGround.find(form, material))
+                .or(() -> GTFood.findBar(form, material))
                 .or(() -> GTCells.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTRocks.find(form, material))
                 .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem))
