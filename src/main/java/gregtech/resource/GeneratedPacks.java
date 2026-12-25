@@ -80,6 +80,7 @@ public final class GeneratedPacks {
                 PaintAssets.addTo(files);
                 MiscAssets.addTo(files);
                 PaperAssets.addTo(files);
+                BookAssets.addTo(files);
                 GadgetAssets.addTo(files);
                 ToolAssets.addNamesTo(files);
             }
@@ -132,6 +133,7 @@ public final class GeneratedPacks {
                 BuildingData.addTo(files);
                 DrinkData.addTo(files);
                 MiscData.addTo(files);
+                BookData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
         }

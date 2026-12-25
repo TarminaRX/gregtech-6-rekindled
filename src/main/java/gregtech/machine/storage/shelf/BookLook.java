@@ -28,7 +28,7 @@ public enum BookLook {
     BLACK("book_colored", 0x202020), WHITE("book_colored", 0xFFFFFF), RED("book_colored", 0xFF0000), GREEN("book_colored", 0x00FF00),
     BLUE("book_colored", 0x0000FF), CYAN("book_colored", 0x00FFFF), MAGENTA("book_colored", 0xFF00FF), YELLOW("book_colored", 0xFFFF00),
     ORANGE("book_colored", 0xFF8000), PURPLE("book_colored", 0x800080),
-    MATERIAL_DICTIONARY("book_matdict"), EMBLEM("book_gt"), DUSTY("book_dusty"), SCROLL("scroll"),
+    MATERIAL_DICTIONARY("book_matdict"), EMBLEM("book_gt"), THAUMONOMICON("book_thaumonomicon"), DUSTY("book_dusty"), SCROLL("scroll"),
     FOLDER("folder"), RED_FOLDER("folder_red"), GREEN_FOLDER("folder_green"), BLUE_FOLDER("folder_blue"),
     RECORD("record"), FRAME("frame"), CIRCUIT("tablet_computer_metallic"),
     EXTRUDER_SHAPE("extruder_shape"), LOW_HEAT_EXTRUDER_SHAPE("extruder_simple_shape"), HARD_DRIVE("hard_drive"),
@@ -39,6 +39,7 @@ public enum BookLook {
     private static final int NO_COLOR = 0xFFFFFF;
     private static final String BOOKS = "gregtech:gt.multiitem.books";
     private static final int LARGE_BOOKS = 1000;
+    private static final int ASPECTONOMICON = 32700;
     private static final Supplier<Map<Item, BookLook>> LOOKS = Suppliers.memoize(BookLook::findAll);
     /** Books that make enchanting stronger. */
     private static final Supplier<List<Item>> BOOKS_TO_READ = Suppliers.memoize(BookLook::findBooks);
@@ -78,9 +79,10 @@ public enum BookLook {
         return of(stack) != NONE;
     }
 
-    /** Twelve points are as good as a bookshelf of Minecraft. */
+    /** Twelve points are as good as a bookshelf of Minecraft. Enchanted books and the Aspectonomicon are worth two. */
     static int enchantingPoints(ItemStack stack) {
-        return stack.is(Items.ENCHANTED_BOOK) ? 2 : BOOKS_TO_READ.get().contains(stack.getItem()) ? 1 : 0;
+        if (stack.is(Items.ENCHANTED_BOOK) || OldItems.find(BOOKS, ASPECTONOMICON).contains(stack.getItem())) return 2;
+        return BOOKS_TO_READ.get().contains(stack.getItem()) ? 1 : 0;
     }
 
     private static final class Table {
@@ -112,6 +114,9 @@ public enum BookLook {
         }
         table.addOld(EMBLEM, BOOKS, 32000, 32001);
         table.addOld(MATERIAL_DICTIONARY, BOOKS, 32002, 32003);
+        // Those with a radiation symbol are yellow on the shelf.
+        table.addOld(YELLOW, BOOKS, 32004, 32005);
+        table.addOld(THAUMONOMICON, BOOKS, ASPECTONOMICON, ASPECTONOMICON);
         table.addOld(DUSTY, BOOKS, 32765, 32765);
         table.addOld(MATERIAL_DICTIONARY, BOOKS, 32766, 32766);
 

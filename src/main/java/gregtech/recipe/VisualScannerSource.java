@@ -1,7 +1,9 @@
 package gregtech.recipe;
 
+import gregtech.book.BookText;
 import gregtech.item.CanvasPicture;
 import gregtech.item.UsbData;
+import gregtech.registry.GTBooks;
 import gregtech.registry.GTPaper;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
@@ -10,7 +12,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -48,7 +49,7 @@ final class VisualScannerSource implements RecipeSource {
             return UsbData.of(scanned, UsbData.BLUEPRINT).map(content -> Scan.of(UsbData.BLUEPRINT, content, PAPER));
         }
         if (GTPaper.isCanvas(scanned)) return UsbData.of(scanned, UsbData.CANVAS).map(content -> Scan.of(UsbData.CANVAS, content, PAPER));
-        if (isBook(scanned) && hasTitle(scanned.get(DataComponents.WRITTEN_BOOK_CONTENT))) {
+        if (isBook(scanned) && BookText.coverOf(scanned).isPresent()) {
             return saveBook(level, scanned).map(content -> Scan.of(UsbData.BOOK, content, BOOK_OR_BLOCK));
         }
         if (scanned.is(Items.FILLED_MAP)) {
@@ -61,12 +62,10 @@ final class VisualScannerSource implements RecipeSource {
         return ScannedBlocks.of(scanned).map(state -> Scan.of(UsbData.CANVAS, CanvasPicture.write(state), BOOK_OR_BLOCK));
     }
 
+    /** Also the books of the original, which hold a manual, a dictionary or what a player wrote. */
     private static boolean isBook(ItemStack stack) {
-        return stack.is(Items.WRITTEN_BOOK) || stack.is(GTPaper.PRINTED_PAGES.asItem()) || stack.is(GTPaper.MANY_PRINTED_PAGES.asItem());
-    }
-
-    private static boolean hasTitle(WrittenBookContent book) {
-        return book != null && !book.title().raw().isEmpty();
+        return stack.is(Items.WRITTEN_BOOK) || stack.is(GTPaper.PRINTED_PAGES.asItem()) || stack.is(GTPaper.MANY_PRINTED_PAGES.asItem())
+                || GTBooks.isBook(stack);
     }
 
     /** Everything that makes this book different from others, also a name from an anvil. */
