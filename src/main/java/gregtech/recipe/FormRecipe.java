@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.ToLongFunction;
+import java.util.stream.Stream;
 
 /**
  * One rule that turns forms of a material into other forms, such as "one crushed ore becomes one dust and some specks",
@@ -99,6 +100,14 @@ public record FormRecipe(List<Portion> inputs, List<Product> outputs, OutputMate
         }
         return outputsFor(material.get())
                 .map(results -> new MachineRecipe(used, results, List.of(), energyPerTick, duration.applyAsLong(material.get())));
+    }
+
+    /** The recipe for every material that has it. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return MaterialCatalog.get().materials().stream().flatMap(material -> outputsFor(material).map(results -> new MachineRecipe(
+                inputs.stream().map(input -> input.stackOf(material)).toList(), results, List.of(), energyPerTick,
+                duration.applyAsLong(material))).stream());
     }
 
     /** Whether the item is one of the inputs of a recipe that exists, no matter how many there are. */

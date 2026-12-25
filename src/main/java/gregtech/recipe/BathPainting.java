@@ -8,6 +8,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Dyes machines, pipes and everything else that takes paint, and bleaches them with chlorine. Like {@link BathTreatments},
@@ -54,5 +55,11 @@ final class BathPainting implements FluidRecipeSource {
     @Override
     public boolean accepts(Level level, FluidStack input) {
         return input.is(GTFluids.get(BLEACH)) || BathDyes.of(input).isPresent();
+    }
+
+    /** The original works these out in the machine, and NEI never listed them. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return Stream.empty();
     }
 }

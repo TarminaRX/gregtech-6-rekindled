@@ -136,4 +136,13 @@ public final class SteamCrackerRecipes implements FluidRecipeSource {
                 : ROOM_TEMPERATURE >= material.meltingPoint() ? MatterState.LIQUID : MatterState.SOLID;
         return MaterialFluids.stack(material, state, amount, Rounding.UP);
     }
+
+    /** Every refined ore with every wax, and plenty of steam. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        List<FluidStack> waxes = RecipeExamples.allFluids().filter(fluid -> waxOf(fluid).isPresent()).toList();
+        FluidStack steam = RecipeExamples.fullTank(GTFluids.get("steam"));
+        return RecipeExamples.allItems().filter(item -> accepts(level, item)).flatMap(ore -> waxes.stream()
+                .flatMap(wax -> find(level, new MachineInputs(List.of(ore), List.of(steam, wax))).stream()));
+    }
 }

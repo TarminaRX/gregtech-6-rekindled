@@ -80,15 +80,13 @@ public final class RecipeIndex {
             int rollback = offsets.size();
             int rollbackBytes = raw.writerIndex();
             try {
+                Group group = new Group();
                 map.examples().apply(level).forEach(recipe -> {
-                    int number = offsets.size();
-                    offsets.add(raw.writerIndex());
-                    write(buffer, recipe, map.special().applyAsLong(recipe));
-                    for (RecipeInput input : recipe.inputs()) file(using, input.item().getItem(), number);
-                    for (FluidStack input : recipe.fluidInputs()) file(using, input.getFluid(), number);
-                    for (RecipeOutput output : recipe.outputs()) file(producing, output.item().getItem(), number);
-                    for (FluidStack output : recipe.fluidOutputs()) file(producing, output.getFluid(), number);
+                    if (group.takes(recipe)) return;
+                    group.flush(raw, buffer, offsets, producing, using, map);
+                    group.start(recipe);
                 });
+                group.flush(raw, buffer, offsets, producing, using, map);
             } catch (RuntimeException e) {
                 // One broken rule must not take every other page with it. Tests look at the failures.
                 GregTech.LOGGER.error("The recipe viewer cannot list the recipes of {}", map.name(), e);
@@ -105,6 +103,74 @@ public final class RecipeIndex {
         raw.getBytes(0, data);
         return new RecipeIndex(maps, level.registryAccess(), data, offsets.toIntArray(), mapStarts,
                 finish(producing), finish(using), Map.copyOf(failures));
+    }
+
+    /**
+     * Recipes that follow each other and only differ in the item of one slot, such as those that the original wrote with
+     * "any wool".
+     */
+    private static final class Group {
+        private MachineRecipe first;
+        private int slot = NONE;
+        private final List<ItemStack> choices = new ArrayList<>();
+
+        void start(MachineRecipe recipe) {
+            first = recipe;
+            slot = NONE;
+            choices.clear();
+        }
+
+        boolean takes(MachineRecipe recipe) {
+            if (first == null || !sameApartFromInputs(first, recipe) || recipe.inputs().size() != first.inputs().size()) return false;
+            int differs = NONE;
+            for (int i = 0; i < recipe.inputs().size(); i++) {
+                RecipeInput mine = first.inputs().get(i);
+                RecipeInput other = recipe.inputs().get(i);
+                if (mine.isKept() != other.isKept() || mine.item().getCount() != other.item().getCount()) return false;
+                if (ItemStack.isSameItemSameComponents(mine.item(), other.item())) continue;
+                if (differs != NONE) return false;
+                differs = i;
+            }
+            if (differs == NONE || slot != NONE && differs != slot) return false;
+            if (slot == NONE) {
+                slot = differs;
+                choices.add(first.inputs().get(slot).item());
+            }
+            choices.add(recipe.inputs().get(slot).item());
+            return true;
+        }
+
+        void flush(ByteBuf raw, RegistryFriendlyByteBuf buffer, IntArrayList offsets, Reference2ObjectOpenHashMap<Object, IntArrayList> producing,
+                   Reference2ObjectOpenHashMap<Object, IntArrayList> using, ViewedMap map) {
+            if (first == null) return;
+            int number = offsets.size();
+            offsets.add(raw.writerIndex());
+            write(buffer, first, slot, choices, map.special().applyAsLong(first));
+            for (RecipeInput input : first.inputs()) file(using, input.item().getItem(), number);
+            for (ItemStack choice : choices) file(using, choice.getItem(), number);
+            for (FluidStack input : first.fluidInputs()) file(using, input.getFluid(), number);
+            for (RecipeOutput output : first.outputs()) file(producing, output.item().getItem(), number);
+            for (FluidStack output : first.fluidOutputs()) file(producing, output.getFluid(), number);
+            first = null;
+        }
+
+        private static boolean sameApartFromInputs(MachineRecipe one, MachineRecipe other) {
+            if (one.energyPerTick() != other.energyPerTick() || one.duration() != other.duration()
+                    || one.outputs().size() != other.outputs().size() || !sameFluids(one.fluidInputs(), other.fluidInputs())
+                    || !sameFluids(one.fluidOutputs(), other.fluidOutputs())) return false;
+            for (int i = 0; i < one.outputs().size(); i++) {
+                RecipeOutput mine = one.outputs().get(i);
+                RecipeOutput theirs = other.outputs().get(i);
+                if (mine.chance() != theirs.chance() || !ItemStack.matches(mine.item(), theirs.item())) return false;
+            }
+            return true;
+        }
+
+        private static boolean sameFluids(List<FluidStack> one, List<FluidStack> other) {
+            if (one.size() != other.size()) return false;
+            for (int i = 0; i < one.size(); i++) if (!FluidStack.matches(one.get(i), other.get(i))) return false;
+            return true;
+        }
     }
 
     private static void file(Reference2ObjectOpenHashMap<Object, IntArrayList> index, Object key, int number) {
@@ -127,11 +193,18 @@ public final class RecipeIndex {
         return finished;
     }
 
-    private static void write(RegistryFriendlyByteBuf buffer, MachineRecipe recipe, long special) {
+    private static void write(RegistryFriendlyByteBuf buffer, MachineRecipe recipe, int choiceSlot, List<ItemStack> choices, long special) {
         buffer.writeVarInt(recipe.inputs().size());
-        for (RecipeInput input : recipe.inputs()) {
+        for (int i = 0; i < recipe.inputs().size(); i++) {
+            RecipeInput input = recipe.inputs().get(i);
             buffer.writeBoolean(input.isKept());
-            ItemStack.STREAM_CODEC.encode(buffer, input.item());
+            if (i != choiceSlot) {
+                buffer.writeVarInt(1);
+                ItemStack.STREAM_CODEC.encode(buffer, input.item());
+                continue;
+            }
+            buffer.writeVarInt(choices.size());
+            for (ItemStack choice : choices) ItemStack.STREAM_CODEC.encode(buffer, choice);
         }
         buffer.writeVarInt(recipe.outputs().size());
         for (RecipeOutput output : recipe.outputs()) {
@@ -154,9 +227,13 @@ public final class RecipeIndex {
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(
                 Unpooled.wrappedBuffer(data, offsets[number], offsets[number + 1] - offsets[number]), registries);
         List<RecipeInput> inputs = new ArrayList<>();
+        List<List<ItemStack>> choices = new ArrayList<>();
         for (int i = buffer.readVarInt(); i > 0; i--) {
             boolean isKept = buffer.readBoolean();
-            inputs.add(new RecipeInput(ItemStack.STREAM_CODEC.decode(buffer), isKept));
+            List<ItemStack> slot = new ArrayList<>();
+            for (int choice = buffer.readVarInt(); choice > 0; choice--) slot.add(ItemStack.STREAM_CODEC.decode(buffer));
+            inputs.add(new RecipeInput(slot.getFirst(), isKept));
+            choices.add(slot);
         }
         List<RecipeOutput> outputs = new ArrayList<>();
         for (int i = buffer.readVarInt(); i > 0; i--) {
@@ -166,7 +243,7 @@ public final class RecipeIndex {
         List<FluidStack> fluidInputs = readFluids(buffer);
         List<FluidStack> fluidOutputs = readFluids(buffer);
         MachineRecipe recipe = new MachineRecipe(inputs, outputs, fluidInputs, fluidOutputs, buffer.readVarLong(), buffer.readVarLong());
-        return new ShownRecipe(maps.get(mapOf(number)), recipe, buffer.readVarLong());
+        return new ShownRecipe(maps.get(mapOf(number)), recipe, buffer.readVarLong(), choices);
     }
 
     private static List<FluidStack> readFluids(RegistryFriendlyByteBuf buffer) {

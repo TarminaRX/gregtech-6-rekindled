@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import net.minecraft.world.level.Level;
 
 /**
  * Washes crushed ore with chemicals, which brings out one byproduct for certain: with mercury, or with a persulfate or a
@@ -123,5 +124,13 @@ final class BathOreWashing implements CandidateSource {
     @Override
     public boolean accepts(FluidStack input) {
         return Waters.contain(input) || isMercury(input);
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        List<ItemStack> chemicals = RecipeExamples.allItems().filter(item -> chemical(item).findAny().isPresent()).toList();
+        List<FluidStack> fluids = RecipeExamples.allFluids().filter(this::accepts).toList();
+        return RecipeExamples.allItems().filter(item -> ore(item).findAny().isPresent()).flatMap(ore -> fluids.stream().flatMap(fluid ->
+                candidates(new MachineInputs(Stream.concat(Stream.of(ore), chemicals.stream()).toList(), List.of(fluid))).stream()));
     }
 }

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** Grows crystals under pressure. The number on the selector tag says how large they get. */
 public final class AutoclaveRecipes {
@@ -74,6 +75,12 @@ public final class AutoclaveRecipes {
 
         private static ItemStack tagOf(Growth growth) {
             return GTSelectorTags.all().get(growth.tag).toStack();
+        }
+
+        /** Every dust with each selector tag it grows with. */
+        @Override
+        public Stream<MachineRecipe> examples(Level level) {
+            return RecipeExamples.allItems().flatMap(dust -> GROWTHS.stream().flatMap(growth -> recipeFor(growth, dust).stream()));
         }
 
         @Override

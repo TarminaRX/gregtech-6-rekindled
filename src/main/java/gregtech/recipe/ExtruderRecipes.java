@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Presses nearly any form of a material into the form of an extruder shape.
@@ -90,6 +91,11 @@ public final class ExtruderRecipes implements RecipeSource {
             }
         }
         return Optional.empty();
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return RecipeExamples.pairedWith(this, level, presses().keySet().stream().map(ItemStack::new).toList());
     }
 
     @Override

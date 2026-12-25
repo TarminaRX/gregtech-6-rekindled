@@ -23,6 +23,6 @@ public interface CandidateSource {
 
     /** See {@link RecipeSource#examples}. The default only finds recipes with a single ingredient. */
     default Stream<MachineRecipe> examples(Level level) {
-        return RecipeExamples.byTrying(inputs -> candidates(inputs).stream().filter(inputs::areEnoughFor).toList(), level);
+        return RecipeExamples.byTrying(this);
     }
 }

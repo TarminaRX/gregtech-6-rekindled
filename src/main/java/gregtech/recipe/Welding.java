@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 
 import static gregtech.recipe.FormingRules.EASY_DURATION;
 import static gregtech.recipe.FormingRules.ENERGY_PER_TICK;
+import net.minecraft.world.level.Level;
 
 /**
  * Joins pieces of one material. If the same pieces could become several things, the number on a selector tag decides.
@@ -133,5 +134,13 @@ final class Welding implements CandidateSource {
     @Override
     public boolean accepts(FluidStack input) {
         return false;
+    }
+
+    /** Every form of a material at once, and every selector tag. Amounts do not matter for candidates. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        List<ItemStack> tags = RecipeExamples.selectorTags();
+        return RecipeExamples.itemsByMaterial().values().stream().flatMap(pieces -> candidates(
+                new MachineInputs(Stream.concat(pieces.stream(), tags.stream()).toList(), List.of())).stream());
     }
 }
