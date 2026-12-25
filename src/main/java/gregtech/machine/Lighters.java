@@ -1,5 +1,6 @@
 package gregtech.machine;
 
+import gregtech.config.GTConfig;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
@@ -10,8 +11,6 @@ import net.neoforged.neoforge.common.ItemAbilities;
 
 /** What lights a machine: flint and steel, fire charges and lighters of other mods. */
 public final class Lighters {
-    private static final int FLINT_AND_STEEL_CHANCE = 30;
-
     private Lighters() {}
 
     public static boolean isLighter(ItemStack held) {
@@ -21,7 +20,7 @@ public final class Lighters {
     /** Flint and steel only works sometimes in GregTech, but always wears. Decided on the server alone, so the client never guesses. */
     public static boolean failsToSpark(ItemStack held, Level level, Player player, InteractionHand hand) {
         if (!held.is(Items.FLINT_AND_STEEL) || level.isClientSide || player.hasInfiniteMaterials()
-                || level.random.nextInt(100) < FLINT_AND_STEEL_CHANCE) return false;
+                || level.random.nextInt(100) < GTConfig.Server.FLINT_AND_STEEL_CHANCE.get()) return false;
         held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         return true;
     }

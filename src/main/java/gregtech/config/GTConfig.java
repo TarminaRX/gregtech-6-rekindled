@@ -68,6 +68,47 @@ public final class GTConfig {
         public static final Setting<Boolean> BREAK_BY_OVERLOAD = FILE.bool("machines", "break_by_overload", false,
                 "Like explode_by_overload, but the machine just pops off. Only counts while explode_by_overload is off.");
 
+        // Players and their tools
+
+        public static final Setting<Integer> FLINT_AND_STEEL_CHANCE = FILE.integer("general", "FlintAndSteelChance", 30, 1, 100,
+                "In how many of 100 tries flint and steel lights a burning box or a burner. It wears out either way.");
+        public static final Setting<Boolean> TOOL_BREAK_FATIGUE = FILE.bool("general", "ToolBreakFatique", true,
+                "Whoever works so hard that a vanilla sword or tool breaks gets weakness and mining fatigue for a while.");
+        public static final Setting<Boolean> AFK_HUNGER = FILE.bool("general", "AFK_Hunger", true,
+                "Every two minutes a full inventory and armour make players hungry, the more the fuller.");
+        public static final Setting<Boolean> FORCE_ADVENTURE_MODE = FILE.bool("general", "forceAdventureMode", false,
+                "Players in survival are put into adventure mode, so they can only break blocks with the right tools.");
+        public static final Setting<Boolean> ADVENTURE_MODE_KIT = FILE.bool("general", "AdventureModeStartingKit", false,
+                "Together with forceAdventureMode: players get a few things to start with when they are put into adventure mode.");
+
+        // Blocks and items
+
+        public static final Setting<Integer> HARDNESS_SAND = FILE.integer("general", "HardnessMultiplier_Sand", 1, 1, 1000,
+                "How many times as long it takes to dig sand, gravel, dirt and the like that ores can lie in.");
+        public static final Setting<Integer> HARDNESS_ROCK = FILE.integer("general", "HardnessMultiplier_Rock", 1, 1, 1000,
+                "How many times as long it takes to mine stone, netherrack, end stone and the rocks that ores can lie in.");
+        public static final Setting<Integer> HARDNESS_ORES = FILE.integer("general", "HardnessMultiplier_Ores", 1, 1, 1000,
+                "How many times as long it takes to mine ores.");
+        public static final Setting<Boolean> HARDER_SPAWNERS = FILE.bool("general", "hardermobspawners", true,
+                "Monster spawners take a hundred times as long to mine.");
+        public static final Setting<Boolean> BLAST_RESISTANT_SPAWNERS = FILE.bool("general", "blastresistantmobspawners", true,
+                "Explosions leave monster spawners alone.");
+        public static final Setting<Integer> ITEM_DESPAWN_TIME = FILE.integer("general", "ItemDespawnTime", 6000, 1, 1000000,
+                "How many ticks items lie on the ground before they vanish. 6000 is five minutes, as in vanilla.");
+        public static final Setting<Boolean> GRAVEL_WITHOUT_FLINT = FILE.bool("general", "GravelWontDropFlint", false,
+                "Gravel always drops itself, never flint.");
+
+        // Creatures
+
+        public static final Setting<Integer> ENTITY_CRAMMING = FILE.integer("general", "MaxEqualEntitiesAtOneSpot", 3, 0, 1000,
+                "More creatures of the same kind than this in one spot hurt each other, every two and a half seconds. 0 turns it off.");
+        public static final Setting<Boolean> SPAWN_ZONE_PROTECTION = FILE.bool("general", "PreventMobSpawnsCloseToSpawn", true,
+                "Nothing spawns by itself within 144 blocks of the world spawn, unless it is deep underground.");
+        public static final Setting<Boolean> SPAWN_NO_BATS = FILE.bool("general", "PreventBatSpawnsOnNonVanillaStone", true,
+                "Bats only spawn where there is plain stone two blocks above and below.");
+        public static final Setting<Boolean> SPAWN_HOSTILES_ONLY_IN_DARKNESS = FILE.bool("general", "PreventMobSpawnsAboveLightLevel0", true,
+                "Monsters and bats of the overworld only spawn where no lamp or torch shines.");
+
         // Monsters and their drops
 
         public static final Setting<Boolean> MOBS_DROP_LEAD = FILE.bool("general", "mobs_drop_lead_instead_of_iron", true,

@@ -14,8 +14,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** Knows which ore block belongs into which ground, and puts it there. */
 final class OreHosts {
@@ -31,6 +33,11 @@ final class OreHosts {
         hosts.put(Blocks.RED_SAND, "red_sand");
         hosts.put(GTGround.MUD.block().get(), "mud");
         RockTypes.all().forEach(rock -> hosts.put(GTRocks.rocks().get(rock).get(RockShape.STONE).get(), rock.path()));
+    }
+
+    /** Every ground that has ores of its own. */
+    Set<Block> grounds() {
+        return Collections.unmodifiableSet(hosts.keySet());
     }
 
     /** The blocks of one ore in every ground. */
