@@ -24,7 +24,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -36,6 +38,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -66,7 +69,10 @@ public class MaterialToolItem extends Item {
     private static final float GREEN_HUE = 1 / 3F;
     private static final String EMPTY = "Empty";
 
+    private static final int BLOCKING_TICKS = 72_000;
+
     private final ToolProperties properties;
+    private Boolean blocks;
 
     public MaterialToolItem(ToolProperties properties) {
         super(new Properties().stacksTo(1));
@@ -209,6 +215,29 @@ public class MaterialToolItem extends Item {
     @Override
     public boolean canPerformAction(ItemStack tool, ItemAbility ability) {
         return properties.rightClicks().stream().anyMatch(click -> click.ability() == ability);
+    }
+
+    /** Some tools are raised to block a right click, as swords were. See {@link gregtech.tool.fight.Blocking}. */
+    public final boolean canBlock() {
+        if (blocks == null) blocks = OriginalToolStats.canBlock(this);
+        return blocks;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!canBlock()) return super.use(level, player, hand);
+        player.startUsingItem(hand);
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack tool) {
+        return canBlock() ? UseAnim.BLOCK : UseAnim.NONE;
+    }
+
+    @Override
+    public int getUseDuration(ItemStack tool, LivingEntity user) {
+        return canBlock() ? BLOCKING_TICKS : 0;
     }
 
     /** Goes before the block's own reaction, so that working on a mold does not take something out of it. */
@@ -373,7 +402,12 @@ public class MaterialToolItem extends Item {
         }
     }
 
+    /** What is special about the tool, in the original's words where it had the tool. */
     protected final void appendDescription(List<Component> lines) {
+        if (OriginalToolStats.knows(this)) {
+            for (String text : OriginalToolStats.linesBeforeNumbers(this)) lines.add(Component.literal(text));
+            return;
+        }
         String description = getDescriptionId() + ".tooltip";
         if (Language.getInstance().has(description)) {
             lines.add(Component.translatable(description).withStyle(ChatFormatting.GRAY));
@@ -387,10 +421,11 @@ public class MaterialToolItem extends Item {
             // A tool without materials, as in the creative tab, shows what its kind adds.
             lines.add(line("durability_multiplier", value(properties.durabilityMultiplier(), ChatFormatting.GREEN)));
             lines.add(line("base_level", value(properties.baseQuality(), ChatFormatting.YELLOW)));
-            lines.add(line("melee_line", meleeDamage(damage)));
+            lines.add(line("melee_base_line", value(damage, ChatFormatting.BLUE).append(line("hearts", (damage + 1) / 2).withStyle(ChatFormatting.RED))));
             lines.add(line("speed_multiplier", value(properties.speedMultiplier(), ChatFormatting.LIGHT_PURPLE)));
             if (properties.has(Effect.COLLECTS_DROPS)) lines.add(line("collects_drops").withStyle(ChatFormatting.DARK_GRAY));
             if (properties.has(Effect.IGNORES_ARMOR)) lines.add(line("ignores_armor").withStyle(ChatFormatting.DARK_GRAY));
+            appendUses(lines);
             return;
         }
         long maximum = ToolWear.maximum(tool);
@@ -403,6 +438,12 @@ public class MaterialToolItem extends Item {
         if (isUnburnable(materials)) lines.add(line("unburnable").withStyle(ChatFormatting.GREEN));
         if (collectsDrops(tool)) lines.add(line("collects_drops").withStyle(ChatFormatting.DARK_GRAY));
         if (properties.has(Effect.IGNORES_ARMOR)) lines.add(line("ignores_armor").withStyle(ChatFormatting.DARK_GRAY));
+        appendUses(lines);
+    }
+
+    /** What it is used as, in the original's words. */
+    private void appendUses(List<Component> lines) {
+        for (String text : OriginalToolStats.linesAfterNumbers(this)) lines.add(Component.literal(text));
     }
 
     private static Component meleeDamage(float damage) {
@@ -414,7 +455,7 @@ public class MaterialToolItem extends Item {
     }
 
     /** As the original writes numbers: with "_" between thousands, from ten thousand on. */
-    static String number(long value) {
+    public static String number(long value) {
         if (value > -10_000 && value < 10_000) return Long.toString(value);
         String digits = Long.toString(Math.abs(value));
         StringBuilder text = new StringBuilder(value < 0 ? "-" : "");

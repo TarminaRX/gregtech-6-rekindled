@@ -31,7 +31,7 @@ public final class ElectricToolTypes {
     private static final List<Placing> TORCHES = List.of(InventoryPlacing::plugLeak, InventoryPlacing::placeTorch);
     private static final List<Placing> WOODWORK = List.of(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench);
     private static final DropConversion CHAINSAW = (event, tool, properties, drops) ->
-            SawItem.cutLeavesOrIce(event, drops) ? 0 : Felling.fell(event, tool, properties);
+            SawItem.cutLeavesOrIce(event, drops) ? 0 : Felling.chop(event, tool, properties, drops);
     private static final DropConversion TRIMMER = (event, tool, properties, drops) -> {
         LeafTrimming.trim(event.getState(), event.getLevel().random, drops);
         return 0;

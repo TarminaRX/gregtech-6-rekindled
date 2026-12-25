@@ -9,8 +9,11 @@ import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +50,11 @@ public final class ToolEnchantments {
             else result.set(index, enchantment);
         }
         return List.copyOf(result);
+    }
+
+    /** The Fortune of a tool, which the original also hands to what tools do to drops. */
+    static int fortune(Level level, ItemStack tool) {
+        return tool.getEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE));
     }
 
     static int levelOf(List<Leveled> enchantments, Holder<Enchantment> enchantment) {

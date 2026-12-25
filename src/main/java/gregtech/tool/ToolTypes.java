@@ -44,6 +44,7 @@ public final class ToolTypes {
     public static final ToolProperties HARD_HAMMER = ToolProperties.withHead("toolHeadHammer", "hard_hammer").enchantedAs(Use.TOOL, Use.WEAPON)
             .heads(material -> !isSoft(material)) // The original makes soft hammers out of those.
             .wear(25, 50, 400, 200, 100).damage(5).speed(0.75F).exhaustion(0.6F).recovery(2)
+            .craftingSound(() -> SoundEvents.ANVIL_LAND).breakingSound(() -> SoundEvents.ANVIL_BREAK)
             .speedOn(state -> state.is(Blocks.SPAWNER), 128)
             .effects(Effect.BREAKS_GOLEMS)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHammer"));
@@ -65,6 +66,7 @@ public final class ToolTypes {
             .wear(50, 100, 400, 200, 100)
             .effects(Effect.BREAKS_HARMLESSLY)
             .useSound(() -> SoundEvents.VILLAGER_TRADE)
+            .sounds(() -> SoundEvents.VILLAGER_TRADE, () -> SoundEvents.VILLAGER_TRADE, () -> SoundEvents.VILLAGER_AMBIENT)
             .drawnWith(ofPicture(HEAD, "magnifying_glass"));
 
     /** Not made of a material and never worn, see {@link ThermometerItem}. This only tells blocks which tool it is. */
@@ -85,7 +87,7 @@ public final class ToolTypes {
 
     public static final ToolProperties SCREWDRIVER = ToolProperties.withHead("toolHeadScrewdriver", "screwdriver").enchantedAs()
             .wear(200, 100, 400, 200, 100).damage(1.5F)
-            .useSound(GTSounds.SCREWDRIVER)
+            .useSound(GTSounds.SCREWDRIVER).craftingSound(GTSounds.SCREWDRIVER)
             .drawnWith(ofForm(HEAD, "toolHeadScrewdriver"), ofPicture(HANDLE, "handle_screwdriver"));
 
     public static final ToolProperties CHISEL = ToolProperties.withHead("toolHeadChisel", "chisel")
@@ -97,7 +99,7 @@ public final class ToolTypes {
     public static final ToolProperties HAND_DRILL = ToolProperties.inOnePiece(
                     amountOf("toolHeadArrow") + 2 * amountOf("bolt"), "hand_drill").enchantedAs()
             .damage(0.5F).speed(0.5F).durability(0.25F)
-            .effects(Effect.COLLECTS_DROPS)
+            .effects(Effect.COLLECTS_DROPS).craftingSound(GTSounds.SCREWDRIVER)
             .drawnWith(ofPicture(HEAD, "hand_drill"));
 
     public static final ToolProperties KNIFE = ToolProperties.inOnePiece(MaterialUnits.UNIT, "sword").enchantedAs(Use.TOOL, Use.WEAPON)
@@ -126,6 +128,7 @@ public final class ToolTypes {
             .wear(50, 100, 100, 200, 100).damage(2)
             .effects(Effect.COLLECTS_DROPS)
             .useSound(() -> SoundEvents.ITEM_BREAK)
+            .sounds(() -> SoundEvents.ITEM_BREAK, () -> SoundEvents.ITEM_BREAK, () -> SoundEvents.ITEM_BREAK)
             .drawnWith(ofPicture(HEAD, "crowbar"));
 
     /** Throws away what is in a tank or pipe. See {@link PlungerItem}. */
@@ -147,6 +150,7 @@ public final class ToolTypes {
             .wear(100, 100, 100, 200, 100).damage(2)
             .effects(Effect.COLLECTS_DROPS)
             .useSound(() -> SoundEvents.UI_BUTTON_CLICK.value())
+            .sounds(() -> SoundEvents.UI_BUTTON_CLICK.value(), () -> SoundEvents.UI_BUTTON_CLICK.value(), () -> SoundEvents.UI_BUTTON_CLICK.value())
             .drawnWith(ofPicture(HEAD, "pincers"));
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword").enchantedAs(Use.TOOL, Use.WEAPON)
             .wear(200, 100, 100, 100, 100).damage(4)
@@ -221,7 +225,7 @@ public final class ToolTypes {
     public static final ToolProperties CLUB = ToolProperties.inOnePiece(6 * MaterialUnits.UNIT, "hard_hammer").enchantedAs(Use.WEAPON)
             .wear(50, 100, 800, 50, 100).damage(5).speed(0.5F).exhaustion(0.6F).recovery(1.5F)
             .speedOn(state -> state.is(Blocks.SPAWNER), 128)
-            .effects(Effect.BREAKS_GOLEMS)
+            .effects(Effect.BREAKS_GOLEMS).craftingSound(() -> SoundEvents.STONE_BREAK)
             .drawnWith(ofPicture(HEAD, "club"));
 
     /** Mines nothing, but whoever dies of it leaves more behind, see {@link ButcheryKnifeItem}. */
@@ -268,7 +272,7 @@ public final class ToolTypes {
         return ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "wrench")
                 .wear(50, 100, 800, 200, 100).damage(5).exhaustion(0.6F).recovery(2)
                 .effects(Effect.BREAKS_GOLEMS, Effect.COLLECTS_DROPS)
-                .useSound(GTSounds.WRENCH)
+                .useSound(GTSounds.WRENCH).sounds(GTSounds.WRENCH, () -> SoundEvents.EMPTY, GTSounds.WRENCH)
                 .drawnWith(ofPicture(HEAD, picture));
     }
 

@@ -138,9 +138,9 @@ class ToolEnchantmentsTest {
         assertEquals("Sharpness II", lines.getLast().getString());
         List<Component> bare = new ArrayList<>();
         GTTools.HARD_HAMMER.get().appendHoverText(GTTools.HARD_HAMMER.toStack(), Item.TooltipContext.EMPTY, bare, TooltipFlag.NORMAL);
-        assertEquals(List.of("tooltip.gregtech.tool.durability_multiplier", "tooltip.gregtech.tool.base_level", "tooltip.gregtech.tool.melee_line",
+        assertEquals(List.of("tooltip.gregtech.tool.durability_multiplier", "tooltip.gregtech.tool.base_level", "tooltip.gregtech.tool.melee_base_line",
                 "tooltip.gregtech.tool.speed_multiplier"), keys(bare));
-        assertEquals("0.75", argument(bare.getLast(), 0));
+        assertEquals("0.75", argument(line(bare, "speed_multiplier"), 0));
         assertEquals("12", MaterialToolItem.number(12));
         assertEquals("1_234_567", MaterialToolItem.number(1_234_567));
         assertEquals("9999", MaterialToolItem.number(9999));

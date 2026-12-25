@@ -21,6 +21,7 @@ import java.util.Map;
  */
 public final class ToolStatsExporter {
 	private static final int TOOL_IDS = 32766;
+	private static final long CHARGE = 1_000_000;
 	private static final OreDictMaterial[] MATERIALS = {MT.Steel, MT.W, MT.Bronze};
 
 	private ToolStatsExporter() {}
@@ -32,7 +33,12 @@ public final class ToolStatsExporter {
 			IToolStats stats = item.getToolStatsInternal(id);
 			if (stats == null) continue;
 			Map<String, List<String>> tooltips = new LinkedHashMap<>();
-			for (OreDictMaterial material : MATERIALS) tooltips.put(material.mNameInternal, tooltip(item, item.getToolWithStats(id, material, MT.WOODS.Spruce)));
+			long voltage = voltage(stats.getClass().getSimpleName());
+			for (OreDictMaterial material : MATERIALS) {
+				// Electric ones with a full battery of a million.
+				ItemStack tool = voltage > 0 ? item.getToolWithStats(id, 1, material, MT.WOODS.Spruce, CHARGE, voltage, CHARGE) : item.getToolWithStats(id, material, MT.WOODS.Spruce);
+				tooltips.put(material.mNameInternal, tooltip(item, tool));
+			}
 			tools.add(Json.fields().with("id", id).with("stats", stats.getClass().getSimpleName())
 				.withOptional("deathMessage", stats instanceof ToolStats ? ((ToolStats)stats).getDeathMessage() : null)
 				.with("canBlock", stats.canBlock())
@@ -41,6 +47,12 @@ public final class ToolStatsExporter {
 				.with("tooltips", tooltips).with("bareTooltip", tooltip(item, new ItemStack(item, 1, id))));
 		}
 		output.writeArray("tool-stats.json", tools);
+	}
+
+	private static long voltage(String stats) {
+		if (stats.contains("_LV")) return 32;
+		if (stats.contains("_MV")) return 128;
+		return stats.contains("_HV") ? 512 : 0;
 	}
 
 	@SuppressWarnings("unchecked")

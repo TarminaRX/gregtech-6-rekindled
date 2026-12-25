@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
+import java.util.List;
+
 /** Fells the whole trunk above the block that is chopped, unless the player sneaks. That takes longer for higher trees. */
 public final class Felling {
     private Felling() {}
@@ -31,7 +33,19 @@ public final class Felling {
             felled++;
         }
         // From the top, so what the tool cannot manage any more stays standing as a stump.
-        for (int i = 0; i < felled; i++) level.destroyBlock(event.getPos().above(height - i), true);
+        for (int i = 0; i < felled; i++) {
+            BlockPos pos = event.getPos().above(height - i);
+            if (!level.destroyBlock(pos, true)) break;
+            LeafDecay.hurry(event.getLevel(), pos, true);
+        }
+        LeafDecay.hurry(event.getLevel(), event.getPos(), true);
+        return wear;
+    }
+
+    /** What axes and chainsaws do: fell trees, and get sticks out of dead bushes. */
+    public static int chop(BlockDropsEvent event, ItemStack tool, ToolProperties properties, List<ItemStack> drops) {
+        int wear = fell(event, tool, properties);
+        PlantCutting.sticks(event.getState(), event.getLevel().random, ToolEnchantments.fortune(event.getLevel(), tool), drops);
         return wear;
     }
 

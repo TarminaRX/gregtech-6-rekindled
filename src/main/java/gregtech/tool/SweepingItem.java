@@ -34,7 +34,7 @@ public final class SweepingItem extends MaterialToolItem {
     protected int convertDrops(BlockDropsEvent event, ItemStack tool, List<ItemStack> drops) {
         if (!isMineable(event.getState())) return 0;
         int swept = !isSweeping && event.getBreaker() instanceof ServerPlayer player ? sweep(player, tool, event.getPos()) : 0;
-        if (properties() == ToolTypes.SENSE) PlantCutting.cut(event.getState(), event.getLevel().random, drops);
+        if (properties() == ToolTypes.SENSE) PlantCutting.cut(event.getState(), event.getLevel().random, ToolEnchantments.fortune(event.getLevel(), tool), drops);
         return swept;
     }
 

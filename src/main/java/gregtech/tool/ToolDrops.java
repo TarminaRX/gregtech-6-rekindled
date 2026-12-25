@@ -25,11 +25,13 @@ public final class ToolDrops {
         }
 
         boolean collects = item.collectsDrops(tool);
+        boolean smelts = Autosmelting.smelts(event.getLevel(), tool);
         List<ItemStack> before = event.getDrops().stream().map(ItemEntity::getItem).toList();
         List<ItemStack> drops = new ArrayList<>(before);
         int conversions = item.convertDrops(event, tool, drops);
         // Harvesting the blocks around may already have been too much for it.
         boolean isBroken = tool.isEmpty();
+        if (smelts) Autosmelting.smelt(event.getLevel(), drops);
         if (!drops.equals(before)) replaceDrops(event, drops);
         if (collects) collect(event.getDrops(), player);
         if (!isBroken) ToolWear.addAndBreak(tool, conversions * item.properties().wear().perConversion(), player);

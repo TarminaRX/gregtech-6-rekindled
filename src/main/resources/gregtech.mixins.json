@@ -2,7 +2,7 @@
   "required": true,
   "package": "gregtech.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["AnyWaterMixin", "BaseSpawnerAccessor", "BlockItemMixin", "BlockSignalMixin", "CollarInvoker", "CraftingInputMixin", "EntityFluidMixin", "IngredientMixin", "LecternPagesMixin", "StackedContentsMixin", "WaterFluidMixin"],
+  "mixins": ["AnyWaterMixin", "BaseSpawnerAccessor", "BlockItemMixin", "BlockSignalMixin", "CollarInvoker", "CraftingInputMixin", "DeathMessageMixin", "EntityFluidMixin", "IngredientMixin", "LecternPagesMixin", "StackedContentsMixin", "WaterFluidMixin"],
   "client": ["BlockColorsAccessor", "BookAccessMixin", "ItemColorsAccessor", "PickBlockMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -66,10 +66,11 @@ public record ToolProperties(
     /** Changes a block into another one, such as grass into a path. */
     public record RightClick(ItemAbility ability, SoundEvent sound, long wear) {}
 
-    /** What is heard when it breaks a block, hits a creature and is used in a crafting grid. */
-    public record Sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting) {
+    /** What is heard when it breaks a block, hits a creature, is used in a crafting grid and breaks itself. */
+    public record Sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting, Supplier<SoundEvent> breaking) {
         private static final Supplier<SoundEvent> NOTHING = () -> SoundEvents.EMPTY;
-        static final Sounds SILENT = new Sounds(NOTHING, NOTHING, NOTHING);
+        static final Supplier<SoundEvent> BREAKING = () -> SoundEvents.ITEM_BREAK;
+        static final Sounds SILENT = new Sounds(NOTHING, NOTHING, NOTHING, BREAKING);
     }
 
     public enum Effect {
@@ -215,7 +216,16 @@ public record ToolProperties(
         }
 
         public Builder sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting) {
-            sounds = new Sounds(mining, hitting, crafting);
+            sounds = new Sounds(mining, hitting, crafting, sounds.breaking());
+            return this;
+        }
+
+        public Builder craftingSound(Supplier<SoundEvent> crafting) {
+            return sounds(sounds.mining(), sounds.hitting(), crafting);
+        }
+
+        public Builder breakingSound(Supplier<SoundEvent> breaking) {
+            sounds = new Sounds(sounds.mining(), sounds.hitting(), sounds.crafting(), breaking);
             return this;
         }
 
