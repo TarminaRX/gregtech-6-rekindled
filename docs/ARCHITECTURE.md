@@ -12,10 +12,11 @@ src/main/java/gregtech/
   material/                Materials, forms and amounts. No Minecraft classes allowed.
   block/                   Block classes, and the types of ore with their numbers
   item/                    Item classes
-  tool/                    Tools made of a head and a handle, their wear and their crafting; electric ones in `electric/`
+  tool/                    Tools made of a head and a handle, their wear and their crafting; electric ones in `electric/`, guns in `gun/`, death messages and blocking in `fight/`, what they do to blocks in `use/`
   block/                   Blocks with behaviour, one package for each kind
   recipe/                  Machine recipes and the rules that produce them
     exported/              Recipes that are a plain list in the original, straight from the export
+    viewer/                What a recipe viewer shows, without knowing any viewer
     pieces/                Joining and splitting nuggets, piles of dust and the like in a crafting grid
   machine/                 Machine blocks and what they do
     processing/            Energy, progress and overclocking. No Minecraft classes, so tests need no game
@@ -40,6 +41,9 @@ src/main/java/gregtech/
   book/                    Texts of the original, and dictionaries written from the data of a material
   loot/                    Treasure in chests and what mobs drop, rolled as 1.7.10 did
   paint/, suit/            Paint on anything, and what protects whoever wears it
+  projectile/              Arrows and bullets of materials, in flight and in bows
+  tooltip/                 What the original says about anything made of a material
+  config/                  The original's settings, and rules of the world that only exist to be switched
   cover/                   What hangs on the sides of machines and pipes
   worldgen/                Layers of rock, ores, veins and trees in new chunks
     bedrock/               Ores in the bedrock, with the trails that lead to them
@@ -115,11 +119,11 @@ New systems get their own package next to these. Add a package when its first re
 
 **Crafting recipes are rules as well.** `PartCrafting` lists patterns that hold for every material, with the original's letters: small ones are tools, which stay in the grid and wear. Tests craft everything the export contains.
 
-**Nuggets, piles and blocks share one recipe.** `PieceRules` says that nine nuggets are an ingot, for every material, and `PieceRecipe` works out the result from what lies in the grid. As ordinary recipes these would be 48,000 files, more than twice as many as all others together. Two things need care. Where a single piece lies decides what it becomes, as in the original, but Minecraft hides that from recipes, so `CraftingInputMixin` remembers it. And the game tries recipes in no particular order, so `PieceRecipe` steps back when `OneKindRecipes` knows another one that fits. A recipe of vanilla that turns a single piece into others has to be replaced in `data/minecraft/recipe` if there is more than one rule for that piece. A recipe viewer cannot see any of this by itself: its plugin has to turn every entry of `PieceRules.examples()` into a shapeless recipe, or into a shaped one with the piece behind `slotsBefore` empty slots.
+**Nuggets, piles and blocks share one recipe.** `PieceRules` says that nine nuggets are an ingot, for every material, and `PieceRecipe` works out the result from what lies in the grid. As ordinary recipes these would be 48,000 files, more than twice as many as all others together. Two things need care. Where a single piece lies decides what it becomes, as in the original, but Minecraft hides that from recipes, so `CraftingInputMixin` remembers it. And the game tries recipes in no particular order, so `PieceRecipe` steps back when `OneKindRecipes` knows another one that fits. A recipe of vanilla that turns a single piece into others has to be replaced in `data/minecraft/recipe` if there is more than one rule for that piece. A recipe viewer cannot see any of this by itself, so `recipe/viewer/PieceCrafting` makes the examples for one item at a time.
 
 **Machines that shape things have the same two speeds.** `FormingRules` collects the rules of rolling mills, lathes and the like, and `LeftoverDust` adds the dust of what they take off.
 
-**Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`. Tests run in several processes of up to 2 GB each; `-Ptest_processes=1` limits that.
+**Optional mods stay optional.** Only `integration/<mod>` may use another mod's classes, and `Integrations` loads that package only if the mod is there. The rest offers hooks, such as `RecipeSelector` for Polymorph and `RecipeSource.examples` for JEI. A new recipe source with several inputs has to override that if trying each item alone does not find its recipes. To see JEI in the game: `./gradlew runClient -Pwith_jei=true`. Run the tests with and without them: `./gradlew test -Pwith_optional_mods=false`. Tests run in several processes of up to 2 GB each; `-Ptest_processes=1` limits that.
 
 **World generation is one feature per dimension.** `OreFeature` runs once in every new chunk, as the last step, and only changes that chunk. It reads all numbers from `worldgen.json` and takes its random numbers from the world seed like the original, so the same seed gives the same layers and veins. The exporter let the original's code fill some chunks in memory, and `OriginalSamplesTest` compares them block by block. `WorldgenResources` hooks the features into the biomes with biome modifiers.
 
