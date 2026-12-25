@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialTags;
+import gregtech.registry.GTPaper;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -94,6 +95,7 @@ public final class MortarRecipes {
         grind(recipes, 16, material("dust", "Paper", 3),
                 Items.BOOK, Items.WRITABLE_BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.ENCHANTING_TABLE);
         grind(recipes, 16, material("dust", "Paper", 8), Items.MAP, Items.FILLED_MAP);
+        GTPaper.byId().values().forEach(paper -> grind(recipes, 16, material("dust", "Paper", paper.sheets()), paper.asItem()));
         grind(recipes, 16, material("dust", "Paper", 9), Items.BOOKSHELF);
 
         recipes.add(Items.POTATO, new RecipeOutput(material("dustSmall", "Potato", 4), 4000), 16);

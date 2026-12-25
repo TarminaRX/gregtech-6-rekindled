@@ -48,6 +48,7 @@ public final class GeneratedPacks {
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
                 TreeAssets.addTo(files);
+                PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 OreBlockTags.addTo(files);

@@ -64,23 +64,30 @@ final class BlueprintCrafting implements RecipeSource {
         return recipeOn(level, slots.getLast()).filter(ingredients::areEnoughFor);
     }
 
-    /** What is accepted depends on the stick, see {@link #accepts(Level, ItemStack, List)}. */
+    /** What is accepted depends on the stick, see {@link #accepts(Level, ItemStack, MachineInputs)}. */
     @Override
     public boolean accepts(Level level, ItemStack input) {
         return false;
     }
 
-    /**
-     * Whether automation may insert an item: only if the plan needs it, even if nothing can be made by that plan.
-     *
-     * @param slots the same as for {@link #find}
-     */
-    boolean accepts(Level level, ItemStack input, List<ItemStack> slots) {
-        return planOn(slots.getLast()).filter(plan -> gridOf(level, plan).stream().anyMatch(stack -> ItemStack.isSameItemSameComponents(stack, input))).isPresent();
+    /** Automation may only insert what the plan needs, even if nothing can be made by that plan. */
+    @Override
+    public boolean accepts(Level level, ItemStack input, MachineInputs present) {
+        return planOn(present.items().getLast()).filter(plan -> gridOf(level, plan).stream().anyMatch(stack -> ItemStack.isSameItemSameComponents(stack, input))).isPresent();
+    }
+
+    @Override
+    public boolean isPlan(ItemStack stack) {
+        return isStick(stack);
+    }
+
+    @Override
+    public boolean needsPlan() {
+        return true;
     }
 
     /** Whether an item can hold a plan. Cables could read one from a neighbour, but there are no such blocks yet. */
-    static boolean isStick(ItemStack stack) {
+    private static boolean isStick(ItemStack stack) {
         return IntStream.range(0, USB_VERSIONS).anyMatch(version -> stack.is(GTTechnology.get(FIRST_STICK + version)));
     }
 

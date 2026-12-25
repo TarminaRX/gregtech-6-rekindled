@@ -3,15 +3,17 @@ package gregtech.machine;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/** The slots of a machine: first the inputs, then the outputs. */
+/** The slots of a machine: first the inputs, then the outputs, and in autocrafters one for the plan. */
 public final class MachineInventory extends ItemStackHandler {
     private final int inputSlots;
+    private final boolean hasPlanSlot;
     private final int slotLimit;
     private final Runnable onChange;
 
     /** @param slotLimit how many items fit into a slot, whatever they are */
-    public MachineInventory(int inputSlots, int outputSlots, int slotLimit, Runnable onChange) {
-        super(inputSlots + outputSlots);
+    public MachineInventory(int inputSlots, int outputSlots, boolean hasPlanSlot, int slotLimit, Runnable onChange) {
+        super(inputSlots + outputSlots + (hasPlanSlot ? 1 : 0));
+        this.hasPlanSlot = hasPlanSlot;
         this.slotLimit = slotLimit;
         this.inputSlots = inputSlots;
         this.onChange = onChange;
@@ -22,7 +24,7 @@ public final class MachineInventory extends ItemStackHandler {
     }
 
     public int outputSlots() {
-        return getSlots() - inputSlots;
+        return getSlots() - inputSlots - (hasPlanSlot ? 1 : 0);
     }
 
     /** Slot number of an output, counting from 0. */
@@ -31,7 +33,20 @@ public final class MachineInventory extends ItemStackHandler {
     }
 
     public boolean isOutput(int slot) {
-        return slot >= inputSlots;
+        return slot >= inputSlots && slot < inputSlots + outputSlots();
+    }
+
+    public boolean isInput(int slot) {
+        return slot < inputSlots;
+    }
+
+    /** Whether there is a slot for a USB stick, which is the last one. Automation cannot reach it. */
+    public boolean hasPlanSlot() {
+        return hasPlanSlot;
+    }
+
+    public int planSlot() {
+        return getSlots() - 1;
     }
 
     @Override

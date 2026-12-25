@@ -70,6 +70,20 @@ public record RecipeMap(RecipeMapSettings settings, List<RecipeSource> sources) 
         return sources.stream().anyMatch(source -> source.accepts(level, input));
     }
 
+    /** Whether automation may insert an item into a machine with these things in it. */
+    public boolean accepts(Level level, ItemStack input, MachineInputs present) {
+        return sources.stream().anyMatch(source -> source.accepts(level, input, present));
+    }
+
+    /** See {@link RecipeSource#needsPlan}. */
+    public boolean needsPlan() {
+        return sources.stream().anyMatch(RecipeSource::needsPlan);
+    }
+
+    public boolean isPlan(ItemStack stack) {
+        return sources.stream().anyMatch(source -> source.isPlan(stack));
+    }
+
     /** Whether a fluid is part of any recipe. */
     public boolean accepts(Level level, FluidStack input) {
         return sources.stream().anyMatch(source -> source.accepts(level, input));

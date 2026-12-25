@@ -4,6 +4,7 @@ import gregtech.GregTech;
 import gregtech.energy.EnergyType;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.basic.BasicMachineBlockEntity;
+import gregtech.machine.basic.BasicMachineMenu;
 import gregtech.material.MaterialCatalog;
 import gregtech.recipe.AutocrafterRecipesTest;
 import gregtech.registry.GTElectric;
@@ -18,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,13 +28,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Runs boxinators, unboxinators and autocrafters on real cables, tick by tick. */
 @ExtendWith(EphemeralTestServerProvider.class)
 class BoxingMachinesTest {
-    /** Where the USB stick goes. */
-    private static final int PLAN_SLOT = 8;
+    /** Where the USB stick goes: behind nine inputs and twelve outputs. */
+    private static final int PLAN_SLOT = 9 + 12;
     private static final int LONGEST_WAIT = 5_000;
 
     /** One that looks to the east. */
@@ -125,6 +129,51 @@ class BoxingMachinesTest {
             assertTrue(ItemStack.matches(plan, machine.inventory().getStackInSlot(PLAN_SLOT)), "The stick stays");
             // 1024 ticks at 16 EU. Each of the two batteries gives up to 32 EU in a tick.
             assertTrue(ticks >= 1024 * 16 / 64, ticks + " ticks");
+        });
+    }
+
+    /** The stick has a slot of its own, and pipes only bring what is on it. */
+    @Test
+    void thePlanDecidesWhatPipesMayInsert(MinecraftServer server) {
+        ElectricSite.on(server, site -> {
+            BasicMachineBlockEntity machine = place(site, site.center(), "autocrafter/lv");
+            assertEquals(9, machine.inventory().inputSlots());
+            assertEquals(12, machine.inventory().outputSlots());
+            assertEquals(PLAN_SLOT, machine.inventory().planSlot());
+            // The left side is one for items. The machine looks to the east.
+            IItemHandler pipe = machine.automationAccess(Direction.SOUTH);
+            ItemStack bottles = new ItemStack(Items.HONEY_BOTTLE, 4);
+            assertEquals(4, ItemHandlerHelper.insertItem(pipe, bottles, true).getCount(), "Nothing is of use without a plan");
+            Item honey = Items.HONEY_BOTTLE;
+            ItemStack plan = AutocrafterRecipesTest.planFor(site.site().level, honey, honey, Items.AIR, honey, honey);
+            assertFalse(ItemHandlerHelper.insertItem(pipe, plan, true).isEmpty());
+            machine.inventory().setStackInSlot(PLAN_SLOT, plan);
+            assertEquals(1, ItemHandlerHelper.insertItem(pipe, new ItemStack(Items.EGG), true).getCount());
+            assertTrue(ItemHandlerHelper.insertItem(pipe, bottles, false).isEmpty());
+            for (int slot = 0; slot < pipe.getSlots(); slot++) {
+                assertTrue(pipe.extractItem(slot, 1, true).isEmpty());
+            }
+            assertTrue(machine.automationAccess(null).extractItem(PLAN_SLOT, 1, true).isEmpty());
+        });
+    }
+
+    /** Shift-clicking puts sticks into their slot and everything else into the others. */
+    @Test
+    void theScreenHasASlotForTheStick(MinecraftServer server) {
+        ElectricSite.on(server, site -> {
+            BasicMachineBlockEntity machine = place(site, site.center(), "autocrafter/lv");
+            ItemStack plan = AutocrafterRecipesTest.planFor(site.site().level, Items.HONEY_BOTTLE);
+            var player = site.player(ItemStack.EMPTY);
+            player.getInventory().setItem(9, plan.copy());
+            player.getInventory().setItem(10, new ItemStack(Items.EGG));
+            BasicMachineMenu menu = new BasicMachineMenu(1, player.getInventory(), machine);
+            assertFalse(menu.getSlot(PLAN_SLOT).mayPlace(new ItemStack(Items.EGG)));
+            menu.quickMoveStack(player, PLAN_SLOT + 1);
+            menu.quickMoveStack(player, PLAN_SLOT + 2);
+            assertTrue(ItemStack.matches(plan, machine.inventory().getStackInSlot(PLAN_SLOT)));
+            assertTrue(machine.inventory().getStackInSlot(0).is(Items.EGG));
+            menu.quickMoveStack(player, PLAN_SLOT);
+            assertTrue(machine.inventory().getStackInSlot(PLAN_SLOT).isEmpty());
         });
     }
 

@@ -30,7 +30,7 @@ class BathRecipesTest {
     /** Without what depends on the item that goes in, which the export cannot list. */
     private static final RecipeMap LISTED = new RecipeMap(BathRecipes.BATH.settings(), List.of(BathRecipes.BATH.sources().getFirst()));
 
-    private static final Map<String, Integer> FIXED_MISSING = Map.of("panels", 2496, "building blocks", 416, "wood", 102, "randomtools", 57,
+    private static final Map<String, Integer> FIXED_MISSING = Map.of("panels", 2496, "building blocks", 416, "wood", 102, 
             "food", 37, "block.grass", 19, "storage blocks", 12, "chipsets of BuildCraft", 8);
 
     private static String groupOf(JsonObject stack) {
@@ -46,7 +46,7 @@ class BathRecipesTest {
         RecipeComparison fixed = RecipeComparison.of(LISTED, BathRecipesTest::groupOf);
         int same = fixed.assertSame();
         assertEquals(FIXED_MISSING, fixed.missing(), same + " fixed recipes are the same");
-        assertEquals(6523, same);
+        assertEquals(6580, same);
     }
 
     @Test
@@ -69,7 +69,7 @@ class BathRecipesTest {
         missing.merge("wood", 14, Integer::sum);
         missing.put("hot ingots", 40);
         assertEquals(missing, all.missing(), same + " recipes are the same");
-        assertEquals(55_454, same);
+        assertEquals(55_511, same);
     }
 
     /** Machines look for recipes often, so no ingredient may lead to a long list. */

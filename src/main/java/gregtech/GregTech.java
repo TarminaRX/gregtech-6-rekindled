@@ -21,6 +21,7 @@ import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTMortars;
 import gregtech.registry.GTOreBlocks;
+import gregtech.registry.GTPaper;
 import gregtech.registry.GTPipes;
 import gregtech.registry.GTRocks;
 import gregtech.registry.GTRotation;
@@ -74,6 +75,7 @@ public final class GregTech {
         GTElectric.register(modBus);
         GTBottles.register(modBus);
         GTTrees.register(modBus);
+        GTPaper.register(modBus);
         modBus.addListener(GeneratedPacks::addPacks);
         modBus.addListener(HammerRecipes::loadAtStartup);
         modBus.addListener(MortarRecipes::loadAtStartup);

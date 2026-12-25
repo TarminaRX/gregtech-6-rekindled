@@ -22,6 +22,9 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
     private static final int NO_JOB = -1;
     private static final int PLAYER_INVENTORY_Y = 84;
     private static final int SLOT_SIZE = 18;
+    /** Between the inputs and the outputs, below the progress bar. */
+    private static final int PLAN_X = 80;
+    private static final int PLAN_Y = 43;
 
     private final BasicMachineBlockEntity machine;
     private final BasicMachineBlock block;
@@ -40,6 +43,7 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         this.inputSlots = machine.inventory().inputSlots();
         this.machineSlots = machine.inventory().getSlots();
         addMachineSlots(machine.inventory());
+        if (machine.inventory().hasPlanSlot()) addPlanSlot(machine.inventory());
         addPlayerSlots(playerInventory);
         this.tanks = addTankPictures();
         this.progress = addDataSlot(machine.getLevel().isClientSide ? DataSlot.standalone() : progressOf(machine));
@@ -100,6 +104,16 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         }
     }
 
+    /** Only USB sticks fit in there. */
+    private void addPlanSlot(MachineInventory inventory) {
+        addSlot(new SlotItemHandler(inventory, inventory.planSlot(), PLAN_X, PLAN_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return block.type().recipes().isPlan(stack);
+            }
+        });
+    }
+
     private SimpleContainer addTankPictures() {
         List<SlotLayout.Position> positions = block.type().tankPositions();
         SimpleContainer pictures = new SimpleContainer(positions.size());
@@ -146,7 +160,8 @@ public final class BasicMachineMenu extends AbstractContainerMenu {
         ItemStack before = stack.copy();
         boolean moved = index < machineSlots
                 ? moveItemStackTo(stack, machineSlots, slots.size() - tanks.getContainerSize(), true)
-                : moveItemStackTo(stack, 0, inputSlots, false);
+                : machine.inventory().hasPlanSlot() && moveItemStackTo(stack, machineSlots - 1, machineSlots, false)
+                        || moveItemStackTo(stack, 0, inputSlots, false);
         if (!moved) return ItemStack.EMPTY;
         slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
         return before;

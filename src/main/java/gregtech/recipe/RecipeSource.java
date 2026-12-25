@@ -50,6 +50,25 @@ public interface RecipeSource {
     }
 
     /**
+     * The same for a machine with other things in it, which matters if there is a plan.
+     *
+     * @param present see {@link #find}
+     */
+    default boolean accepts(Level level, ItemStack input, MachineInputs present) {
+        return accepts(level, input);
+    }
+
+    /** Whether the machine has a slot for a USB stick. Its content is the last of the {@link MachineInputs#items}. */
+    default boolean needsPlan() {
+        return false;
+    }
+
+    /** Whether an item may go into that slot. */
+    default boolean isPlan(ItemStack stack) {
+        return false;
+    }
+
+    /**
      * Reads data and checks it, once all items exist and before the game starts. Sources are created before there are
      * any items, so they have to wait with everything that needs some.
      */

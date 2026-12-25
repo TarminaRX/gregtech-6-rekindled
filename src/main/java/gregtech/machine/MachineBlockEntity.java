@@ -17,12 +17,21 @@ public abstract class MachineBlockEntity extends BlockEntity {
     private final MachineInventory inventory;
 
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int inputSlots, int outputSlots) {
-        this(type, pos, state, inputSlots, outputSlots, Item.ABSOLUTE_MAX_STACK_SIZE);
+        this(type, pos, state, inputSlots, outputSlots, false, Item.ABSOLUTE_MAX_STACK_SIZE);
+    }
+
+    /** @param hasPlanSlot see {@link MachineInventory#hasPlanSlot} */
+    protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int inputSlots, int outputSlots, boolean hasPlanSlot) {
+        this(type, pos, state, inputSlots, outputSlots, hasPlanSlot, Item.ABSOLUTE_MAX_STACK_SIZE);
     }
 
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int inputSlots, int outputSlots, int slotLimit) {
+        this(type, pos, state, inputSlots, outputSlots, false, slotLimit);
+    }
+
+    private MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int inputSlots, int outputSlots, boolean hasPlanSlot, int slotLimit) {
         super(type, pos, state);
-        this.inventory = new MachineInventory(inputSlots, outputSlots, slotLimit, this::onInventoryChanged);
+        this.inventory = new MachineInventory(inputSlots, outputSlots, hasPlanSlot, slotLimit, this::onInventoryChanged);
     }
 
     public final MachineInventory inventory() {

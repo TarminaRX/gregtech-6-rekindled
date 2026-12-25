@@ -48,7 +48,7 @@ public class AutocrafterRecipesTest {
 
     private static List<ItemStack> machine(ItemStack stick, ItemStack... ingredients) {
         List<ItemStack> slots = new ArrayList<>(Arrays.asList(ingredients));
-        while (slots.size() < SLOTS - 1) slots.add(ItemStack.EMPTY);
+        while (slots.size() < SLOTS) slots.add(ItemStack.EMPTY);
         slots.add(stick);
         return slots;
     }
@@ -141,9 +141,9 @@ public class AutocrafterRecipesTest {
         assertEquals("nothing", describe(level, new UsbData(1, UsbData.BLUEPRINT, new CompoundTag()).writeTo(plan), stack(Items.WHEAT)));
 
         BlueprintCrafting source = (BlueprintCrafting) AutocrafterRecipes.AUTOCRAFTER.sources().getFirst();
-        assertTrue(source.accepts(level, new ItemStack(Items.WHEAT), machine(plan)));
-        assertFalse(source.accepts(level, new ItemStack(Items.EGG), machine(plan)));
-        assertFalse(source.accepts(level, new ItemStack(Items.WHEAT), machine(ItemStack.EMPTY)));
+        assertTrue(source.accepts(level, new ItemStack(Items.WHEAT), new MachineInputs(machine(plan), List.of())));
+        assertFalse(source.accepts(level, new ItemStack(Items.EGG), new MachineInputs(machine(plan), List.of())));
+        assertFalse(source.accepts(level, new ItemStack(Items.WHEAT), new MachineInputs(machine(ItemStack.EMPTY), List.of())));
     }
 
     @Test

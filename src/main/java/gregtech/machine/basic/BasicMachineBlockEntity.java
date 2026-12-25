@@ -77,7 +77,8 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     public BasicMachineBlockEntity(BlockPos pos, BlockState state) {
         super(GTMachines.BASIC_MACHINE_ENTITY.get(), pos, state,
                 ((BasicMachineBlock) state.getBlock()).type().recipes().settings().inputSlots(),
-                ((BasicMachineBlock) state.getBlock()).type().recipes().settings().outputSlots());
+                ((BasicMachineBlock) state.getBlock()).type().recipes().settings().outputSlots(),
+                ((BasicMachineBlock) state.getBlock()).type().recipes().needsPlan());
         this.block = (BasicMachineBlock) state.getBlock();
         this.process = new MachineProcess(block.processSettings());
         this.tanks = new MachineTanks(block.type().recipes().settings(), block.definition().parameters().getInt("gt.tankcap"),
@@ -186,6 +187,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
     private MachineInputs inputsWith(List<FluidStack> fluids) {
         List<ItemStack> items = new ArrayList<>();
         for (int slot = 0; slot < inventory().inputSlots(); slot++) items.add(inventory().getStackInSlot(slot));
+        if (inventory().hasPlanSlot()) items.add(inventory().getStackInSlot(inventory().planSlot()));
         return new MachineInputs(items, fluids);
     }
 
@@ -373,7 +375,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         boolean output = side == null || block.sides().outputs().contains(side);
         if (!input && !output) return null;
         return new AutomationAccess(inventory(),
-                (slot, stack) -> input && !inventory().isOutput(slot) && mayInsert(slot, stack),
+                (slot, stack) -> input && inventory().isInput(slot) && mayInsert(slot, stack),
                 slot -> output && inventory().isOutput(slot));
     }
 
@@ -382,7 +384,7 @@ public final class BasicMachineBlockEntity extends MachineBlockEntity implements
         for (int i = 0; i < inventory().inputSlots(); i++) {
             if (ItemStack.isSameItemSameComponents(inventory().getStackInSlot(i), stack)) return i == slot;
         }
-        return block.type().recipes().accepts(level, stack);
+        return block.type().recipes().accepts(level, stack, inputs());
     }
 
     // Fluids

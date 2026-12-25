@@ -98,6 +98,7 @@ public final class OldItems {
 
         Map<Integer, Item> smallThings = new HashMap<>(GTCrucibles.clayPartsById());
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
+        GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
         items.put(SMALL_THINGS, smallThings);
 
         Map<Integer, Item> technological = new HashMap<>();
