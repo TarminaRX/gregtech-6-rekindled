@@ -7,6 +7,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,6 +22,8 @@ interface Track {
     float SPEED_NEAR_UNLOADED = 1;
     int LOADED_DISTANCE = 17;
     int BEST_FACTOR = 10;
+    /** Changes a rail without anybody hearing of it. Rails that are not pushed by a piston tell their neighbours. */
+    int UPDATE_QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_MOVE_BY_PISTON;
 
     /** In blocks per tick. */
     float speed();

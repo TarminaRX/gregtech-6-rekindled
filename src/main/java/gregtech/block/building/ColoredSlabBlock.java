@@ -51,9 +51,10 @@ public final class ColoredSlabBlock extends ColoredBlock {
         return SHAPES[state.getValue(SIDE).get3DDataValue()];
     }
 
+    /** Asked before the block knows its kind. Glass does not block light anyway. */
     @Override
     protected boolean useShapeForLightOcclusion(BlockState state) {
-        return !kind().isGlass();
+        return true;
     }
 
     @Override

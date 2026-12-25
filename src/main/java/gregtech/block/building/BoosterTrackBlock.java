@@ -146,7 +146,7 @@ public final class BoosterTrackBlock extends BaseRailBlock implements Track, Too
     public long useTool(ToolProperties tool, UseOnContext context) {
         if (tool != ToolTypes.SOFT_HAMMER) return 0;
         BlockPos pos = context.getClickedPos();
-        context.getLevel().setBlock(pos, context.getLevel().getBlockState(pos).cycle(POWERED), UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE);
+        context.getLevel().setBlock(pos, context.getLevel().getBlockState(pos).cycle(POWERED), UPDATE_QUIETLY);
         return Hammerable.NORMAL_EFFORT;
     }
 

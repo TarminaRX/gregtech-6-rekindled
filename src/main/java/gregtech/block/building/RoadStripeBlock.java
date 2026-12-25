@@ -102,7 +102,7 @@ public final class RoadStripeBlock extends BaseRailBlock implements Track, ToolT
     }
 
     static void switchReflector(Level level, BlockPos pos) {
-        level.setBlock(pos, level.getBlockState(pos).cycle(REFLECTOR), UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE);
+        level.setBlock(pos, level.getBlockState(pos).cycle(REFLECTOR), UPDATE_QUIETLY);
     }
 
     @Override
