@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
@@ -154,10 +155,17 @@ class GeneralRulesTest {
         TestSite.on(server, site -> {
             BlockPos spawn = site.level.getSharedSpawnPos();
             BlockPos near = new BlockPos(spawn.getX() + 10, site.level.getSeaLevel(), spawn.getZ());
+            BlockPos bottom = near.atY(site.level.getMinBuildHeight());
+            BlockState before = site.level.getBlockState(bottom);
+            site.level.setBlockAndUpdate(bottom, Blocks.BEDROCK.defaultBlockState());
             assertTrue(GeneralRules.denies(site.level, EntityType.COW, near));
+            site.level.setBlockAndUpdate(bottom, Blocks.AIR.defaultBlockState());
+            assertFalse(GeneralRules.denies(site.level, EntityType.COW, near), "Not above nothing but air");
+            site.level.setBlockAndUpdate(bottom, Blocks.BEDROCK.defaultBlockState());
             assertTrue(GeneralRules.denies(site.level, EntityType.BAT, site.center()));
             try (Setting.Restore zone = Server.SPAWN_ZONE_PROTECTION.set(false); Setting.Restore bats = Server.SPAWN_NO_BATS.set(false)) {
                 assertFalse(GeneralRules.denies(site.level, EntityType.COW, near));
+                site.level.setBlockAndUpdate(bottom, before);
                 assertFalse(GeneralRules.denies(site.level, EntityType.BAT, site.center()));
                 assertFalse(GeneralRules.denies(site.level, EntityType.ZOMBIE, site.center(), 0));
                 assertTrue(GeneralRules.denies(site.level, EntityType.ZOMBIE, site.center(), 3));

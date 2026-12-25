@@ -172,7 +172,9 @@ public final class GeneralRules {
         if (Server.SPAWN_NO_BATS.get() && type == EntityType.BAT && !isPlainStone(level, pos.below(2)) && !isPlainStone(level, pos.above(2))) return true;
         if (Server.SPAWN_HOSTILES_ONLY_IN_DARKNESS.get() && level.dimension() == Level.OVERWORLD && DARK_SPAWNERS.contains(type)
                 && blockLight > 0) return true;
-        if (Server.SPAWN_ZONE_PROTECTION.get() && level.dimension() == Level.OVERWORLD && pos.getY() >= level.getSeaLevel() - 16) {
+        // The original also asks for a solid bottom below, which leaves out worlds of nothing but air.
+        if (Server.SPAWN_ZONE_PROTECTION.get() && level.dimension() == Level.OVERWORLD && pos.getY() >= level.getSeaLevel() - 16
+                && level.getBlockState(pos.atY(level.getMinBuildHeight())).isSolidRender(level, pos.atY(level.getMinBuildHeight()))) {
             BlockPos spawn = level.getSharedSpawnPos();
             return Math.abs(pos.getX() - spawn.getX()) <= SPAWN_PROTECTION && Math.abs(pos.getZ() - spawn.getZ()) <= SPAWN_PROTECTION;
         }
