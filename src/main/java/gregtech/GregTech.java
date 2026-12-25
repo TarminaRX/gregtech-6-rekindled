@@ -6,6 +6,7 @@ import gregtech.integration.Integrations;
 import gregtech.recipe.HammerRecipes;
 import gregtech.recipe.MortarRecipes;
 import gregtech.registry.GTAnvils;
+import gregtech.registry.GTBees;
 import gregtech.registry.GTBottles;
 import gregtech.registry.GTBurners;
 import gregtech.registry.GTBuildingBlocks;
@@ -118,6 +119,7 @@ public final class GregTech {
         GTBottles.register(modBus);
         GTTrees.register(modBus);
         GTPlants.register(modBus);
+        GTBees.register(modBus);
         GTPlacedRocks.register(modBus);
         GTWoods.register(modBus);
         GTBuildingBlocks.register(modBus);
