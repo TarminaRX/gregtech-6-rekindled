@@ -2,6 +2,7 @@ package gregtech.machine.multiblock;
 
 import gregtech.energy.EnergyReceiver;
 import gregtech.machine.basic.ItemNeighbour;
+import gregtech.machine.tank.FittingAccess;
 import gregtech.registry.GTMultiblocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +20,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /** Remembers which machine a part belongs to, and leads whatever its {@link PartRole} allows there. It does nothing by itself. */
-public final class MultiblockPartBlockEntity extends BlockEntity implements ItemNeighbour {
+public final class MultiblockPartBlockEntity extends BlockEntity implements ItemNeighbour, FittingAccess {
     private @Nullable BlockPos target;
     private PartRole role = PartRole.EVERYTHING;
     /** What is at the target, once somebody has asked. */
@@ -62,10 +63,10 @@ public final class MultiblockPartBlockEntity extends BlockEntity implements Item
     /**
      * Makes it a part of a machine.
      *
-     * @return false if it belongs to another one. A machine that is not loaded keeps its parts
+     * @return false if it belongs to another one. As in the original, one that is not loaded loses it
      */
     boolean claim(MultiblockMain claimer, BlockPos pos, int design, PartRole newRole) {
-        if (target != null && !target.equals(pos) && (!level.isLoaded(target) || main() != null)) return false;
+        if (target != null && !target.equals(pos) && main() != null) return false;
         boolean isNew = !pos.equals(target) || !newRole.equals(role);
         target = pos.immutable();
         main = claimer;
@@ -106,6 +107,12 @@ public final class MultiblockPartBlockEntity extends BlockEntity implements Item
 
     public @Nullable IFluidHandler fluids(@Nullable Direction side) {
         return PartAccess.fluids(this, side);
+    }
+
+    /** The role does not matter for taps and funnels, as long as the machine is complete. */
+    @Override
+    public @Nullable IFluidHandler fittingFluids(Direction side) {
+        return formedMain() instanceof FittingAccess machine ? machine.fittingFluids(side) : fluids(side);
     }
 
     public @Nullable EnergyReceiver energy(@Nullable Direction side) {

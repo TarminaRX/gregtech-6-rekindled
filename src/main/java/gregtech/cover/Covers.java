@@ -213,6 +213,7 @@ public final class Covers {
         if (covers.isEmpty()) return;
         host.setData(GTCovers.COVERS, covers);
         covers.onChanged();
+        if (host.getLevel() instanceof ServerLevel level) CoverTicker.announceAgain(level, covers);
     }
 
     /** Chunks report their covers when they are loaded, see {@link CoverTicker}. */

@@ -34,6 +34,7 @@ public final class CoverTicker {
 
     private final Long2ObjectOpenHashMap<Covers> byPosition = new Long2ObjectOpenHashMap<>();
     private final List<Covers> ticking = new ArrayList<>();
+    private final List<Covers> toAnnounce = new ArrayList<>();
 
     private CoverTicker() {}
 
@@ -46,6 +47,22 @@ public final class CoverTicker {
         if (covers.isTicking || !covers.ticks()) return;
         covers.isTicking = true;
         ticker.ticking.add(covers);
+    }
+
+    /**
+     * For covers on a block that has only just been placed. Clients hear of new blocks at the end of a tick, and ignore
+     * covers of blocks that they do not know.
+     */
+    static void announceAgain(ServerLevel level, Covers covers) {
+        BY_LEVEL.computeIfAbsent(level, key -> new CoverTicker()).toAnnounce.add(covers);
+    }
+
+    @SubscribeEvent
+    static void afterBlocksWereSent(LevelTickEvent.Post event) {
+        CoverTicker ticker = event.getLevel() instanceof ServerLevel level ? BY_LEVEL.get(level) : null;
+        if (ticker == null || ticker.toAnnounce.isEmpty()) return;
+        for (Covers covers : ticker.toAnnounce) if (covers.isPresent()) covers.sync();
+        ticker.toAnnounce.clear();
     }
 
     /** One tick of all covers. The original counts since the start of the server, but any clock will do. */

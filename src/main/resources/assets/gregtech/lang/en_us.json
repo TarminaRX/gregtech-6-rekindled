@@ -646,5 +646,9 @@
   "tooltip.gregtech.rotation.engine.output": "Energy OUT: %s KU/t (%s to %s, Front and Back)",
   "tooltip.gregtech.rotation.crank": "No GUI. Click to interact!",
   "death.attack.gregtech.chemical": "%1$s had a chemical accident",
-  "death.attack.gregtech.chemical.player": "%1$s had a chemical accident"
+  "death.attack.gregtech.chemical.player": "%1$s had a chemical accident",
+  "death.attack.gregtech.crusher": "%1$s was crushed to a pulp",
+  "death.attack.gregtech.crusher.player": "%1$s was crushed to a pulp",
+  "death.attack.gregtech.shredder": "%1$s was shred into flakes",
+  "death.attack.gregtech.shredder.player": "%1$s was shred into flakes"
 }

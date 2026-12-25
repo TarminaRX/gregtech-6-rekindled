@@ -7,6 +7,9 @@ import gregtech.machine.crucible.FoundryBlock;
 import gregtech.machine.crucible.ItemContents;
 import gregtech.machine.melting.CrucibleProcess;
 import gregtech.machine.melting.MoldShapes;
+import gregtech.machine.multiblock.LargeMachineBlock;
+import gregtech.machine.multiblock.Structure;
+import gregtech.machine.multiblock.structure.Structures;
 import gregtech.material.Composition;
 import gregtech.material.Material;
 import gregtech.machine.electric.ConverterKind;
@@ -23,6 +26,7 @@ import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
+import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTPipes;
 import gregtech.registry.GTRotation;
 import gregtech.registry.GTSelectorTags;
@@ -64,6 +68,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.IntBinaryOperator;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
@@ -157,10 +162,19 @@ class SurvivalRouteTest {
         Map.of("burner_mixer", "burnmixer", "loom", "loom", "electric_loom", "loom", "slicer", "slicer", "lightning_processor", "lightning",
                 "canning_machine", "canner", "injector", "injector", "electrolyzer", "electrolyzer", "cryo_mixer", "cryomixer")
                 .forEach((machine, map) -> recipes.put(machine, ExportedRecipes.of("gt.recipe." + map).recipes()));
+        // These also have recipes that need a single item, so they are tried as well.
+        Map.of("laser_welder", "welder", "multiblock/implosion_compressor", "implosioncompressor", "multiblock/large_autoclave", "autoclave")
+                .forEach((machine, map) -> recipes.put(machine, ExportedRecipes.of("gt.recipe." + map).recipes()));
+        recipes.put("multiblock/large_batch_mixer", recipes.get("mixer"));
+        recipes.put("multiblock/large_electrolyzer", recipes.get("electrolyzer"));
         return recipes;
     });
+    /** Trying these with one item and one tool finds more than the lists have. */
+    private static final Set<String> LISTED_IN_PART = Set.of("laser_welder", "multiblock/large_autoclave");
 
     private static final Supplier<List<MachineRecipe>> LAMINATING = Suppliers.memoize(() -> ExportedRecipes.of("gt.recipe.laminator").recipes());
+
+    private static final List<String> AIRS = List.of("air", "netherair", "enderair");
 
     private static final CrucibleProcess.Surroundings NOTHING_AROUND = new CrucibleProcess.Surroundings() {
         @Override
@@ -313,6 +327,7 @@ class SurvivalRouteTest {
     @Test
     void heatMachinesLeadFurther(MinecraftServer server) {
         startWithFirstMachines(server);
+        assertTrue(owned.contains(vent()), "Roasters need air for sulfur dioxide");
         runAndCraftEverything(server);
         for (String fluid : List.of("ic2biomass", "molten.bronze", "ic2distilledwater", "sulfurdioxide")) assertTrue(fluids.contains(GTFluids.get(fluid)), fluid);
         assertReached(firstMachines(), craftedMachines());
@@ -452,7 +467,10 @@ class SurvivalRouteTest {
             before = owned.size() + fluids.size();
             runHeatMachines();
             if (canSpin) runSpinningMachines();
-            if (canElectrify) runElectricMachines();
+            if (canElectrify) {
+                runElectricMachines();
+                runLargeMachines();
+            }
             craftAndCastEverything(server);
         } while (owned.size() + fluids.size() > before);
     }
@@ -460,8 +478,14 @@ class SurvivalRouteTest {
     /** Every machine that can be crafted, with everything there is. */
     private void runHeatMachines() {
         fluids.addAll(List.of(GTFluids.get("water"), GTFluids.get("lava")));
-        if (canBuildEngines) fluids.addAll(List.of(GTFluids.get("steam"), GTFluids.get("air")));
+        if (canBuildEngines) fluids.add(GTFluids.get("steam"));
+        // A vent catches it. The player is assumed to get to the Nether and the End.
+        if (owned.contains(vent())) AIRS.forEach(air -> fluids.add(GTFluids.get(air)));
         runAll(EnergyType.HEAT);
+    }
+
+    private static Item vent() {
+        return BuiltInRegistries.ITEM.get(GregTech.id("cover/vent"));
     }
 
     /** Those that only take time, and whatever a dynamo can drive, also through magnets, lasers and coolers. */
@@ -478,6 +502,58 @@ class SurvivalRouteTest {
         runWith(EnergyType.COLD, strongest(ConverterKind.COOLER, voltage));
     }
 
+    /** Every large machine whose main block and parts can be crafted. */
+    private void runLargeMachines() {
+        long voltage = strongest(ConverterKind.DYNAMO, rotation());
+        GTMultiblocks.largeMachines().stream().map(DeferredBlock::get).filter(this::canBuild).forEach(machine -> {
+            if (machine.type().recipes().name().equals("furnace")) return; // Vanilla's furnace is part of the crafting.
+            long power = switch (machine.processSettings().energyType()) {
+                case HEAT, TIME -> Long.MAX_VALUE;
+                case ROTATION -> Math.max(rotation(), strongest(ConverterKind.MOTOR, voltage));
+                case ELECTRICITY -> voltage;
+                case COLD -> strongest(ConverterKind.COOLER, voltage);
+                case QUANTUM -> strongest(ConverterKind.QUANTUM_ENERGIZER, strongest(ConverterKind.LASER, voltage));
+                default -> 0;
+            };
+            if (power < machine.processSettings().limits().minimum()) return;
+            long limit = Math.min(power, machine.processSettings().limits().maximum());
+            // The recipes are those of a small machine, so there is only something new with more power.
+            boolean isTried = attempts.keySet().stream().anyMatch(attempt -> attempt.machine != machine && attempt.power >= limit
+                    && attempt.machine.type().recipes() == machine.type().recipes());
+            if (!isTried || LISTED_RECIPES.get().containsKey(machine.type().path())) runOne(machine, limit);
+        });
+    }
+
+    /** Which large machines can be built, by their identifiers without the folder. */
+    Set<String> largeMachines() {
+        return GTMultiblocks.largeMachines().stream().filter(machine -> canBuild(machine.get()))
+                .map(machine -> machine.getId().getPath().replace("multiblock/", "")).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private boolean canBuild(LargeMachineBlock machine) {
+        int number = machine.definition().id();
+        if (!owned.contains(machine.asItem())) return false;
+        List<List<Integer>> places = new ArrayList<>();
+        for (Structure.Cell cell : Structures.of(number).cells()) {
+            if (!(cell.content() instanceof Structure.Part part)) continue;
+            List<Integer> usable = part.numbers().stream().filter(choice -> owned.contains(GTMultiblocks.part(choice).asItem())).sorted().toList();
+            if (usable.isEmpty()) return false;
+            places.add(usable);
+        }
+        // Either the same everywhere, or by turns.
+        return Structures.fits(number, count(places, (choices, place) -> 0)) || Structures.fits(number, count(places, (choices, place) -> place % choices));
+    }
+
+    /** @param chooser gets how many parts there are to choose from, and the number of the place */
+    private static Map<Integer, Integer> count(List<List<Integer>> places, IntBinaryOperator chooser) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int place = 0; place < places.size(); place++) {
+            List<Integer> choices = places.get(place);
+            counts.merge(choices.get(chooser.applyAsInt(choices.size(), place)), 1, Integer::sum);
+        }
+        return counts;
+    }
+
     /** The biggest packets that a converter within reach gives. Fed with twice of what it is made for, it gives twice as much. */
     private long strongest(ConverterKind kind, long input) {
         return GTElectric.converters(kind).stream().filter(converter -> owned.contains(converter.asItem()))
@@ -487,11 +563,14 @@ class SurvivalRouteTest {
     }
 
     private void runWith(EnergyType energy, long power) {
-        strongestOfEachKind(energy, power).forEach((machine, limit) -> {
-            List<MachineRecipe> listed = LISTED_RECIPES.get().get(machine.type().path());
-            if (listed == null) run(machine, limit);
-            else listed.stream().filter(recipe -> recipe.energyPerTick() <= limit && hasIngredientsOf(recipe)).forEach(this::addResults);
-        });
+        strongestOfEachKind(energy, power).forEach(this::runOne);
+    }
+
+    private void runOne(BasicMachineBlock machine, long limit) {
+        String name = machine.type().path();
+        List<MachineRecipe> listed = LISTED_RECIPES.get().get(name);
+        if (listed == null || LISTED_IN_PART.contains(name)) run(machine, limit);
+        if (listed != null) listed.stream().filter(recipe -> recipe.energyPerTick() <= limit && hasIngredientsOf(recipe)).forEach(this::addResults);
     }
 
     private void runAll(EnergyType energy) {

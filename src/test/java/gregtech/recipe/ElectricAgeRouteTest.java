@@ -1,7 +1,7 @@
 package gregtech.recipe;
 
+import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTTrees;
-import gregtech.registry.OldItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
@@ -37,27 +37,24 @@ class ElectricAgeRouteTest {
         assertEquals(Set.of("basic", "good", "advanced", "elite", "master", "ultimate", "magic", "enderium", "signalum"), made("circuit"));
         for (String machine : List.of("dynamo/electric", "motor/electric", "magnet/electric", "electrolyzer", "canning_machine", "injector",
                 "electric_mixer", "electric_loom", "electric_sifter", "slicer", "lightning_processor")) {
-            assertEquals(new TreeSet<>(VOLTAGES), made(machine), machine);
+            assertTrue(made(machine).containsAll(VOLTAGES), machine);
         }
         for (String machine : List.of("laser_engraver", "laser_welder")) assertEquals(Set.of("t1", "t2", "t3", "t4", "t5"), made(machine), machine);
         assertEquals(5, made("polarizer").size());
         Set<String> boxes = Stream.concat(Stream.of("ulv"), VOLTAGES.stream()).collect(Collectors.toSet());
-        assertEquals(boxes, made("battery_box"));
-        assertEquals(boxes, made("large_battery_box"));
-        for (String kind : List.of("motor", "pump", "conveyor", "piston", "robot_arm", "emitter", "sensor")) assertEquals(boxes, made("component/" + kind), kind);
+        assertTrue(made("battery_box").containsAll(boxes));
+        assertTrue(made("large_battery_box").containsAll(boxes));
+        for (String kind : List.of("motor", "pump", "conveyor", "piston", "robot_arm", "emitter", "sensor")) assertTrue(made("component/" + kind).containsAll(boxes), kind);
         for (String metal : List.of("aluminium", "titanium", "steel_galvanized", "steel_magnetic", "neodymium_magnetic", "rubber")) {
             assertEquals(Set.of(metal), made("plate").stream().filter(metal::equals).collect(Collectors.toSet()));
         }
-        // Graphene comes from a nanoscale fabricator. The sockets take neon, which has to be taken out of the air.
-        assertEquals(Set.of(), made("plate").stream().filter("graphene"::equals).collect(Collectors.toSet()));
-        assertEquals(Set.of(), made("crystal_processor"));
-
-        // With the emitters and the processor that these gases make possible, the voltages above follow.
-        for (int part : List.of(11004, 11005, 30504)) player.owned.addAll(OldItems.find(OldItems.TECHNOLOGICAL, part));
-        player.runAndCraftEverything(server);
+        // Vents catch air, a tower splits it into neon, krypton and xenon, and fabricators make graphene with lasers of these.
+        assertTrue(player.largeMachines().containsAll(Set.of("coke_oven", "distillation_tower", "cryo_distillation_tower")), player.largeMachines().toString());
         assertEquals(new TreeSet<>(VOLTAGES), made("nanoscale_fabricator"));
         assertTrue(made("plate").contains("graphene") && made("wire_gt01").contains("graphene"));
         for (String kind : List.of("motor", "pump", "conveyor", "piston", "robot_arm", "emitter", "sensor")) assertTrue(made("component/" + kind).contains("luv"), kind);
+        Set<String> large = GTMultiblocks.largeMachines().stream().map(machine -> machine.getId().getPath().replace("multiblock/", "")).collect(Collectors.toSet());
+        assertTrue(player.largeMachines().containsAll(large), player.largeMachines().toString());
     }
 
     private Set<String> made(String kind) {

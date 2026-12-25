@@ -53,10 +53,10 @@
 | Matter fabricator, replicator, molecular scanner | Partly | All 11, with their crafting recipes. Matter fabricator all 920, replicator 119 of 307 and any scanned material. Scanning and replicating were compared with answers of the original's own code |
 | Printer, visual scanner, plantalyzer, bumblelyzer | Partly | All 20, 15 of their crafting recipes. Books, maps, blueprints and pictures of blocks go onto USB sticks and back onto paper. The original's own books are missing. A plantalyzer has nothing to do without other mods, as in the original, and a bumblelyzer waits for bumblebees |
 | Storage blocks, crates | Partly | All 3,307 storage blocks, 483 cast ones and 6,576 crates, with the empty crates. Seen in the game. A crowbar, which opens them, is missing, and so are slabs of crates |
-| Large machines | Partly | All 45 parts and all 17 machines with recipes form, and the towers and the coke oven were tested tick by tick. Six were seen in the game |
+| Large machines with recipes | Done | All 17, with all 45 parts. Duration, parallel runs and energy as in the original, tested tick by tick with real recipes. Missing: switching off energy sources below them |
 | Large boilers, turbines, dynamos, heat exchanger | Partly | All 18, tested tick by tick from coal to a battery box. Seen in the game, but not running. Missing: plunger, switching by covers, the tap on the hot tank of the heat exchanger |
 | Large tanks, large crucibles | Partly | All 25 tanks and 8 crucibles, tested tick by tick up to steel in a mold. Seen in the game. Missing: plunger |
-| Fusion reactor, lightning rod, Von da Graagg generator | Done | Tested tick by tick, the reactor with all 18 recipes, start light and electricity. Not seen in the game yet |
+| Fusion reactor, lightning rod, Von da Graagg generator | Done | Tested tick by tick, the reactor with all 18 recipes, start light and electricity. Reactor and generator were seen in the game, but not running |
 | Bedrock drill | Partly | Works on plain bedrock. Bedrock ores do not generate yet. Prismarine rocks and rubble of deepslate ores are missing |
 | Logistics core | Partly | Structure, power and display values. The network and its covers are missing |
 | Covers | Partly | Plates and foils, air vent, drain, pumps, conveyors, robot arms, filters, shutters, selector tags, controllers and the redstone emitter, tested tick by tick. Missing: 1002, 1004, 1007 to 1019, 1027 to 1031, all of logistics, the pressure valve, redstone torch and repeater, canvas and panels |
@@ -163,12 +163,12 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Smelters but the one of steel | Crucibles of carbon |
 | Boilers and engines of tungsten and tungstensteel | Not checked again since tungsten is within reach |
 | The distillery of invar | Kanthal |
-| Sockets of crystal processors | Neon, which has to be taken out of the air |
-| Nanoscale fabricators, so graphene and components for LuV and more | Neon, krypton and xenon, from a cryo distillation tower with air vents |
 
 What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer. Those of steel and better need real lubricant, which a mixer makes of redstone and seed oil, so they are within reach as well.
 
 **Electricity is within reach.** `ElectricAgeRouteTest` plays from ores and a rubber tree to circuits of every kind, batteries, and machines for all voltages up to IV. The first magnetic rods are made by hand. A bath galvanizes the steel. An LV dynamo gives only 22 V at its normal speed, too little for a magnet to drive a polarizer, so either turn it faster, as with a turbine of steel, or put a battery box right next to the magnet, which gives 32 V. A single cable in between already loses too much. The same goes for lasers.
+
+**So is everything above IV.** Air vents in the three dimensions feed a cryo distillation tower, which gives neon, krypton and xenon. With lasers of these, a nanoscale fabricator makes graphene. `ElectricAgeRouteTest` plays this from the first ore, and builds all 17 large machines with recipes on the way.
 
 **Tungsten opens the next age.** It comes out of ores in sluices and centrifuges, a crucible turns it into tungstensteel, and with that nearly all machines of tungstensteel and tungsten carbide are within reach. `SurvivalRouteTest.spinningMachinesLeadFurther` has the exact list. Titanium is the metal that still needs later machines.
 

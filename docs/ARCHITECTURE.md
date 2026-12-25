@@ -71,6 +71,22 @@ New systems get their own package next to these. Add a package when its first re
 
 **Time is energy, too.** Baths, coagulators, autoclaves and generifiers take `EnergyType.TIME`, which nothing gives: `MachineProcess.passTime` adds one unit per tick. `MaterialSwapRecipes` turns a material into another in every form, for polarizers, and `BathSwaps` does the same with a fluid.
 
+**Large machines are data, a main block and parts.** `Structures` says what has to be where, checked against recordings of the original's own code. `Formation` looks after the parts, and each `MultiblockPartBlockEntity` passes on what its `PartRole` allows. A large machine with recipes is one line in `GTMultiblocks.LARGE_MACHINES`. For one without:
+
+1. Extend `MultiblockMainBlock` and `MultiblockMainBlockEntity`. Forming, building by hand, the magnifying glass and tooltips are done. Write `work()`, which also runs while the machine is incomplete, so ask `formation().isFormed()`.
+2. In your registry class: a list of blocks made with `GTMultiblocks.main(number, path, factory)`, a `BlockEntityType` in `GTMultiblocks.BLOCK_ENTITIES`, and the capabilities of the main block itself in `registerCapabilities`.
+3. Override `partItems`, `partFluids` or `partEnergy` for what goes through parts, and `givesEnergy` so that wires and axles connect to `ENERGY_OUT` parts. Send energy from `formation().at(right, up, back)`.
+
+- A side of a part counts as the same direction in the world on the main block.
+- `MachineBlock` faces horizontally. For up and down, override `facingProperty()` and `getStateForPlacement`.
+- Extra conditions go into `isRight`. A structure of variable height needs its own `structure` and `owns`.
+- `machine/multiblock/process` has the arithmetic, checked against the original's own code. The class comments say which sides and parts take and give what.
+- Test with `MultiblockSite`, which has room for 15 by 15 blocks. `FormationTest` covers every main block by itself.
+
+**Covers hang on blocks from outside.** They are a data attachment, so no block entity knows about them, and `CoveredModel` paints them on. `CoverTicker` only knows blocks that have some. Changes reach clients at once, but a block placed with its covers has to announce them again at the end of the tick, when clients know the block.
+
+**Counts in tests may only grow.** `Growth` fails if a recipe differs, gets lost or stops working, but not if new items make more of them work. The log line `GROWTH` has the new numbers.
+
 **Crucibles hold materials, not items.** `CrucibleProcess` and `MoldProcess` do the arithmetic and know nothing about the world. The block entities feed them and carry out what they report through `Surroundings`, such as boiling metal or a meltdown. `ItemContents` says what an item becomes when it falls in.
 
 **Metal is offered, not pushed.** A `MetalSource` (a crucible, or a crossing that leads to one) offers what is molten, and a `MetalTaker` says how much it takes. Molds ask their neighbours, and a faucet hands the offer to the first `MetalReceiver` below.

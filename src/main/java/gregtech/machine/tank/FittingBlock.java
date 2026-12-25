@@ -105,7 +105,9 @@ public abstract class FittingBlock extends Block implements ToolTarget {
     private void useOn(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
         if (level.isClientSide) return;
         Direction side = state.getValue(facing);
-        IFluidHandler tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos.relative(side), side.getOpposite());
+        BlockPos target = pos.relative(side);
+        IFluidHandler tank = level.getBlockEntity(target) instanceof FittingAccess access ? access.fittingFluids(side.getOpposite())
+                : level.getCapability(Capabilities.FluidHandler.BLOCK, target, side.getOpposite());
         if (tank != null) use(level, pos, tank, player, hand);
     }
 

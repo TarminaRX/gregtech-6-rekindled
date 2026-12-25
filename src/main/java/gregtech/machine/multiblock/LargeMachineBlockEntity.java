@@ -1,19 +1,28 @@
 package gregtech.machine.multiblock;
 
+import gregtech.GregTech;
 import gregtech.energy.EnergyReceiver;
 import gregtech.fluid.FluidDefinition;
 import gregtech.machine.RelativeSide;
 import gregtech.machine.basic.BasicMachineBlockEntity;
 import gregtech.machine.basic.MachineActivity;
 import gregtech.machine.basic.Outlet;
+import gregtech.machine.multiblock.structure.Front;
 import gregtech.machine.multiblock.structure.Outputs;
 import gregtech.registry.GTFluids;
 import gregtech.registry.GTMultiblocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -28,6 +37,21 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
     private static final Set<Integer> CHANGING = Set.of(17103, 17107, 17108, 17109, 17198);
     /** The wheels of crushers and shredders turn as soon as there is energy. */
     private static final Set<Integer> TURNING = Set.of(17108, 17109);
+
+    private static final int ELECTROLYZER = 17103;
+    /** While it works, each upper part of an electrolyzer gets one of the designs from 2 to 7. */
+    private static final int WORKING_DESIGN = 2;
+    private static final int WORKING_DESIGNS = 6;
+    private static final int CRUSHER = 17108;
+    private static final int IMPLOSION_COMPRESSOR = 17110;
+    private static final ResourceKey<DamageType> CRUSHED = damageType("crusher");
+    private static final ResourceKey<DamageType> SHREDDED = damageType("shredder");
+    private static final float WHEEL_DAMAGE = 5;
+    /** The wheels fill 3x3 blocks around this place, and their upper layer is the top of the machine. */
+    private static final int WHEELS_BACK = 2;
+    private static final int WHEELS_UP = 2;
+    /** This far below somebody's feet is the block that they stand on. */
+    private static final double FEET = 0.2;
 
     private final int number;
     private final Formation formation = new Formation(this);
@@ -56,6 +80,41 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
     protected void tick() {
         formation.tick();
         super.tick();
+        if (TURNING.contains(number) && looksWorking()) grind();
+    }
+
+    /** Hurts everybody on the wheels. The original does so each tick, also to those who stand still, which stepping on blocks misses. */
+    private void grind() {
+        BlockPos middle = formation.at(0, WHEELS_UP, WHEELS_BACK);
+        AABB top = new AABB(middle).inflate(1, 0, 1).move(0, FEET, 0);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, top.expandTowards(0, 1, 0))) {
+            if (!entity.onGround() || Mth.floor(entity.getY() - FEET) != middle.getY()) continue;
+            if (entity.getX() < top.minX || entity.getX() > top.maxX || entity.getZ() < top.minZ || entity.getZ() > top.maxZ) continue;
+            entity.hurt(level.damageSources().source(number == CRUSHER ? CRUSHED : SHREDDED), WHEEL_DAMAGE);
+        }
+    }
+
+    private static ResourceKey<DamageType> damageType(String name) {
+        return ResourceKey.create(Registries.DAMAGE_TYPE, GregTech.id(name));
+    }
+
+    /** The machine is asked at every check, so the lights of an electrolyzer change each time. */
+    @Override
+    public Structure structure(Front front) {
+        Structure structure = MultiblockMain.super.structure(front);
+        if (number != ELECTROLYZER || !looksWorking()) return structure;
+        return new Structure(structure.cells().stream().map(this::light).toList());
+    }
+
+    private Structure.Cell light(Structure.Cell cell) {
+        if (!(cell.content() instanceof Structure.Part part) || part.design() != WORKING_DESIGN) return cell;
+        int design = WORKING_DESIGN + level.random.nextInt(WORKING_DESIGNS);
+        return new Structure.Cell(cell.right(), cell.up(), cell.back(), new Structure.Part(part.numbers(), design, part.role()));
+    }
+
+    @Override
+    protected void onJobStarted() {
+        if (number == IMPLOSION_COMPRESSOR) playSound(SoundEvents.GENERIC_EXPLODE.value());
     }
 
     @Override

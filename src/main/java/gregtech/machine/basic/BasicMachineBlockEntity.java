@@ -11,6 +11,7 @@ import gregtech.machine.ItemMover;
 import gregtech.machine.MachineBlockEntity;
 import gregtech.machine.RelativeSide;
 import gregtech.machine.processing.MachineProcess;
+import gregtech.machine.tank.FittingAccess;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeMap;
@@ -52,7 +53,7 @@ import java.util.Set;
  *
  * <p>Large machines work the same way. They only override whether they are complete and where things leave them.
  */
-public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider, ItemNeighbour, Switchable, MachineStatus {
+public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider, ItemNeighbour, Switchable, MachineStatus, FittingAccess {
     /** After loading, a machine keeps its progress for this long, so that its energy source can start first. */
     private static final int START_UP_TICKS = 40;
     /** For this long after finishing something, the machine looks for the next recipe every tick. */
@@ -139,6 +140,9 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     /** Called when it looks different, because it starts, stops, or has something to do. */
     protected void onActivityChanged() {}
 
+    /** Called when it has used up the inputs of a recipe. */
+    protected void onJobStarted() {}
+
     protected void tick() {
         if (ticksSinceLoading == 0 && checkReady() && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
         ticksSinceLoading++;
@@ -176,13 +180,18 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     /** One tick without energy. */
     private void idle() {
         if (activity() == MachineActivity.ACTIVE) {
-            playSound(block.needsIgnition() ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.UI_BUTTON_CLICK.value());
+            playSound(interruptSound());
             pushItems();
         }
         process.interrupt();
         if (!shouldLookWhileIdle()) return;
         if (!isReady()) checkReady();
         moveItemsWithoutStarting(true);
+    }
+
+    private SoundEvent interruptSound() {
+        if (block.needsIgnition()) return SoundEvents.FIRE_EXTINGUISH;
+        return block.processSettings().keepsProgressWhenIdle() ? SoundEvents.ITEM_BREAK : SoundEvents.UI_BUTTON_CLICK.value();
     }
 
     private boolean isRunning() {
@@ -282,6 +291,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         for (FluidStack fluid : recipe.fluidOutputs()) pendingFluids.add(fluid.copyWithAmount(fluid.getAmount() * runs));
         process.start(recipe.energyPerTick(), recipe.duration(), runs);
         wakeNeighbours(block.sides().inputs(), false);
+        onJobStarted();
         return true;
     }
 
@@ -458,6 +468,11 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         return new MachineFluidAccess(tanks, input, output, this::isUseful, level.getGameTime() / TICKS_PER_SECOND);
     }
 
+    @Override
+    public @Nullable IFluidHandler fittingFluids(Direction side) {
+        return new MachineFittingAccess(tanks, this::isUseful);
+    }
+
     private boolean isUseful(FluidStack fluid) {
         return block.type().recipes().accepts(level, fluid);
     }
@@ -509,7 +524,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         return process.insert(packetSize, packets, simulate);
     }
 
-    private void playSound(SoundEvent sound) {
+    protected final void playSound(SoundEvent sound) {
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS);
     }
 
