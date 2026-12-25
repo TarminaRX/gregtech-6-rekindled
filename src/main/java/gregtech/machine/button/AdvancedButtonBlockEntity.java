@@ -1,6 +1,5 @@
 package gregtech.machine.button;
 
-import gregtech.machine.RemoteControlled;
 import gregtech.registry.GTSensors;
 import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Whether an advanced button gives its signal, and for how long. */
-public final class AdvancedButtonBlockEntity extends BlockEntity implements RemoteControlled {
+public final class AdvancedButtonBlockEntity extends BlockEntity {
     private static final String SETTINGS = "settings";
     private static final int TICKS_PER_SECOND = 20;
     private static final long SMALL_EFFORT = Hammerable.NORMAL_EFFORT / 100;
@@ -70,12 +69,10 @@ public final class AdvancedButtonBlockEntity extends BlockEntity implements Remo
     }
 
     /** Without any sound. */
-    @Override
-    public boolean activateRemotely() {
-        if (settings.isLamp()) return true;
+    void pressQuietly() {
+        if (settings.isLamp()) return;
         toggle();
         clicksWhenReleased = false;
-        return true;
     }
 
     private void toggle() {

@@ -73,7 +73,7 @@ class AdvancedButtonTest {
             press(site);
             site.site.tick(100, button);
             assertEquals(15, signal(site, FRONT));
-            assertTrue(button.activateRemotely());
+            assertTrue(GTSensors.BUTTON.get().activateRemotely(site.site.level, site.site.center()));
             assertEquals(0, signal(site, FRONT));
 
             use(site, GTTools.MONKEY_WRENCH.get(), true);

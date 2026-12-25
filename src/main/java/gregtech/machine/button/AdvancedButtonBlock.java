@@ -137,6 +137,13 @@ public final class AdvancedButtonBlock extends BaseEntityBlock implements ToolTa
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** Somebody uses a remote activator that is linked to it. @return whether the remote should remember it any longer */
+    public boolean activateRemotely(Level level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof AdvancedButtonBlockEntity button)) return false;
+        button.pressQuietly();
+        return true;
+    }
+
     @Override
     public long useTool(ToolProperties tool, UseOnContext context) {
         return context.getLevel().getBlockEntity(context.getClickedPos()) instanceof AdvancedButtonBlockEntity button ? button.useTool(tool, context) : 0;
