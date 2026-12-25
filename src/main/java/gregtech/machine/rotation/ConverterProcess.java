@@ -98,6 +98,10 @@ public final class ConverterProcess {
         this.reversed = reversed;
     }
 
+    public boolean wastesEnergy() {
+        return rules.wastesEnergy;
+    }
+
     /** Only matters for those that waste nothing. */
     public void loadStuck(boolean stuck) {
         active = stuck;

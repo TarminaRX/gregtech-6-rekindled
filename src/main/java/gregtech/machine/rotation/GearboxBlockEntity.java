@@ -1,5 +1,6 @@
 package gregtech.machine.rotation;
 
+import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.registry.GTDataComponents;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects a {@link GearboxProcess} to the world. */
-public final class GearboxBlockEntity extends RotatingBlockEntity implements GearboxProcess.Surroundings {
+public final class GearboxBlockEntity extends RotatingBlockEntity implements GearboxProcess.Surroundings, Switchable {
     private static final Direction[] SIDES = Direction.values();
     private static final String GEAR = "gearGt";
     /** A broken gear leaves 9 to 35 pieces of scrap. */
@@ -111,6 +112,17 @@ public final class GearboxBlockEntity extends RotatingBlockEntity implements Gea
     void toggle() {
         process.toggle();
         partsChanged();
+    }
+
+    @Override
+    public boolean isSwitchedOn() {
+        return !process.isJammed();
+    }
+
+    /** Covers can jam it, and get it going again. */
+    @Override
+    public void switchOn(boolean on) {
+        if (on != isSwitchedOn()) toggle();
     }
 
     public @Nullable EnergyReceiver energyReceiver(@Nullable Direction side) {

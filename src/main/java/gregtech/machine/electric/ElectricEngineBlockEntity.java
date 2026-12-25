@@ -5,6 +5,7 @@ import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.OverchargeSounds;
+import gregtech.machine.SwitchableSource;
 import gregtech.machine.flux.FluxAccess;
 import gregtech.machine.flux.FluxNeighbours;
 import gregtech.machine.rotation.RotatingBlockEntity;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 /** Connects an {@link ElectricEngineProcess} to the world. */
-public final class ElectricEngineBlockEntity extends RotatingBlockEntity implements ElectricEngineProcess.Surroundings, EnergyReceiver, Switchable, Adjustable {
+public final class ElectricEngineBlockEntity extends RotatingBlockEntity implements ElectricEngineProcess.Surroundings, EnergyReceiver, Switchable, SwitchableSource, Adjustable {
     /** It has twice as many settings as a selector cover, which can only choose every other one. */
     private static final int STEPS_OF_A_SELECTOR = 2;
 
@@ -80,6 +81,16 @@ public final class ElectricEngineBlockEntity extends RotatingBlockEntity impleme
     public void switchOn(boolean on) {
         switchedOff = !on;
         setChanged();
+    }
+
+    @Override
+    public boolean gives(EnergyType type, Direction side) {
+        return type == EnergyType.PISTON && side == facing();
+    }
+
+    @Override
+    public void followMachine(boolean on) {
+        if (on != isSwitchedOn()) switchOn(on);
     }
 
     @Override

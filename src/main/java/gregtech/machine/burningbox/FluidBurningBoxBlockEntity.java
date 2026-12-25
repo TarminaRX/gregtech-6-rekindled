@@ -2,6 +2,8 @@ package gregtech.machine.burningbox;
 
 import gregtech.cover.MachineStatus;
 import gregtech.cover.Switchable;
+import gregtech.energy.EnergyType;
+import gregtech.machine.SwitchableSource;
 import gregtech.machine.fuel.Fuels;
 import gregtech.machine.fuel.TankAccess;
 import gregtech.machine.tank.FittingAccess;
@@ -44,7 +46,7 @@ public class FluidBurningBoxBlockEntity extends BlockEntity implements MachineSt
         return ((FluidBurningBoxBlock) state.getBlock()).isForGas() ? new ForGas(pos, state) : new FluidBurningBoxBlockEntity(pos, state);
     }
 
-    private static final class ForGas extends FluidBurningBoxBlockEntity implements Switchable {
+    private static final class ForGas extends FluidBurningBoxBlockEntity implements Switchable, SwitchableSource {
         ForGas(BlockPos pos, BlockState state) {
             super(pos, state);
         }
@@ -61,6 +63,16 @@ public class FluidBurningBoxBlockEntity extends BlockEntity implements MachineSt
             process().extinguish();
             setChanged();
             showFire();
+        }
+
+        @Override
+        public boolean gives(EnergyType type, Direction side) {
+            return type == EnergyType.HEAT && side == Direction.UP;
+        }
+
+        @Override
+        public void followMachine(boolean on) {
+            switchOn(on);
         }
     }
 

@@ -1,7 +1,9 @@
 package gregtech.machine.rotation;
 
+import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.machine.SwitchableSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -13,9 +15,10 @@ import org.jetbrains.annotations.Nullable;
 
 /** Connects a {@link ConverterProcess} that runs on rotation to the world. */
 public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
-        implements ConverterProcess.Surroundings, EnergyReceiver {
+        implements ConverterProcess.Surroundings, EnergyReceiver, Switchable, SwitchableSource {
     private final ConverterProcess process;
     private final RecentActivity activity = new RecentActivity();
+    private boolean switchedOff;
 
     protected RotationConverterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -27,9 +30,14 @@ public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
 
     protected abstract boolean looksActive(RecentActivity activity);
 
-    /** The block state that shows what it does. */
+    /** Where its energy comes out. All of them waste what nobody takes, so they listen to the machine there. */
+    protected abstract boolean isOutput(Direction side);
+
+    protected abstract EnergyType output();
+
+    /** The block state that shows what it does. One that is switched off looks like it at once. */
     protected BlockState currentLook() {
-        return getBlockState().setValue(RotationConverterBlock.ACTIVE, looksActive(activity));
+        return getBlockState().setValue(RotationConverterBlock.ACTIVE, !switchedOff && looksActive(activity));
     }
 
     public final ConverterProcess process() {
@@ -53,10 +61,39 @@ public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
 
     @Override
     public final long insert(EnergyType type, long packetSize, long packets, boolean simulate) {
-        if (type != EnergyType.ROTATION) return 0;
+        if (type != EnergyType.ROTATION || switchedOff) return 0;
         long used = process.insert(packetSize, packets, simulate, this);
         if (!simulate) setChanged();
         return used;
+    }
+
+    /** Axles stay connected while it is switched off. */
+    @Override
+    public final boolean takes(EnergyType type) {
+        return type == EnergyType.ROTATION;
+    }
+
+    @Override
+    public final boolean isSwitchedOn() {
+        return !switchedOff;
+    }
+
+    /** One that is off takes nothing, but still gets rid of what it has. */
+    @Override
+    public final void switchOn(boolean on) {
+        if (on == isSwitchedOn()) return;
+        switchedOff = !on;
+        setChanged();
+    }
+
+    @Override
+    public final boolean gives(EnergyType type, Direction side) {
+        return type == output() && isOutput(side);
+    }
+
+    @Override
+    public final void followMachine(boolean on) {
+        switchOn(on);
     }
 
     @Override
@@ -69,11 +106,13 @@ public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
         super.saveAdditional(tag, registries);
         tag.putLong("energy", process.energy());
         tag.putBoolean("reversed", process.isReversed());
+        tag.putBoolean("switched_off", switchedOff);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         process.load(tag.getLong("energy"), tag.getBoolean("reversed"));
+        switchedOff = tag.getBoolean("switched_off");
     }
 }
