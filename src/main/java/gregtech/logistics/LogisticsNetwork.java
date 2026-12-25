@@ -2,10 +2,10 @@ package gregtech.logistics;
 
 import gregtech.cover.CoverSide;
 import gregtech.cover.Covers;
-import gregtech.logistics.LogisticsNodes.Neighbour;
 import gregtech.logistics.LogisticsPlan.Matter;
 import gregtech.logistics.LogisticsPlan.Use;
 import gregtech.logistics.LogisticsStorage.Priority;
+import gregtech.machine.extender.Neighbour;
 import gregtech.machine.multiblock.process.LogisticsCoreProcess;
 import gregtech.machine.multiblock.process.LogisticsCoreProcess.Processors;
 import gregtech.machine.multiblock.special.LogisticsCoreBlockEntity;
@@ -138,7 +138,7 @@ public final class LogisticsNetwork implements LogisticsPlan.Mover<LogisticsNetw
                 int distance = distance(node.getBlockPos().relative(side));
                 if (distance > processors.range()) continue;
                 usedControl = Math.max(usedControl, distance - CORE_RADIUS);
-                Neighbour next = LogisticsNodes.next(level, node.getBlockPos(), side);
+                Neighbour next = Neighbour.next(level, node.getBlockPos(), side);
                 if (LogisticsNodes.isNode(next.block()) && LogisticsNodes.connects(next.block(), next.side()) && known.add(next.block())) nodes.add(next.block());
             }
         }
@@ -172,7 +172,7 @@ public final class LogisticsNetwork implements LogisticsPlan.Mover<LogisticsNetw
             if (side == null) continue;
             if (side.cover() instanceof LogisticsDisplayCover display) display.show(side, core);
             if (!(side.cover() instanceof LogisticsBusCover bus)) continue;
-            Neighbour next = LogisticsNodes.next(level, node.getBlockPos(), direction);
+            Neighbour next = Neighbour.next(level, node.getBlockPos(), direction);
             // Those are in the network anyway, and would only get their own things again.
             if (!LogisticsNodes.connects(next.block())) addBus(side, bus, next);
         }

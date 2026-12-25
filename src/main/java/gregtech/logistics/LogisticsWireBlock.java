@@ -1,8 +1,8 @@
 package gregtech.logistics;
 
 import gregtech.cover.CoverAccess;
-import gregtech.logistics.LogisticsNodes.Neighbour;
 import gregtech.machine.MachineDefinition;
+import gregtech.machine.extender.Neighbour;
 import gregtech.pipe.ConnectorBlock;
 import gregtech.registry.GTTools;
 import gregtech.tool.MaterialToolItem;
@@ -47,7 +47,7 @@ public final class LogisticsWireBlock extends ConnectorBlock {
     /** This also looks through universal extenders. A wire behind one connects back, as if they touched each other. */
     @Override
     protected boolean canConnectTo(Level level, BlockPos neighbour, Direction side) {
-        Neighbour next = LogisticsNodes.enter(level, neighbour, side);
+        Neighbour next = Neighbour.enter(level, neighbour, side);
         if (next.block() instanceof LogisticsWireBlockEntity wire) {
             if (!CoverAccess.allowsConnecting(wire, next.side())) return false;
             BlockState state = wire.getBlockState();

@@ -11,8 +11,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 record RelayedEnergy(ExtenderBlockEntity extender, Direction side) implements EnergyReceiver {
     @Override
     public long insert(EnergyType type, long packetSize, long packets, boolean simulate) {
-        EnergyReceiver receiver = extender.isRemoved() ? null : extender.energyBehind(side);
-        return receiver == null ? 0 : receiver.insert(type, packetSize, packets, simulate);
+        return extender.isRemoved() ? 0 : extender.relayEnergy(side, type, packetSize, packets, simulate);
     }
 
     /** Wires and axles also have to connect if the block behind it only gives energy. */
