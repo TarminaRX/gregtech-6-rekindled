@@ -5,6 +5,7 @@ import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialGroup;
 import gregtech.registry.GTTechnology;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Map;
@@ -26,6 +27,8 @@ final class CoverCrafting {
         add(files, 1005, circuit(1, "Tin").with('B', vanilla("redstone_torch")));
         add(files, 1006, circuit(2, COPPER).with('B', vanilla("lever")));
         add(files, 1020, new ShapedRecipe("RRR", "RwR", "RRR").with('R', part("stick", IRON)));
+        add(files, 1021, onBlank("BQB", "WXW").with('W', part("cableGt01", "Tin")).with('B', ShapedRecipe.tag(ItemTags.BUTTONS.location()))
+                .with('X', vanilla("comparator")));
         add(files, 1022, new ShapedRecipe("RRR", "RXR", "RRR").with('R', part("stick", IRON)).with('X', part("rotor", IRON)));
         add(files, ITEM_FILTER, onBlank(" Z ", "ZQZ", " Z ").with('Z', part("foil", "Zinc")));
         add(files, FLUID_FILTER, onBlank("Z Z", " Q ", "Z Z").with('Z', part("foil", "Zinc")));

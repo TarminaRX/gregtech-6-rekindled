@@ -7,6 +7,7 @@ import gregtech.block.tree.SapBagBlock;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
 import gregtech.machine.crucible.CrucibleBlock;
 import gregtech.machine.electric.BatteryBlock;
+import gregtech.machine.multiblock.MultiblockPartBlock;
 import gregtech.machine.rotation.CrankBlock;
 import gregtech.machine.tank.BarrelBlock;
 import gregtech.machine.tank.BarrelBlock.Kind;
@@ -64,13 +65,19 @@ public final class CoverHosts {
         return held.is(GTTools.usableAs("crowbar")) || held.is(GTTools.MAGNIFYING_GLASS) || GTCovers.find(held) != null;
     }
 
+    /** Parts of large machines only pass on what they are asked for. In the original they have no ticks, so nothing on them works. */
+    private static boolean canWork(CoverSide side) {
+        return !(side.host().getBlockState().getBlock() instanceof MultiblockPartBlock);
+    }
+
     static boolean hasTank(CoverSide side) {
+        if (!canWork(side)) return false;
         // A sealed barrel is still a barrel.
         return side.host().getBlockState().getBlock() instanceof BarrelBlock || has(side, Capabilities.FluidHandler.BLOCK);
     }
 
     static boolean hasItems(CoverSide side) {
-        return has(side, Capabilities.ItemHandler.BLOCK);
+        return canWork(side) && has(side, Capabilities.ItemHandler.BLOCK);
     }
 
     private static boolean has(CoverSide side, BlockCapability<?, @Nullable Direction> capability) {

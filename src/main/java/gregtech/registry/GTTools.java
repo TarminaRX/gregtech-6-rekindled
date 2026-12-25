@@ -55,6 +55,8 @@ public final class GTTools {
             register("soft_hammer", () -> new MaterialToolItem(ToolTypes.SOFT_HAMMER));
     public static final DeferredItem<WrenchItem> WRENCH = register("wrench", WrenchItem::new);
     public static final DeferredItem<MaterialToolItem> FILE = register("file", () -> new MaterialToolItem(ToolTypes.FILE));
+    public static final DeferredItem<MaterialToolItem> CROWBAR =
+            register("crowbar", () -> new MaterialToolItem(ToolTypes.CROWBAR));
     public static final DeferredItem<MaterialToolItem> SCREWDRIVER =
             register("screwdriver", () -> new MaterialToolItem(ToolTypes.SCREWDRIVER));
     public static final DeferredItem<MaterialToolItem> WIRE_CUTTER =

@@ -1,5 +1,8 @@
 package gregtech.machine.basic;
 
+import gregtech.cover.CoverAccess;
+import gregtech.cover.MachineStatus;
+import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.OverchargeSounds;
@@ -49,7 +52,7 @@ import java.util.Set;
  *
  * <p>Large machines work the same way. They only override whether they are complete and where things leave them.
  */
-public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider, ItemNeighbour {
+public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuProvider, ItemNeighbour, Switchable, MachineStatus {
     /** After loading, a machine keeps its progress for this long, so that its energy source can start first. */
     private static final int START_UP_TICKS = 40;
     /** For this long after finishing something, the machine looks for the next recipe every tick. */
@@ -76,6 +79,10 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     private int blockedOutputs;
     private boolean inventoryChanged = true;
     private boolean justFinished;
+    /** Covers switch it off and on. */
+    private boolean switchedOff;
+    /** Whether it had everything for a job when it last looked. */
+    private boolean couldStart;
 
     public BasicMachineBlockEntity(BlockPos pos, BlockState state) {
         this(GTMachines.BASIC_MACHINE_ENTITY.get(), pos, state);
@@ -135,7 +142,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     protected void tick() {
         if (ticksSinceLoading == 0 && checkReady() && activity() != MachineActivity.ACTIVE) moveItemsWithoutStarting(isRunning());
         ticksSinceLoading++;
-        process.passTime();
+        if (!switchedOff) process.passTime();
         pushFluids();
         if (process.hasEnoughEnergy() && isReady()) {
             show(work() ? MachineActivity.ACTIVE : MachineActivity.RUNNING);
@@ -256,6 +263,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
 
     /** Uses up the inputs of a recipe and starts working on it, if everything it needs is there. */
     private boolean startRecipe() {
+        couldStart = false;
         pullItems();
         pullFluids();
         Optional<Found> found = findRecipe();
@@ -263,6 +271,8 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         MachineRecipe recipe = found.get().recipe;
 
         int runs = process.runsWithinPower(possibleRuns(recipe), recipe.energyPerTick());
+        couldStart = runs > 0;
+        if (switchedOff) return false;
         if (block.needsIgnition() && attentiveTicks == 0 && activity() != MachineActivity.ACTIVE) return false;
         runs = new RecipeInputs(inventory(), tanks, recipe, found.get().fromOutputs).consume(runs);
         if (runs == 0) return false;
@@ -281,7 +291,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
             pullItems();
             pullFluids();
         }
-        findRecipe().ifPresent(found -> possibleRuns(found.recipe));
+        couldStart = findRecipe().filter(found -> possibleRuns(found.recipe) > 0).isPresent();
     }
 
     /** How often the results of a recipe fit into the output slots and tanks, even if all of its random ones come out. */
@@ -360,13 +370,19 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     private void pullItems() {
         RelativeSide side = block.sides().autoInput();
         Outlet inlet = side == null ? null : inlet(side);
-        if (inlet != null) ItemMover.pull(level, inlet.from(), inlet.direction(), automationAccess(side.toDirection(facing())));
+        if (inlet != null) ItemMover.pull(level, inlet.from(), inlet.direction(), ownSlots(side));
     }
 
     private void pushItems() {
         RelativeSide side = block.sides().autoOutput();
         Outlet outlet = side == null ? null : itemOutlet(side);
-        if (outlet != null) ItemMover.push(level, outlet.from(), outlet.direction(), automationAccess(side.toDirection(facing())));
+        if (outlet != null) ItemMover.push(level, outlet.from(), outlet.direction(), ownSlots(side));
+    }
+
+    /** Its slots as they are from a side, behind the cover there. */
+    private @Nullable IItemHandler ownSlots(RelativeSide side) {
+        Direction direction = side.toDirection(facing());
+        return CoverAccess.items(this, direction, automationAccess(direction));
     }
 
     /** Empties the output slots, but takes breaks when nothing moves. */
@@ -458,6 +474,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         if (source == null) return;
         for (int i = 0; i < source.getTanks(); i++) {
             FluidStack offered = source.getFluidInTank(i);
+            if (!offered.isEmpty() && CoverAccess.blocksFluidIn(this, side.toDirection(facing()), offered)) continue;
             int wanted = offered.isEmpty() ? 0 : tanks.fill(offered, this::isUseful, FluidAction.SIMULATE);
             if (wanted > 0) tanks.fill(source.drain(offered.copyWithAmount(wanted), FluidAction.EXECUTE), this::isUseful, FluidAction.EXECUTE);
         }
@@ -483,6 +500,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     }
 
     private long insertEnergy(EnergyType type, long packetSize, long packets, boolean simulate) {
+        if (switchedOff) return 0;
         if (type != block.processSettings().energyType()) return 0;
         if (process.isPacketTooBig(packetSize)) {
             if (!simulate) playSound(OverchargeSounds.of(type));
@@ -493,6 +511,35 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
 
     private void playSound(SoundEvent sound) {
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS);
+    }
+
+    // Covers
+
+    @Override
+    public final boolean isSwitchedOn() {
+        return !switchedOff;
+    }
+
+    /** While it is off it takes no energy, so that it stops, but its slots and tanks can still be used. */
+    @Override
+    public final void switchOn(boolean on) {
+        switchedOff = !on;
+        setChanged();
+    }
+
+    @Override
+    public final boolean couldWork() {
+        return couldStart || isWorking() || process.hasJob() || attentiveTicks > 0 && blockedOutputs != 0;
+    }
+
+    @Override
+    public final boolean isWorking() {
+        return activity() == MachineActivity.ACTIVE;
+    }
+
+    @Override
+    public final boolean hasSucceeded() {
+        return justFinished;
     }
 
     // Screen
@@ -514,6 +561,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         super.saveAdditional(tag, registries);
         MachineProcess.State state = process.state();
         tag.putLong("energy", state.storedEnergy());
+        if (switchedOff) tag.putBoolean("switched_off", true);
         tag.putLong("energy_per_tick", state.energyPerTick());
         tag.putLong("progress", state.progress());
         tag.putLong("required_energy", state.requiredEnergy());
@@ -531,6 +579,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        switchedOff = tag.getBoolean("switched_off");
         process.restore(new MachineProcess.State(
                 tag.getLong("energy"), tag.getLong("energy_per_tick"), tag.getLong("progress"),
                 tag.getLong("required_energy"), tag.getBoolean("pushed"), tag.getBoolean("pushed_before")));

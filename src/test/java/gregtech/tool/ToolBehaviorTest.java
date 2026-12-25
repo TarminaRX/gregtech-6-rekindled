@@ -52,7 +52,7 @@ class ToolBehaviorTest {
                 Map.entry(GTTools.HOE, Blocks.PUMPKIN), Map.entry(GTTools.SAW, Blocks.ICE),
                 Map.entry(GTTools.HARD_HAMMER, Blocks.STONE), Map.entry(GTTools.WRENCH, Blocks.HOPPER),
                 Map.entry(GTTools.FILE, Blocks.IRON_BARS), Map.entry(GTTools.SCREWDRIVER, Blocks.LADDER),
-                Map.entry(GTTools.KNIFE, Blocks.COBWEB), Map.entry(GTTools.CHISEL, Blocks.STONE_BRICKS),
+                Map.entry(GTTools.CROWBAR, Blocks.RAIL), Map.entry(GTTools.KNIFE, Blocks.COBWEB), Map.entry(GTTools.CHISEL, Blocks.STONE_BRICKS),
                 Map.entry(GTTools.MONKEY_WRENCH, Blocks.HOPPER), Map.entry(GTTools.SOFT_HAMMER, Blocks.REDSTONE_LAMP),
                 Map.entry(GTTools.WIRE_CUTTER, GTWires.wires().findFirst().orElseThrow().get()));
         blocks.forEach((tool, block) -> {

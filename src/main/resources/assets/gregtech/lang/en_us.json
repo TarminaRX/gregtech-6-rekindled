@@ -11,6 +11,8 @@
   "item.gregtech.saw.tooltip": "Faster on Planks. Slower on Logs. Can harvest Ice.",
   "item.gregtech.hard_hammer": "Hammer",
   "item.gregtech.hard_hammer.tooltip": "Crushes Ores instead of harvesting them",
+  "item.gregtech.crowbar": "Crowbar",
+  "item.gregtech.crowbar.tooltip": "Dismounts Covers and Rotates Rails",
   "item.gregtech.wrench": "Wrench",
   "item.gregtech.wrench.tooltip": "Hold Leftclick to dismantle Machines",
   "item.gregtech.file": "File",

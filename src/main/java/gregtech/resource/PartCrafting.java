@@ -14,6 +14,7 @@ import gregtech.tool.ToolTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,8 @@ import java.util.stream.Stream;
 final class PartCrafting {
     /** The letter for the rod that suits a material, which often is of a whole group such as "any wood or plastic". */
     private static final char HANDLE = 'H';
+    /** The letter for the paint on a crowbar. */
+    private static final char BLUE_DYE = 'V';
 
     private static final Predicate<Material> ANY_MATTER = material -> !material.hasTag(MaterialTags.ANTIMATTER);
     private static final Predicate<Material> SOLID = ANY_MATTER.and(material -> !material.hasTag(MaterialTags.COATED));
@@ -145,6 +148,8 @@ final class PartCrafting {
             knife(Map.of('C', "plateGem", 'S', "stick"), "fC", "hS"),
             new ToolRecipe(GTTools.BENDING_CYLINDER, "toolHeadWrench", false, List.of("sfh", "III", "III"),
                     Map.of('I', "ingot"), TOOL.and(ADVANCED)),
+            new ToolRecipe(GTTools.CROWBAR, "toolHeadWrench", false, List.of("hVS", "VSV", "SVf"),
+                    Map.of('S', "stick"), TOOL),
             new ToolRecipe(GTTools.HAND_DRILL, "toolHeadArrow", true, List.of("  X", "HYH", "YH "),
                     Map.of('X', "toolHeadArrow", 'Y', "bolt"),
                     TOOL.and(ADVANCED).and(ToolTypes.HARD_HAMMER.allowsHead()).and(material -> material.toolQuality() >= 2)));
@@ -189,6 +194,7 @@ final class PartCrafting {
             MaterialForm rod = MaterialCatalog.get().form("stick");
             recipe.with(HANDLE, ShapedRecipe.tag(MaterialItemTags.tagOf(rod, material.handleMaterial())));
         }
+        if (pattern.stream().anyMatch(row -> row.indexOf(BLUE_DYE) >= 0)) recipe.with(BLUE_DYE, ShapedRecipe.tag(Tags.Items.DYES_BLUE.location()));
         return Optional.of(recipe);
     }
 

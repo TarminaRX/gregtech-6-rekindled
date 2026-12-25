@@ -6,6 +6,7 @@ import gregtech.cover.Cover;
 import gregtech.cover.CoverControllerCover;
 import gregtech.cover.CoverPicture;
 import gregtech.cover.DrainCover;
+import gregtech.cover.EmitterCover;
 import gregtech.cover.FluidFilterCover;
 import gregtech.cover.ItemFilterCover;
 import gregtech.cover.MachineSwitchCover;
@@ -36,6 +37,7 @@ final class CoverItems {
             item(1005, "cover/redstone_switch", "Redstone Machine Switch", "Turns Machines ON/OFF using Redstone"),
             item(1006, "cover/auto_redstone_switch", "Auto Redstone Machine Switch", "Turns ON/OFF using Redstone but lets it finish"),
             item(1020, "cover/drain", "Drain", ""),
+            item(1021, "cover/redstone_emitter", "Redstone Emitter", "Emits a constant Redstone Signal"),
             item(1022, "cover/vent", "Air Vent", "Ventilates Air into Tanks and Pipes"),
             item(1023, "cover/item_filter", "Item Filter", "Filters for an Item"),
             item(1024, "cover/fluid_filter", "Fluid Filter", "Filters for a Fluid"),
@@ -59,6 +61,7 @@ final class CoverItems {
         put.accept(1005, new MachineSwitchCover(Kind.REDSTONE));
         put.accept(1006, new MachineSwitchCover(Kind.REDSTONE_AND_FINISH));
         put.accept(1020, new DrainCover());
+        put.accept(1021, new EmitterCover());
         put.accept(1022, new VentCover());
         put.accept(1023, new ItemFilterCover());
         put.accept(1024, new FluidFilterCover());

@@ -113,6 +113,13 @@ public final class ToolTypes {
             .effects(Effect.COLLECTS_DROPS)
             .drawnWith(ofPicture(HEAD, "wire_cutter"));
 
+    /** Takes covers off, see {@code gregtech.cover}. Also for rails and everything that lies around on the ground. */
+    public static final ToolProperties CROWBAR = ToolProperties.inOnePiece(3 * MaterialUnits.UNIT / 2, "crowbar")
+            .wear(50, 100, 100, 200, 100).damage(2)
+            .effects(Effect.COLLECTS_DROPS)
+            .useSound(() -> SoundEvents.ITEM_BREAK)
+            .drawnWith(ofPicture(HEAD, "crowbar"));
+
     public static final ToolProperties SWORD = ToolProperties.withHead("toolHeadSword", "sword")
             .wear(200, 100, 100, 100, 100).damage(4)
             .drawnWith(ofForm(HEAD, "toolHeadSword"), ofPicture(HANDLE, "handle_sword"));

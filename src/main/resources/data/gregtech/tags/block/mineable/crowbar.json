@@ -1,0 +1,22 @@
+{
+  "values": [
+    "#minecraft:rails",
+    "#minecraft:buttons",
+    "#minecraft:candles",
+    "minecraft:redstone_wire",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:lever",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_wall_torch",
+    "minecraft:tripwire",
+    "minecraft:tripwire_hook",
+    "minecraft:flower_pot",
+    "minecraft:skeleton_skull",
+    "minecraft:ladder"
+  ]
+}

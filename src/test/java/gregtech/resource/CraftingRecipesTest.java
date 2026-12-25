@@ -338,6 +338,7 @@ class CraftingRecipesTest {
     }
 
     private ItemStack ore(String name) {
+        if (name.equals("dyeBlue")) return new ItemStack(Items.BLUE_DYE);
         MaterialToolItem tool = TOOLS.get(name);
         if (tool != null) return tool.create(ToolMaterials.of("Steel", "Wood"));
         if (name.equals("blockGlassColorless")) return new ItemStack(Items.GLASS);

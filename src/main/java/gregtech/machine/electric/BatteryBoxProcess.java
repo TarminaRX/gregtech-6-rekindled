@@ -44,6 +44,7 @@ public final class BatteryBoxProcess {
     private long energy;
     private int usable;
     private long receivable;
+    private int limit;
 
     public BatteryBoxProcess(long voltage, int slots) {
         this.voltage = voltage;
@@ -53,6 +54,11 @@ public final class BatteryBoxProcess {
 
     void load(long energy) {
         this.energy = energy;
+    }
+
+    /** @param limit the most packets that it gives in a tick, or 0 for as many as it has batteries */
+    void limit(int limit) {
+        this.limit = limit;
     }
 
     public PacketLimits input() {
@@ -95,7 +101,7 @@ public final class BatteryBoxProcess {
     }
 
     void tick(Surroundings surroundings) {
-        if (energy >= voltage && usable > 0) energy -= voltage * surroundings.emit(voltage, usable);
+        if (energy >= voltage && usable > 0) energy -= voltage * surroundings.emit(voltage, limit == 0 ? usable : Math.min(limit, usable));
         receivable = usable * voltage * INPUT_PACKETS_PER_BATTERY;
     }
 

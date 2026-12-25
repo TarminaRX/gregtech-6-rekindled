@@ -40,7 +40,7 @@
 | Electric dynamos, motors, heaters, engines, coolers, magnets, lasers | Partly | All 35, tested tick by tick against the original's code. All 35 recipes match. Lasers take a tube of CO2. Coolers drive freezers and cryo mixers. See below |
 | Electric transformers | Partly | All 9, tested the same way, and all their recipes |
 | Batteries, battery boxes | Partly | All 37 batteries and energium crystals, as items and as blocks, and all 20 boxes, tested the same way. All 25 recipes of batteries and all 14 of boxes match, and so do those of battery cells |
-| Electric components | Partly | All 80, such as motors, pumps and sensors, with names, pictures and contents. All 70 recipes match slot by slot. Pumps, conveyors and robot arms do not work as covers yet |
+| Electric components | Partly | All 80, such as motors, pumps and sensors, with names, pictures and contents. All 70 recipes match slot by slot. Pumps, conveyors and robot arms work as covers |
 | Solar panels | Partly | Both, with their recipes |
 | Magnetism | Partly | All 10 polarizers and magnetic separators, tested tick by tick on an electric magnet. Polarizer 932 of 943, magnetic separator 176 of 179. All crafting recipes match, also magnetic rods by hand. Seen in the game |
 | Bath | Partly | 56,724 of 59,855 recipes, among them soldering, galvanizing, washing ore, dyeing and what it decides at runtime. Tested tick by tick. Seen in the game. See below |
@@ -59,6 +59,7 @@
 | Fusion reactor, lightning rod, Von da Graagg generator | Done | Tested tick by tick, the reactor with all 18 recipes, start light and electricity. Not seen in the game yet |
 | Bedrock drill | Partly | Works on plain bedrock. Bedrock ores do not generate yet. Prismarine rocks and rubble of deepslate ores are missing |
 | Logistics core | Partly | Structure, power and display values. The network and its covers are missing |
+| Covers | Partly | Plates and foils, air vent, drain, pumps, conveyors, robot arms, filters, shutters, selector tags, controllers and the redstone emitter, tested tick by tick. Missing: 1002, 1004, 1007 to 1019, 1027 to 1031, all of logistics, the pressure valve, redstone torch and repeater, canvas and panels |
 | Recipes that only large machines have | Partly | Distillation tower all 8, cryo distillation tower all 3, fusion reactor all 18, coke oven 48 of 124, implosion compressor 268 of 1,072 |
 | Canning machine, injector, electrolyzer | Partly | All 15, which take electricity directly. Canning machine 2,535 of 3,609, injector 80 of 638, electrolyzer all 290. With laser tubes and battery cells. Seen in the game |
 | Hand crank | Done | Turned by players or a villager, with effects, redstone and its recipe |
@@ -80,7 +81,7 @@
 | Fermenting in barrels | Done | All 110 recipes that need nothing but the fluid, from the export. Two more give methane, which a barrel does not make in the original either |
 | Other machines and multiblocks | Missing | Definitions exported in `machines.json` |
 | Fluid pipes | Partly | All 280, with connections, flow, leaks and heat, tested against the original's rules. 335 of 340 recipes match. How they look has not been checked in the game yet. See below |
-| Item pipes, redstone wires, covers | Missing | `ConnectorBlock` is ready for the first two |
+| Item pipes, redstone wires | Missing | `ConnectorBlock` is ready for them |
 | World generation | Partly | Rock layers, small ores, nether quartz and large veins match the original block by block in 36 sample chunks. Everything else is missing, see below |
 | Food, crops, bumblebees, books | Missing | |
 
@@ -163,7 +164,7 @@ Recipes that exist, but cannot be used in survival yet. `SurvivalRouteTest` work
 | Boilers and engines of tungsten and tungstensteel | Not checked again since tungsten is within reach |
 | The distillery of invar | Kanthal |
 | Sockets of crystal processors | Neon, which has to be taken out of the air |
-| Nanoscale fabricators, so graphene and components for LuV and more | Neon, krypton and xenon, from a cryo distillation tower |
+| Nanoscale fabricators, so graphene and components for LuV and more | Neon, krypton and xenon, from a cryo distillation tower with air vents |
 
 What can be made in survival of everything that turns: the turbines of bronze, brass, invar, chromium and steel, all axles of bronze, brass, arsenic copper, arsenic bronze, steel and iridium, and the crank. Rotors are made by hand from curved plates, a ring and screws, and gears from plates and rods or in a mold. **Gearboxes, transformers and rotation engines also take a bottle of oil**, which `SurvivalRouteTest` adds by hand. Seed oil comes from a squeezer. Those of steel and better need real lubricant, which a mixer makes of redstone and seed oil, so they are within reach as well.
 

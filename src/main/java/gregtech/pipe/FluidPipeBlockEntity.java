@@ -1,5 +1,7 @@
 package gregtech.pipe;
 
+import gregtech.cover.CoverAccess;
+import gregtech.cover.CoverAccess.GuardedTank;
 import gregtech.machine.Climate;
 import gregtech.machine.FireSpreader;
 import gregtech.machine.HeatDamage;
@@ -96,9 +98,14 @@ public final class FluidPipeBlockEntity extends BlockEntity {
         return side == null ? accessWithoutSide : accesses[side.ordinal()];
     }
 
-    /** Whether fluid can pass a side, in either direction. A cover on that side will be asked here. */
+    /** Whether a side is open. A cover can still keep fluid back there. */
     boolean letsThrough(Direction side) {
         return (connections & 1 << side.ordinal()) != 0;
+    }
+
+    /** Whether a fluid may leave on a side. Whatever comes in goes through the capability, where covers are asked anyway. */
+    private boolean letsOut(Direction side, FluidKind kind) {
+        return letsThrough(side) && (!CoverAccess.isGuarded(this, side) || !CoverAccess.blocksFluidOut(this, side, kind.toStack(1)));
     }
 
     int fill(@Nullable Direction side, FluidKind kind, int amount, boolean forReal) {
@@ -188,9 +195,14 @@ public final class FluidPipeBlockEntity extends BlockEntity {
         if (tank.isEmpty()) return moved;
         flow.start(tank);
         for (Direction side : ConnectorBlock.SIDES) {
-            if (!letsThrough(side) || (cameFrom[index] & 1 << side.ordinal()) != 0) continue;
+            if ((cameFrom[index] & 1 << side.ordinal()) != 0 || !letsOut(side, kind)) continue;
             Neighbour neighbour = neighbour(level, side);
             IFluidHandler there = neighbour.tanks();
+            // Pipes share what they have, also through a cover, instead of filling each other up.
+            if (there instanceof GuardedTank guarded && guarded.tank() instanceof FluidPipeAccess) {
+                if (guarded.blocksIn(kind.toStack(1))) continue;
+                there = guarded.tank();
+            }
             if (there instanceof FluidPipeAccess(FluidPipeBlockEntity pipe, Direction itsSide)) {
                 pipe.offerTo(flow, kind, tank.amount(), itsSide, this);
             } else if (there != null && !Cauldrons.isAccess(there) && neighbour.takes(kind, tank.amount())) {
@@ -204,7 +216,7 @@ public final class FluidPipeBlockEntity extends BlockEntity {
     private long fillCauldrons(ServerLevel level, PipeTank<FluidKind> tank) {
         long moved = 0;
         for (Direction side : ConnectorBlock.SIDES) {
-            if (letsThrough(side) && Cauldrons.isAccess(neighbour(level, side).tanks())) {
+            if (letsOut(side, tank.content()) && Cauldrons.isAccess(neighbour(level, side).tanks())) {
                 moved += Cauldrons.fill(level, worldPosition.relative(side), tank);
             }
         }
@@ -235,7 +247,7 @@ public final class FluidPipeBlockEntity extends BlockEntity {
             Neighbour neighbour = neighbour(serverLevel, side);
             if (neighbour.tanks() == null || Cauldrons.isAccess(neighbour.tanks())) continue;
             for (PipeTank<FluidKind> tank : tanks) {
-                if (!tank.isEmpty()) tank.remove(neighbour.offer(tank.content(), tank.amount(), true));
+                if (!tank.isEmpty() && letsOut(side, tank.content())) tank.remove(neighbour.offer(tank.content(), tank.amount(), true));
             }
         }
         for (PipeTank<FluidKind> tank : tanks) tank.set(null, 0);

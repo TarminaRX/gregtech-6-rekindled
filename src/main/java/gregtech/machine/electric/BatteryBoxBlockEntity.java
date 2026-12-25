@@ -1,5 +1,6 @@
 package gregtech.machine.electric;
 
+import gregtech.cover.Adjustable;
 import gregtech.energy.EnergyItem;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
@@ -29,7 +30,7 @@ import java.util.List;
 
 /** Connects a {@link BatteryBoxProcess} to the world and to the batteries in its slots. */
 public final class BatteryBoxBlockEntity extends MachineBlockEntity
-        implements BatteryBoxProcess.Surroundings, EnergyReceiver, MenuProvider {
+        implements BatteryBoxProcess.Surroundings, EnergyReceiver, MenuProvider, Adjustable {
     private static final EnergyType TYPE = EnergyType.ELECTRICITY;
     private static final int TICKS_BETWEEN_LOOKS = 20;
     private static final int TICKS_PER_SECOND = 20;
@@ -70,6 +71,7 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
     private final IItemHandler automation;
     private boolean batteriesChanged = true;
     private long ticks;
+    private int setting;
 
     public BatteryBoxBlockEntity(BlockPos pos, BlockState state) {
         super(GTElectric.BATTERY_BOX_ENTITY.get(), pos, state, ((BatteryBoxBlock) state.getBlock()).slots(), 0, ONE_IN_EACH_SLOT);
@@ -138,6 +140,15 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
         level.playSound(null, worldPosition, OverchargeSounds.of(TYPE), SoundSource.BLOCKS, 1, 1);
     }
 
+    /** A selector cover says how many amperes it gives at most. */
+    @Override
+    public void adjust(int setting) {
+        if (this.setting == setting) return;
+        this.setting = setting;
+        process.limit(setting);
+        setChanged();
+    }
+
     @Override
     public Component getDisplayName() {
         return getBlockState().getBlock().getName();
@@ -158,12 +169,15 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putLong("energy", process.energy());
+        if (setting != 0) tag.putInt("setting", setting);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         process.load(tag.getLong("energy"));
+        setting = tag.getInt("setting");
+        process.limit(setting);
         batteriesChanged = true;
     }
 }

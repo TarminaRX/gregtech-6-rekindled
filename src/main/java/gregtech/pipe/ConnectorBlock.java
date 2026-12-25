@@ -1,6 +1,8 @@
 package gregtech.pipe;
 
 import com.mojang.serialization.MapCodec;
+import gregtech.cover.CoverAccess;
+import gregtech.cover.CoverHosts;
 import gregtech.tool.Hammerable;
 import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolProperties;
@@ -102,11 +104,11 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
     public final boolean connect(Level level, BlockPos pos, Direction side) {
         if (isConnected(level.getBlockState(pos), side)) return true;
         beforeConnecting(level, pos, side);
-        // A cover on this side, or on that of the neighbour, will have a say here.
         BlockPos neighbourPos = pos.relative(side);
+        if (!CoverAccess.allowsConnecting(level.getBlockEntity(pos), side)) return false;
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ConnectorBlock connector) {
-            if (!joins(connector)) return false;
+            if (!joins(connector) || !CoverAccess.allowsConnecting(level.getBlockEntity(neighbourPos), side.getOpposite())) return false;
             setConnection(level, pos, side, true);
             connector.beforeConnecting(level, neighbourPos, side.getOpposite());
             setConnection(level, neighbourPos, side.getOpposite(), true);
@@ -120,7 +122,6 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
 
     /** Closes a side. If there is another connector, it closes its end as well. */
     public final void disconnect(Level level, BlockPos pos, Direction side) {
-        // A cover will be able to prevent this as well.
         setConnection(level, pos, side, false);
         BlockPos neighbourPos = pos.relative(side);
         if (level.getBlockState(neighbourPos).getBlock() instanceof ConnectorBlock connector && joins(connector)) {
@@ -180,12 +181,12 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
     }
 
     /**
-     * What can be clicked. As in the original, a thin pipe counts as a whole block for whoever holds the tool for it,
+     * What can be clicked. As in the original, a thin pipe counts as a whole block for whoever holds the tool for it or a cover,
      * because otherwise most of its sides would be out of reach.
      */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (diameter == BLOCK_WIDTH || context.isHoldingItem(connectingTool())) return ConnectorShapes.FULL_BLOCK;
+        if (diameter == BLOCK_WIDTH || context.isHoldingItem(connectingTool()) || CoverHosts.needsWholeBlock(context)) return ConnectorShapes.FULL_BLOCK;
         return ConnectorShapes.outline(diameter, state);
     }
 
