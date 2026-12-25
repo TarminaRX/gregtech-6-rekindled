@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -41,6 +42,11 @@ public final class MaterialCatalog {
     /** @throws IllegalArgumentException if there is no such material */
     public Material material(String name) {
         return require(materials, name, "material");
+    }
+
+    /** The material of that name, or empty if there is none. */
+    public Optional<Material> find(String name) {
+        return Optional.ofNullable(materials.get(name));
     }
 
     /** @throws IllegalArgumentException if there is no such form */

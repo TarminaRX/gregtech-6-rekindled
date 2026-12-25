@@ -5,9 +5,11 @@ import com.google.gson.reflect.TypeToken;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * Where materials first came from, and what their ores are a source of, as the original's tooltips say. Read from
+ * Where materials first came from, what their ores are a source of, and what fluids are worth, as the original's
+ * tooltips say. Read from
  * {@code reference/material-origins.json}.
  */
 public final class MaterialOrigins {
@@ -28,7 +30,14 @@ public final class MaterialOrigins {
         }
     }
 
-    private record Entry(String material, String modId, String modName, List<String> sourceOf) {}
+    /**
+     * What a fluid stands for in tooltips.
+     *
+     * @param litresPerUnit how much of the fluid makes one {@link MaterialUnits#UNIT} of the material
+     */
+    public record FluidWorth(String material, long litresPerUnit) {}
+
+    private record Entry(String material, String modId, String modName, List<String> sourceOf, String fluid, Long amount) {}
 
     private MaterialOrigins() {}
 
@@ -36,15 +45,20 @@ public final class MaterialOrigins {
         return Holder.ORIGINS.getOrDefault(material.name(), Origin.UNKNOWN);
     }
 
-    private static final class Holder {
-        static final Map<String, Origin> ORIGINS = load();
+    /** @param fluid the original's name of the fluid */
+    public static Optional<FluidWorth> worthOf(String fluid) {
+        return Optional.ofNullable(Holder.FLUIDS.get(fluid));
+    }
 
-        private static Map<String, Origin> load() {
-            Map<String, Origin> origins = new HashMap<>();
+    private static final class Holder {
+        static final Map<String, Origin> ORIGINS = new HashMap<>();
+        static final Map<String, FluidWorth> FLUIDS = new HashMap<>();
+
+        static {
             for (Entry entry : ReferenceDataLoader.read("material-origins.json", new TypeToken<List<Entry>>() {})) {
-                if (entry.material() != null) origins.put(entry.material(), new Origin(entry.modId(), entry.modName(), entry.sourceOf()));
+                if (entry.fluid() != null) FLUIDS.put(entry.fluid(), new FluidWorth(entry.material(), entry.amount()));
+                else if (entry.material() != null) ORIGINS.put(entry.material(), new Origin(entry.modId(), entry.modName(), entry.sourceOf()));
             }
-            return Map.copyOf(origins);
         }
     }
 }

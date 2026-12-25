@@ -1,6 +1,7 @@
 package gregexport.tooltips;
 
 import gregapi.oredict.OreDictMaterial;
+import gregapi.oredict.OreDictMaterialStack;
 import gregapi.oredict.OreDictPrefix;
 import gregexport.Json;
 import gregexport.OutputFolder;
@@ -14,7 +15,8 @@ import java.util.TreeMap;
 
 /**
  * Writes material-origins.json: what tooltips say about materials and forms beyond materials.json and prefixes.json.
- * Which mod a material first came from, what an ore of it is a source of, and how hot or cold a form is to hold.
+ * Which mod a material first came from, what an ore of it is a source of, how hot or cold a form is to hold, and which
+ * material a fluid stands for.
  */
 public final class MaterialOriginExporter {
 	private MaterialOriginExporter() {}
@@ -33,6 +35,9 @@ public final class MaterialOriginExporter {
 		}
 		for (OreDictPrefix prefix : OreDictPrefix.VALUES) if (prefix.mHeatDamage != 0)
 			records.add(Json.fields().with("prefix", prefix.mNameInternal).with("heatDamage", prefix.mHeatDamage));
+		// What fluid displays say a fluid is worth: the material, and how many litres make one unit of it.
+		for (Map.Entry<String, OreDictMaterialStack> fluid : new TreeMap<>(OreDictMaterial.FLUID_MAP).entrySet())
+			records.add(Json.fields().with("fluid", fluid.getKey()).with("material", fluid.getValue().mMaterial.mNameInternal).with("amount", fluid.getValue().mAmount));
 		output.writeArray("material-origins.json", records);
 	}
 }
