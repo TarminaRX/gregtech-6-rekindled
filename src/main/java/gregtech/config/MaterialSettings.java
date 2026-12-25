@@ -43,7 +43,7 @@ public final class MaterialSettings {
             put(category, "ToolQuality", file.integer(category, "ToolQuality", material.toolQuality(), 0, 127,
                     "The mining level of tools of " + material.displayName() + ", and the level needed to mine its ores and blocks."));
             if (material.toolTypes() > 0) {
-                put(category, "ToolSpeed", file.decimal(category, "ToolSpeed", material.toolSpeed(), 0, 1000, "How fast its tools mine."));
+                put(category, "ToolSpeed", file.decimal(category, "ToolSpeed", material.toolSpeed(), 0, Float.MAX_VALUE, "How fast its tools mine."));
                 put(category, "ToolDurability", file.integer(category, "ToolDurability", (int) Math.min(Integer.MAX_VALUE, material.toolDurability()),
                         0, Integer.MAX_VALUE, "How much its tools can do before they break."));
                 put(category, "ToolHandle", file.text(category, "ToolHandle", material.handleMaterial(), "The material of the handle of its tools."));

@@ -20,10 +20,12 @@ final class SettingsFile {
     }
 
     Setting<Integer> integer(String category, String key, int defaultValue, int min, int max, String... comment) {
+        checkRange(key, defaultValue, min, max);
         return add(category, key, defaultValue, comment, path -> builder.defineInRange(path, defaultValue, min, max));
     }
 
     Setting<Double> decimal(String category, String key, double defaultValue, double min, double max, String... comment) {
+        checkRange(key, defaultValue, min, max);
         return add(category, key, defaultValue, comment, path -> builder.defineInRange(path, defaultValue, min, max));
     }
 
@@ -59,5 +61,10 @@ final class SettingsFile {
         List<String> path = new ArrayList<>(Arrays.asList(category.split("\\.")));
         if (key != null) path.add(key);
         return path;
+    }
+
+    /** Otherwise the game would quietly put the default back into the range, and the defaults must change nothing. */
+    private static void checkRange(String key, double defaultValue, double min, double max) {
+        if (defaultValue < min || defaultValue > max) throw new IllegalArgumentException(key + ": " + defaultValue + " is not from " + min + " to " + max);
     }
 }

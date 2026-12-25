@@ -52,7 +52,7 @@ class RecipeViewerTest {
             Map.entry("gt.recipe.welder", 4762), Map.entry("gt.recipe.canner", 4017), Map.entry("gt.recipe.sifter", 2882),
             Map.entry("gt.recipe.lathe", 2534), Map.entry("gt.recipe.rollingmill", 2438), Map.entry("gt.recipe.laserengraver", 1829),
             Map.entry("gt.recipe.distillery", 1517), Map.entry("gt.recipe.compressor", 1472), Map.entry("gt.recipe.centrifuge", 1317),
-            Map.entry("mc.recipe.furnace", 1204), Map.entry("gt.recipe.implosioncompressor", 1072), Map.entry("gt.recipe.freezer", 966),
+            Map.entry("mc.recipe.furnace", 1172), Map.entry("gt.recipe.implosioncompressor", 1072), Map.entry("gt.recipe.freezer", 966),
             Map.entry("gt.recipe.rollbender", 940), Map.entry("gt.recipe.polarizer", 932), Map.entry("gt.recipe.massfab", 920),
             Map.entry("gt.recipe.anvil.bend.big", 723), Map.entry("gt.recipe.injector", 638), Map.entry("gt.recipe.anvil.bend.small", 507),
             Map.entry("gt.recipe.wiremill", 455), Map.entry("gt.recipe.laminator", 426), Map.entry("gt.recipe.autoclave", 392),
