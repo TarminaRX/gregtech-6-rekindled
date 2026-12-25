@@ -114,6 +114,11 @@ public final class IndexedRecipes implements FluidRecipeSource, CandidateSource 
     @Override
     public void prepare() {}
 
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return recipes.stream();
+    }
+
     public List<MachineRecipe> recipes() {
         return recipes;
     }

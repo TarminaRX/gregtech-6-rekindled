@@ -50,6 +50,9 @@ dependencies {
     compileOnly "maven.modrinth:polymorph:${polymorph_file}"
     testCompileOnly "maven.modrinth:polymorph:${polymorph_file}"
     if (with_optional_mods.toBoolean()) runtimeOnly "maven.modrinth:polymorph:${polymorph_file}"
+    // Optional for players. Only gregtech.integration.jei may use it.
+    compileOnly "maven.modrinth:jei:${jei_file}"
+    testCompileOnly "maven.modrinth:jei:${jei_file}"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'

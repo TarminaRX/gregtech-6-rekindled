@@ -26,12 +26,18 @@ public record RecipeMapSettings(
         int minimalInputItems, int minimalInputFluids, int minimalInputs, String gui,
         int progressBarDirection, int progressBarAmount, Map<String, Long> fluidInputSizes) {
 
+    private static final List<RecipeMapSettings> IN_ORDER =
+            List.copyOf(ReferenceDataLoader.read("recipe-maps.json", new TypeToken<List<RecipeMapSettings>>() {}));
     private static final Map<String, RecipeMapSettings> ALL =
-            ReferenceDataLoader.read("recipe-maps.json", new TypeToken<List<RecipeMapSettings>>() {}).stream()
-                    .collect(Collectors.toMap(RecipeMapSettings::name, Function.identity()));
+            IN_ORDER.stream().collect(Collectors.toMap(RecipeMapSettings::name, Function.identity()));
+
+    /** All of them, in the original's order. */
+    public static List<RecipeMapSettings> all() {
+        return IN_ORDER;
+    }
 
     /** @param name full name in the original */
-    static RecipeMapSettings of(String name) {
+    public static RecipeMapSettings of(String name) {
         RecipeMapSettings settings = ALL.get(name);
         if (settings == null) throw new IllegalArgumentException("Unknown recipe map: " + name);
         return settings;

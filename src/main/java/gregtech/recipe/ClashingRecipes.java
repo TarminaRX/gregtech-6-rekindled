@@ -7,6 +7,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Decides between recipes when the ingredients of one are part of another, such as concrete and construction foam in a
@@ -56,6 +57,11 @@ public final class ClashingRecipes implements FluidRecipeSource {
     @Override
     public List<MachineRecipe> findAll(Level level, MachineInputs inputs) {
         return candidates(inputs).stream().filter(inputs::areEnoughFor).toList();
+    }
+
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        return sources.stream().flatMap(source -> source.examples(level));
     }
 
     private List<MachineRecipe> candidates(MachineInputs inputs) {
