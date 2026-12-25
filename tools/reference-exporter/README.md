@@ -35,7 +35,8 @@ No Minecraft server, world or network is started, and no `eula.txt` is involved.
 - `reactor-samples.json.gz` shows what the original's nuclear reactors do in every tick, in random groups of cores with random rods and coolants. It is only for tests.
 - `bee-samples.json.gz` shows what the original makes of bumblebees: genes of wild ones and their children, every pair of kinds, mutations, and whole lives in both kinds of bumbliaries. It is only for tests.
 - `alloys.json`, `molds.json` and `item-contents.json` are what crucibles and molds need beyond that: which alloys to look for and in what order, what each carved shape makes, and what items are made of that are not simply a material in some form. The mixtures themselves are the `alloyRecipes` in `materials.json`.
-- Files about world generation and crucibles are not counted in `SUMMARY.md`.
+- `drink-stats.json` says what drinking each fluid does, what fits into every bottle and wooden bucket, and what a clouded bottle may turn out to be.
+- Files about world generation, crucibles and drinks are not counted in `SUMMARY.md`.
 
 ## Recipes that vary in the original
 

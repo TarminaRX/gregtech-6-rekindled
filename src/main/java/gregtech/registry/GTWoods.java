@@ -10,6 +10,7 @@ import gregtech.block.tree.TreeSlabBlock;
 import gregtech.block.tree.TreeType;
 import gregtech.block.tree.TreeType.Originals;
 import gregtech.block.tree.TreeTypes;
+import gregtech.drink.BottleItem;
 import gregtech.item.FuelBlockItem;
 import gregtech.item.WoodenItem;
 import gregtech.material.MaterialAmount;
@@ -19,7 +20,6 @@ import gregtech.worldgen.DeadLogsFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.bus.api.IEventBus;
@@ -159,7 +159,7 @@ public final class GTWoods {
     public static final DeferredItem<WoodenItem> DRY_BARK = ITEMS.register("dry_bark", () -> new WoodenItem(DRY_BARK_FUEL, true));
     /** Keeps wooden barrels together. */
     public static final DeferredItem<Item> GLUE_BOTTLE =
-            ITEMS.registerSimpleItem("glue_bottle", new Item.Properties().craftRemainder(Items.GLASS_BOTTLE));
+            ITEMS.register("glue_bottle", () -> new BottleItem(64, true, false));
 
     public static final DeferredHolder<Feature<?>, DeadLogsFeature> DEAD_LOGS_ON_SURFACE = FEATURES.register("dead_logs", DeadLogsFeature::new);
 

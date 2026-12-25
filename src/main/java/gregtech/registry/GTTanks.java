@@ -1,6 +1,7 @@
 package gregtech.registry;
 
 import gregtech.GregTech;
+import gregtech.drink.BottleItem;
 import gregtech.fluid.FluidContainers;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.MachineDefinitions;
@@ -20,7 +21,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -79,7 +79,7 @@ public final class GTTanks {
 
     /** The only one of the original's bottles so far, because a thermometer needs it. */
     public static final DeferredItem<Item> MERCURY_BOTTLE =
-            ITEMS.registerSimpleItem("mercury_bottle", new Item.Properties().craftRemainder(Items.GLASS_BOTTLE));
+            ITEMS.register("mercury_bottle", () -> new BottleItem(64, true, false));
     public static final DeferredItem<Item> CLAY_TAP = ITEMS.registerSimpleItem("clay_tap");
     public static final DeferredItem<Item> CLAY_FUNNEL = ITEMS.registerSimpleItem("clay_funnel");
     public static final DeferredItem<Item> CLAY_MEASURING_POT = ITEMS.registerSimpleItem("clay_measuring_pot");
