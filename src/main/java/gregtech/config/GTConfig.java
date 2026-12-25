@@ -160,6 +160,13 @@ public final class GTConfig {
     public static final class Client {
         static final SettingsFile FILE = new SettingsFile();
 
+        public static final Setting<Boolean> HIDDEN_MATERIALS = FILE.bool("visibility", "HiddenGTMaterials", false,
+                "Creative tabs also show the items of materials that are normally hidden.");
+        public static final Setting<Boolean> ORE_BLOCKS = FILE.bool("visibility", "OreBlocks", false,
+                "The creative tab of ores also shows the ores in every other ground, not only those in stone.");
+        public static final Setting<Boolean> INTERNAL_NAMES = FILE.bool("visibility", "InternalNames", false,
+                "Tooltips show the name every item is registered under.");
+
         static {
             FILE.spec();
         }
