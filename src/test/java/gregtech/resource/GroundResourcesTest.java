@@ -135,6 +135,12 @@ class GroundResourcesTest {
         level.removeBlock(pos, false);
     }
 
+    @Test
+    void oldNamesLeadToThem(MinecraftServer server) {
+        for (Ground ground : GTGround.all()) assertEquals(Set.of(ground.asItem()), OldItems.find(ground.oldName(), ground.meta()), ground.toString());
+        assertEquals(12, OldItems.find("gregtech:gt.block.crystalores", OldItems.ANY_META).size());
+    }
+
     /** All recipes of the original that make or use the ground and its pieces directly. */
     @Test
     void craftingIsThatOfTheOriginal(MinecraftServer server) {
@@ -155,6 +161,7 @@ class GroundResourcesTest {
     }
 
     private static boolean isAboutGround(JsonObject recipe) {
+        if (!recipe.has("output") || recipe.get("output").isJsonNull()) return false;
         JsonObject output = recipe.getAsJsonObject("output");
         return isGround(output) || recipe.getAsJsonArray("inputs").asList().stream().anyMatch(input -> input.isJsonObject() && isGround(input.getAsJsonObject()));
     }
