@@ -4,6 +4,8 @@ import gregtech.energy.GTCapabilities;
 import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.basic.BasicMachineType;
+import gregtech.machine.multiblock.special.BedrockDrillBlock;
+import gregtech.machine.multiblock.special.BedrockDrillBlockEntity;
 import gregtech.machine.multiblock.special.FusionReactorBlock;
 import gregtech.machine.multiblock.special.FusionReactorBlockEntity;
 import gregtech.recipe.FusionRecipes;
@@ -20,9 +22,12 @@ import java.util.function.Function;
 public final class SpecialMultiblocks {
     public static final DeferredBlock<FusionReactorBlock> FUSION_REACTOR = main(17198, definition ->
             new FusionReactorBlock(definition, new BasicMachineType("multiblock/" + path(definition), FusionRecipes.FUSION)));
+    public static final DeferredBlock<BedrockDrillBlock> BEDROCK_DRILL = main(17999, BedrockDrillBlock::new);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FusionReactorBlockEntity>> FUSION_REACTOR_ENTITY =
             entity("fusion_reactor", FusionReactorBlockEntity::new, FUSION_REACTOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BedrockDrillBlockEntity>> BEDROCK_DRILL_ENTITY =
+            entity("bedrock_drill", BedrockDrillBlockEntity::new, BEDROCK_DRILL);
 
     private SpecialMultiblocks() {}
 
@@ -48,5 +53,8 @@ public final class SpecialMultiblocks {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FUSION_REACTOR_ENTITY.get(), FusionReactorBlockEntity::automationAccess);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FUSION_REACTOR_ENTITY.get(), FusionReactorBlockEntity::fluidAccess);
         event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, FUSION_REACTOR_ENTITY.get(), FusionReactorBlockEntity::energyReceiver);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BEDROCK_DRILL_ENTITY.get(), BedrockDrillBlockEntity::itemAccess);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, BEDROCK_DRILL_ENTITY.get(), BedrockDrillBlockEntity::fluidAccess);
+        event.registerBlockEntity(GTCapabilities.ENERGY_RECEIVER, BEDROCK_DRILL_ENTITY.get(), BedrockDrillBlockEntity::energyReceiver);
     }
 }
