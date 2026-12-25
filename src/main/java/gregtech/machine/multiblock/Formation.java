@@ -1,5 +1,7 @@
 package gregtech.machine.multiblock;
 
+import gregtech.machine.MachineBlock;
+import gregtech.machine.multiblock.structure.Front;
 import gregtech.registry.GTMultiblocks;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -22,13 +24,13 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.LongPredicate;
 
 /**
@@ -46,8 +48,6 @@ public final class Formation {
     private final BlockEntity main;
     private final MultiblockMain machine;
     private final LongSet claimed = new LongOpenHashSet();
-    /** Everything the machine is made of. Null until it is needed. */
-    private @Nullable LongSet places;
     private boolean formed;
     private boolean changed;
     private boolean turned;
@@ -68,16 +68,16 @@ public final class Formation {
     public boolean check() {
         if (!(main.getLevel() instanceof ServerLevel level) || checking || main.isRemoved()) return formed;
         changed = false;
-        List<Place> all = places(machine.structure());
+        List<Place> all = places();
         for (Place place : all) if (!level.isLoaded(place.pos)) return formed;
 
         checking = true;
         try {
-            places = new LongOpenHashSet(all.size());
-            all.forEach(place -> places.add(place.pos.asLong()));
-            releaseWhere(pos -> !places.contains(pos));
+            releaseWhere(pos -> !contains(BlockPos.of(pos)));
+            Map<Integer, Integer> counts = new HashMap<>();
             boolean complete = true;
-            for (Place place : all) complete &= take(level, place);
+            for (Place place : all) complete &= take(level, place, counts);
+            complete = complete && machine.isRight(counts);
             if (complete != formed || !started) {
                 formed = complete;
                 started = true;
@@ -90,15 +90,15 @@ public final class Formation {
         return formed;
     }
 
-    private boolean take(ServerLevel level, Place place) {
+    private boolean take(ServerLevel level, Place place, Map<Integer, Integer> counts) {
         return switch (place.content) {
             case Structure.Air air -> level.getBlockState(place.pos).isAir();
             case Structure.Part wanted -> {
-                boolean mine = level.getBlockEntity(place.pos) instanceof MultiblockPartBlockEntity part
-                        && wanted.numbers().contains(part.number())
-                        && part.claim(machine, main.getBlockPos(), wanted.design(), wanted.role());
-                if (mine) claimed.add(place.pos.asLong());
-                yield mine;
+                if (!(level.getBlockEntity(place.pos) instanceof MultiblockPartBlockEntity part) || !wanted.numbers().contains(part.number())
+                        || !part.claim(machine, main.getBlockPos(), wanted.design(), wanted.role())) yield false;
+                claimed.add(place.pos.asLong());
+                counts.merge(part.number(), 1, Integer::sum);
+                yield true;
             }
         };
     }
@@ -121,13 +121,11 @@ public final class Formation {
         turned = true;
     }
 
-    /** Whether a block is one of the places of this machine, no matter what is there. */
+    /** Whether a place belongs to this machine, no matter what is there. */
     public boolean contains(BlockPos pos) {
-        if (places == null || turned) {
-            places = new LongOpenHashSet();
-            places(machine.structure()).forEach(place -> places.add(place.pos.asLong()));
-        }
-        return places.contains(pos.asLong());
+        BlockPos offset = pos.subtract(main.getBlockPos());
+        Front front = front();
+        return machine.owns(front, front.right(offset.getX(), offset.getZ()), offset.getY(), front.back(offset.getX(), offset.getZ()));
     }
 
     /** Lets go of all parts. Has to be called when the main block is gone. */
@@ -167,12 +165,17 @@ public final class Formation {
      */
     public int build(ServerPlayer player, BlockPos clicked) {
         int built = 0;
-        for (Place place : places(machine.structure())) {
-            if (place.pos.distChessboard(clicked) <= BUILDING_REACH && place.content instanceof Structure.Part wanted
+        for (Place place : places()) {
+            if (isNear(place.pos, clicked) && place.content instanceof Structure.Part wanted
                     && build(player, place.pos, wanted)) built++;
         }
         if (built > 0) check();
         return built;
+    }
+
+    private static boolean isNear(BlockPos one, BlockPos other) {
+        BlockPos offset = one.subtract(other);
+        return Math.max(Math.max(Math.abs(offset.getX()), Math.abs(offset.getY())), Math.abs(offset.getZ())) <= BUILDING_REACH;
     }
 
     private static boolean build(ServerPlayer player, BlockPos pos, Structure.Part wanted) {
@@ -214,7 +217,8 @@ public final class Formation {
 
     // Places
 
-    private List<Place> places(Structure structure) {
+    private List<Place> places() {
+        Structure structure = machine.structure(front());
         List<Place> all = new ArrayList<>(structure.cells().size());
         for (Structure.Cell cell : structure.cells()) all.add(new Place(at(cell.right(), cell.up(), cell.back()), cell.content()));
         return all;
@@ -222,15 +226,12 @@ public final class Formation {
 
     /** Turns a place in a {@link Structure} into one in the world. */
     public BlockPos at(int right, int up, int back) {
-        return at(main.getBlockPos(), frontOf(main.getBlockState()), right, up, back);
+        Front front = front();
+        return main.getBlockPos().offset(front.x(right, back), up, front.z(right, back));
     }
 
-    /** @param front null if the machine has none */
-    static BlockPos at(BlockPos main, @Nullable Direction front, int right, int up, int back) {
-        boolean turns = front != null && front.getAxis().isHorizontal();
-        Direction away = turns ? front.getOpposite() : Direction.SOUTH;
-        Direction toTheRight = turns ? away.getClockWise() : Direction.EAST;
-        return main.above(up).relative(away, back).relative(toTheRight, right);
+    public Front front() {
+        return frontOf(main.getBlockState());
     }
 
     /** Whether the front is on another side now. */
@@ -238,9 +239,9 @@ public final class Formation {
         return frontOf(before) != frontOf(now);
     }
 
-    private static @Nullable Direction frontOf(BlockState state) {
-        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        return state.hasProperty(BlockStateProperties.FACING) ? state.getValue(BlockStateProperties.FACING) : null;
+    private static Front frontOf(BlockState state) {
+        return state.getBlock() instanceof MachineBlock block && state.hasProperty(block.facingProperty())
+                ? Front.values()[state.getValue(block.facingProperty()).ordinal()] : Front.DOWN;
     }
 
     // Saving

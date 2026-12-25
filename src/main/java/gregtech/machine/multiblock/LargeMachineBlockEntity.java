@@ -1,9 +1,13 @@
 package gregtech.machine.multiblock;
 
 import gregtech.energy.EnergyReceiver;
+import gregtech.fluid.FluidDefinition;
 import gregtech.machine.RelativeSide;
 import gregtech.machine.basic.BasicMachineBlockEntity;
+import gregtech.machine.basic.MachineActivity;
 import gregtech.machine.basic.Outlet;
+import gregtech.machine.multiblock.structure.Outputs;
+import gregtech.registry.GTFluids;
 import gregtech.registry.GTMultiblocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,14 +19,22 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.Set;
+
 /** Runs a large machine with recipes. Whatever its parts let through goes to the same side of the main block. */
 public final class LargeMachineBlockEntity extends BasicMachineBlockEntity implements MultiblockMain {
-    private final LargeMachineBlock.Build build;
+    /** Electrolyzer, sluice, crusher, shredder and fusion reactor look different while they work. */
+    private static final Set<Integer> CHANGING = Set.of(17103, 17107, 17108, 17109, 17198);
+    /** The wheels of crushers and shredders turn as soon as there is energy. */
+    private static final Set<Integer> TURNING = Set.of(17108, 17109);
+
+    private final int number;
     private final Formation formation = new Formation(this);
 
     public LargeMachineBlockEntity(BlockPos pos, BlockState state) {
         super(GTMultiblocks.LARGE_MACHINE_ENTITY.get(), pos, state);
-        build = ((LargeMachineBlock) state.getBlock()).build();
+        number = ((LargeMachineBlock) state.getBlock()).definition().id();
     }
 
     @Override
@@ -31,12 +43,13 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
     }
 
     @Override
-    public Structure structure() {
-        return build.structure().apply(this);
+    public int number() {
+        return number;
     }
 
-    public Direction front() {
-        return facing();
+    @Override
+    public boolean looksWorking() {
+        return TURNING.contains(number) ? activity() != MachineActivity.INACTIVE : activity() == MachineActivity.ACTIVE;
     }
 
     @Override
@@ -57,7 +70,7 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
 
     @Override
     protected void onActivityChanged() {
-        if (build.changesWithActivity()) formation.check();
+        if (CHANGING.contains(number)) formation.check();
     }
 
     // The original never lets large machines fetch anything.
@@ -68,19 +81,26 @@ public final class LargeMachineBlockEntity extends BasicMachineBlockEntity imple
 
     @Override
     protected @Nullable Outlet itemOutlet(RelativeSide side) {
-        return build.outlets().itemOutlet(this);
+        List<Outputs.Place> places = Outputs.items(number);
+        return places.isEmpty() ? null : outlet(places.getFirst());
     }
 
     /** The first place with a tank for this fluid. If there is only one place, nobody has to ask. */
     @Override
     protected @Nullable Outlet fluidOutlet(RelativeSide side, FluidStack fluid) {
-        var openings = build.outlets().fluids().of(fluid);
-        if (openings.size() == 1) return openings.getFirst().of(this);
-        for (MachineOutlets.Opening opening : openings) {
-            Outlet outlet = opening.of(this);
-            if (takes(tankAt(outlet), fluid)) return outlet;
-        }
+        String name = GTFluids.definitionOf(fluid.getFluid()).map(FluidDefinition::name).orElse("");
+        List<Outputs.Place> places = Outputs.fluids(number, formation.front(), name);
+        if (places.size() == 1) return outlet(places.getFirst());
+        for (Outputs.Place place : places) if (takes(tankAt(outlet(place)), fluid)) return outlet(place);
         return null;
+    }
+
+    private Outlet outlet(Outputs.Place place) {
+        return Outlet.into(formation.at(place.right(), place.up(), place.back()), switch (place.side()) {
+            case FRONT -> facing();
+            case BACK -> facing().getOpposite();
+            case TOP -> Direction.UP;
+        });
     }
 
     private static boolean takes(@Nullable IFluidHandler tanks, FluidStack fluid) {

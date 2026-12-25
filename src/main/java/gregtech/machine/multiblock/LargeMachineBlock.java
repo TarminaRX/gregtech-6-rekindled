@@ -1,11 +1,11 @@
 package gregtech.machine.multiblock;
 
+import gregtech.energy.EnergyType;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.basic.BasicMachineBlock;
 import gregtech.machine.basic.BasicMachineType;
 import gregtech.machine.processing.PacketLimits;
 import gregtech.machine.processing.ProcessSettings;
-import gregtech.energy.EnergyType;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTypes;
 import net.minecraft.ChatFormatting;
@@ -24,32 +24,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.List;
-import java.util.function.Function;
 
 /** The main block of a large machine with recipes. It is a basic machine that only works while its structure is complete. */
 public class LargeMachineBlock extends BasicMachineBlock {
     private static final int FULL_EFFICIENCY = 10_000;
 
-    /**
-     * @param structure            asked at every check, see {@link MultiblockMain#structure}
-     * @param changesWithActivity  whether the structure looks different while the machine works
-     */
-    public record Build(Function<LargeMachineBlockEntity, Structure> structure, boolean changesWithActivity, MachineOutlets outlets) {
-        /** One that always looks the same. */
-        public static Build of(Structure structure, MachineOutlets outlets) {
-            return new Build(machine -> structure, false, outlets);
-        }
-    }
-
-    private final Build build;
-
-    public LargeMachineBlock(MachineDefinition definition, BasicMachineType type, Build build) {
+    public LargeMachineBlock(MachineDefinition definition, BasicMachineType type) {
         super(definition, type);
-        this.build = build;
-    }
-
-    final Build build() {
-        return build;
     }
 
     @Override

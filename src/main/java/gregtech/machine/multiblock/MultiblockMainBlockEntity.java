@@ -24,6 +24,11 @@ public abstract class MultiblockMainBlockEntity extends BlockEntity implements M
         return formation;
     }
 
+    @Override
+    public final int number() {
+        return ((MultiblockMainBlock) getBlockState().getBlock()).definition().id();
+    }
+
     final void tick() {
         formation.tick();
         if (ticksSinceLoading++ == 0) formation.check();

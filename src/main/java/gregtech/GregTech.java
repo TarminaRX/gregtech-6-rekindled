@@ -20,6 +20,7 @@ import gregtech.registry.GTLoot;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTMaterialItems;
 import gregtech.registry.GTMortars;
+import gregtech.registry.GTMultiblocks;
 import gregtech.registry.GTOreBlocks;
 import gregtech.registry.GTPaper;
 import gregtech.registry.GTPipes;
@@ -73,6 +74,7 @@ public final class GregTech {
         GTTanks.register(modBus);
         GTRotation.register(modBus);
         GTElectric.register(modBus);
+        GTMultiblocks.register(modBus);
         GTBottles.register(modBus);
         GTTrees.register(modBus);
         GTPaper.register(modBus);
