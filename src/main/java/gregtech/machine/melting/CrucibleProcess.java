@@ -1,5 +1,6 @@
 package gregtech.machine.melting;
 
+import gregtech.machine.multiblock.process.CrucibleSize;
 import gregtech.material.Material;
 import gregtech.material.MaterialAmount;
 import gregtech.material.MaterialCatalog;
@@ -11,17 +12,15 @@ import gregtech.material.ProcessingStep;
 import java.util.List;
 
 /**
- * What goes on inside a smelting crucible: heating up, melting, alloying and boiling.
+ * What goes on inside a smelting crucible of any {@link CrucibleSize}: heating up, melting, alloying and boiling.
  *
  * <p>Temperatures are in Kelvin. Call {@link #beginTick}, then add what falls in, then {@link #finishTick}.
  */
 public final class CrucibleProcess {
-    public static final long CAPACITY = 16 * MaterialUnits.UNIT;
+    /** Of a crucible that is a single block. */
+    public static final long CAPACITY = CrucibleSize.SMALL.capacity();
     /** One unit of heat warms this much by one Kelvin. */
     private static final long KILOGRAMS_PER_ENERGY = 100;
-    private static final double HEAT_RESISTANCE = 1.25;
-    /** The amount of material in the crucible itself, which has to be heated along with the contents. */
-    private static final long OWN_AMOUNT = 7 * MaterialUnits.UNIT;
     private static final double DENSITY_OF_AIR = 0.0012;
     /** Things that burn, but do not melt, go up in flames at 40 °C. */
     private static final long BURNING_POINT = 313;
@@ -33,7 +32,6 @@ public final class CrucibleProcess {
     static final long ROOM_TEMPERATURE = 293;
     /** This close to its limit, a crucible starts to glow. */
     private static final long WARNING_MARGIN = 100;
-    private static final int STRONGEST_EXPLOSION = 6;
     private static final Material AIR = MaterialCatalog.get().material("Air");
 
     /** What happens to the world around a crucible. */
@@ -54,6 +52,7 @@ public final class CrucibleProcess {
         void meltDown(long temperature);
     }
 
+    private final CrucibleSize size;
     private final long maximumTemperature;
     private final double ownWeight;
     private final boolean acidProof;
@@ -64,16 +63,22 @@ public final class CrucibleProcess {
     private int ticksUntilCooling = TICKS_UNTIL_COOLING;
     private List<Material> materialsAtStart = List.of();
 
-    /** @param crucible what the crucible is made of */
+    /** A crucible that is a single block. */
     public CrucibleProcess(Material crucible, boolean acidProof) {
-        this.maximumTemperature = maximumTemperatureOf(crucible);
-        this.ownWeight = crucible.weightOf(OWN_AMOUNT);
+        this(CrucibleSize.SMALL, crucible, acidProof);
+    }
+
+    /** @param crucible what the crucible is made of */
+    public CrucibleProcess(CrucibleSize size, Material crucible, boolean acidProof) {
+        this.size = size;
+        this.maximumTemperature = size.maximumTemperature(crucible.meltingPoint());
+        this.ownWeight = crucible.weightOf(size.ownAmount());
         this.acidProof = acidProof;
     }
 
-    /** How hot anything made of a material can get before it melts itself. Molds have the same limit. */
+    /** How hot a small crucible of a material can get before it melts itself. Molds have the same limit. */
     public static long maximumTemperatureOf(Material material) {
-        return (long) (material.meltingPoint() * HEAT_RESISTANCE);
+        return CrucibleSize.SMALL.maximumTemperature(material.meltingPoint());
     }
 
     public long maximumTemperature() {
@@ -121,13 +126,14 @@ public final class CrucibleProcess {
         return temperature >= material.meltingPoint();
     }
 
+    /** @param amount below 0 for cold */
     public void addHeat(long amount) {
         energy += amount;
     }
 
     /** Blows in air, which is what turns iron into steel. It only stays for a tick, and only if there is space for it. */
     public void blowAir(long strength) {
-        long amount = Math.min(CAPACITY - contents.total(), strength * (MaterialUnits.UNIT / 1000));
+        long amount = Math.min(size.capacity() - contents.total(), strength * (MaterialUnits.UNIT / 1000));
         if (amount > 0) add(List.of(new MaterialAmount(AIR.name(), amount)), temperature);
     }
 
@@ -139,7 +145,7 @@ public final class CrucibleProcess {
     public boolean add(List<MaterialAmount> added, long addedTemperature) {
         MaterialMix mix = new MaterialMix();
         mix.addAll(added);
-        if (contents.total() + mix.total() > CAPACITY) return false;
+        if (contents.total() + mix.total() > size.capacity()) return false;
 
         double weightBefore = ownWeight + contents.weight();
         double weightAfter = weightBefore + mix.weight();
@@ -171,11 +177,9 @@ public final class CrucibleProcess {
 
         previousTemperature = temperature;
         heatUp();
-        if (ticksUntilCooling <= 0) {
-            ticksUntilCooling = TICKS_PER_KELVIN_LOST;
-            temperature += Long.signum(outside - temperature);
-        }
-        temperature = Math.max(temperature, Math.min(LOWEST_TEMPERATURE, outside));
+        boolean isTime = ticksUntilCooling <= 0;
+        if (isTime) ticksUntilCooling = TICKS_PER_KELVIN_LOST;
+        adapt(outside, isTime);
         if (temperature > maximumTemperature) {
             contents.clear();
             surroundings.meltDown(temperature);
@@ -194,7 +198,7 @@ public final class CrucibleProcess {
                 surroundings.boilAway(material, amount);
                 if (material.hasTag(MaterialTags.EXPLOSIVE)) {
                     contents.clear();
-                    surroundings.explode(scale(amount, CAPACITY, STRONGEST_EXPLOSION));
+                    surroundings.explode(scale(amount, size.capacity(), size.strongestExplosion()));
                     return false;
                 }
             } else if (!acidProof && material.hasTag(MaterialTags.ACID)) {
@@ -221,8 +225,15 @@ public final class CrucibleProcess {
     /** Melts or solidifies an amount, which can make something else of it. Ore becomes metal that way. */
     private static void convert(Material material, long amount, boolean melt, MaterialMix target) {
         MaterialAmount result = material.resultOf(melt ? ProcessingStep.SMELTING : ProcessingStep.SOLIDIFYING);
-        target.add(MaterialCatalog.get().material(result.material()),
-                MaterialUnits.convert(amount, MaterialUnits.UNIT, result.amount(), Rounding.DOWN));
+        // Whole units apart from the rest, because the product of both numbers would be too large for a full large crucible.
+        long rest = MaterialUnits.convert(amount % MaterialUnits.UNIT, MaterialUnits.UNIT, result.amount(), Rounding.DOWN);
+        target.add(MaterialCatalog.get().material(result.material()), amount / MaterialUnits.UNIT * result.amount() + rest);
+    }
+
+    /** Takes on the temperature around it, one Kelvin at a time. An incomplete large crucible does nothing else. */
+    public void adapt(long outside, boolean isTime) {
+        if (isTime) temperature += Long.signum(outside - temperature);
+        temperature = Math.max(temperature, Math.min(LOWEST_TEMPERATURE, outside));
     }
 
     private void heatUp() {
@@ -237,7 +248,7 @@ public final class CrucibleProcess {
 
     /** How full it is on a scale up to {@code steps}. Only an empty crucible gives 0. */
     public int fillLevel(int steps) {
-        return (int) scale(contents.total(), CAPACITY, steps);
+        return (int) scale(contents.total(), size.capacity(), steps);
     }
 
     private static long scale(long value, long maximum, int steps) {

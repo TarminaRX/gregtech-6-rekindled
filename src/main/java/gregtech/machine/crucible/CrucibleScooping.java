@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** Takes solid content out of the top of a crucible, as scrap. Without a shovel that burns the fingers if it is hot. */
-record CrucibleScooping(CrucibleBlockEntity crucible, Player player) {
+record CrucibleScooping(CrucibleInterior crucible, Player player) {
     private static final String SCRAP = "scrapGt";
     private static final long AMOUNT_PER_SCRAP = MaterialCatalog.get().form(SCRAP).amount();
     private static final long EFFORT_PER_SCRAP = 1000;

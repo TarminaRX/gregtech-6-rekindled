@@ -58,7 +58,7 @@ final class CrucibleRendering {
     }
 
     /** Brighter and yellower. */
-    private static int glowing(int color) {
+    static int glowing(int color) {
         int red = Math.min(255, (color >> 16 & 255) * 2 + 50);
         int green = Math.min(255, (color >> 8 & 255) * 2 + 50);
         int blue = Math.min(255, (color & 255) / 2 + 50);

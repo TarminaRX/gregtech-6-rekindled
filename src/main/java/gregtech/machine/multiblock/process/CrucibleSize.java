@@ -3,8 +3,8 @@ package gregtech.machine.multiblock.process;
 import gregtech.material.MaterialUnits;
 
 /**
- * The numbers that tell the large crucible from the small one. {@link gregtech.machine.melting.CrucibleProcess} has
- * those of the small one built in, and would do for both if it took them from here.
+ * The numbers that tell the large crucible from the small one. {@link gregtech.machine.melting.CrucibleProcess} takes
+ * them from here.
  *
  * <p>Other differences of the large crucible:
  * <ul>

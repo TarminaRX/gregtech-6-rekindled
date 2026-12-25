@@ -90,8 +90,8 @@ public final class FaucetBlock extends FoundryBlock implements Turnable {
         if (!isAcidProof() && material.hasTag(MaterialTags.ACID)) return 0;
         BlockPos below = placeBelow(level, pos);
         if (temperature > maximumTemperature()) {
-            CrucibleBlockEntity.fizz(level, pos);
-            CrucibleBlockEntity.turnIntoLava(level, pos);
+            CrucibleInterior.fizz(level, pos);
+            CrucibleInterior.turnIntoLava(level, pos);
         }
         return level.getBlockState(below).getBlock() instanceof MetalReceiver receiver
                 ? receiver.catchMetal(level, below, material, available, temperature) : 0;
