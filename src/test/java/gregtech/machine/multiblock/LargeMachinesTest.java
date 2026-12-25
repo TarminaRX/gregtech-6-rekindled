@@ -1,15 +1,18 @@
 package gregtech.machine.multiblock;
 
+import gregtech.GregTech;
 import gregtech.energy.EnergyType;
 import gregtech.machine.basic.MachineActivity;
-import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
 import gregtech.machine.burningbox.SolidBurningBoxBlock;
+import gregtech.machine.burningbox.SolidBurningBoxBlockEntity;
 import gregtech.machine.electric.ElectricConverterBlockEntity;
 import gregtech.machine.tank.BarrelBlockEntity;
 import gregtech.material.MaterialCatalog;
+import gregtech.registry.GTFluids;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -30,6 +33,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -109,8 +113,8 @@ class LargeMachinesTest {
                 var tower = site.build(COLD_TOWER, pos, front, LargeMachineBlockEntity.class);
                 Outside outside = Outside.of(site, pos, front);
                 BlockPos coolerPos = pos.below(2).relative(front.getOpposite());
-                site.level().setBlockAndUpdate(coolerPos, net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                        .get(gregtech.GregTech.id("cooler/electric/hv")).defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+                site.level().setBlockAndUpdate(coolerPos, BuiltInRegistries.BLOCK
+                        .get(GregTech.id("cooler/electric/hv")).defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
                 var cooler = (ElectricConverterBlockEntity) site.level().getBlockEntity(coolerPos);
                 assertEquals(200, site.fill(pos.relative(front.getOpposite()).relative(front.getClockWise()), front.getClockWise(), "air", 200));
                 int ticks = 0;
@@ -159,7 +163,7 @@ class LargeMachinesTest {
         });
     }
 
-    private static int ticksUntil(MultiblockSite site, java.util.function.BooleanSupplier condition, int limit, BlockEntity... machines) {
+    private static int ticksUntil(MultiblockSite site, BooleanSupplier condition, int limit, BlockEntity... machines) {
         int ticks = 0;
         while (!condition.getAsBoolean()) {
             assertTrue(ticks++ < limit, "Nothing after " + limit + " ticks");
@@ -169,7 +173,7 @@ class LargeMachinesTest {
     }
 
     private static String nameOf(FluidStack fluid) {
-        return gregtech.registry.GTFluids.definitionOf(fluid.getFluid()).orElseThrow().name();
+        return GTFluids.definitionOf(fluid.getFluid()).orElseThrow().name();
     }
 
     /** A chest and seven drums behind a tower, one at each hole. */

@@ -70,13 +70,18 @@ public record MultiblockSite(TestSite site, List<String> messages) {
     /** Places everything, and lets the machine look at it. */
     public <T extends BlockEntity & MultiblockMain> T build(int number, BlockPos pos, Direction front, Class<T> type) {
         T main = main(number, pos, front, type);
-        forEachPart(number, pos, front, (place, part) -> put(place, part.numbers().iterator().next()));
+        forEachPart(number, pos, front, (place, part) -> put(place, anyOf(part)));
         main.formation().check();
         return main;
     }
 
     public void put(BlockPos pos, int part) {
         level().setBlockAndUpdate(pos, GTMultiblocks.part(part).defaultBlockState());
+    }
+
+    /** One of the parts that may be in a place, and always the same. */
+    public static int anyOf(Structure.Part part) {
+        return part.numbers().stream().min(Integer::compare).orElseThrow();
     }
 
     public static void forEachPart(int number, BlockPos main, Direction direction, BiConsumer<BlockPos, Structure.Part> action) {

@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
 import gregtech.block.ToolLevels;
+import gregtech.machine.MachineBlock;
 import gregtech.machine.MachineDefinition;
 import gregtech.machine.multiblock.MultiblockPartBlock;
 import gregtech.registry.GTMultiblocks;
@@ -43,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(EphemeralTestServerProvider.class)
 class MultiblockResourcesTest {
     private static MachineDefinition definitionOf(Block block) {
-        return block instanceof MultiblockPartBlock part ? part.definition() : ((gregtech.machine.MachineBlock) block).definition();
+        return block instanceof MultiblockPartBlock part ? part.definition() : ((MachineBlock) block).definition();
     }
 
     @Test

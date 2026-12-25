@@ -8,6 +8,7 @@ import gregtech.tool.MaterialToolItem;
 import gregtech.tool.ToolMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -40,10 +41,17 @@ class FormationTest {
     private static final int COLD_TOWER = 17111;
     private static final int TOWER_PART = 18102;
 
+    /** Those that fit on the site and take one kind of part in each place. New machines are among them by themselves. */
+    private static List<Integer> numbers() {
+        return GTMultiblocks.largeMachines().stream().map(machine -> machine.get().definition().id())
+                .filter(number -> number != 17198 && number != 17199).toList();
+    }
+
     @Test
     void formsInAllDirectionsAndNotWithoutAPart(MinecraftServer server) {
+        assertTrue(numbers().containsAll(List.of(COKE_OVEN, TOWER, COLD_TOWER)));
         MultiblockSite.on(server, site -> {
-            for (int number : new int[] {COKE_OVEN, TOWER, COLD_TOWER}) {
+            for (int number : numbers()) {
                 for (Direction front : Direction.Plane.HORIZONTAL) {
                     site.clear();
                     var machine = site.build(number, site.center(), front, LargeMachineBlockEntity.class);
@@ -55,7 +63,7 @@ class FormationTest {
                         // Every single one is needed.
                         site.level().removeBlock(pos, false);
                         assertFalse(machine.formation().isFormed(), number + " without " + pos);
-                        site.put(pos, part.numbers().iterator().next());
+                        site.put(pos, MultiblockSite.anyOf(part));
                         assertTrue(machine.formation().check(), number + " with " + pos);
                     });
                 }
@@ -97,7 +105,7 @@ class FormationTest {
             assertTrue(one.formation().check());
             var latecomer = site.main(COLD_TOWER, first.east(3), Direction.NORTH, LargeMachineBlockEntity.class);
             assertFalse(latecomer.formation().check());
-            MultiblockSite.forEachPart(COLD_TOWER, first.east(3), Direction.NORTH, (pos, part) -> site.put(pos, part.numbers().iterator().next()));
+            MultiblockSite.forEachPart(COLD_TOWER, first.east(3), Direction.NORTH, (pos, part) -> site.put(pos, MultiblockSite.anyOf(part)));
             assertTrue(latecomer.formation().check(), "Side by side there is one for each");
             assertTrue(one.formation().check());
             assertEquals(first, site.part(shared).target());
@@ -222,7 +230,7 @@ class FormationTest {
     }
 
     private static String text(String key) {
-        return net.minecraft.network.chat.Component.translatable("message.gregtech.multiblock." + key).getString();
+        return Component.translatable("message.gregtech.multiblock." + key).getString();
     }
 
     private static BlockHitResult hit(BlockPos pos) {
