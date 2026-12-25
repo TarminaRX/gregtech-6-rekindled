@@ -106,6 +106,7 @@ public final class OldItems {
         GTExtruderShapes.all().forEach((heat, shapes) ->
                 shapes.forEach((shape, item) -> technological.put(shape.originalId(heat), item.get())));
         GTTechnology.entries().forEach(entry -> add(technological, entry.id(), GTTechnology.get(entry.id())));
+        GTLogistics.covers().forEach((entry, item) -> add(technological, entry.number(), item));
         items.put(TECHNOLOGICAL, technological);
 
         Map<Integer, Item> selectorTags = new HashMap<>();
@@ -139,6 +140,8 @@ public final class OldItems {
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
         GTMultiblocks.parts().forEach((id, part) -> add(machines, id, part));
         GTMultiblocks.mains().forEach((id, main) -> add(machines, id, main));
+        GTLogistics.byId().forEach((id, block) -> add(machines, id, block));
+        GTExtenders.all().forEach((id, block) -> add(machines, id, block));
         add(machines, GTTrees.SAP_BAG_ID, GTTrees.SAP_BAG);
         for (MortarType type : MortarType.values()) add(machines, type.definition().id(), GTMortars.get(type));
         for (AnvilType type : AnvilType.ALL) add(machines, type.originalId(), GTAnvils.byType().get(type));

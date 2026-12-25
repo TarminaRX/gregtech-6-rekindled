@@ -49,6 +49,7 @@ public final class GeneratedPacks {
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
                 MultiblockAssets.addTo(files);
+                LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
@@ -72,6 +73,7 @@ public final class GeneratedPacks {
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 MultiblockData.addTo(files);
+                LogisticsData.addTo(files);
                 TreeData.addTo(files);
                 SmeltingRecipes.addTo(files);
             }
