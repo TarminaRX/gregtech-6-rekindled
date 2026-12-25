@@ -50,8 +50,8 @@ class HeatMachineRecipesTest {
 
     @Test
     void smelter(MinecraftServer server) {
-        compare("smelter", 19_478, Map.ofEntries(Map.entry("machines, wires and bushes", 869), Map.entry("storage blocks", 780),
-                Map.entry("building blocks", 402), Map.entry("shapes of rocks", 400), Map.entry("technological", 14), Map.entry("randomtools", 29),
+        compare("smelter", 19_486, Map.ofEntries(Map.entry("machines, wires and bushes", 869), Map.entry("storage blocks", 780),
+                Map.entry("building blocks", 402), Map.entry("shapes of rocks", 400), Map.entry("technological", 6), Map.entry("randomtools", 29),
                 Map.entry("armour", 13), Map.entry("vanilla blocks without an item", 8), Map.entry("food", 4), Map.entry("books", 2),
                 Map.entry("wood", 2), Map.entry("plants", 1)));
     }

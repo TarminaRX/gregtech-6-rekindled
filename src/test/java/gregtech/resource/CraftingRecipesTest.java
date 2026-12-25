@@ -123,6 +123,10 @@ class CraftingRecipesTest {
     private static final int FOR_ELECTRICITY = 10 + 10 + 1 + 12 + 2;
     /** Three machines in five tiers, batteries and their cells, both sizes of box for them, lasers and the tube in them, and the socket of crystal processors. */
     private static final int WITH_CIRCUITS = 3 * 5 + 25 + 5 + 2 * 7 + 5 + 1 + 1;
+    /** Electric mixers, looms and sifters, slicers and lightning processors. */
+    private static final int ELECTRIC_TWINS = 5 * 5;
+    /** What a slicer cuts with. */
+    private static final int SLICER_BLADES = 8;
     /** Rings of wax and rubber, and the machines that take only time. */
     private static final int RUBBER = 9 + 3;
     private static final int THERMOMETER_ID = 10_000;
@@ -169,7 +173,7 @@ class CraftingRecipesTest {
         assertEquals(221 + 68 + 5 + 7 + 4 + 4 + 80 + 54 + 4 + SMALL_PIECES_OF_MISSING_THINGS + 2 * 5, missingItems.values().stream().mapToInt(Integer::intValue).sum(), missingItems.toString());
         assertEquals(14_949 + 24 + 6 + 26 + 28 + 344 + BENDING_CYLINDERS + PIPES + WIRE_CUTTERS + BUZZSAW_BLADES + FOR_MACHINES + HEAT_MACHINES
                 + PUSH_MACHINES + MOLDS + FORMING_MACHINES + SPINNING_MACHINES + SMALL_PIECES + MADE_OF_GLASS_PANES + GEARS_AND_ROTORS + TURNING_BLOCKS.size() - 4
-                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + RUBBER, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
+                + WIRES + ELECTRIC_MACHINES + PARTS_OF_CRYSTALS + COMPONENTS + FOR_ELECTRICITY + WITH_CIRCUITS + ELECTRIC_TWINS + SLICER_BLADES + RUBBER, same.values().stream().mapToInt(Integer::intValue).sum(), same.toString());
 
         // The other way round: nothing that the original does not have. One of our recipes makes blaze rods, and
         // the gem plates of glass are panes, for which vanilla has a recipe as well.

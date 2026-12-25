@@ -33,7 +33,8 @@ class ElectricAgeRouteTest {
         player.runAndCraftEverything(server);
 
         assertEquals(Set.of("basic", "good", "advanced", "elite", "master", "ultimate", "magic", "enderium", "signalum"), made("circuit"));
-        for (String machine : List.of("dynamo/electric", "motor/electric", "magnet/electric", "electrolyzer", "canning_machine", "injector")) {
+        for (String machine : List.of("dynamo/electric", "motor/electric", "magnet/electric", "electrolyzer", "canning_machine", "injector",
+                "electric_mixer", "electric_loom", "electric_sifter", "slicer", "lightning_processor")) {
             assertEquals(new TreeSet<>(VOLTAGES), made(machine), machine);
         }
         for (String machine : List.of("laser_engraver", "laser_welder")) assertEquals(Set.of("t1", "t2", "t3", "t4", "t5"), made(machine), machine);

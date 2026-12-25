@@ -150,8 +150,10 @@ class SurvivalRouteTest {
 
     /** The recipes of machines with so many slots that trying every combination would take too long. Foam is of no use yet. */
     private static final Supplier<Map<String, List<MachineRecipe>>> LISTED_RECIPES = Suppliers.memoize(() -> Map.of(
-            "mixer", MixerRecipes.exported().recipes(), "burner_mixer", ExportedRecipes.of("gt.recipe.burnmixer").recipes(),
-            "loom", ExportedRecipes.of("gt.recipe.loom").recipes(), "canning_machine", ExportedRecipes.of("gt.recipe.canner").recipes(),
+            "mixer", MixerRecipes.exported().recipes(), "electric_mixer", MixerRecipes.exported().recipes(), "burner_mixer", ExportedRecipes.of("gt.recipe.burnmixer").recipes(),
+            "loom", ExportedRecipes.of("gt.recipe.loom").recipes(), "electric_loom", ExportedRecipes.of("gt.recipe.loom").recipes(),
+            "slicer", ExportedRecipes.of("gt.recipe.slicer").recipes(), "lightning_processor", ExportedRecipes.of("gt.recipe.lightning").recipes(),
+            "canning_machine", ExportedRecipes.of("gt.recipe.canner").recipes(),
             "injector", ExportedRecipes.of("gt.recipe.injector").recipes(), "electrolyzer", ExportedRecipes.of("gt.recipe.electrolyzer").recipes()));
 
     private static final Supplier<List<MachineRecipe>> LAMINATING = Suppliers.memoize(() -> ExportedRecipes.of("gt.recipe.laminator").recipes());
@@ -213,7 +215,8 @@ class SurvivalRouteTest {
         machines.addAll(FORMING_MACHINES);
         machines.addAll(SPINNING);
         machines.addAll(MAGNETIC);
-        machines.addAll(List.of("bath", "coagulator", "generifier", "autoclave"));
+        // It takes nothing but wires, which are of gold and iron for HV.
+        machines.addAll(List.of("bath", "coagulator", "generifier", "autoclave", "lightning_processor/hv"));
         return machines;
     }
 
