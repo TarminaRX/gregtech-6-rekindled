@@ -85,6 +85,7 @@ public final class GeneratedPacks {
                 FoodAssets.addTo(files);
                 GadgetAssets.addTo(files);
                 ToolAssets.addNamesTo(files);
+                GunAssets.addNamesTo(files);
             }
             case SERVER_DATA -> {
                 DyeTags.addTo(files);
@@ -114,6 +115,7 @@ public final class GeneratedPacks {
                 RedstoneWireData.addTo(files);
                 HandToolCrafting.addTo(files);
                 MoreToolCrafting.addTo(files);
+                GunCrafting.addTo(files);
                 MoreToolTags.addTo(files);
                 GadgetData.addTo(files);
                 LootData.addTo(files);
