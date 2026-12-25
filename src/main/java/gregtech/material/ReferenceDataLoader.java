@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.TypeAdapter;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
+import gregtech.config.MaterialSettings;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,8 +26,8 @@ public final class ReferenceDataLoader {
 
     static MaterialCatalog loadCatalog() {
         return new MaterialCatalog(
-                read("materials.json", new TypeToken<List<Material>>() {}),
-                read("prefixes.json", new TypeToken<List<MaterialForm>>() {}),
+                MaterialSettings.apply(read("materials.json", new TypeToken<List<Material>>() {})),
+                MaterialSettings.applyToForms(read("prefixes.json", new TypeToken<List<MaterialForm>>() {})),
                 read("names.json", new TypeToken<Map<String, Map<String, String>>>() {}));
     }
 

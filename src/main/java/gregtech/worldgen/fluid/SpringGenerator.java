@@ -36,7 +36,7 @@ public final class SpringGenerator implements GroundGenerator {
     private static final int SPRING_RARITY = 16;
     private static final int INDICATORS = 6;
 
-    private record Spring(String name, int rarity, String fluid, int interval, BlockState lake, BlockState indicator) {}
+    private record Spring(String name, int rarity, String fluid, int interval, BlockState lake, BlockState indicator, boolean springs) {}
 
     private final List<Spring> springs;
 
@@ -51,7 +51,7 @@ public final class SpringGenerator implements GroundGenerator {
                 .map(kind -> ((FiniteFluidBlock) kind.block()).withAmount(original.meta() + 1)).orElseGet(Blocks.LAVA::defaultBlockState);
         int grass = original.indicatorType() == 3 ? 0 : 3 + original.indicatorType();
         BlockState indicator = List.copyOf(GTGround.GRASSES.values()).get(grass).block().get().defaultBlockState();
-        return new Spring(original.name(), original.probability(), fluid, Integer.parseInt(amountAndFluid[0]), lake, indicator);
+        return new Spring(original.name(), original.probability(), fluid, Integer.parseInt(amountAndFluid[0]), lake, indicator, !original.noSpring());
     }
 
     @Override
@@ -88,7 +88,8 @@ public final class SpringGenerator implements GroundGenerator {
                     BlockState above = level.getBlockState(pos.above());
                     if (!Surroundings.isFull(above) || above.is(BlockTags.LEAVES)) level.setBlock(pos.above(), lid, Block.UPDATE_CLIENTS);
                     if (layer > 0) level.setBlock(pos, spring.lake, Block.UPDATE_CLIENTS);
-                    if (layer >= FIRST_LAYER_WITH_SPRINGS && random.nextInt(SPRING_RARITY) == 0) placeSpring(level, bottom.offset(x, 0, z), spring);
+                    // Without a spring the original draws no number for it.
+                    if (spring.springs && layer >= FIRST_LAYER_WITH_SPRINGS && random.nextInt(SPRING_RARITY) == 0) placeSpring(level, bottom.offset(x, 0, z), spring);
                 }
             }
         }

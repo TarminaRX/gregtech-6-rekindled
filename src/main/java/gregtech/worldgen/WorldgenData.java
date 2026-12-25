@@ -2,7 +2,6 @@ package gregtech.worldgen;
 
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
-import gregtech.material.ReferenceDataLoader;
 
 import java.util.List;
 import java.util.Set;
@@ -62,7 +61,7 @@ public record WorldgenData(
             int weight, int distance, int density, int size, String top, String bottom, String between, String spread) {}
 
     public static WorldgenData load() {
-        return ReferenceDataLoader.read("worldgen.json", new TypeToken<WorldgenData>() {});
+        return WorldgenJson.read(new TypeToken<WorldgenData>() {});
     }
 
     /** The active generators of one kind in one of the original's lists. */

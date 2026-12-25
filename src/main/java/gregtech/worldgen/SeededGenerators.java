@@ -3,7 +3,6 @@ package gregtech.worldgen;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 import gregtech.block.OreKind;
-import gregtech.material.ReferenceDataLoader;
 import gregtech.worldgen.bedrock.BedrockOreGenerator;
 import gregtech.worldgen.surface.BushGenerator;
 import gregtech.worldgen.surface.GlowtusGenerator;
@@ -29,7 +28,7 @@ final class SeededGenerators {
                      int amount, int probability, @Nullable String material, boolean indicatorRocks, boolean indicatorFlowers,
                      @Nullable String flower, int flowerMeta) {}
 
-        private static final Numbers LOADED = ReferenceDataLoader.read("worldgen.json", new TypeToken<Numbers>() {});
+        private static final Numbers LOADED = WorldgenJson.read(new TypeToken<Numbers>() {});
     }
 
     private final int dimension;

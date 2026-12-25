@@ -8,6 +8,7 @@ import gregtech.block.tree.TreeHole;
 import gregtech.block.tree.TreeSaplingBlock;
 import gregtech.block.tree.TreeType;
 import gregtech.block.tree.TreeType.LeafDrops;
+import gregtech.config.WorldgenSettings;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.ResourceNames;
@@ -149,12 +150,14 @@ final class TreeData {
         addJson(tree.withPrefix("worldgen/configured_feature/"), """
                 { "type": "%s", "config": { "tree": "%s" } }""".formatted(GTTrees.TREE.getId(), type.name()));
 
+        String original = "tree." + type.name().replace("_", "");
+        if (!WorldgenSettings.get().generates(original)) return;
         ResourceLocation generation = GregTech.id("trees_on_surface/" + type.name());
         JsonObject config = new JsonObject();
         config.addProperty("tree", tree.toString());
         addBiomes(config, "biomes", "has_tree/" + type.name(), type.generation().biomes());
         addBiomes(config, "avoided_biomes", "spoils_tree/" + type.name(), type.generation().avoided());
-        config.addProperty("rarity", type.generation().rarity());
+        config.addProperty("rarity", WorldgenSettings.get().rarity(original));
         config.addProperty("rarity_elsewhere", type.generation().rarityElsewhere());
         JsonObject feature = new JsonObject();
         feature.addProperty("type", GTTrees.TREES_ON_SURFACE.getId().toString());

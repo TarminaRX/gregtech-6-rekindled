@@ -6,7 +6,6 @@ import gregtech.block.OreKind;
 import gregtech.block.RockShape;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.ProcessingStep;
-import gregtech.material.ReferenceDataLoader;
 import gregtech.registry.GTPlacedRocks;
 import gregtech.registry.GTRocks;
 import gregtech.registry.MaterialItemLookup;
@@ -64,7 +63,7 @@ final class LayerHints {
     private final Set<Block> quietOres = new HashSet<>();
 
     LayerHints(OreHosts hosts) {
-        Data data = ReferenceDataLoader.read("worldgen.json", new TypeToken<Data>() {});
+        Data data = WorldgenJson.read(new TypeToken<Data>() {});
         Map<String, List<Block>> grounds = new HashMap<>();
         for (Data.Layer layer : data.layers()) {
             Block ground = OriginalBlocks.stateOf(layer.stone(), layer.stoneMeta()).getBlock();

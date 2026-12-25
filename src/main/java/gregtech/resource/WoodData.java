@@ -3,6 +3,7 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import gregtech.GregTech;
 import gregtech.block.tree.DeadWood;
+import gregtech.config.WorldgenSettings;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.GTTrees;
 import gregtech.registry.GTWoods;
@@ -86,6 +87,8 @@ final class WoodData {
     }
 
     private void addGeneration(DeadWood wood) {
+        String original = "log." + (wood == DeadWood.DEAD ? "dry" : wood.getSerializedName());
+        if (!WorldgenSettings.get().generates(original)) return;
         ResourceLocation feature = GregTech.id("dead_logs/" + wood.getSerializedName());
         ResourceLocation biomes = GregTech.id("has_dead_logs/" + wood.getSerializedName());
         JsonArray names = new JsonArray();
@@ -93,7 +96,7 @@ final class WoodData {
         TagFiles.add(files, "tags/worldgen/biome/", biomes, names);
         GeneratedPack.addJson(files, feature.withPrefix("worldgen/configured_feature/"), TreeData.parse("""
                 { "type": "%s", "config": { "wood": "%s", "biomes": "#%s", "rarity": %d } }"""
-                .formatted(GTWoods.DEAD_LOGS_ON_SURFACE.getId(), wood.getSerializedName(), biomes, wood.rarity())));
+                .formatted(GTWoods.DEAD_LOGS_ON_SURFACE.getId(), wood.getSerializedName(), biomes, WorldgenSettings.get().rarity(original))));
         TreeData.addOncePerChunk(files, feature, biomes, "add_dead_logs_" + wood.getSerializedName());
     }
 
