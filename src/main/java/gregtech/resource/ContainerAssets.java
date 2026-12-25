@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -151,11 +152,13 @@ final class ContainerAssets {
         String overlay = look.folder + "/overlay" + suffix + "/";
         Set<Direction> overlaid = EnumSet.noneOf(Direction.class);
         for (Direction side : Direction.values()) if (look.overlaid.contains(look.pictureOn(side, facing))) overlaid.add(side);
-        return RotationAssets.addModel(files, modelName(look, suffix, facing, glows), colored + "side", List.of(
-                new ModelBox(0, 0, 0, BLOCK, BLOCK, BLOCK, ModelBox.ALL)
-                        .element(side -> RotationAssets.texture(colored + look.pictureOn(side, facing)), true, glows),
-                new ModelBox(0, 0, 0, BLOCK, BLOCK, BLOCK, overlaid)
-                        .element(side -> RotationAssets.texture(overlay + look.pictureOn(side, facing)), false, false)));
+        List<JsonObject> elements = new ArrayList<>();
+        elements.add(new ModelBox(0, 0, 0, BLOCK, BLOCK, BLOCK, ModelBox.ALL)
+                .element(side -> RotationAssets.texture(colored + look.pictureOn(side, facing)), true, glows));
+        // The game refuses a model with an element that has no side at all.
+        if (!overlaid.isEmpty()) elements.add(new ModelBox(0, 0, 0, BLOCK, BLOCK, BLOCK, overlaid)
+                .element(side -> RotationAssets.texture(overlay + look.pictureOn(side, facing)), false, false));
+        return RotationAssets.addModel(files, modelName(look, suffix, facing, glows), colored + "side", elements);
     }
 
     /** A bin is a bucket with a lid, and a dump is a whole block. */

@@ -26,6 +26,11 @@ public final class GeneratedPacks {
 
     public static void addPacks(AddPackFindersEvent event) {
         PackType type = event.getPackType();
+        Map<ResourceLocation, String> files = createFiles(type);
+        event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
+    }
+
+    static Map<ResourceLocation, String> createFiles(PackType type) {
         Map<ResourceLocation, String> files = switch (type) {
             case CLIENT_RESOURCES -> merge(MaterialAssets.create(), ToolAssets.create(), AnvilAssets.create());
             case SERVER_DATA -> merge(MaterialItemTags.create(), ToolData.create(), AnvilData.create());
@@ -89,7 +94,7 @@ public final class GeneratedPacks {
                 SmeltingRecipes.addTo(files);
             }
         }
-        event.addRepositorySource(packs -> packs.accept(createPack(type, files)));
+        return files;
     }
 
     @SafeVarargs
