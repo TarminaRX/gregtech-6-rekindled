@@ -2,6 +2,9 @@ package gregtech.machine.storage;
 
 import gregtech.machine.MachineDefinition;
 import gregtech.registry.GTStorage;
+import gregtech.tool.ToolProperties;
+import gregtech.tool.ToolTarget;
+import gregtech.tool.ToolTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -15,6 +18,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -35,7 +39,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** A single chest of metal, wood or stone. Pipes can use it from every side, and it never joins with another. */
-public final class ChestBlock extends ContainerBlock {
+public final class ChestBlock extends ContainerBlock implements ToolTarget {
     /** What a chest is made of, by the names of its textures. */
     public enum Look {
         METALCHEST, WOODCHEST, LOOTCHEST;
@@ -45,7 +49,7 @@ public final class ChestBlock extends ContainerBlock {
         }
     }
 
-    /** Takes things without touching them, as pincers do. There is no such tool yet. */
+    /** Takes things without touching them, as pincers do. For tools of other mods. */
     public static final ItemAbility TAKE_ALL = ItemAbility.get("gregtech_take_all");
 
     private static final VoxelShape SHAPE = box(1, 0, 1, 15, 14, 15);
@@ -125,6 +129,18 @@ public final class ChestBlock extends ContainerBlock {
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F, 1);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Pincers take as much as fits into the inventory. Each item costs a little, and finding nothing costs the least. */
+    @Override
+    public long useTool(ToolProperties tool, UseOnContext context) {
+        if (tool != ToolTypes.PINCERS || context.getPlayer() == null
+                || !(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof ChestBlockEntity chest)) {
+            return 0;
+        }
+        int moved = chest.emptyInto(context.getPlayer());
+        if (moved > 0) context.getLevel().playSound(null, context.getClickedPos(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F, 1);
+        return Math.max(LOOKING, moved);
     }
 
     @Override
