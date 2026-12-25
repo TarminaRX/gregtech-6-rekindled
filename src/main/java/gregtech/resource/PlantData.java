@@ -26,6 +26,8 @@ final class PlantData {
         });
         GTPlants.glowtus().forEach(glowtus -> addDrops(files, glowtus, glowtus.getId().toString()));
         PlantCrafting.addTo(files);
+        BaleResources.addDataTo(files);
+        BushResources.addDataTo(files);
     }
 
     private static void addDrops(Map<ResourceLocation, String> files, DeferredBlock<?> block, String... items) {

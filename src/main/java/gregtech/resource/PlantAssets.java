@@ -37,6 +37,8 @@ final class PlantAssets {
         for (int color = 0; color < GTPlants.GLOWTUS_COLORS.size(); color++) {
             assets.addGlowtus(GTPlants.glowtus().get(color).getId(), GTPlants.GLOWTUS_COLORS.get(color) + " Glowtus");
         }
+        BaleResources.addAssetsTo(files, assets.englishNames);
+        BushResources.addAssetsTo(files, assets.englishNames);
         GeneratedPack.addEnglishNames(files, assets.englishNames);
     }
 
