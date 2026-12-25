@@ -3,6 +3,7 @@ package gregtech.integration.jei;
 import gregtech.GregTech;
 import gregtech.client.BasicMachineScreen;
 import gregtech.machine.storage.table.CraftingTableMenu;
+import gregtech.recipe.viewer.HiddenItems;
 import gregtech.recipe.viewer.RecipeViewerLinks;
 import gregtech.recipe.viewer.ShownRecipe;
 import gregtech.recipe.viewer.ShownRecipes;
@@ -14,6 +15,7 @@ import gregtech.tool.electric.ElectricToolRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.RecipeType;
@@ -131,6 +133,8 @@ public final class GregTechJeiPlugin implements IModPlugin {
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
         RecipeViewerLinks.useOpener(GregTechJeiPlugin::show);
+        List<ItemStack> hidden = HiddenItems.all();
+        if (!hidden.isEmpty()) jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
         var level = Minecraft.getInstance().level;
         if (level != null) ShownRecipes.start(level);
     }
