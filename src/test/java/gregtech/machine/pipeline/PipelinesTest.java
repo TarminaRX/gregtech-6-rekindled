@@ -135,13 +135,15 @@ class PipelinesTest {
             set(site, middle.offset(2, -2, 2), Blocks.SEAGRASS);
             site.level.setBlock(middle.offset(-2, -2, 2), Blocks.OAK_STAIRS.defaultBlockState()
                     .setValue(StairBlock.WATERLOGGED, true), Block.UPDATE_CLIENTS);
-            PumpBlockEntity pump = site.place(middle, "pump/bronze", PumpBlockEntity.class);
-            site.level.setBlock(middle, pump.getBlockState().setValue(PumpBlock.FACING, Direction.DOWN), Block.UPDATE_CLIENTS);
-            site.place(middle.east(), "drum/stainless_steel", BlockEntity.class);
-            IFluidHandler drum = site.level.getCapability(Capabilities.FluidHandler.BLOCK, middle.east(), Direction.WEST);
+            // It only looks for more above, so it has to stand at the bottom.
+            BlockPos bottom = middle.below(3);
+            PumpBlockEntity pump = site.place(bottom, "pump/bronze", PumpBlockEntity.class);
+            site.level.setBlock(bottom, pump.getBlockState().setValue(PumpBlock.FACING, Direction.UP), Block.UPDATE_CLIENTS);
+            site.place(bottom.east(), "drum/stainless_steel", BlockEntity.class);
+            IFluidHandler drum = site.level.getCapability(Capabilities.FluidHandler.BLOCK, bottom.east(), Direction.WEST);
 
-            assertNull(site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, middle, Direction.EAST));
-            EnergyReceiver shaft = site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, middle, Direction.UP);
+            assertNull(site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, bottom, Direction.EAST));
+            EnergyReceiver shaft = site.level.getCapability(GTCapabilities.ENERGY_RECEIVER, bottom, Direction.DOWN);
             assertTrue(shaft.takes(EnergyType.ROTATION));
             for (int i = 0; i < 300; i++) {
                 shaft.insert(EnergyType.ROTATION, 32, 1000, false);

@@ -144,7 +144,8 @@ class HoppersTest {
             ItemEntity lying = new ItemEntity(site.level, above.x, above.y, above.z, new ItemStack(Items.APPLE, 12));
             site.level.addFreshEntity(lying);
             site.tick(UNTIL_FIRST_WORK, hopper);
-            if (!lying.isAlive()) assertEquals(List.of(12, 0, 0, 0, 0), counts(hopper), "It was sorted to the front");
+            assertFalse(lying.isAlive());
+            assertEquals(List.of(12, 0, 0, 0, 0), counts(hopper), "It was sorted to the front");
             hopper.inventory().setStackInSlot(0, new ItemStack(Items.APPLE, 12));
             List<ItemEntity> dropped = site.itemsDroppedBy(() -> site.tick(4, hopper));
             assertEquals(1, dropped.size());
