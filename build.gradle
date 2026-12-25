@@ -68,6 +68,8 @@ dependencies {
     testCompileOnly "maven.modrinth:jei:${jei_file}"
     jeiForTests "maven.modrinth:jei:${jei_file}"
     if (with_optional_mods.toBoolean()) testRuntimeOnly files(jeiApi)
+    // Only to look at it in the game: ./gradlew runClient -Pwith_jei=true
+    if (with_jei.toBoolean()) runtimeOnly "maven.modrinth:jei:${jei_file}", "maven.modrinth:mezzconfig:${mezz_config_file}"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
