@@ -170,14 +170,6 @@ public final class GTReactors {
         return RADIATION_SUIT;
     }
 
-    /** The suit by its names in the original. */
-    static Map<String, Item> suitByOriginalName() {
-        Map<ArmorItem.Type, String> names = Map.of(ArmorItem.Type.HELMET, "head", ArmorItem.Type.CHESTPLATE, "chest", ArmorItem.Type.LEGGINGS, "legs", ArmorItem.Type.BOOTS, "boots");
-        Map<String, Item> suit = new HashMap<>();
-        RADIATION_SUIT.forEach((type, piece) -> suit.put(GregTech.MOD_ID + ":gt.armor.hazmat.radiation." + names.get(type), piece.get()));
-        return suit;
-    }
-
     private static Map<ArmorItem.Type, DeferredItem<ArmorItem>> registerSuit() {
         Map<ArmorItem.Type, DeferredItem<ArmorItem>> suit = new EnumMap<>(ArmorItem.Type.class);
         for (ArmorItem.Type piece : List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE, ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS)) {
