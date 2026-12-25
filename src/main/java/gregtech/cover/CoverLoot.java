@@ -2,6 +2,7 @@ package gregtech.cover;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import gregtech.machine.CustomNames;
 import gregtech.registry.GTCovers;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.Item;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * Keeps covers when a block is broken. As in the original they stay on its item, and come back when it is placed.
+ * Keeps covers when a block is broken, and the name it was given in an anvil. As in the original they stay on its item, and come back when it is placed.
  *
  * <p>If the block drops something else instead of itself, they drop as well.
  */
@@ -33,6 +34,7 @@ public final class CoverLoot extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> drops, LootContext context) {
         BlockEntity block = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
+        CustomNames.keep(drops, block);
         Covers covers = Covers.of(block);
         if (covers == null || drops.isEmpty()) return drops;
         Item own = block.getBlockState().getBlock().asItem();

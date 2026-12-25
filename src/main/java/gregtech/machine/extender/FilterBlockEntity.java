@@ -1,5 +1,6 @@
 package gregtech.machine.extender;
 
+import gregtech.machine.CustomNames;
 import gregtech.logistics.SemiFiltered;
 import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
@@ -100,7 +101,7 @@ public abstract class FilterBlockEntity<S> extends ExtenderBlockEntity implement
 
     @Override
     public final Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        return CustomNames.of(this, getBlockState().getBlock().getName());
     }
 
     // Saving

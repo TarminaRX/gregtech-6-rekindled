@@ -14,7 +14,12 @@ final class Peeling {
     private Peeling() {}
 
     static boolean isBlade(ToolProperties tool) {
-        return tool == ToolTypes.AXE || tool == ToolTypes.SAW || tool == ToolTypes.KNIFE;
+        // Scissors count as a knife in the original, and a double axe as an axe.
+        return isAxe(tool) || tool == ToolTypes.SAW || tool == ToolTypes.KNIFE || tool == ToolTypes.SCISSORS;
+    }
+
+    static boolean isAxe(ToolProperties tool) {
+        return tool == ToolTypes.AXE || tool == ToolTypes.DOUBLE_AXE;
     }
 
     static ItemStack dust(String material) {

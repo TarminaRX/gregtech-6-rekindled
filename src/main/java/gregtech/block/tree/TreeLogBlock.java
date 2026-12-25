@@ -48,7 +48,7 @@ public final class TreeLogBlock extends RotatedPillarBlock implements ToolTarget
                 .setValue(AXIS, level.getBlockState(pos).getValue(AXIS)).setValue(TreeBeamBlock.SEAMLESS, hasBarkAllAround);
         level.setBlock(pos, beam, Block.UPDATE_ALL);
         Peeling.give(context, type == TreeTypes.CINNAMON ? GTWoods.CINNAMON_BARK.toStack() : Peeling.dust("Bark"));
-        return tool == ToolTypes.AXE ? PEELING_WITH_AXE : PEELING;
+        return Peeling.isAxe(tool) ? PEELING_WITH_AXE : PEELING;
     }
 
     /** Only an ordinary log that stands upright can be tapped, and only from the side. */

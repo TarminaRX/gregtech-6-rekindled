@@ -47,7 +47,7 @@ public final class ChiselRecipes {
     }
 
     private static boolean chisel(UseOnContext context) {
-        if (!(context.getItemInHand().getItem() instanceof MaterialToolItem tool) || tool.properties() != ToolTypes.CHISEL) return false;
+        if (!(context.getItemInHand().getItem() instanceof MaterialToolItem tool) || tool.usedAs() != ToolTypes.CHISEL || !tool.isUsable(context.getItemInHand())) return false;
         if (context.getPlayer() == null || context.getPlayer().isShiftKeyDown()) return false;
         Level level = context.getLevel();
         BlockState state = level.getBlockState(context.getClickedPos());

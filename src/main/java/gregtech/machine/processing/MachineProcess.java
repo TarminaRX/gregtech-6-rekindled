@@ -149,6 +149,13 @@ public final class MachineProcess {
         progress = requiredEnergy;
     }
 
+    /** Forgets the current job. The energy in the buffer stays. */
+    public void abandon() {
+        progress = 0;
+        energyPerTick = 0;
+        requiredEnergy = 0;
+    }
+
     /** Called when there was energy but nothing to do. */
     public void resetProgress() {
         progress = 0;

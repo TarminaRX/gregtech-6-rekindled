@@ -166,8 +166,8 @@ class ElectricToolBehaviorTest {
             assertEquals(CAPACITY - 100, stored(player));
             useFirst(player, site.center(), Direction.EAST);
             assertTrue(player.getMainHandItem().is(GTElectricTools.get("wrench_lv")));
-            // Sneaking may mean something to a chest.
-            site.level.setBlockAndUpdate(site.center(), Blocks.CHEST.defaultBlockState());
+            // Sneaking may mean something to a brewing stand. A chest would be turned, as in the original.
+            site.level.setBlockAndUpdate(site.center(), Blocks.BREWING_STAND.defaultBlockState());
             assertEquals(InteractionResult.PASS, useFirst(player, site.center(), Direction.EAST));
         });
     }

@@ -3,6 +3,8 @@ package gregtech.machine.multiblock.power;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.GTCapabilities;
+import gregtech.machine.multiblock.process.ProcessTank;
+import gregtech.machine.tank.FittingAccess;
 import gregtech.machine.multiblock.MultiblockMainBlockEntity;
 import gregtech.machine.multiblock.process.LargeHeatExchangerProcess;
 import gregtech.registry.LargePowerMachines;
@@ -23,11 +25,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /** Connects a {@link LargeHeatExchangerProcess} to the world. As in the original, it also works without its parts. */
-public final class LargeHeatExchangerBlockEntity extends MultiblockMainBlockEntity implements LargeHeatExchangerProcess.Surroundings<Fluid> {
+public final class LargeHeatExchangerBlockEntity extends MultiblockMainBlockEntity implements LargeHeatExchangerProcess.Surroundings<Fluid>, FittingAccess {
     private static final int LAYERS = 2;
 
     private final LargeHeatExchangerProcess<Fluid> process;
     private final IFluidHandler tanks = new Tanks();
+    private final IFluidHandler fittings = new FittingTanks();
     private final Reach<EnergyReceiver> above = new Reach<>(this, GTCapabilities.ENERGY_RECEIVER);
     private final Reach<IFluidHandler> below = new Reach<>(this, Capabilities.FluidHandler.BLOCK);
 
@@ -77,7 +80,13 @@ public final class LargeHeatExchangerBlockEntity extends MultiblockMainBlockEnti
         return tanks;
     }
 
-    private final class Tanks extends MainTanks {
+    /** As in the small one, a tap gets the hot fluid back once the cold one is out. */
+    @Override
+    public IFluidHandler fittingFluids(Direction side) {
+        return fittings;
+    }
+
+    private class Tanks extends MainTanks {
         @Override
         List<View> views() {
             return List.of(View.of(process.hotTank()), View.of(process.coldTank()));
@@ -104,6 +113,24 @@ public final class LargeHeatExchangerBlockEntity extends MultiblockMainBlockEnti
         @Override
         void remove(Fluid fluid, long amount) {
             process.coldTank().drain(amount);
+            setChanged();
+        }
+    }
+
+    private final class FittingTanks extends Tanks {
+        private ProcessTank<Fluid> full() {
+            return process.coldTank().isEmpty() ? process.hotTank() : process.coldTank();
+        }
+
+        @Override
+        @Nullable View offered(@Nullable Fluid wanted) {
+            View full = View.of(full());
+            return wanted == null || wanted == full.fluid() ? full : null;
+        }
+
+        @Override
+        void remove(Fluid fluid, long amount) {
+            full().drain(amount);
             setChanged();
         }
     }

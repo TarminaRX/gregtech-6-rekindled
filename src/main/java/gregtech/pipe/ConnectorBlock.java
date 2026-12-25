@@ -219,6 +219,11 @@ public abstract class ConnectorBlock extends BaseEntityBlock implements ToolTarg
         return ConnectorShapes.outline(diameter, state);
     }
 
+    /** The kind of tool that opens and closes its sides, which also shows where to click. */
+    public final ToolProperties connectingToolKind() {
+        return connectingTool().properties();
+    }
+
     /** Whether somebody holds this tool, or an electric one that does the same. */
     protected static boolean isHolding(CollisionContext context, ToolProperties tool) {
         return context instanceof EntityCollisionContext user && user.getEntity() instanceof LivingEntity holder

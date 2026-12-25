@@ -6,6 +6,7 @@ import gregtech.energy.EnergyItem;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.energy.OverchargeSounds;
+import gregtech.machine.CustomNames;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.MachineBlockEntity;
 import gregtech.machine.rotation.EnergyNeighbours;
@@ -201,7 +202,7 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
 
     @Override
     public Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        return CustomNames.of(this, getBlockState().getBlock().getName());
     }
 
     @Override

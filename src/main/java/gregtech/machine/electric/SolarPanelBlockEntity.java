@@ -1,5 +1,8 @@
 package gregtech.machine.electric;
 
+import gregtech.cover.Switchable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import gregtech.energy.EnergyType;
 import gregtech.machine.rotation.RotatingBlockEntity;
 import gregtech.registry.GTElectric;
@@ -7,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Looks at the sky and the weather, and gives away what that is worth. Nothing is kept. */
-public final class SolarPanelBlockEntity extends RotatingBlockEntity {
+public final class SolarPanelBlockEntity extends RotatingBlockEntity implements Switchable {
     /** Clouds and nights leave an eighth. */
     private static final int DIM = 8;
     /** How often it looks up without a reason. */
@@ -18,6 +21,8 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity {
 
     private int looksLeft = LOOKS_AFTER_A_CHANGE;
     private boolean seesTheSky;
+    /** Covers switch it off. It then gives nothing, and keeps looking as it did. */
+    private boolean switchedOff;
     private long ticks;
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
@@ -30,6 +35,7 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity {
     }
 
     void tick() {
+        if (switchedOff) return;
         if (looksLeft > 0 || ++ticks % TICKS_BETWEEN_LOOKS == 0) {
             looksLeft = Math.max(0, looksLeft - 1);
             seesTheSky = level.canSeeSky(worldPosition.above());
@@ -37,6 +43,32 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity {
         long energy = seesTheSky ? energyFromTheSky() : 0;
         show(getBlockState().setValue(SolarPanelBlock.ACTIVE, energy > 0));
         if (energy > 0) neighbours().insert(getBlockState().getValue(SolarPanelBlock.FACING), EnergyType.ELECTRICITY, energy, 1);
+    }
+
+    @Override
+    public boolean isSwitchedOn() {
+        return !switchedOff;
+    }
+
+    /** When it is switched on, it looks at the sky again at once. */
+    @Override
+    public void switchOn(boolean on) {
+        if (on == isSwitchedOn()) return;
+        if (on) lookUp();
+        switchedOff = !on;
+        setChanged();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (switchedOff) tag.putBoolean("switched_off", true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        switchedOff = tag.getBoolean("switched_off");
     }
 
     private long energyFromTheSky() {
