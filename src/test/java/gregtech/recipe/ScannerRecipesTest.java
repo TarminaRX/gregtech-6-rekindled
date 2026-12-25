@@ -2,6 +2,7 @@ package gregtech.recipe;
 
 import com.google.gson.JsonObject;
 import gregtech.TestLevels;
+import gregtech.bee.BumblebeeItem;
 import gregtech.item.Blueprint;
 import gregtech.item.CanvasPicture;
 import gregtech.item.UsbData;
@@ -257,19 +258,19 @@ class ScannerRecipesTest {
         assertFalse(PrinterRecipes.PRINTER.accepts(null, new FluidStack(GTFluids.get("squidink"), 1)));
     }
 
-    /** The original only knows plants of other mods, and all bees are missing. */
+    /** The original only knows plants of other mods. BeeRecipesTest has the bees. */
     @Test
-    void analyzersWaitForPlantsAndBees(MinecraftServer server) {
+    void analyzersOnlyKnowPlantsOfOtherModsAndBees(MinecraftServer server) {
         ServerLevel level = TestLevels.overworld(server);
         assertEquals(List.of(), examples("plantalyzer"));
         FluidStack honey = new FluidStack(GTFluids.get("for.honey"), 1000);
-        BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR).map(item -> new ItemStack(item, 64)).forEach(stack -> {
+        BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR && !(item instanceof BumblebeeItem)).map(item -> new ItemStack(item, 64)).forEach(stack -> {
             assertTrue(PlantalyzerRecipes.PLANTALYZER.find(level, new MachineInputs(List.of(stack), List.of())).isEmpty(), stack.toString());
             assertTrue(BumblelyzerRecipes.BUMBLELYZER.find(level, new MachineInputs(List.of(stack), List.of(honey))).isEmpty(), stack.toString());
         });
         Map<String, Integer> missing = new TreeMap<>();
         examples("bumblelyzer").forEach(recipe -> stacks(recipe, "inputs", missing));
-        Growth.checkMissing(Map.of("multiitem.bumblebee", 1440), missing);
+        assertEquals(Map.of(), missing);
         assertTrue(BumblelyzerRecipes.BUMBLELYZER.accepts(null, honey));
         assertTrue(BumblelyzerRecipes.BUMBLELYZER.accepts(null, MaterialItemLookup.stack("plateTiny", MaterialCatalog.get().material("Paper"), 1)));
         assertFalse(BumblelyzerRecipes.BUMBLELYZER.accepts(null, new ItemStack(Items.PAPER)));
