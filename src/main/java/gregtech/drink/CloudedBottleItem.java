@@ -1,5 +1,6 @@
 package gregtech.drink;
 
+import gregtech.registry.GTBottles;
 import gregtech.registry.OldItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Nobody knows what is in it before it was used on a block. */
@@ -27,6 +29,9 @@ public final class CloudedBottleItem extends Item {
     private static final String POTION = "minecraft:potion";
     private static final int SPLASH = 1 << 14;
     private static final int KIND = 15;
+    private static final int CLOUDED = 32_761;
+    /** Holy water, green slime, ink, indigo and the purple drink. */
+    private static final int[] EXAMPLES = {1700, 2200, 32_000, 32_001, 1600};
 
     public CloudedBottleItem() {
         super(new Properties());
@@ -43,7 +48,22 @@ public final class CloudedBottleItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    static ItemStack draw(RandomSource random) {
+    /** A few of the things that may be in it, for recipe viewers. It goes first itself, because nobody can tell. */
+    public static List<ItemStack> examples() {
+        List<ItemStack> examples = new ArrayList<>();
+        examples.add(new ItemStack(bottle(CLOUDED)));
+        examples.add(new ItemStack(Items.EXPERIENCE_BOTTLE));
+        examples.add(PotionContents.createItemStack(Items.POTION, Potions.WATER));
+        for (int example : EXAMPLES) examples.add(new ItemStack(bottle(example)));
+        examples.add(new ItemStack(Items.GLASS_BOTTLE));
+        return examples;
+    }
+
+    private static Item bottle(int id) {
+        return GTBottles.byId().get(id).get();
+    }
+
+    public static ItemStack draw(RandomSource random) {
         List<Drinks.Loot> loot = Drinks.loot();
         int ticket = random.nextInt(loot.stream().mapToInt(Drinks.Loot::weight).sum());
         for (Drinks.Loot entry : loot) {
