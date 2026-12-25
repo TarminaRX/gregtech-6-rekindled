@@ -181,12 +181,9 @@ final class StoneCrafting {
 
     /** With a fire inside. The original takes any shape of basalt for this, but only cobblestone of other rocks. */
     private void addFurnaces() {
-        JsonArray lighters = new JsonArray();
-        lighters.add(item(Items.FLINT_AND_STEEL));
-        lighters.add(item(Items.FIRE_CHARGE));
         Map.of("basalt", StoneGroups.ofRock("Basalt"), "cobblestone", StoneGroups.COBBLE.tag()).forEach((name, stone) ->
                 addShaped("furnace_from_" + name + "_and_fire", new ShapedRecipe("SSS", "SFS", "SSS")
-                        .with('S', ShapedRecipe.tag(stone)).with('F', lighters), Items.FURNACE, 1));
+                        .with('S', ShapedRecipe.tag(stone)).with('F', ShapedRecipe.tag(GadgetData.FIRESTARTERS)), Items.FURNACE, 1));
     }
 
     private void addAnvils() {

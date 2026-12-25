@@ -101,6 +101,7 @@ public final class OldItems {
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
         GTSmallTanks.clayPartsById().forEach((id, item) -> add(smallThings, id, item));
         GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
+        GTGadgets.smallThingsWithUsed().forEach((id, item) -> add(smallThings, id, item));
         GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
         GTStoneGenerators.byId().forEach((id, module) -> add(smallThings, id, module));
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
@@ -115,6 +116,7 @@ public final class OldItems {
         GTExtruderShapes.all().forEach((heat, shapes) ->
                 shapes.forEach((shape, item) -> technological.put(shape.originalId(heat), item.get())));
         GTTechnology.entries().forEach(entry -> add(technological, entry.id(), GTTechnology.get(entry.id())));
+        GTGadgets.technological().forEach((id, item) -> add(technological, id, item));
         GTLogistics.covers().forEach((entry, item) -> add(technological, entry.number(), item));
         items.put(TECHNOLOGICAL, technological);
 

@@ -80,6 +80,8 @@ public final class GeneratedPacks {
                 PaintAssets.addTo(files);
                 MiscAssets.addTo(files);
                 PaperAssets.addTo(files);
+                GadgetAssets.addTo(files);
+                ToolAssets.addNamesTo(files);
             }
             case SERVER_DATA -> {
                 DyeTags.addTo(files);
@@ -108,6 +110,9 @@ public final class GeneratedPacks {
                 LaserWireResources.addDataTo(files);
                 RedstoneWireData.addTo(files);
                 HandToolCrafting.addTo(files);
+                MoreToolCrafting.addTo(files);
+                MoreToolTags.addTo(files);
+                GadgetData.addTo(files);
                 ElectricToolData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);

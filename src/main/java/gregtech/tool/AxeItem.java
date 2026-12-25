@@ -7,8 +7,8 @@ import java.util.List;
 
 /** Fells whole trees, see {@link Felling}. */
 public final class AxeItem extends MaterialToolItem {
-    public AxeItem() {
-        super(ToolTypes.AXE);
+    public AxeItem(ToolProperties properties) {
+        super(properties);
     }
 
     @Override

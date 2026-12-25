@@ -1,9 +1,6 @@
 package gregtech.tool;
 
-import gregtech.material.Material;
-import gregtech.material.MaterialUnits;
 import gregtech.registry.GTDataComponents;
-import gregtech.registry.MaterialItemLookup;
 import gregtech.tool.ToolProperties.Effect;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -86,8 +83,6 @@ public final class ToolWear {
     private static ItemStack scrapOf(ItemStack tool, RandomSource random) {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         if (materials == null || !(tool.getItem() instanceof MaterialToolItem item)) return ItemStack.EMPTY;
-        Material head = materials.head();
-        int quarterUnits = (int) (4 * item.properties().materialAmount() / MaterialUnits.UNIT);
-        return MaterialItemLookup.stack("scrapGt", head, 1 + random.nextInt(1 + quarterUnits));
+        return item.remains(materials, random);
     }
 }

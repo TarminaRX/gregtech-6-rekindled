@@ -31,6 +31,13 @@ public final class ToolTypes {
     /** Trunks, including those of huge mushrooms. */
     public static final TagKey<Block> TREE_TRUNKS = tag("tree_trunks");
 
+    /** Blocks that hide silverfish. */
+    static final TagKey<Block> INFESTED = tag("infested");
+    /** What a spade digs up in one piece, grass and all. */
+    static final TagKey<Block> DUG_WHOLE = tag("dug_whole_with_spade");
+    /** What the ground is made of. Construction pickaxes are no good for that. */
+    private static final TagKey<Block> MINED_ROCK = tag("slow_with_construction_pickaxe");
+
     private static final ToolLayer ROD = ofForm(HANDLE, "stick");
 
     public static final ToolProperties HARD_HAMMER = ToolProperties.withHead("toolHeadHammer", "hard_hammer")
@@ -72,7 +79,7 @@ public final class ToolTypes {
             .speedOn(state -> state.is(BlockTags.LOGS), 0.5F)
             .speedOn(state -> state.is(SOFT_PLANTS), 0.25F)
             .speedOn(state -> state.is(BlockTags.MINEABLE_WITH_AXE), 2)
-            .effects(Effect.COLLECTS_DROPS)
+            .effects(Effect.COLLECTS_DROPS).places(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench)
             .drawnWith(ofPicture(HANDLE, "handle_saw"), ofForm(HEAD, "toolHeadSaw"));
 
     public static final ToolProperties SCREWDRIVER = ToolProperties.withHead("toolHeadScrewdriver", "screwdriver")
@@ -146,26 +153,107 @@ public final class ToolTypes {
 
     public static final ToolProperties PICKAXE = ToolProperties.withHead("toolHeadPickaxe", "pickaxe")
             .wear(25, 100, 100, 200, 100).damage(3).recovery(2)
-            .effects(Effect.IGNORES_ARMOR)
+            .effects(Effect.IGNORES_ARMOR, Effect.PLUGS_LEAKS).places(InventoryPlacing::placeTorch)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadPickaxe"));
+    /** Mines like any pickaxe of its gem, but only the tip is one. */
+    public static final ToolProperties GEM_PICKAXE = pickaxe("toolHeadPickaxeGem").durability(0.25F)
+            .effects(Effect.IGNORES_ARMOR, Effect.PLUGS_LEAKS)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadPickaxeGem"));
+    /** For taking walls down. */
+    public static final ToolProperties CONSTRUCTION_PICKAXE = pickaxe("toolHeadConstructionPickaxe").speed(2)
+            .speedOn(state -> state.is(MINED_ROCK), 0.25F)
+            .effects(Effect.IGNORES_ARMOR, Effect.PLUGS_LEAKS, Effect.COLLECTS_DROPS)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadConstructionPickaxe"));
 
     public static final ToolProperties SHOVEL = ToolProperties.withHead("toolHeadShovel", "shovel")
             .wear(50, 100, 100, 200, 100).damage(1.5F)
             .rightClick(ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, 50)
             .useSound(() -> SoundEvents.GRAVEL_BREAK)
+            .effects(Effect.PLUGS_LEAKS).places(InventoryPlacing::placeTorch)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadShovel"));
+    /** Digs up the ground in one piece. */
+    public static final ToolProperties SPADE = ToolProperties.withHead("toolHeadSpade", "spade")
+            .wear(50, 100, 100, 200, 100).damage(1.5F).speed(1.5F)
+            .rightClick(ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, 50)
+            .useSound(() -> SoundEvents.GRAVEL_BREAK)
+            .effects(Effect.PLUGS_LEAKS).places(InventoryPlacing::placeTorch)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadSpade"));
+    /** Shovel, crowbar, saw and sword in one. */
+    public static final ToolProperties UNIVERSAL_SPADE = ToolProperties.inOnePiece(amountOf("toolHeadUniversalSpade"), "universal_spade")
+            .wear(100, 100, 400, 100, 200).damage(3).speed(0.75F)
+            .rightClick(ItemAbilities.SHOVEL_FLATTEN, SoundEvents.SHOVEL_FLATTEN, 50)
+            .useSound(() -> SoundEvents.ITEM_BREAK)
+            .effects(Effect.PLUGS_LEAKS, Effect.COLLECTS_DROPS).places(InventoryPlacing::placeTorch)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadUniversalSpade"));
+    /** Clears away snow, see {@link SweepingItem}. */
+    public static final ToolProperties PLOW = ToolProperties.withHead("toolHeadPlow", "plow")
+            .wear(100, 10, 100, 100, 10)
+            .useSound(() -> SoundEvents.GRAVEL_BREAK)
+            .effects(Effect.COLLECTS_DROPS)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadPlow"));
 
     public static final ToolProperties AXE = ToolProperties.withHead("toolHeadAxe", "axe")
             .wear(50, 1, 100, 200, 100).damage(3)
             .speedOn(state -> state.is(TREE_TRUNKS), 2)
             .speedOn(state -> state.is(SOFT_PLANTS) || state.is(BlockTags.LEAVES), 0.25F)
-            .effects(Effect.FELLS_TREES)
+            .effects(Effect.FELLS_TREES).places(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadAxe"));
+    public static final ToolProperties DOUBLE_AXE = ToolProperties.withHead("toolHeadAxeDouble", "axe")
+            .wear(50, 1, 100, 200, 100).damage(6).durability(1.5F).recovery(1.5F)
+            .speedOn(state -> state.is(TREE_TRUNKS), 2)
+            .speedOn(state -> state.is(SOFT_PLANTS) || state.is(BlockTags.LEAVES), 0.25F)
+            .effects(Effect.FELLS_TREES).places(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadAxeDouble"));
 
     public static final ToolProperties HOE = ToolProperties.withHead("toolHeadHoe", "hoe")
             .wear(50, 100, 100, 200, 100).damage(1.5F).recovery(0.5F)
             .rightClick(ItemAbilities.HOE_TILL, SoundEvents.HOE_TILL, 100)
             .drawnWith(ROD, ofForm(HEAD, "toolHeadHoe"));
+
+    /** "Because a Scythe doesn't make Sense." Mows everything around, see {@link SweepingItem}. */
+    public static final ToolProperties SENSE = ToolProperties.withHead("toolHeadSense", "sense")
+            .damage(3).durability(4)
+            .effects(Effect.BEHEADS)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadSense"));
+
+    /** A blunt hammer from the stone age, see {@link ClubItem}. */
+    public static final ToolProperties CLUB = ToolProperties.inOnePiece(6 * MaterialUnits.UNIT, "hard_hammer")
+            .wear(50, 100, 800, 50, 100).damage(5).speed(0.5F).exhaustion(0.6F).recovery(1.5F)
+            .speedOn(state -> state.is(Blocks.SPAWNER), 128)
+            .effects(Effect.BREAKS_GOLEMS)
+            .drawnWith(ofPicture(HEAD, "club"));
+
+    /** Mines nothing, but whoever dies of it leaves more behind, see {@link ButcheryKnifeItem}. */
+    public static final ToolProperties BUTCHERY_KNIFE = ToolProperties.inOnePiece(4 * MaterialUnits.UNIT, "butchery_knife")
+            .wear(200, 100, 100, 400, 100).speed(0.1F).recovery(2)
+            .drawnWith(ofPicture(HEAD, "butcheryknife"));
+
+    /** Catches bees and takes their hives along. */
+    public static final ToolProperties SCOOP = ToolProperties.inOnePiece(3 * MaterialUnits.UNIT, "scoop")
+            .wear(200, 100, 100, 200, 100)
+            .effects(Effect.COLLECTS_DROPS)
+            .useSound(() -> SoundEvents.WOOL_BREAK)
+            .drawnWith(ofPicture(HEAD, "scoop"));
+
+    /** For bending small pipes in the crafting grid. It mines nothing. */
+    public static final ToolProperties SMALL_BENDING_CYLINDER = ToolProperties.inOnePiece(3 * MaterialUnits.UNIT, "bending_cylinder")
+            .wear(50, 100, 25, 200, 100).damage(1.5F)
+            .drawnWith(ofPicture(HEAD, "bending_cylinder_small"));
+
+    /** Lights things, sometimes. See {@link FlintAndTinderItem}. */
+    public static final ToolProperties FLINT_AND_TINDER = ToolProperties.inOnePiece(0, "flint_and_tinder")
+            .durability(0.25F)
+            .effects(Effect.BREAKS_HARMLESSLY)
+            .useSound(() -> SoundEvents.FLINTANDSTEEL_USE)
+            .drawnWith(ofPicture(HEAD, "flint_tinder"));
+
+    /** Continues a wall or floor, see {@link BuilderWandItem}. */
+    public static final ToolProperties BUILDER_WAND = ToolProperties.withHead("toolHeadBuilderwand", "builder_wand")
+            .wear(1, 100, 100, 100, 100).durability(0.1F)
+            .effects(Effect.COLLECTS_DROPS, Effect.BREAKS_HARMLESSLY)
+            .useSound(() -> SoundEvents.EXPERIENCE_ORB_PICKUP)
+            .sounds(() -> SoundEvents.EXPERIENCE_ORB_PICKUP, () -> SoundEvents.EXPERIENCE_ORB_PICKUP, () -> SoundEvents.EXPERIENCE_ORB_PICKUP)
+            .drawnWith(ROD, ofForm(HEAD, "toolHeadBuilderwand"));
 
     /** Takes saplings instead of leaves, see {@link LeafTrimming}. */
     public static final ToolProperties BRANCH_CUTTER = ToolProperties.inOnePiece(5 * MaterialUnits.UNIT, "branch_cutter")
@@ -181,6 +269,11 @@ public final class ToolTypes {
                 .effects(Effect.BREAKS_GOLEMS, Effect.COLLECTS_DROPS)
                 .useSound(GTSounds.WRENCH)
                 .drawnWith(ofPicture(HEAD, picture));
+    }
+
+    /** The numbers of {@link #PICKAXE}. */
+    private static ToolProperties.Builder pickaxe(String head) {
+        return ToolProperties.withHead(head, "pickaxe").wear(25, 100, 100, 200, 100).damage(3).recovery(2).places(InventoryPlacing::placeTorch);
     }
 
     private static boolean isSoft(Material material) {
