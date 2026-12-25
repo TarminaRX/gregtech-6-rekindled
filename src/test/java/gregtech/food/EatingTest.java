@@ -128,8 +128,9 @@ class EatingTest {
     }
 
     @Test
-    void everyDrinkIsKnown() {
-        assertEquals(345, FoodStats.ofFluids().size());
-        assertTrue(FoodStats.ofFluids().get("applesmoothie").isDrink());
+    void bottlesAreKnownAsWell() {
+        FoodStat ketchup = FoodStats.ofItem("gregtech:gt.multiitem.bottles", 3101).orElseThrow();
+        assertTrue(ketchup.isDrink());
+        assertFalse(FoodStats.ofItem("gregtech:gt.multiitem.bottles", 2201).isPresent(), "Nobody drinks dye");
     }
 }

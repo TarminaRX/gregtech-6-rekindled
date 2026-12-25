@@ -81,7 +81,7 @@ tasks.named('processResources') {
     from('reference') {
         include 'materials.json', 'prefixes.json', 'names.json', 'machines.json', 'smelting.json', 'worldgen.json', 'fluids.json', 'material-fluids.json', 'recipe-maps.json',
                 'alloys.json', 'molds.json', 'item-contents.json',
-                'food-stats.json', 'food-items.json', 'food-doses.json', 'drink-stats.json', 'sandwich-ingredients.json'
+                'food-stats.json', 'food-items.json', 'food-doses.json', 'sandwich-ingredients.json'
         // The ones that gregtech.recipe.exported reads.
         ['autoclave', 'autocrafting', 'bath', 'bedrockorelist', 'boxinator', 'bumblelyzer', 'burnmixer', 'canner',
          'catalyticcracking', 'centrifuge', 'coagulator', 'cokeoven', 'compressor', 'crusher', 'cryodistillationtower',

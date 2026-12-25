@@ -16,10 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** What the original's food and drinks do, from the exported data. */
+/** What the original's food and bottles do, from the exported data. */
 public final class FoodStats {
     private static final String ITEMS = "food-stats.json";
-    private static final String DRINKS = "drink-stats.json";
 
     /** By their names in the original. Its slowness of digging is spelled in a way of its own. */
     private static final Map<String, Holder<MobEffect>> EFFECTS = Map.ofEntries(
@@ -50,14 +49,11 @@ public final class FoodStats {
     /** @param foreign whether it belongs to another mod, without which it does nothing */
     private record Effect(String effect, boolean foreign, int ticks, int amplifier, int percent) {}
 
-    /** What a bottle holds. */
-    private record Contained(String fluid) {}
-
-    /** One line of either file. Bottles whose fluid says what they do have no {@code effects}. */
-    private record Record(String item, int meta, String fluid, int food, float saturation, float hydration, float temperature,
+    /** One line of the file. Bottles of something that nobody drinks have no {@code effects}. */
+    private record Record(String item, int meta, int food, float saturation, float hydration, float temperature,
                           int alcohol, int caffeine, int dehydration, int sugar, int fat, int radiation, boolean isDrink, boolean alwaysEdible,
                           boolean rotten, boolean explosive, boolean milk, boolean extinguish, int rebreathe, List<Effect> effects,
-                          FoodType.Remains emptyContainer, Contained contains) {
+                          FoodType.Remains emptyContainer) {
         FoodStat stat() {
             return new FoodStat(food, saturation, hydration, temperature, new Doses(alcohol, caffeine, dehydration, sugar, fat, radiation),
                     effects.stream().filter(Record::happens).map(Record::chance).toList(), isDrink, alwaysEdible, rotten, explosive, milk, extinguish, rebreathe);
@@ -87,20 +83,13 @@ public final class FoodStats {
     /** Read when it is needed for the first time. */
     private static final class Loaded {
         static final Map<String, Map<Integer, FoodStat>> OF_ITEMS = new HashMap<>();
-        static final Map<String, FoodStat> OF_DRINKS = new HashMap<>();
         static final Map<String, FoodType.Remains> REMAINS = new HashMap<>();
 
         static {
-            for (Record drink : read(DRINKS)) OF_DRINKS.put(drink.fluid, drink.stat());
-            for (Record food : read(ITEMS)) {
-                FoodStat stat = food.effects != null ? food.stat() : food.contains == null ? null : OF_DRINKS.get(food.contains.fluid);
-                if (stat != null) OF_ITEMS.computeIfAbsent(food.item, item -> new HashMap<>()).put(food.meta, stat);
+            for (Record food : ReferenceDataLoader.read(ITEMS, new TypeToken<List<Record>>() {})) {
+                if (food.effects != null) OF_ITEMS.computeIfAbsent(food.item, item -> new HashMap<>()).put(food.meta, food.stat());
                 if (food.emptyContainer != null) REMAINS.put(food.item + ":" + food.meta, food.emptyContainer);
             }
-        }
-
-        private static List<Record> read(String file) {
-            return ReferenceDataLoader.read(file, new TypeToken<>() {});
         }
     }
 
@@ -125,10 +114,5 @@ public final class FoodStats {
     static ItemStack remainsOf(String oldName, int meta) {
         FoodType.Remains remains = Loaded.REMAINS.get(oldName + ":" + meta);
         return remains == null ? ItemStack.EMPTY : remains.create();
-    }
-
-    /** What drinking a fluid does, by its name in the original. Everything that is not in here cannot be drunk. */
-    public static Map<String, FoodStat> ofFluids() {
-        return Map.copyOf(Loaded.OF_DRINKS);
     }
 }

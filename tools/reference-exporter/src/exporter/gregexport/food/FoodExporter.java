@@ -11,7 +11,7 @@ import gregapi.item.multiitem.MultiItemRandom;
 import gregapi.item.multiitem.behaviors.Behavior_Turn_Into;
 import gregapi.item.multiitem.behaviors.IBehavior;
 import gregapi.item.multiitem.food.FoodStat;
-import gregapi.item.multiitem.food.FoodStatDrink;
+import gregapi.item.multiitem.food.FoodStatFluid;
 import gregapi.item.multiitem.food.FoodStatLink;
 import gregapi.item.multiitem.food.IFoodStat;
 import gregapi.oredict.OreDictItemData;
@@ -26,6 +26,7 @@ import gregexport.data.Stacks;
 import net.minecraft.item.EnumAction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.io.IOException;
@@ -42,8 +43,7 @@ import java.util.TreeSet;
  * Writes everything about eating and drinking.
  *
  * <ul>
- * <li>food-stats.json: what every edible item does. Bottles of something in drink-stats.json only name the fluid they contain.
- * <li>drink-stats.json: the same for fluids, by their names.
+ * <li>food-stats.json: what every edible item does. Bottles do what the fluid in them does.
  * <li>food-items.json: names, stack sizes and so on of all items in the groups for food, cans and bottles, edible or not.
  * <li>food-doses.json: what items of vanilla do to the body besides filling the stomach.
  * <li>sandwich-ingredients.json: what goes on a sandwich, and what each kind looks like.
@@ -70,20 +70,17 @@ public final class FoodExporter {
 		for (MultiItemRandom group : groups) {
 			for (Map.Entry<Short, IFoodStat> entry : new TreeMap<>(group.mFoodStats).entrySet()) {
 				ItemStack stack = ST.make(group, 1, entry.getKey());
+				FluidStack contained = FL.getFluid(stack, true);
+				IFoodStat stat = entry.getValue() instanceof FoodStatFluid && contained != null
+					? CS.DrinksGT.REGISTER.get(contained.getFluid().getName()) : entry.getValue();
 				stats.add(describe(Json.fields().with("item", ST.regName(stack)).with("meta", entry.getKey())
-					.withOptional("contains", Stacks.describe(FL.getFluid(stack, true))), entry.getValue()));
+					.withOptional("contains", Stacks.describe(contained)), stat));
 			}
 		}
 		for (MultiItemRandom group : groups.subList(0, 3))
 			for (int meta = group.mEnabledItems.nextSetBit(0); meta >= 0; meta = group.mEnabledItems.nextSetBit(meta + 1)) items.add(item(group, meta));
 		output.writeArray("food-stats.json", stats);
 		output.writeArray("food-items.json", items);
-
-		List<Json.Fields> drinks = new ArrayList<>();
-		for (Map.Entry<String, IFoodStat> entry : new TreeMap<>(CS.DrinksGT.REGISTER).entrySet()) {
-			drinks.add(describe(Json.fields().with("fluid", entry.getKey()).with("tooltip", LH.get("gt.drink." + entry.getKey(), "")), entry.getValue()));
-		}
-		output.writeArray("drink-stats.json", drinks);
 
 		Map<String, Json.Fields> doses = new TreeMap<>();
 		for (Map.Entry<ItemStackContainer, int[]> entry : CS.FoodsGT.MAP.entrySet())
@@ -182,7 +179,6 @@ public final class FoodExporter {
 		while (stat instanceof FoodStatLink) stat = ((FoodStatLink)stat).mStats;
 		if (!(stat instanceof FoodStat)) return fields.with("class", stat == null ? "none" : stat.getClass().getSimpleName());
 		FoodStat food = (FoodStat)stat;
-		if (food instanceof FoodStatDrink) fields.withOptional("drink", ((FoodStatDrink)food).mFluid);
 		List<Json.Fields> effects = new ArrayList<>();
 		int[] raw = (int[])read(food, "mPotionEffects");
 		for (int i = 0; i + 3 < raw.length; i += 4) {
