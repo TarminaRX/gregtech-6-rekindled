@@ -27,11 +27,21 @@ public final class FluxNeighbours {
 
     /** @return how many packets were used */
     public long insert(Direction side, EnergyType type, long size, long packets) {
-        long flux = FluxExchange.fluxPerPacket(type, size);
         // Machines of this mod know their own kinds of energy and never take one for another.
-        if (flux == 0 || packets <= 0 || own.get(side) != null) return own.insert(side, type, size, packets);
-        IEnergyStorage storage = storage(side);
-        return storage == null ? 0 : FluxExchange.packetsUsed(storage.receiveEnergy(FluxExchange.offer(flux, packets), false), flux, packets);
+        if (FluxExchange.fluxPerPacket(type, size) == 0 || own.get(side) != null) return own.insert(side, type, size, packets);
+        return give(storage(side), type, size, packets);
+    }
+
+    /**
+     * Gives packets to a machine of another mod.
+     *
+     * @param storage may be null
+     * @return how many packets were used
+     */
+    public static long give(@Nullable IEnergyStorage storage, EnergyType type, long size, long packets) {
+        long flux = FluxExchange.fluxPerPacket(type, size);
+        if (storage == null || flux == 0 || packets <= 0) return 0;
+        return FluxExchange.packetsUsed(storage.receiveEnergy(FluxExchange.offer(flux, packets), false), flux, packets);
     }
 
     private @Nullable IEnergyStorage storage(Direction side) {
