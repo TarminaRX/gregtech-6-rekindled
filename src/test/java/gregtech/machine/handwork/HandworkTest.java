@@ -1,11 +1,13 @@
 package gregtech.machine.handwork;
 
+import gregtech.GregTech;
 import gregtech.TestPlayers;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTHandwork;
 import gregtech.registry.GTTools;
 import gregtech.tool.ToolWear;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -361,8 +363,8 @@ class HandworkTest {
     @Test
     void aHammerMakesCoinsOutOfTinyPlates(MinecraftServer server) {
         HandworkSite.with(server, "coinage_mold", site -> {
-            Coinage.use(material -> material.name().equals("Gold") ? new ItemStack(Items.SUNFLOWER) : ItemStack.EMPTY);
             ItemStack plates = stack("plateTiny", "Gold", 2);
+            Item coin = BuiltInRegistries.ITEM.get(GregTech.id("coin/gold"));
             site.hold(new ItemStack(Items.GOLD_INGOT)).clickTop(MIDDLE, MIDDLE);
             assertEquals(1, site.held().getCount());
             site.hold(plates.copy()).clickTop(MIDDLE, MIDDLE);
@@ -372,19 +374,18 @@ class HandworkTest {
             assertTrue(slot(site, 0).is(plates.getItem()) || site.carried(plates.getItem()) > 0, "Only from above");
             if (slot(site, 0).isEmpty()) site.items(Direction.UP).insertItem(0, plates.copyWithCount(1), false);
             site.hold(tool(GTTools.HARD_HAMMER.get())).clickTop(MIDDLE, MIDDLE);
-            assertTrue(slot(site, 0).is(Items.SUNFLOWER));
+            assertTrue(slot(site, 0).is(coin));
             assertTrue(ToolWear.current(site.held()) > 0);
             assertEquals(1, site.items(Direction.DOWN).extractItem(0, 1, true).getCount());
             site.hold(ItemStack.EMPTY).clickSide(Direction.NORTH);
-            assertEquals(1, site.carried(Items.SUNFLOWER));
+            assertEquals(1, site.carried(coin));
             assertEquals(1, site.items(Direction.UP).insertItem(0, plates.copy(), false).getCount());
 
-            // There are no coins of everything.
+            // Any metal will do.
             site.entity(CoinageMoldBlockEntity.class).slots().setStackInSlot(0, stack("plateTiny", "Tin", 1));
-            site.hold(tool(GTTools.HARD_HAMMER.get()));
-            assertFalse(site.entity(CoinageMoldBlockEntity.class).strike());
-            assertTrue(slot(site, 0).is(stack("plateTiny", "Tin", 1).getItem()));
-            Coinage.use(Coinage::ordinaryCoin);
+            assertTrue(site.entity(CoinageMoldBlockEntity.class).strike());
+            assertTrue(slot(site, 0).is(BuiltInRegistries.ITEM.get(GregTech.id("coin/tin"))));
+            assertFalse(site.entity(CoinageMoldBlockEntity.class).strike(), "It is a coin already");
         });
     }
 
