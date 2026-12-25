@@ -2,11 +2,21 @@ package gregtech.book;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gregtech.TestLevels;
+import gregtech.TestPlayers;
 import gregtech.machine.TestSite;
+import gregtech.machine.storage.DungeonLoot;
 import gregtech.recipe.ReferenceRecipes;
 import gregtech.registry.GTBooks;
 import gregtech.registry.OldItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -27,6 +37,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -151,20 +162,37 @@ class BooksTest {
     }
 
     @Test
-    void dustyBooksWaitForTheirTreasure(MinecraftServer server) {
-        TestSite.on(server, site -> {
-            site.level.setBlockAndUpdate(site.center(), Blocks.STONE.defaultBlockState());
-            var player = gregtech.TestPlayers.holding(site.level, new ItemStack(GTBooks.get(GTBooks.DUSTY_GUIDE_BOOK)));
-            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(site.center()), net.minecraft.core.Direction.UP,
-                    site.center(), false);
-            player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-            // Without the loot table of guide books, nothing comes out and the book stays.
-            if (site.level.getServer().reloadableRegistries().getLootTable(GTBooks.BOOK_LOOT) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
-                assertEquals(1, player.getMainHandItem().getCount());
-            } else {
-                assertTrue(player.getMainHandItem().isEmpty());
+    void chestsOfBooksHoldReadableBooks(MinecraftServer server) {
+        ServerLevel level = TestLevels.overworld(server);
+        Set<String> found = new TreeSet<>();
+        for (String kind : List.of("gt.books", "gt.matdicts")) {
+            for (int chest = 0; chest < 50; chest++) {
+                for (ItemStack book : DungeonLoot.roll(level, BlockPos.ZERO, DungeonLoot.byOldName().get(kind).table(), 0)) {
+                    assertTrue(GTBooks.isBook(book), book.toString());
+                    found.add(BookText.coverOf(book).orElseThrow(() -> new AssertionError(book.getComponentsPatch().toString())).title());
+                }
             }
-        });
+        }
+        assertTrue(found.contains("Steam Manual"), found.toString());
+        assertTrue(found.size() > 30, found.toString());
+    }
+
+    @Test
+    void dustyBooksBecomeReadableBooks(MinecraftServer server) {
+        for (int dusty : List.of(GTBooks.DUSTY_GUIDE_BOOK, GTBooks.DUSTY_MATERIAL_DICTIONARY)) {
+            TestSite.on(server, site -> {
+                site.level.setBlockAndUpdate(site.center(), Blocks.STONE.defaultBlockState());
+                ServerPlayer player = TestPlayers.holding(site.level, new ItemStack(GTBooks.get(dusty), 2));
+                BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(site.center()), Direction.UP, site.center(), false);
+                List<ItemEntity> dropped = site.itemsDroppedBy(() -> player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit));
+                assertEquals(1, player.getMainHandItem().getCount());
+                assertEquals(1, dropped.size());
+                ItemStack book = dropped.getFirst().getItem();
+                assertTrue(BookText.coverOf(book).isPresent(), book.toString());
+                assertEquals(dusty == GTBooks.DUSTY_MATERIAL_DICTIONARY, book.get(GTBooks.BOOK.get()).startsWith(BookLibrary.DICTIONARY));
+                assertEquals(site.center().above(), dropped.getFirst().blockPosition());
+            });
+        }
         assertEquals(List.of(GTBooks.get(32002), GTBooks.get(32003)), ((LootBookItem) GTBooks.get(GTBooks.DUSTY_MATERIAL_DICTIONARY)).examples().stream()
                 .map(ItemStack::getItem).toList());
     }

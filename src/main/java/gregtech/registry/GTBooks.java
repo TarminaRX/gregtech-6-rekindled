@@ -12,12 +12,10 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -53,8 +51,8 @@ public final class GTBooks {
     public static final int DUSTY_GUIDE_BOOK = 32_765;
     public static final int DUSTY_MATERIAL_DICTIONARY = 32_766;
     /** What dusty books turn into, by the names of the original's kinds of treasure. */
-    public static final ResourceKey<LootTable> BOOK_LOOT = ResourceKey.create(Registries.LOOT_TABLE, GregTech.id("chests/books"));
-    public static final ResourceKey<LootTable> DICTIONARY_LOOT = ResourceKey.create(Registries.LOOT_TABLE, GregTech.id("chests/matdicts"));
+    public static final String BOOK_LOOT = "gt.books";
+    public static final String DICTIONARY_LOOT = "gt.matdicts";
 
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GregTech.MOD_ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, GregTech.MOD_ID);
