@@ -23,20 +23,29 @@ public final class WrenchItem extends MaterialToolItem {
     /** Goes before the block's own reaction, so that turning a machine does not open its screen. */
     @Override
     public InteractionResult onItemUseFirst(ItemStack tool, UseOnContext context) {
+        return isForTurning(context) ? turn(this, tool, context) : super.onItemUseFirst(tool, context);
+    }
+
+    /** Whether the server has to try {@link #turn}. */
+    public static boolean isForTurning(UseOnContext context) {
+        return !context.getLevel().isClientSide && context.getPlayer() != null
+                && context.getLevel().getBlockState(context.getClickedPos()).getBlock() instanceof Turnable;
+    }
+
+    /** Turns a block to the side that was clicked, if it can face there. */
+    public static InteractionResult turn(MaterialToolItem item, ItemStack tool, UseOnContext context) {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
-        if (level.isClientSide || context.getPlayer() == null || !(state.getBlock() instanceof Turnable block)) {
-            return super.onItemUseFirst(tool, context);
-        }
+        Turnable block = (Turnable) state.getBlock();
         Direction target = targetSide(context.getClickedFace(), context.getClickLocation().subtract(Vec3.atLowerCornerOf(pos)));
         if (!block.facingProperty().getPossibleValues().contains(target) || !mayFace(block, state, target)) return InteractionResult.PASS;
 
         level.setBlock(pos, state.setValue(block.facingProperty(), target), Block.UPDATE_ALL);
         // Pipes and hoppers may use other sides now.
         level.invalidateCapabilities(pos);
-        ToolWear.addAndBreak(tool, properties().wear().perUse(), context.getPlayer());
-        playUseSound(level, pos);
+        ToolWear.addAndBreak(tool, item.properties().wear().perUse(), context.getPlayer());
+        item.playUseSound(level, pos);
         return InteractionResult.SUCCESS;
     }
 

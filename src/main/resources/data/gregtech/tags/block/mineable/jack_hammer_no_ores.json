@@ -1,0 +1,12 @@
+{
+  "values": [
+    "#gregtech:infested",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:terracotta",
+    "#c:sandstone/blocks",
+    "#c:cobblestones",
+    "#c:obsidians",
+    "minecraft:end_stone"
+  ]
+}
