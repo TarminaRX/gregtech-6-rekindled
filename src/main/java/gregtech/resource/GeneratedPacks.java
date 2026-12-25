@@ -67,6 +67,7 @@ public final class GeneratedPacks {
                 LogisticsAssets.addTo(files);
                 TreeAssets.addTo(files);
                 PlantAssets.addTo(files);
+                BeeAssets.addTo(files);
                 LitterAssets.addTo(files);
                 WoodAssets.addTo(files);
                 BuildingAssets.addTo(files);
@@ -108,6 +109,7 @@ public final class GeneratedPacks {
                 LogisticsData.addTo(files);
                 TreeData.addTo(files);
                 PlantData.addTo(files);
+                BeeData.addTo(files);
                 LitterAssets.addTagsTo(files);
                 WoodData.addTo(files);
                 BuildingData.addTo(files);
