@@ -40,6 +40,7 @@ public final class GeneratedPacks {
                 SteamMachineAssets.addTo(files);
                 MortarAssets.addTo(files);
                 CasingAssets.addTo(files);
+                StorageBlockAssets.addTo(files);
                 CrucibleAssets.addTo(files);
                 TankAssets.addTo(files);
                 FluidAssets.addTo(files);
@@ -61,6 +62,7 @@ public final class GeneratedPacks {
                 SteamMachineData.addTo(files);
                 MortarData.addTo(files);
                 CasingData.addTo(files);
+                StorageBlockData.addTo(files);
                 CrucibleData.addTo(files);
                 TankData.addTo(files);
                 FluidAssets.addTagsTo(files);

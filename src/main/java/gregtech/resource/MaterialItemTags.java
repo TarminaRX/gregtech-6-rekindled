@@ -9,6 +9,7 @@ import gregtech.material.MaterialGroup;
 import gregtech.material.ResourceNames;
 import gregtech.registry.GTCasings;
 import gregtech.registry.GTMaterialItems;
+import gregtech.registry.GTStorageBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -56,6 +57,7 @@ public final class MaterialItemTags {
         Map<ResourceLocation, String> files = new HashMap<>();
         GTMaterialItems.all().forEach((form, items) -> addForm(files, form, items));
         GTCasings.all().forEach((form, casings) -> addForm(files, form, casings));
+        GTStorageBlocks.all().forEach((form, blocks) -> addForm(files, form, blocks));
         return files;
     }
 

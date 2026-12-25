@@ -25,13 +25,14 @@ public record MachineCasing(String formName, float baseHardness, float baseResis
             new MachineCasing("casingMachineDouble", 2, 6, true),
             new MachineCasing("casingMachineQuadruple", 4, 12, true),
             new MachineCasing("casingMachineDense", 9, 18, true),
-            new MachineCasing("blockSolid", 1.7F, 5, false));
+            new MachineCasing(StorageBlockType.SOLID.formName(), StorageBlockType.SOLID.baseHardness(), StorageBlockType.SOLID.baseResistance(), false));
 
     public MaterialForm form() {
         return MaterialCatalog.get().form(formName);
     }
 
     public Block createBlock(Material material) {
+        if (!isHull) return StorageBlockType.SOLID.createBlock(material);
         int levels = 1 + material.toolQuality();
         return new Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL)

@@ -2,7 +2,10 @@ package gregtech.registry;
 
 import gregtech.GregTech;
 import gregtech.block.MachineCasing;
+import gregtech.block.StorageBlock;
+import gregtech.block.StorageBlockType;
 import gregtech.item.MaterialBlockItem;
+import gregtech.item.StorageBlockItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
@@ -51,9 +54,10 @@ public final class GTCasings {
     }
 
     private static DeferredBlock<Block> create(MachineCasing casing, Material material) {
-        String path = ResourceNames.itemPath(casing.form(), material);
+        String path = casing.isHull() ? ResourceNames.itemPath(casing.form(), material) : StorageBlockType.SOLID.blockPath(material);
         DeferredBlock<Block> block = BLOCKS.register(path, () -> casing.createBlock(material));
-        ITEMS.register(path, () -> new MaterialBlockItem(block.get(), casing.form(), material));
+        ITEMS.register(path, () -> block.get() instanceof StorageBlock cast
+                ? new StorageBlockItem(cast) : new MaterialBlockItem(block.get(), casing.form(), material));
         return block;
     }
 }

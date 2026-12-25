@@ -92,6 +92,7 @@ public final class MaterialItemLookup {
         if (vanilla != null) return Optional.of(vanilla);
         return GTMaterialItems.find(form, material).<Item>map(DeferredHolder::get)
                 .or(() -> GTCasings.find(form, material).map(DeferredBlock::asItem))
+                .or(() -> GTStorageBlocks.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTPipes.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> GTWires.find(form, material).map(DeferredBlock::asItem))
                 .or(() -> Optional.ofNullable(GTElectric.crystals().get(new Content(form, material))).map(DeferredHolder::get));
