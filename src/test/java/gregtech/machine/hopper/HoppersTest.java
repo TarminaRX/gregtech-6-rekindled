@@ -51,7 +51,8 @@ class HoppersTest {
     }
 
     private static ChestBlockEntity chest(TestSite site, BlockPos pos) {
-        site.level.setBlock(pos, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
+        // Hoppers that are asleep have to hear about it.
+        site.level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
         return (ChestBlockEntity) site.level.getBlockEntity(pos);
     }
 
