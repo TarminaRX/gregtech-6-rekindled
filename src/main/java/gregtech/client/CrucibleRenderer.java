@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Draws the surface of what is in a crucible. It rises as the crucible fills up. */
 final class CrucibleRenderer implements BlockEntityRenderer<CrucibleBlockEntity> {
-    private static final ResourceLocation SOLID = GregTech.id("block/machine/crucible/solid");
-    private static final int DARK_GRAY = 0xFF404040;
+    static final ResourceLocation SOLID = GregTech.id("block/machine/crucible/solid");
+    static final int DARK_GRAY = 0xFF404040;
     /** Slightly inside the walls, so that the edges do not flicker. */
     private static final float RIM = 1.9F / 16;
     private static final float BOTTOM = 2 / 16F;

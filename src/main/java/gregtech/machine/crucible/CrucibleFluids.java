@@ -17,7 +17,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import java.util.List;
 
 /** Fills buckets, bottles and other containers from a crucible, or empties them into it. */
-record CrucibleFluids(CrucibleBlockEntity crucible, Player player) {
+record CrucibleFluids(CrucibleInterior crucible, Player player) {
     /** Liquids that are not hot can be taken out at any temperature. */
     private static final long HOT = 320;
     /** What is poured in is always properly molten, and never boils. */
@@ -42,7 +42,7 @@ record CrucibleFluids(CrucibleBlockEntity crucible, Player player) {
         if (temperature >= HOT && crucible.process().temperature() < temperature) return;
         FluidContainers.fill(held, fluid).ifPresent(filled -> {
             contents.remove(top, MaterialFluids.materialIn(top, MatterState.LIQUID, filled.amount(), Rounding.UP));
-            crucible.setChanged();
+            crucible.onChanged();
             FluidContainers.replaceHeld(player, hand, filled.container());
         });
     }
@@ -55,8 +55,7 @@ record CrucibleFluids(CrucibleBlockEntity crucible, Player player) {
         long temperature = Math.min(material.boilingPoint() - 1,
                 Math.max(material.meltingPoint() + ABOVE_MELTING_POINT, fluid.getFluidType().getTemperature(fluid)));
         FluidContainers.drain(held, fluid.getAmount()).ifPresent(rest -> {
-            if (!crucible.process().add(List.of(added), temperature)) return;
-            crucible.setChanged();
+            if (!crucible.add(List.of(added), temperature)) return;
             FluidContainers.replaceHeld(player, hand, rest);
         });
     }

@@ -4,7 +4,7 @@ import gregtech.material.Material;
 
 /** Something that molten metal can flow into, and that decides itself how much it takes. */
 @FunctionalInterface
-interface MetalTaker {
+public interface MetalTaker {
     /**
      * @param available   how much there is
      * @param temperature of the metal, in Kelvin

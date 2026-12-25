@@ -127,8 +127,8 @@ public abstract class CastingBlockEntity extends BlockEntity implements MetalTak
         switch (process.cool(outside)) {
             case MOLD_MELTED -> {
                 inventory.setStackInSlot(0, ItemStack.EMPTY);
-                CrucibleBlockEntity.fizz(level, pos);
-                CrucibleBlockEntity.turnIntoLava(level, pos);
+                CrucibleInterior.fizz(level, pos);
+                CrucibleInterior.turnIntoLava(level, pos);
                 return;
             }
             case SOLID -> {

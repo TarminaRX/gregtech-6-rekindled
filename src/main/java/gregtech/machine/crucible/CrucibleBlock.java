@@ -75,7 +75,7 @@ public final class CrucibleBlock extends FoundryBlock implements EntityBlock, Me
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        if (level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) crucible.takeTemperatureOfSurroundings();
+        if (level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) crucible.interior().takeTemperatureOfSurroundings();
     }
 
     @Override
@@ -95,14 +95,14 @@ public final class CrucibleBlock extends FoundryBlock implements EntityBlock, Me
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
         if (!level.isClientSide && !player.hasInfiniteMaterials()
                 && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible && crucible.isTooHotToMove()) {
-            return crucible.spill(level, pos);
+            return crucible.interior().spill();
         }
         return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) crucible.dropItem();
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) crucible.interior().dropItem();
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
@@ -118,7 +118,7 @@ public final class CrucibleBlock extends FoundryBlock implements EntityBlock, Me
 
     @Override
     public long catchMetal(Level level, BlockPos pos, Material material, long available, long temperature) {
-        return level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible ? crucible.fill(material, available, temperature) : 0;
+        return level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible ? crucible.interior().fill(material, available, temperature) : 0;
     }
 
     @Override
@@ -129,7 +129,7 @@ public final class CrucibleBlock extends FoundryBlock implements EntityBlock, Me
             return Hammerable.NORMAL_EFFORT;
         }
         if (tool != ToolTypes.SHOVEL || context.getClickedFace() != Direction.UP || context.getPlayer() == null) return 0;
-        return new CrucibleScooping(crucible, context.getPlayer()).withShovel();
+        return crucible.interior().useShovel(context.getPlayer());
     }
 
     @Override
@@ -137,7 +137,7 @@ public final class CrucibleBlock extends FoundryBlock implements EntityBlock, Me
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (hit.getDirection() != Direction.UP) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
-            if (!new CrucibleScooping(crucible, player).byHand(hand)) new CrucibleFluids(crucible, player).useContainer(hand);
+            crucible.interior().useHand(player, hand);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
