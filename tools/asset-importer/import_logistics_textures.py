@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Copies the pictures of logistics wire, drum and covers, and of extenders, bridges and filters.
+"""Copies the pictures of laser wire, logistics wire, drum and covers, and of extenders, bridges and filters.
 
-Needs the original source in old_ver/upstream, and Pillow to lay the two pictures of the wire on each other.
+Needs the original source in old_ver/upstream, and Pillow to lay the two pictures of each wire on each other.
 Run from anywhere: python3 tools/asset-importer/import_logistics_textures.py [folder of the original source]
 """
 import re
@@ -24,6 +24,7 @@ FOLDERS = {
     "blocks/machines/extenders": "block/machine/extender",
 }
 FILES = {"gui/machines/Filter": "gui/machine/filter", "gui/machines/FilterPrefix": "gui/machine/filter_forms"}
+WIRES = {"LOGISTICS_WIRE": "logistics_wire", "FIBER_WIRE": "laser_fiber_wire"}
 
 
 def main() -> None:
@@ -35,9 +36,10 @@ def main() -> None:
         (TARGET / target).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / f"{source}.png", TARGET / f"{target}.png")
 
-    # Nothing colours the wire, so one picture is enough.
-    wire, overlay = (Image.open(SOURCE / f"blocks/iconsets/LOGISTICS_WIRE{part}.png").convert("RGBA") for part in ("", "_OVERLAY"))
-    Image.alpha_composite(wire, overlay).save(TARGET / "block/machine/logistics_wire.png")
+    # Nothing colours these wires, so one picture is enough for each.
+    for source, target in WIRES.items():
+        wire, overlay = (Image.open(SOURCE / f"blocks/iconsets/{source}{part}.png").convert("RGBA") for part in ("", "_OVERLAY"))
+        Image.alpha_composite(wire, overlay).save(TARGET / f"block/machine/{target}.png")
     print(f"Copied {len(FOLDERS)} folders and {len(files)} pictures")
 
 

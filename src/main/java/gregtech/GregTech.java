@@ -17,6 +17,7 @@ import gregtech.registry.GTExtenders;
 import gregtech.registry.GTExtruderShapes;
 import gregtech.registry.GTFeatures;
 import gregtech.registry.GTFluids;
+import gregtech.registry.GTLaserWire;
 import gregtech.registry.GTLogistics;
 import gregtech.registry.GTLoot;
 import gregtech.registry.GTMachines;
@@ -75,6 +76,7 @@ public final class GregTech {
         GTFluids.register(modBus);
         GTPipes.register(modBus);
         GTWires.register(modBus);
+        GTLaserWire.register(modBus);
         GTTanks.register(modBus);
         GTRotation.register(modBus);
         GTElectric.register(modBus);
