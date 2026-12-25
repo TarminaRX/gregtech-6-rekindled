@@ -102,6 +102,7 @@ public final class MortarRecipes {
         recipes.add(Items.COCOA_BEANS, new RecipeOutput(material("dustSmall", "Cocoa", 4), 4000), 16);
         recipes.add(material("plantGtBlossom", "Tea", 1).getItem(),
                 new RecipeOutput(material("dustTiny", "Tea", 2), 4500), 16);
+        IndicatorPlants.addGrinding(recipes);
         return recipes.build();
     }
 

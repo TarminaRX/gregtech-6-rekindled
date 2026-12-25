@@ -26,6 +26,7 @@ public final class OreBlockTypes {
             loose("gravel", "oreGravel", "Stone", OreGround.GRAVEL, vanilla("gravel"), 0.6F, 0.8F),
             loose("sand", "oreSand", "Sand", OreGround.SAND, vanilla("sand"), 0.4F, 0.6F),
             loose("red_sand", "oreRedSand", "RedSand", OreGround.SAND, vanilla("red_sand"), 0.4F, 0.6F),
+            unbreakable("bedrock", "oreBedrock", vanilla("bedrock"), 3_600_000),
             rock("GraniteBlack", "oreBlackgranite", 3.0F, 6.0F, 1.5F, 3.0F),
             rock("GraniteRed", "oreRedgranite", 3.0F, 6.0F, 1.5F, 3.0F),
             rock("Basalt", "oreBasalt", 2.0F, 3.0F, 1.0F, 1.5F),
@@ -82,6 +83,13 @@ public final class OreBlockTypes {
                         brokenHardness, brokenResistance, 0, groundMaterial, dragonProof, NO_EXPERIENCE),
                 new OreBlockType(host, OreKind.SMALL, SMALL_ORE_FORM, OreGround.ROCK, texture,
                         hardness, resistance, 0, groundMaterial, dragonProof, SMALL_ORE_EXPERIENCE));
+    }
+
+    /** Only a drill gets anything out of these. The tool level is the highest there is. */
+    private static List<OreBlockType> unbreakable(String host, String form, HostTexture texture, float resistance) {
+        return Stream.of(OreKind.NORMAL, OreKind.SMALL).map(kind -> new OreBlockType(
+                host, kind, kind == OreKind.SMALL ? SMALL_ORE_FORM : form, OreGround.ROCK, texture,
+                OreBlockType.UNBREAKABLE, resistance, OreBlockType.HIGHEST_TOOL_LEVEL, "Stone", true, NO_EXPERIENCE)).toList();
     }
 
     private static List<OreBlockType> loose(

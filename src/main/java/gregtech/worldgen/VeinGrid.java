@@ -1,4 +1,6 @@
 package gregtech.worldgen;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 
 import java.util.List;
 import java.util.Random;
@@ -32,6 +34,18 @@ final class VeinGrid {
                 if (!isOrigin(x, z)) continue;
                 Vein vein = choose(ChunkRandom.create(seed, dimension, x, z));
                 vein.generate(blocks, x << 4, z << 4, ChunkRandom.create(seed, dimension, x, z), random);
+            }
+        }
+    }
+
+    /** Rocks that show where a vein is, for every vein that is near enough. */
+    void generateRocks(WorldGenLevel level, ChunkPos chunk, long seed, int dimension, Random random) {
+        if (veins.isEmpty()) return;
+        for (int x = chunk.x - REACH; x <= chunk.x + REACH; x++) {
+            for (int z = chunk.z - REACH; z <= chunk.z + REACH; z++) {
+                if (!isOrigin(x, z)) continue;
+                Vein vein = choose(ChunkRandom.create(seed, dimension, x, z));
+                VeinRocks.generate(level, chunk, vein.data(), ChunkRandom.create(seed, dimension, x, z), random);
             }
         }
     }

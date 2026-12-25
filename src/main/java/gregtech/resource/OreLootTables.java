@@ -32,6 +32,7 @@ final class OreLootTables {
     static void addTo(Map<ResourceLocation, String> files) {
         MaterialForm rawOre = MaterialCatalog.get().form("oreRaw");
         GTOreBlocks.all().forEach((type, blocks) -> blocks.forEach((material, block) -> {
+            if (type.isUnbreakable()) return;
             ResourceLocation id = block.getId();
             if (type.kind() == OreKind.SMALL) {
                 GeneratedPack.addJson(files, id.withPrefix("loot_table/blocks/"), smallOreTable(type, material));

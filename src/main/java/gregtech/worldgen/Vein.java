@@ -26,6 +26,10 @@ final class Vein {
         if (data.maxY() - data.minY() <= 5) throw new IllegalStateException("The vein is too flat: " + data.name());
     }
 
+    WorldgenData.Generator data() {
+        return data;
+    }
+
     String name() {
         return data.name();
     }

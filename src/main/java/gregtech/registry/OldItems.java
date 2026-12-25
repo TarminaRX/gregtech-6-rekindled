@@ -128,6 +128,7 @@ public final class OldItems {
             add(items.computeIfAbsent(GTPipelines.ORIGINAL_PIPELINES, name -> new HashMap<>()), kind, GTPipelines.pipelines().get(kind));
         }
         items.putAll(GTTrees.byOriginalId());
+        items.putAll(GTPlants.byOriginalId());
         add(items.computeIfAbsent(PLANKS, name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.EMPTY_CRATE);
         add(items.computeIfAbsent(PLANKS + ".fireproof", name -> new HashMap<>()), GTStorageBlocks.EMPTY_CRATE_META, GTStorageBlocks.FIREPROOF_EMPTY_CRATE);
         return Map.copyOf(items);

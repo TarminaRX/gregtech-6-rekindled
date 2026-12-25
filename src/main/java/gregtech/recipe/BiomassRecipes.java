@@ -98,7 +98,7 @@ final class BiomassRecipes implements FluidRecipeSource {
         return plants;
     }
 
-    /** The bales, flowers and grass of the original are missing here until they exist. */
+    /** The bales and grass of the original are missing here until they exist. */
     private static Map<Item, Plant> findPlants() {
         Map<Item, Plant> plants = new HashMap<>();
         add(plants, new Plant(1, 64), "hay_block", "melon_block");
@@ -108,6 +108,8 @@ final class BiomassRecipes implements FluidRecipeSource {
         add(plants, new Plant(9, 64), "melon", "wheat", "carrot", "potato", "poisonous_potato");
         add(plants, new Plant(16, 64), "egg");
         plants.put(GTTrees.RUBBER_RESIN.get(), new Plant(6, 32));
+        IndicatorPlants.forEachFlower(flower -> plants.put(flower, new Plant(IndicatorPlants.FLOWERS_PER_BALE, 64)));
+        IndicatorPlants.forEachGlowtus(glowtus -> plants.put(glowtus, new Plant(IndicatorPlants.GLOWTUS_PER_BALE, 64)));
         addVariants(plants, new Plant(9, 64), "tallgrass", 1, 2);
         addVariants(plants, new Plant(16, 64), "dye", 2, 3);
         for (String crop : List.of("Wheat", "Barley", "Rye", "Rice", "Oat", "AbyssalOat", "Corn", "Potato")) addDust(plants, crop, 64);
