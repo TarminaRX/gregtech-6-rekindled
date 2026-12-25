@@ -42,6 +42,11 @@ public final class ToolAssemblyExamples {
                 .flatMap(tool -> example(tool, content.material()).stream())).toList();
     }
 
+    /** Every head of every material on its rod, tool by tool, as the original's page of tool heads lists them. */
+    public static Stream<Example> all() {
+        return tools().flatMap(tool -> MaterialCatalog.get().materials().stream().flatMap(material -> example(tool, material).stream()));
+    }
+
     /** How a tool of these materials is put together. */
     public static List<Example> producing(ItemStack stack) {
         if (!(stack.getItem() instanceof MaterialToolItem tool) || tool.properties().headForm().isEmpty()) return List.of();

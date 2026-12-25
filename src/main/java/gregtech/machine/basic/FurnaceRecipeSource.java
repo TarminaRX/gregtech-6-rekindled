@@ -4,7 +4,10 @@ import gregtech.fluid.CookingOil;
 import gregtech.recipe.MachineInputs;
 import gregtech.recipe.MachineRecipe;
 import gregtech.recipe.RecipeSource;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -13,8 +16,10 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Lets machines do everything a normal furnace can, including the recipes of other mods and data packs. */
@@ -53,6 +58,17 @@ public final class FurnaceRecipeSource implements RecipeSource {
                 .filter(recipe -> !recipe.equals(first.get()));
         return Stream.concat(first.stream(), others).flatMap(recipe -> convert(recipe, input, level).stream())
                 .map(recipe -> CookingOil.apply(recipe, inputs)).toList();
+    }
+
+    /** Only what some smelting recipe takes, in the order of the items, instead of every item there is. */
+    @Override
+    public Stream<MachineRecipe> examples(Level level) {
+        Set<Item> smeltable = new HashSet<>();
+        for (RecipeHolder<SmeltingRecipe> recipe : level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)) {
+            for (Ingredient ingredient : recipe.value().getIngredients()) for (ItemStack stack : ingredient.getItems()) smeltable.add(stack.getItem());
+        }
+        return BuiltInRegistries.ITEM.stream().filter(smeltable::contains)
+                .flatMap(item -> findAll(level, new MachineInputs(List.of(new ItemStack(item)), List.of())).stream());
     }
 
     private static Optional<MachineRecipe> convert(RecipeHolder<SmeltingRecipe> recipe, SingleRecipeInput input, Level level) {

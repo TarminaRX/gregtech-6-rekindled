@@ -18,8 +18,9 @@ import java.util.List;
  * @param recipe  what a machine does, with the first choice in every slot
  * @param special the original's special value, 0 if the map has none
  * @param choices for each input of the recipe, every item that does the same, starting with the one in the recipe
+ * @param isExplanation whether the original only showed it to explain something, and no machine does it
  */
-public record ShownRecipe(ViewedMap map, MachineRecipe recipe, long special, List<List<ItemStack>> choices) {
+public record ShownRecipe(ViewedMap map, MachineRecipe recipe, long special, List<List<ItemStack>> choices, boolean isExplanation) {
 
     public ShownRecipe {
         choices = choices.stream().map(List::copyOf).toList();

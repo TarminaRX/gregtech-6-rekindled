@@ -48,7 +48,7 @@ class NeiPageTest {
     }
 
     private static ShownRecipe shown(ViewedMap map, long perTick, long duration, long special) {
-        return new ShownRecipe(map, new MachineRecipe(List.of(), List.of(), List.of(), List.of(), perTick, duration), special, List.of());
+        return new ShownRecipe(map, new MachineRecipe(List.of(), List.of(), List.of(), List.of(), perTick, duration), special, List.of(), false);
     }
 
     private static NeiLayout.Position p(int x, int y) {

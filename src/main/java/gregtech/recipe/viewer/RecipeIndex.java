@@ -86,12 +86,15 @@ public final class RecipeIndex {
             int rollbackBytes = raw.writerIndex();
             try {
                 Group group = new Group();
-                map.examples().apply(level).forEach(recipe -> {
-                    if (changesNothing(recipe) || group.takes(recipe)) return;
+                for (boolean isExplanation : new boolean[] {false, true}) {
+                    group.isExplanation = isExplanation;
+                    (isExplanation ? map.explanations() : map.examples()).apply(level).forEach(recipe -> {
+                        if (changesNothing(recipe) || group.takes(recipe)) return;
+                        realCounts[number] += group.flush(raw, buffer, offsets, producing, using, map);
+                        group.start(recipe);
+                    });
                     realCounts[number] += group.flush(raw, buffer, offsets, producing, using, map);
-                    group.start(recipe);
-                });
-                realCounts[number] += group.flush(raw, buffer, offsets, producing, using, map);
+                }
             } catch (RuntimeException e) {
                 // One broken rule must not take every other page with it. Tests look at the failures.
                 GregTech.LOGGER.error("The recipe viewer cannot list the recipes of {}", map.name(), e);
@@ -119,6 +122,7 @@ public final class RecipeIndex {
         private MachineRecipe first;
         private int slot = NONE;
         private final List<ItemStack> choices = new ArrayList<>();
+        private boolean isExplanation;
 
         void start(MachineRecipe recipe) {
             first = recipe;
@@ -152,11 +156,12 @@ public final class RecipeIndex {
             if (first == null) return 0;
             int number = offsets.size();
             offsets.add(raw.writerIndex());
+            buffer.writeBoolean(isExplanation);
             write(buffer, first, slot, choices, map.special().applyAsLong(first));
-            for (RecipeInput input : first.inputs()) file(using, input.item().getItem(), number);
-            for (ItemStack choice : choices) file(using, choice.getItem(), number);
+            for (RecipeInput input : first.inputs()) file(using, keyOf(input.item()), number);
+            for (ItemStack choice : choices) file(using, keyOf(choice), number);
             for (FluidStack input : first.fluidInputs()) file(using, input.getFluid(), number);
-            for (RecipeOutput output : first.outputs()) file(producing, output.item().getItem(), number);
+            for (RecipeOutput output : first.outputs()) file(producing, keyOf(output.item()), number);
             for (FluidStack output : first.fluidOutputs()) file(producing, output.getFluid(), number);
             first = null;
             return Math.max(1, choices.size());
@@ -179,6 +184,15 @@ public final class RecipeIndex {
             for (int i = 0; i < one.size(); i++) if (!FluidStack.matches(one.get(i), other.get(i))) return false;
             return true;
         }
+    }
+
+    /** The item, or the fluid that the original's item for showing fluids stands for. */
+    private static Object keyOf(ItemStack stack) {
+        if (stack.getItem() instanceof FluidDisplayItem) {
+            FluidStack fluid = FluidDisplayItem.fluidIn(stack);
+            if (!fluid.isEmpty()) return fluid.getFluid();
+        }
+        return stack.getItem();
     }
 
     /** Such as a bee that has been looked at already and goes through the bumblelyzer as it is. */
@@ -243,6 +257,7 @@ public final class RecipeIndex {
     ShownRecipe read(int number) {
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(
                 Unpooled.wrappedBuffer(data, offsets[number], offsets[number + 1] - offsets[number]), registries);
+        boolean isExplanation = buffer.readBoolean();
         List<RecipeInput> inputs = new ArrayList<>();
         List<List<ItemStack>> choices = new ArrayList<>();
         for (int i = buffer.readVarInt(); i > 0; i--) {
@@ -260,7 +275,7 @@ public final class RecipeIndex {
         List<FluidStack> fluidInputs = readFluids(buffer);
         List<FluidStack> fluidOutputs = readFluids(buffer);
         MachineRecipe recipe = new MachineRecipe(inputs, outputs, fluidInputs, fluidOutputs, buffer.readVarLong(), buffer.readVarLong());
-        return new ShownRecipe(maps.get(mapOf(number)), recipe, buffer.readVarLong(), choices);
+        return new ShownRecipe(maps.get(mapOf(number)), recipe, buffer.readVarLong(), choices, isExplanation);
     }
 
     private static List<FluidStack> readFluids(RegistryFriendlyByteBuf buffer) {

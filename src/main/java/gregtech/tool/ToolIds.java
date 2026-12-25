@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /** The damage value that each tool had in the original, where all tools were one item. Death messages and tooltips are kept by it. */
@@ -29,6 +30,11 @@ public final class ToolIds {
         if (ordinary != null) return OptionalInt.of(ordinary);
         return GTMoreTools.entries().stream().filter(entry -> entry.item().getId().getPath().equals(path))
                 .mapToInt(GTMoreTools.Entry::originalId).findFirst();
+    }
+
+    /** The tool with a number of the original, or empty if the port does not have it. */
+    public static Optional<Item> itemOf(int originalId) {
+        return BuiltInRegistries.ITEM.stream().filter(item -> item instanceof MaterialToolItem && of(item).orElse(-1) == originalId).findFirst();
     }
 
     /** All tools of the port that the original had. */

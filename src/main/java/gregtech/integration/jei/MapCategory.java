@@ -114,9 +114,11 @@ final class MapCategory implements IRecipeCategory<IndexedRecipe> {
     public void setRecipe(IRecipeLayoutBuilder builder, IndexedRecipe recipe, IFocusGroup focuses) {
         ShownRecipe shown = recipe.shown();
         List<NeiLayout.Position> inputs = NeiLayout.itemInputs(map.settings());
-        for (int i = 0; i < Math.min(inputs.size(), shown.recipe().inputs().size()); i++) {
+        for (int i = 0; i < shown.recipe().inputs().size(); i++) {
+            int place = map.slotOf().applyAsInt(i);
+            if (place >= inputs.size()) break;
             RecipeInput input = shown.recipe().inputs().get(i);
-            IRecipeSlotBuilder slot = slot(builder, RecipeIngredientRole.INPUT, inputs.get(i)).addItemStacks(shown.choices().get(i));
+            IRecipeSlotBuilder slot = slot(builder, RecipeIngredientRole.INPUT, inputs.get(place)).addItemStacks(shown.choices().get(i));
             if (input.isKept()) slot.addRichTooltipCallback((view, tooltip) ->
                     tooltip.add(Component.literal("Does not get consumed in the process").withStyle(ChatFormatting.AQUA)));
         }

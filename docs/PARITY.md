@@ -110,7 +110,7 @@
 | Enchantments from materials | Done | Every tool, gun, arrow and bullet of all 1,796 materials has what the original gave it, and the four enchantments that were its own |
 | Tools on blocks | Done | Everything `ToolCompat` does with vanilla blocks, and how machines, pipes and covers answer to tools. The grid that shows where to click. Seen in the game |
 | Settings | Partly | Five files, with the original's names and defaults. `config/package-info.java` lists those left out and why |
-| Recipe viewer | Partly | Through JEI, which is optional. 87 pages with 817,697 recipes in 38 MB, found when somebody asks. Seen in the game. See below |
+| Recipe viewer | Partly | Through JEI, which is optional. 87 pages with about 800,000 recipes in 41 MB, found when somebody asks. Seen in the game. See below |
 
 ## Recipes that still wait for something
 
@@ -167,7 +167,8 @@ What the original generates by default, according to `reference/worldgen.json`:
 ## Known gaps in the recipe viewer
 
 - The symbols on the foot of an anvil and the rim of a mortar are not drawn, but clicks there open the page
-- EMI and REI were not tried. They read plugins for JEI
+- EMI and REI were not tried. By its code, EMI asks JEI for every recipe at once when a world loads, which may take a gigabyte of memory and half a minute. Joining and splitting of pieces would be missing there
+- The plantalyzer and molecular scanner have empty pages, as in the original without other mods
 - As in the original's own viewer, painting and what baths and canning machines decide at runtime are not listed
 
 ## Known gaps in crafting
