@@ -71,6 +71,7 @@ public final class GeneratedPacks {
                 WoodAssets.addTo(files);
                 BuildingAssets.addTo(files);
                 PaperAssets.addTo(files);
+                GadgetAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 DyeTags.addTo(files);
@@ -100,6 +101,7 @@ public final class GeneratedPacks {
                 HandToolCrafting.addTo(files);
                 MoreToolCrafting.addTo(files);
                 MoreToolTags.addTo(files);
+                GadgetData.addTo(files);
                 ElectricToolData.addTo(files);
                 RotationData.addTo(files);
                 ElectricData.addTo(files);

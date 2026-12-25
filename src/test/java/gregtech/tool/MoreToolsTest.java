@@ -67,6 +67,15 @@ class MoreToolsTest {
         }
     }
 
+    /** The hives of bees are added to the same tag elsewhere, so this file must not throw them out. */
+    @Test
+    void scoopsLeaveTheirTagOpenForHives(MinecraftServer server) throws java.io.IOException {
+        try (var file = MoreToolsTest.class.getResourceAsStream("/data/gregtech/tags/block/mineable/scoop.json")) {
+            assertFalse(new String(file.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).contains("replace"));
+        }
+        assertTrue(steel(GTMoreTools.SCOOP).is(GTTools.usableAs("scoop")));
+    }
+
     @Test
     void numbersAreThoseOfTheOriginal(MinecraftServer server) {
         assertSpeed(STEEL_SPEED * 2, GTMoreTools.CONSTRUCTION_PICKAXE, Blocks.BRICKS);
