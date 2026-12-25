@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -32,11 +31,6 @@ final class ChestItemRenderer extends BlockEntityWithoutLevelRenderer {
     private ChestItemRenderer(Minecraft minecraft) {
         super(minecraft.getBlockEntityRenderDispatcher(), minecraft.getEntityModels());
         this.minecraft = minecraft;
-    }
-
-    @Override
-    public void onResourceManagerReload(ResourceManager resources) {
-        chests = null;
     }
 
     @Override

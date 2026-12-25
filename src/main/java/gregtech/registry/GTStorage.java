@@ -77,7 +77,7 @@ public final class GTStorage {
     private static final int GARBAGE_DUMP_ID = 32710;
     private static final int LOOT_CRATE_ID = 32110;
     private static final int FIRST_KEY = 30000;
-    /** The names of all metal sets are built around the metal. */
+    /** What is left of a name without these is the metal. */
     private static final List<String> NAME_AROUND_METAL = List.of(" reinforced wooden Chest", " Chest", " Safe", "Mechanical ", "Key Locked ");
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(GregTech.MOD_ID);
@@ -107,7 +107,7 @@ public final class GTStorage {
     private static final List<DeferredBlock<CraftingTableBlock.Charging>> CHARGING_CRAFTING_TABLES =
             registerAll("MultiTileEntityChargingCraftingTable", table -> "charging_crafting_table/" + metalOf(table), CraftingTableBlock.Charging::new);
 
-    /** Dug up with anything. */
+    /** Comes off by hand, unlike machines. */
     public static final DeferredBlock<GarbageBinBlock> GARBAGE_BIN = register("ender_garbage_bin", GARBAGE_BIN_ID,
             () -> new GarbageBinBlock(handMined(definition(GARBAGE_BIN_ID), SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<GarbageDumpBlock> GARBAGE_DUMP = register("ender_garbage_dump", GARBAGE_DUMP_ID,

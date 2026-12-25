@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:plates/teflon",
+    "#c:plates/pvc",
+    "#c:plates/bakelite",
+    "#c:plates/hard_plastic",
+    "#c:plates/plastic"
+  ]
+}
