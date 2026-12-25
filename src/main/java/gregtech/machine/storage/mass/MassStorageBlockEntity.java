@@ -1,6 +1,7 @@
 package gregtech.machine.storage.mass;
 
 import gregtech.logistics.LogisticsStorage;
+import gregtech.logistics.SemiFiltered;
 import gregtech.registry.GTMassStorage;
 import gregtech.registry.GTTools;
 import gregtech.tool.Hammerable;
@@ -30,13 +31,15 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Predicate;
+
 import static gregtech.machine.storage.mass.MassStorageContents.EMITS_OVERFLOW;
 import static gregtech.machine.storage.mass.MassStorageContents.FILLS_BELOW;
 import static gregtech.machine.storage.mass.MassStorageContents.FORGETS_KIND;
 import static gregtech.machine.storage.mass.MassStorageContents.TAPED;
 
 /** The items of a mass storage, and how they get in and out. */
-public final class MassStorageBlockEntity extends BlockEntity implements LogisticsStorage {
+public final class MassStorageBlockEntity extends BlockEntity implements LogisticsStorage, SemiFiltered {
     private static final String CONTENTS_TAG = "contents";
     /** Room for what goes on to the inventory below. */
     private static final int OVERFLOW = 256;
@@ -405,6 +408,16 @@ public final class MassStorageBlockEntity extends BlockEntity implements Logisti
     public Priority itemPriority() {
         if (block().kind() != MassStorageBlock.Kind.LOGISTICS) return Priority.DISABLED;
         return kind.isEmpty() ? Priority.GENERIC : Priority.SEMI_FILTERED;
+    }
+
+    /**
+     * Its own kind and all pieces of it, for every mass storage. As in the original, it does not matter whether they still fit.
+     */
+    @Override
+    public @Nullable Predicate<ItemStack> logisticsFilter(@Nullable Direction side) {
+        if (kind.isEmpty()) return null;
+        ItemStack preferred = kind;
+        return stack -> ItemStack.isSameItem(preferred, stack) || PartialUnits.added(preferred, stack) > 0;
     }
 
     // Saving and showing

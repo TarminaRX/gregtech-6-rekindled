@@ -459,6 +459,26 @@ class MassStorageTest {
         });
     }
 
+    @Test
+    void bothKindsPreferWhatTheyHoldAndItsPieces(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            for (String block : List.of("mass_storage/bronze", "logistics_mass_storage/bronze")) {
+                MassStorageBlockEntity storage = place(site, block);
+                assertNull(storage.logisticsFilter(null));
+                fill(storage, material("ingot", "Bronze", 1).getItem(), 0);
+                var filter = storage.logisticsFilter(Direction.UP);
+                assertTrue(filter.test(material("ingot", "Bronze", 1)));
+                assertTrue(filter.test(material("nugget", "Bronze", 1)));
+                assertTrue(filter.test(material("blockIngot", "Bronze", 1)));
+                assertFalse(filter.test(material("dust", "Bronze", 1)));
+                assertFalse(filter.test(material("ingot", "Copper", 1)));
+                fill(storage, Items.COBBLESTONE, 1_000_000);
+                assertTrue(storage.logisticsFilter(null).test(new ItemStack(Items.COBBLESTONE)), "Also if it is full");
+                assertFalse(storage.logisticsFilter(null).test(new ItemStack(Items.DIRT)));
+            }
+        });
+    }
+
     /** An aisle of five blocks with storage on both sides. */
     @Test
     void theInserterSortsAnInventory(MinecraftServer server) {

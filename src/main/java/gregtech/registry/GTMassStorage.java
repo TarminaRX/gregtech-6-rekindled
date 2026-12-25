@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -104,7 +105,7 @@ public final class GTMassStorage {
                 .title(Component.translatable("itemGroup.gregtech.mass_storage"))
                 .icon(() -> STORAGE_INSERTER.toStack())
                 .displayItems((parameters, output) -> {
-                    byId().values().forEach(output::accept);
+                    byId().values().stream().filter(block -> !isForLogistics(block)).forEach(output::accept);
                     TAPES.values().stream().filter(tape -> !tape.getId().getPath().startsWith("used_")).forEach(output::accept);
                 })
                 .build());
@@ -119,6 +120,16 @@ public final class GTMassStorage {
         TABS.register(modBus);
         COMPONENTS.register(modBus);
         modBus.addListener(GTMassStorage::registerCapabilities);
+        modBus.addListener(GTMassStorage::addToLogisticsTab);
+    }
+
+    private static boolean isForLogistics(DeferredBlock<?> block) {
+        return block.get() instanceof MassStorageBlock storage && storage.kind() == Kind.LOGISTICS;
+    }
+
+    private static void addToLogisticsTab(BuildCreativeModeTabContentsEvent event) {
+        if (!event.getTabKey().location().equals(GregTech.id("logistics"))) return;
+        MASS_STORAGES.stream().filter(GTMassStorage::isForLogistics).forEach(event::accept);
     }
 
     public static List<DeferredBlock<MassStorageBlock>> massStorages() {
