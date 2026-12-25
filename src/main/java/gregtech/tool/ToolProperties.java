@@ -3,6 +3,7 @@ package gregtech.tool;
 import gregtech.GregTech;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialEnchantments.Use;
 import gregtech.material.MaterialForm;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
@@ -14,7 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbility;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -43,12 +46,13 @@ import java.util.function.Supplier;
  * @param useSound             what is heard when it does something to a block
  * @param sounds               what is heard while it works
  * @param layers               the pictures it is drawn with, from back to front
+ * @param enchantedAs          which lists of enchantments of its material it gets, see {@link ToolEnchantments}
  */
 public record ToolProperties(
         Optional<MaterialForm> headForm, long materialAmount, Predicate<Material> allowsHead, TagKey<Block> mineable,
         Wear wear, float attackDamage, int baseQuality, float speedMultiplier, List<SpeedRule> speedRules, float durabilityMultiplier,
         float exhaustionPerHit, float recoveryFactor, List<Effect> effects, List<RightClick> rightClicks, List<Predicate<UseOnContext>> placings,
-        Supplier<SoundEvent> useSound, Sounds sounds, List<ToolLayer> layers) {
+        Supplier<SoundEvent> useSound, Sounds sounds, List<ToolLayer> layers, Set<Use> enchantedAs) {
 
     /**
      * @param perBlock      for a block of hardness 1; harder blocks cost more in proportion
@@ -62,10 +66,11 @@ public record ToolProperties(
     /** Changes a block into another one, such as grass into a path. */
     public record RightClick(ItemAbility ability, SoundEvent sound, long wear) {}
 
-    /** What is heard when it breaks a block, hits a creature and is used in a crafting grid. */
-    public record Sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting) {
+    /** What is heard when it breaks a block, hits a creature, is used in a crafting grid and breaks itself. */
+    public record Sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting, Supplier<SoundEvent> breaking) {
         private static final Supplier<SoundEvent> NOTHING = () -> SoundEvents.EMPTY;
-        static final Sounds SILENT = new Sounds(NOTHING, NOTHING, NOTHING);
+        static final Supplier<SoundEvent> BREAKING = () -> SoundEvents.ITEM_BREAK;
+        static final Sounds SILENT = new Sounds(NOTHING, NOTHING, NOTHING, BREAKING);
     }
 
     public enum Effect {
@@ -94,7 +99,7 @@ public record ToolProperties(
     /** The same tool as part of a {@link PocketToolItem}. */
     ToolProperties inPocket(long amount, float durability, ToolLayer picture) {
         return new ToolProperties(Optional.empty(), amount, material -> true, mineable, wear, attackDamage, baseQuality, speedMultiplier, speedRules,
-                durability, exhaustionPerHit, recoveryFactor, effects, rightClicks, placings, useSound, sounds, List.of(picture));
+                durability, exhaustionPerHit, recoveryFactor, effects, rightClicks, placings, useSound, sounds, List.of(picture), enchantedAs);
     }
 
     /** The speed on a block that the tool can mine, compared to its usual one. */
@@ -134,6 +139,7 @@ public record ToolProperties(
         private List<Effect> effects = List.of();
         private Supplier<SoundEvent> useSound = () -> SoundEvents.EMPTY;
         private Sounds sounds = Sounds.SILENT;
+        private Set<Use> enchantedAs = Set.of(Use.TOOL);
 
         private Builder(Optional<MaterialForm> headForm, long materialAmount, String mineable) {
             this.headForm = headForm;
@@ -210,14 +216,29 @@ public record ToolProperties(
         }
 
         public Builder sounds(Supplier<SoundEvent> mining, Supplier<SoundEvent> hitting, Supplier<SoundEvent> crafting) {
-            sounds = new Sounds(mining, hitting, crafting);
+            sounds = new Sounds(mining, hitting, crafting, sounds.breaking());
+            return this;
+        }
+
+        public Builder craftingSound(Supplier<SoundEvent> crafting) {
+            return sounds(sounds.mining(), sounds.hitting(), crafting);
+        }
+
+        public Builder breakingSound(Supplier<SoundEvent> breaking) {
+            sounds = new Sounds(sounds.mining(), sounds.hitting(), sounds.crafting(), breaking);
+            return this;
+        }
+
+        /** What the original's tool stats say about {@code isMiningTool}, {@code isWeapon} and {@code isRangedWeapon}. */
+        public Builder enchantedAs(Use... uses) {
+            enchantedAs = uses.length == 0 ? Set.of() : Set.copyOf(EnumSet.of(uses[0], uses));
             return this;
         }
 
         public ToolProperties drawnWith(ToolLayer... layers) {
             return new ToolProperties(headForm, materialAmount, allowsHead, mineable, wear, attackDamage, baseQuality, speedMultiplier,
                     List.copyOf(speedRules), durabilityMultiplier, exhaustionPerHit, recoveryFactor, effects,
-                    List.copyOf(rightClicks), placings, useSound, sounds, List.of(layers));
+                    List.copyOf(rightClicks), placings, useSound, sounds, List.of(layers), enchantedAs);
         }
     }
 }

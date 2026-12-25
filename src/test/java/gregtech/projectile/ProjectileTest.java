@@ -4,6 +4,9 @@ import gregtech.TestPlayers;
 import gregtech.machine.TestSite;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialEnchantments;
+import gregtech.material.MaterialEnchantments.Leveled;
+import gregtech.material.MaterialEnchantments.Use;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +24,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
@@ -55,6 +59,27 @@ class ProjectileTest {
         assertEquals(List.of(6F, 6F, 3F, 2.5F, 2F), List.of(ProjectileForm.values()).stream().map(ProjectileForm::precision).toList());
         assertEquals(List.of(1, 2, 1, 2, 3), List.of(ProjectileForm.values()).stream().map(ProjectileForm::lootingMultiplier).toList());
         assertEquals(List.of(true, true, false, false, false), List.of(ProjectileForm.values()).stream().map(ProjectileForm::dispensable).toList());
+    }
+
+    /** Looting counts more on bigger bullets, the rest is the same on all. */
+    @Test
+    void ammunitionHasTheEnchantmentsOfItsMaterial(MinecraftServer server) {
+        ItemStack steel = arrows("Steel", 1);
+        assertEquals(2, Enchanted.level(steel, Enchantments.SHARPNESS, server.registryAccess()));
+        assertFalse(steel.isEnchanted(), "Nothing is stored");
+        int looting = 0;
+        for (Material material : MaterialCatalog.get().materials()) {
+            for (Leveled given : MaterialEnchantments.of(material, Use.AMMO)) {
+                if (!given.id().equals("minecraft:looting")) continue;
+                for (ProjectileForm form : ProjectileForm.values()) {
+                    ItemStack stack = MaterialItemLookup.stack(form.formName(), material, 1);
+                    if (stack.isEmpty()) continue;
+                    assertEquals(given.level() * form.lootingMultiplier(), Enchanted.level(stack, Enchantments.LOOTING, server.registryAccess()), stack.toString());
+                    looting++;
+                }
+            }
+        }
+        assertTrue(looting >= 5, "Only " + looting);
     }
 
     @Test
@@ -122,7 +147,8 @@ class ProjectileTest {
             MaterialArrow arrow = new MaterialArrow(site.level, 6.5, 201, 8.5, arrows("Steel", 1));
             arrow.setDeltaMovement(FULL_DRAW, 0, 0);
             arrow.onHitEntity(new EntityHitResult(villager));
-            assertEquals(20 - 9, villager.getHealth(), 1e-5);
+            // Steel gives its arrows Sharpness II.
+            assertEquals(20 - 9 - 1.5, villager.getHealth(), 1e-5);
             assertTrue(arrow.isRemoved());
         });
     }

@@ -1,6 +1,7 @@
 package gregtech.tool.electric;
 
 import gregtech.material.MaterialCatalog;
+import gregtech.material.MaterialEnchantments.Use;
 import gregtech.material.MaterialUnits;
 import gregtech.registry.GTSounds;
 import gregtech.tool.Felling;
@@ -30,7 +31,7 @@ public final class ElectricToolTypes {
     private static final List<Placing> TORCHES = List.of(InventoryPlacing::plugLeak, InventoryPlacing::placeTorch);
     private static final List<Placing> WOODWORK = List.of(InventoryPlacing::plantSapling, InventoryPlacing::placeWorkbench);
     private static final DropConversion CHAINSAW = (event, tool, properties, drops) ->
-            SawItem.cutLeavesOrIce(event, drops) ? 0 : Felling.fell(event, tool, properties);
+            SawItem.cutLeavesOrIce(event, drops) ? 0 : Felling.chop(event, tool, properties, drops);
     private static final DropConversion TRIMMER = (event, tool, properties, drops) -> {
         LeafTrimming.trim(event.getState(), event.getLevel().random, drops);
         return 0;
@@ -39,7 +40,7 @@ public final class ElectricToolTypes {
     private static final String JACKHAMMER_NO_ORES = "jack_hammer_hv_no_ores";
 
     /** For the mixing bowl, which asks for this tool. */
-    public static final ToolProperties MIXER = made("mixer", 3 * MaterialUnits.UNIT / 2)
+    public static final ToolProperties MIXER = made("mixer", 3 * MaterialUnits.UNIT / 2).enchantedAs()
             .wear(200, 100, 100, 400, 100).damage(1.5F)
             .drawnWith(ofPicture(HEAD, "tip_electric_mixer"), ofPicture(HANDLE, "handle_electric_mixer"));
 
@@ -49,12 +50,12 @@ public final class ElectricToolTypes {
             .useSound(() -> SoundEvents.WOOD_BREAK).sounds(GTSounds.CHAINSAW_WORKING, GTSounds.CHAINSAW_HITTING, GTSounds.CHAINSAW_WORKING)
             .drawnWith(ofForm(HEAD, "toolHeadBuzzSaw"), ofPicture(HANDLE, "handle_buzzsaw"));
 
-    private static final ToolProperties SCREWDRIVER = made("screwdriver", amountOf("toolHeadScrewdriver"))
+    private static final ToolProperties SCREWDRIVER = made("screwdriver", amountOf("toolHeadScrewdriver")).enchantedAs()
             .wear(200, 100, 200, 200, 100).damage(1.5F)
             .useSound(GTSounds.SCREWDRIVER).sounds(() -> SoundEvents.EMPTY, () -> SoundEvents.EMPTY, GTSounds.SCREWDRIVER)
             .drawnWith(ofForm(HEAD, "toolHeadScrewdriver"), ofPicture(HANDLE, "handle_electric_screwdriver"));
 
-    private static final ToolProperties DRILL = made("hand_drill", amountOf("stick"))
+    private static final ToolProperties DRILL = made("hand_drill", amountOf("stick")).enchantedAs()
             .wear(200, 100, 100, 400, 100).damage(1.5F)
             .effects(Effect.COLLECTS_DROPS)
             .useSound(GTSounds.SCREWDRIVER).sounds(() -> SoundEvents.EMPTY, () -> SoundEvents.EMPTY, GTSounds.SCREWDRIVER)
@@ -105,7 +106,7 @@ public final class ElectricToolTypes {
     }
 
     private static Builder chainsaw() {
-        return made("chainsaw", amountOf("toolHeadChainsaw")).quality(1)
+        return made("chainsaw", amountOf("toolHeadChainsaw")).quality(1).enchantedAs(Use.TOOL, Use.WEAPON)
                 .effects(Effect.FELLS_TREES, Effect.MASSACRES_CREEPERS)
                 .speedOn(state -> state.is(ToolTypes.TREE_TRUNKS), 2)
                 .useSound(() -> SoundEvents.WOOD_BREAK).sounds(GTSounds.CHAINSAW_WORKING, GTSounds.CHAINSAW_HITTING, GTSounds.CHAINSAW_WORKING);

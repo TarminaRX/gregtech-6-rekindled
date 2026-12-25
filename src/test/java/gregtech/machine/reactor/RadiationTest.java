@@ -149,7 +149,7 @@ class RadiationTest {
         ReactorSite.on(server, site -> {
             LivingEntity cow = animal(site, EntityType.COW, 1);
             ServerPlayer player = site.player(GTTools.SWORD.get().create(ToolMaterials.of("Plutonium", "Wood")));
-            cow.hurt(site.site.level.damageSources().playerAttack(player), 1);
+            player.attack(cow);
             assertTrue(cow.hasEffect(MobEffects.WITHER));
         });
     }

@@ -17,9 +17,7 @@ final class GunAssets {
         for (GunType type : GunType.values()) {
             String key = Guns.of(type).get().getDescriptionId();
             names.addProperty(key, type.englishName());
-            names.addProperty(key + ".tooltip", type.description());
         }
-        names.addProperty("tooltip.gregtech.gun.reload", "Sneak Rightclick to Unload/Reload");
         names.addProperty("tooltip.gregtech.bullet_damage", "Bullet Damage: \u00a7c%s Hearts");
         names.addProperty("death.attack.gregtech.bullet", "%1$s got shot by %2$s");
         names.addProperty("death.attack.gregtech.bullet.material", "%1$s got killed by %2$s shooting a Bullet made of %3$s");

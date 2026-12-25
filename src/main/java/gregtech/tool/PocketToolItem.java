@@ -75,8 +75,8 @@ public final class PocketToolItem extends MaterialToolItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(stack, context, lines, flag);
+    protected void appendToolText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        super.appendToolText(stack, context, lines, flag);
         lines.add(Component.translatable("tooltip.gregtech.sneak_to_switch").withStyle(ChatFormatting.GRAY));
     }
 }

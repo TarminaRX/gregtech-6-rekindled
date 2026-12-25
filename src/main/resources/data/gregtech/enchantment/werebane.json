@@ -1,0 +1,110 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.gregtech.werebane"
+  },
+  "effects": {
+    "minecraft:post_attack": [
+      {
+        "affected": "victim",
+        "enchanted": "attacker",
+        "effect": {
+          "type": "minecraft:all_of",
+          "effects": [
+            {
+              "type": "minecraft:apply_mob_effect",
+              "to_apply": "minecraft:wither",
+              "min_duration": {
+                "type": "minecraft:linear",
+                "base": 10.0,
+                "per_level_above_first": 10.0
+              },
+              "max_duration": {
+                "type": "minecraft:linear",
+                "base": 10.0,
+                "per_level_above_first": 10.0
+              },
+              "min_amplifier": {
+                "type": "minecraft:lookup",
+                "values": [
+                  1.0,
+                  2.0,
+                  4.0,
+                  5.0
+                ],
+                "fallback": 5.0
+              },
+              "max_amplifier": {
+                "type": "minecraft:lookup",
+                "values": [
+                  1.0,
+                  2.0,
+                  4.0,
+                  5.0
+                ],
+                "fallback": 5.0
+              }
+            },
+            {
+              "type": "minecraft:apply_mob_effect",
+              "to_apply": "minecraft:poison",
+              "min_duration": {
+                "type": "minecraft:linear",
+                "base": 10.0,
+                "per_level_above_first": 10.0
+              },
+              "max_duration": {
+                "type": "minecraft:linear",
+                "base": 10.0,
+                "per_level_above_first": 10.0
+              },
+              "min_amplifier": {
+                "type": "minecraft:lookup",
+                "values": [
+                  1.0,
+                  2.0,
+                  4.0,
+                  5.0
+                ],
+                "fallback": 5.0
+              },
+              "max_amplifier": {
+                "type": "minecraft:lookup",
+                "values": [
+                  1.0,
+                  2.0,
+                  4.0,
+                  5.0
+                ],
+                "fallback": 5.0
+              }
+            }
+          ]
+        },
+        "requirements": {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "type": "#gregtech:were_creatures"
+          }
+        }
+      }
+    ]
+  },
+  "exclusive_set": "#minecraft:exclusive_set/damage",
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 8
+  },
+  "max_level": 5,
+  "min_cost": {
+    "base": 5,
+    "per_level_above_first": 8
+  },
+  "primary_items": "#minecraft:enchantable/sword",
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#minecraft:enchantable/sharp_weapon",
+  "weight": 2
+}

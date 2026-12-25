@@ -10,12 +10,12 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /** Levels of enchantments on guns and their ammunition, including those that only this mod adds. */
 public final class Enchanted {
-    /** The original's "Disjunction", which hurts things of the End. Agent E adds it. */
+    /** The original's "Disjunction", which hurts things of the End. */
     public static final ResourceKey<Enchantment> DISJUNCTION = ResourceKey.create(Registries.ENCHANTMENT, GregTech.id("disjunction"));
 
     private Enchanted() {}
 
-    /** 0 if the enchantment does not exist, as may happen with those of this mod. */
+    /** 0 if there is no such enchantment, as when a data pack takes it out. */
     public static int level(ItemStack stack, ResourceKey<Enchantment> key, HolderLookup.Provider registries) {
         if (stack.isEmpty()) return 0;
         return registries.lookup(Registries.ENCHANTMENT).flatMap(enchantments -> enchantments.get(key))

@@ -2,6 +2,7 @@ package gregtech.tool;
 
 import gregtech.registry.GTDataComponents;
 import gregtech.tool.ToolProperties.Effect;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -65,7 +66,8 @@ public final class ToolWear {
     }
 
     private static void breakTool(ItemStack tool, LivingEntity user) {
-        user.level().playSound(null, user.blockPosition(), SoundEvents.ANVIL_BREAK, SoundSource.PLAYERS, 1, 1);
+        SoundEvent sound = breakingSound(tool);
+        if (sound != SoundEvents.EMPTY) user.level().playSound(null, user.blockPosition(), sound, SoundSource.PLAYERS, 1, 1);
         ItemStack scrap = scrapOf(tool, user.getRandom());
         boolean isHarmless = tool.getItem() instanceof MaterialToolItem item && item.properties().has(Effect.BREAKS_HARMLESSLY);
         tool.shrink(1);
@@ -78,6 +80,13 @@ public final class ToolWear {
         // "If you work so hard that your Tool breaks, you should probably take a break yourself."
         user.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, EFFECT_LEVEL));
         user.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, MINING_FATIGUE_TICKS, EFFECT_LEVEL));
+    }
+
+    /** A tool without materials makes the sound of crafting, as in the original. */
+    private static SoundEvent breakingSound(ItemStack tool) {
+        if (!(tool.getItem() instanceof MaterialToolItem item)) return SoundEvents.ITEM_BREAK;
+        ToolProperties.Sounds sounds = item.properties().sounds();
+        return (tool.has(GTDataComponents.TOOL_MATERIALS) ? sounds.breaking() : sounds.crafting()).get();
     }
 
     private static ItemStack scrapOf(ItemStack tool, RandomSource random) {

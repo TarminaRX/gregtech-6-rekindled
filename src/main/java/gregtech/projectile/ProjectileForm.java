@@ -86,7 +86,11 @@ public enum ProjectileForm {
     /** The form of a stack, whether it has a head or not. */
     public static Optional<ProjectileForm> formOf(ItemStack stack) {
         if (!(stack.getItem() instanceof MaterialItem item)) return Optional.empty();
-        String name = item.form().name();
+        return of(item.form());
+    }
+
+    public static Optional<ProjectileForm> of(MaterialForm material) {
+        String name = material.name();
         return Arrays.stream(values()).filter(form -> form.formName.equals(name)).findFirst();
     }
 

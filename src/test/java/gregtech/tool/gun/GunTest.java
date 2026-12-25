@@ -39,6 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GunTest {
     private static final float VILLAGER_HEALTH = 20;
     private static final float FULL_STEEL_PISTOL = 2 * (1 + 1.9441975F);
+    /** What Sharpness II adds, which steel gives its bullets. */
+    private static final float SHARPNESS = 1.5F;
 
     @Test
     void magazinesHoldAsManyAsTheOriginal() {
@@ -64,7 +66,7 @@ class GunTest {
     @Test
     void reloadingTakesFromTheColumnBelowOrElseFromTheBack(MinecraftServer server) {
         TestSite.on(server, site -> {
-            ItemStack gun = steelPistol();
+            ItemStack gun = plainPistol();
             ServerPlayer player = TestPlayers.holding(site.level, gun);
             player.getInventory().setItem(27, bullets("Steel", 64));
             player.setShiftKeyDown(true);
@@ -109,7 +111,7 @@ class GunTest {
             site.level.setBlockAndUpdate(new BlockPos(7, 201, 8), Blocks.STONE.defaultBlockState());
             ItemStack gun = player.getMainHandItem();
             gun.use(site.level, player, InteractionHand.MAIN_HAND);
-            assertEquals(VILLAGER_HEALTH - FULL_STEEL_PISTOL, villager.getHealth(), 1e-4);
+            assertEquals(VILLAGER_HEALTH - FULL_STEEL_PISTOL - SHARPNESS, villager.getHealth(), 1e-4);
             assertEquals(15, Magazine.loaded(gun).getCount());
             assertEquals(100, ToolWear.current(gun));
             ItemStack scrap = player.getInventory().items.stream().filter(stack -> stack.is(MaterialItemLookup.stack("scrapGt",
@@ -126,7 +128,7 @@ class GunTest {
             Villager villager = villagerAt(site, 7);
             site.level.setBlockAndUpdate(new BlockPos(12, 201, 8), Blocks.STONE.defaultBlockState());
             player.getMainHandItem().use(site.level, player, InteractionHand.MAIN_HAND);
-            assertEquals(VILLAGER_HEALTH - 8800 / 5000F * (1 + 1.9441975F), villager.getHealth(), 1e-4);
+            assertEquals(VILLAGER_HEALTH - 8800 / 5000F * (1 + 1.9441975F) - SHARPNESS, villager.getHealth(), 1e-4);
         });
     }
 
@@ -139,7 +141,26 @@ class GunTest {
             Villager villager = villagerAt(site, 3);
             site.level.setBlockAndUpdate(new BlockPos(9, 201, 8), Blocks.STONE.defaultBlockState());
             player.getMainHandItem().use(site.level, player, InteractionHand.MAIN_HAND);
-            assertEquals(VILLAGER_HEALTH - 4800 / 5000F * (1 + 1.9441975F), villager.getHealth(), 1e-4);
+            assertEquals(VILLAGER_HEALTH - 4800 / 5000F * (1 + 1.9441975F) - SHARPNESS, villager.getHealth(), 1e-4);
+        });
+    }
+
+    /** Steel gives a gun Power II, so its bullets are 4,000 faster and water stops them. */
+    @Test
+    void theMaterialOfTheGunMakesItStronger(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            ItemStack steel = Guns.PISTOL.get().create(ToolMaterials.of("Steel", "Wood"));
+            var power = site.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER);
+            assertEquals(2, steel.getEnchantmentLevel(power));
+            assertEquals(0, plainPistol().getEnchantmentLevel(power));
+            Magazine.load(steel, bullets("Steel", 16));
+            ServerPlayer player = TestPlayers.holding(site.level, steel);
+            player.moveTo(4.5, 200, 8.5, -90, 0);
+            site.level.setBlock(new BlockPos(5, 201, 8), Blocks.WATER.defaultBlockState(), 2);
+            Villager villager = villagerAt(site, 3);
+            site.level.setBlockAndUpdate(new BlockPos(9, 201, 8), Blocks.STONE.defaultBlockState());
+            steel.use(site.level, player, InteractionHand.MAIN_HAND);
+            assertEquals(VILLAGER_HEALTH, villager.getHealth());
         });
     }
 
@@ -186,7 +207,7 @@ class GunTest {
             NeoForge.EVENT_BUS.addListener(LivingIncomingDamageEvent.class, listener);
             try {
                 for (int power = 0; power <= 1; power++) {
-                    ItemStack rifle = Guns.RIFLE.get().create(ToolMaterials.of("Steel", "Wood"));
+                    ItemStack rifle = Guns.RIFLE.get().create(ToolMaterials.of("Nickel", "Wood"));
                     if (power > 0) rifle.enchant(site.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), power);
                     Magazine.load(rifle, MaterialItemLookup.stack("bulletGtLarge", MaterialCatalog.get().material("Steel"), 4));
                     ServerPlayer player = TestPlayers.holding(site.level, rifle);
@@ -206,7 +227,7 @@ class GunTest {
     @Test
     void anEmptyGunOnlyClicks(MinecraftServer server) {
         TestSite.on(server, site -> {
-            ItemStack gun = steelPistol();
+            ItemStack gun = plainPistol();
             ServerPlayer player = TestPlayers.holding(site.level, gun);
             Villager villager = villagerAt(site, 5);
             player.moveTo(4.5, 200, 8.5, -90, 0);
@@ -217,7 +238,7 @@ class GunTest {
     }
 
     private static ServerPlayer shooter(TestSite site) {
-        ItemStack gun = steelPistol();
+        ItemStack gun = plainPistol();
         Magazine.load(gun, bullets("Steel", 16));
         ServerPlayer player = TestPlayers.holding(site.level, gun);
         player.moveTo(4.5, 200, 8.5, -90, 0);
@@ -232,8 +253,9 @@ class GunTest {
         return villager;
     }
 
-    private static ItemStack steelPistol() {
-        return Guns.PISTOL.get().create(ToolMaterials.of("Steel", "Wood"));
+    /** As good as one of steel, but nickel gives a gun no enchantments. */
+    private static ItemStack plainPistol() {
+        return Guns.PISTOL.get().create(ToolMaterials.of("Nickel", "Wood"));
     }
 
     private static ItemStack bullets(String material, int count) {

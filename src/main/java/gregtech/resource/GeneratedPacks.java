@@ -86,6 +86,7 @@ public final class GeneratedPacks {
                 GadgetAssets.addTo(files);
                 ToolAssets.addNamesTo(files);
                 GunAssets.addNamesTo(files);
+                FightAssets.addTo(files);
             }
             case SERVER_DATA -> {
                 DyeTags.addTo(files);

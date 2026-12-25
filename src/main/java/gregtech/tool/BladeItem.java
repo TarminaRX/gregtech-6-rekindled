@@ -18,7 +18,7 @@ public final class BladeItem extends MaterialToolItem {
             drops.clear();
             drops.add(new ItemStack(Blocks.VINE));
         } else {
-            PlantCutting.cut(event.getState(), event.getLevel().random, drops);
+            PlantCutting.cut(event.getState(), event.getLevel().random, ToolEnchantments.fortune(event.getLevel(), tool), drops);
         }
         return 0;
     }

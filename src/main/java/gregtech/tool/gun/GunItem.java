@@ -110,9 +110,8 @@ public class GunItem extends MaterialToolItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack gun, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        super.appendHoverText(gun, context, lines, flag);
-        lines.add(Component.translatable("tooltip.gregtech.gun.reload").withStyle(ChatFormatting.AQUA));
+    protected void appendToolText(ItemStack gun, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        super.appendToolText(gun, context, lines, flag);
         ItemStack bullet = Magazine.loaded(gun);
         if (!bullet.isEmpty()) {
             lines.add(Component.empty().append(bullet.getHoverName().copy().withStyle(ChatFormatting.YELLOW))

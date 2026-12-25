@@ -1,19 +1,15 @@
 package gregtech.machine.reactor;
 
 import gregtech.registry.GTReactors;
-import gregtech.registry.GTDataComponents;
-import gregtech.tool.ToolMaterials;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.List;
@@ -60,13 +56,5 @@ public final class RadiationSickness {
         for (ItemStack stack : inventory.items) Radiation.apply(player, Radiation.levelOf(stack), stack.getCount());
         for (ItemStack stack : inventory.armor) Radiation.apply(player, Radiation.levelOf(stack), stack.getCount());
         for (ItemStack stack : inventory.offhand) Radiation.apply(player, Radiation.levelOf(stack), stack.getCount());
-    }
-
-    /** Tools with a radioactive head irradiate whoever they hit. In the original that is an enchantment that comes with the material. */
-    @SubscribeEvent
-    static void onHit(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getDirectEntity() instanceof LivingEntity attacker) || attacker.level().isClientSide) return;
-        ToolMaterials tool = attacker.getMainHandItem().get(GTDataComponents.TOOL_MATERIALS);
-        if (tool != null) Radiation.apply(event.getEntity(), Radiation.levelOf(tool.head()), 1);
     }
 }

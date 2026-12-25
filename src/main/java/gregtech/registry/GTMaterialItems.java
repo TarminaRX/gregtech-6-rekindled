@@ -5,6 +5,8 @@ import gregtech.item.MaterialItem;
 import gregtech.material.Material;
 import gregtech.material.MaterialCatalog;
 import gregtech.material.MaterialForm;
+import gregtech.projectile.ProjectileForm;
+import gregtech.projectile.ProjectileItem;
 import gregtech.material.ResourceNames;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -54,6 +56,7 @@ public final class GTMaterialItems {
     }
 
     private static DeferredItem<MaterialItem> create(MaterialForm form, Material material) {
-        return ITEMS.register(ResourceNames.itemPath(form, material), () -> new MaterialItem(form, material));
+        return ITEMS.register(ResourceNames.itemPath(form, material), () -> ProjectileForm.of(form)
+                .<MaterialItem>map(projectile -> new ProjectileItem(projectile, form, material)).orElseGet(() -> new MaterialItem(form, material)));
     }
 }
