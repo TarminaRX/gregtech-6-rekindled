@@ -1,6 +1,7 @@
 package gregtech.food;
 
 import gregtech.GregTech;
+import gregtech.config.GTConfig;
 import gregtech.registry.GTFood;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -97,6 +98,7 @@ public final class AnimalDrops {
         }
         // What a kind of animal adds counts as meat as well, as in the original.
         for (ItemStack stack : extra(dead, looting, dead.isOnFire(), level.random)) event.getDrops().add(drop(dead, stack));
+        if (!GTConfig.Server.MOBS_DROP_MEAT.get()) return;
         for (ItemStack scrap : improve(event.getDrops(), dead.isOnFire(), level.random)) event.getDrops().add(drop(dead, scrap));
     }
 

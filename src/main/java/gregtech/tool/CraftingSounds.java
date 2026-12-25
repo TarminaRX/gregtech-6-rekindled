@@ -1,6 +1,7 @@
 package gregtech.tool;
 
 import gregtech.GregTech;
+import gregtech.config.GTConfig;
 import gregtech.tool.electric.ElectricToolItem;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -14,15 +15,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /** Tools make their sound when they are used in a crafting grid. Electric ones do so in {@code GTElectricTools}. */
 @EventBusSubscriber(modid = GregTech.MOD_ID)
 public final class CraftingSounds {
-    /** Setting: TOOL_SOUNDS */
-    static final boolean TOOL_SOUNDS = true;
-
     private CraftingSounds() {}
 
     @SubscribeEvent
     static void play(PlayerEvent.ItemCraftedEvent event) {
         Player player = event.getEntity();
-        if (!TOOL_SOUNDS || player.level().isClientSide) return;
+        if (!GTConfig.Server.TOOL_SOUNDS.get() || player.level().isClientSide) return;
         for (int slot = 0; slot < event.getInventory().getContainerSize(); slot++) {
             ItemStack stack = event.getInventory().getItem(slot);
             if (!(stack.getItem() instanceof MaterialToolItem tool) || tool instanceof ElectricToolItem) continue;

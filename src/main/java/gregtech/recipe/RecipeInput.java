@@ -24,7 +24,10 @@ public record RecipeInput(ItemStack item, boolean isKept) {
 
     /** Whether a stack has enough of it. */
     public boolean isIn(ItemStack stack) {
-        return stack.getCount() >= item.getCount() && ItemStack.isSameItemSameComponents(stack, item);
+        if (stack.getCount() < item.getCount()) return false;
+        if (ItemStack.isSameItemSameComponents(stack, item)) return true;
+        // A stack made before the defaults of its item were changed at startup still has the old ones. Only what was added counts.
+        return ItemStack.isSameItem(stack, item) && stack.getComponentsPatch().equals(item.getComponentsPatch());
     }
 
     /** How many pieces are gone afterwards. */

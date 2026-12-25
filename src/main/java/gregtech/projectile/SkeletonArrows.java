@@ -1,5 +1,6 @@
 package gregtech.projectile;
 
+import gregtech.config.GTConfig;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.MaterialItemLookup;
 import net.minecraft.util.RandomSource;
@@ -13,8 +14,6 @@ import java.util.List;
 
 /** One in 16 arrows of skeletons is one of ten materials, each with enchantments of its own. Tipped arrows of strays and the like stay as they are. */
 final class SkeletonArrows {
-    /** Setting: SkeletonsShootGTArrows */
-    static final int ONE_IN = 16;
     /** In the original's order, with the enchantments it names. */
     static final List<String> MATERIALS = List.of(
             "Steel", // Sharpness 2
@@ -39,9 +38,10 @@ final class SkeletonArrows {
         event.setCanceled(true);
     }
 
-    /** Empty for the 15 in 16 that stay plain, or if the material has no arrows yet. */
+    /** Empty for the many that stay plain, or if the material has no arrows yet. */
     static ItemStack choose(RandomSource random) {
-        if (ONE_IN <= 0 || random.nextInt(ONE_IN) != 0) return ItemStack.EMPTY;
+        int oneIn = GTConfig.Server.SKELETON_ARROWS.get();
+        if (oneIn <= 0 || random.nextInt(oneIn) != 0) return ItemStack.EMPTY;
         String material = MATERIALS.get(random.nextInt(MATERIALS.size()));
         return MaterialItemLookup.stack(ProjectileForm.WOODEN_ARROW.formName(), MaterialCatalog.get().material(material), 1);
     }

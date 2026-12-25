@@ -4,10 +4,13 @@ import gregtech.cover.Switchable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import gregtech.energy.EnergyType;
+import gregtech.energy.MachineHazards;
 import gregtech.machine.rotation.RotatingBlockEntity;
 import gregtech.registry.GTElectric;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
 
 /** Looks at the sky and the weather, and gives away what that is worth. Nothing is kept. */
 public final class SolarPanelBlockEntity extends RotatingBlockEntity implements Switchable {
@@ -24,6 +27,7 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity implements 
     /** Covers switch it off. It then gives nothing, and keeps looking as it did. */
     private boolean switchedOff;
     private long ticks;
+    private final MachineHazards hazards = new MachineHazards();
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
         super(GTElectric.SOLAR_PANEL_ENTITY.get(), pos, state);
@@ -43,6 +47,9 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity implements 
         long energy = seesTheSky ? energyFromTheSky() : 0;
         show(getBlockState().setValue(SolarPanelBlock.ACTIVE, energy > 0));
         if (energy > 0) neighbours().insert(getBlockState().getValue(SolarPanelBlock.FACING), EnergyType.ELECTRICITY, energy, 1);
+        // Made for the open sky, so rain and thunder do it no harm.
+        hazards.check(this, level.getGameTime(), List.of(EnergyType.ELECTRICITY), (hazard, side) -> hazard == MachineHazards.Hazard.RAIN
+                || hazard == MachineHazards.Hazard.THUNDER);
     }
 
     @Override

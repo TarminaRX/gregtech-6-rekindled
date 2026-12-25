@@ -2,6 +2,7 @@ package gregtech.drink;
 
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
+import gregtech.config.GTConfig;
 import gregtech.food.FoodStat;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.registry.GTFluids;
@@ -34,7 +35,7 @@ public final class Drinks {
             FoodStat stat = new FoodStat(food, saturation, hydration, temperature,
                     new FoodStat.Doses(alcohol, caffeine, dehydration, sugar, fat, radiation),
                     effects.stream().map(effect -> new FoodStat.Chance(effectNamed(effect.potion), effect.ticks, effect.level, effect.percent)).toList(),
-                    drink, alwaysEdible, rotten, explosive, milk, extinguishes, air);
+                    drink, isAlwaysEdible(alwaysEdible), rotten, explosive, milk, extinguishes, air);
             return new Drink(fluid, tooltip, stat);
         }
     }
@@ -55,6 +56,11 @@ public final class Drinks {
     /** @param weight how likely it is, compared to the others */
     public record Loot(int weight, OldItem item) {
         public record OldItem(String item, int meta) {}
+    }
+
+    /** The setting drinks_always_drinkable makes every drink one that needs no thirst. */
+    static boolean isAlwaysEdible(boolean inExport) {
+        return inExport || GTConfig.Startup.DRINKS_ALWAYS_DRINKABLE.get();
     }
 
     private static final Map<String, Drink> BY_FLUID = load();

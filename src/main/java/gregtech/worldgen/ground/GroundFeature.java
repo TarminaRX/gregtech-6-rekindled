@@ -1,6 +1,7 @@
 package gregtech.worldgen.ground;
 
 import com.mojang.serialization.Codec;
+import gregtech.config.WorldgenSettings;
 import gregtech.registry.GTPlacedRocks;
 import gregtech.worldgen.NewChunk;
 import gregtech.worldgen.fluid.PylonGenerator;
@@ -42,7 +43,8 @@ public final class GroundFeature extends Feature<GroundFeature.Configuration> {
 
         /** Also finds mistakes in the data at startup instead of in the first new chunk. Needs all blocks to be registered. */
         List<GroundGenerator> generators() {
-            if (generators == null) generators = create(list);
+            // Without layers of rock the original runs another list in the overworld, which only lacks the layers.
+            if (generators == null) generators = create(this == OVERWORLD && !WorldgenSettings.get().stoneLayers() ? "GEN_OVERWORLD" : list);
             return generators;
         }
     }

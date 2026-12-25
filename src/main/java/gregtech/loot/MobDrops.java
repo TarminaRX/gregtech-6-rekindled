@@ -1,6 +1,7 @@
 package gregtech.loot;
 
 import gregtech.GregTech;
+import gregtech.config.GTConfig.Server;
 import gregtech.material.MaterialCatalog;
 import gregtech.registry.MaterialItemLookup;
 import gregtech.registry.OldItems;
@@ -116,7 +117,7 @@ public final class MobDrops {
             // Those that were there keep their places, even when empty. Of the new ones, what does not exist yet is left out.
             if (i < drops.size() || !stack.isEmpty()) result.add(stack.isEmpty() ? stack : change(stack, looting, playerKill, replaceIron, random));
         }
-        if (dead instanceof Mob mob && mob.isPersistenceRequired() && mob.hasCustomName()) {
+        if (Server.MOBS_DROP_NAME.get() && dead instanceof Mob mob && mob.isPersistenceRequired() && mob.hasCustomName()) {
             ItemStack tag = new ItemStack(Items.NAME_TAG);
             tag.set(DataComponents.CUSTOM_NAME, mob.getCustomName());
             result.add(tag);
@@ -129,6 +130,7 @@ public final class MobDrops {
         if (dead instanceof Animal && dead.isBaby()) return true;
         switch (dead) {
             case ZombifiedPiglin piglin -> {
+                if (!Server.MOBS_DROP_JUNK.get()) return true;
                 if (chance(random, 2)) drops.add(material("stick", "Crimsonwood"));
                 if (playerKill) {
                     if (chance(random, 2)) drops.add(random.nextBoolean() ? material("rockGt", "Netherrack") : new ItemStack(Items.FLINT));
@@ -141,26 +143,28 @@ public final class MobDrops {
                 if (!playerKill) return true;
                 if (chance(random, 50)) drops.add(old(OldItems.SMALL_THINGS, SAPLING_BAG, 1));
                 if (chance(random, 50)) drops.add(old(OldItems.SMALL_THINGS, SEED_BAG, 1));
-                if (chance(random, 2)) drops.add(random.nextBoolean() ? material("rockGt", "Stone") : new ItemStack(Items.FLINT));
-                if (chance(random, 5)) drops.add(new ItemStack(Items.STICK));
-                if (chance(random, 10)) drops.add(old(FOOD, MUD_BALL, 1));
-                if (chance(random, 20)) drops.add(old(OldItems.SMALL_THINGS, MATCH, 1));
-                if (isRare) drops.add(old(FOOD, RAISINS.get(random.nextInt(RAISINS.size())), 1));
-                if (zombie instanceof ZombieVillager) {
+                if (Server.MOBS_DROP_JUNK.get()) {
+                    if (chance(random, 2)) drops.add(random.nextBoolean() ? material("rockGt", "Stone") : new ItemStack(Items.FLINT));
+                    if (chance(random, 5)) drops.add(new ItemStack(Items.STICK));
+                    if (chance(random, 10)) drops.add(old(FOOD, MUD_BALL, 1));
+                    if (chance(random, 20)) drops.add(old(OldItems.SMALL_THINGS, MATCH, 1));
+                    if (isRare) drops.add(old(FOOD, RAISINS.get(random.nextInt(RAISINS.size())), 1));
+                }
+                if (Server.MOBS_DROP_BOOK.get() && zombie instanceof ZombieVillager) {
                     drops.add(old(BOOKS, GUIDE_BOOK, 1 + random.nextInt(3)));
                     drops.add(old(BOOKS, DICTIONARY, 1 + random.nextInt(3)));
                 }
             }
             case Spider spider -> {
                 if (!playerKill && chance(random, 4)) drops.add(new ItemStack(Items.SPIDER_EYE));
-                if (playerKill && isRare) {
+                if (playerKill && Server.MOBS_DROP_JUNK.get() && isRare) {
                     ItemStack cookie = old(FOOD, SPIDER_COOKIES.get(random.nextInt(SPIDER_COOKIES.size())), 1);
                     if (!cookie.isEmpty()) cookie.set(DataComponents.CUSTOM_NAME, Component.literal("Spider Cookie"));
                     drops.add(cookie);
                 }
             }
             case AbstractSkeleton skeleton -> {
-                if (playerKill && isRare) {
+                if (playerKill && Server.MOBS_DROP_JUNK.get() && isRare) {
                     int pick = random.nextInt(8);
                     drops.add(pick < 4 ? old(BOTTLES, MILK, 1) : material("arrowGtWood", pick < 7 ? "Bronze" : "DamascusSteel"));
                 }
@@ -210,11 +214,11 @@ public final class MobDrops {
     private static ItemStack change(ItemStack stack, int looting, boolean playerKill, boolean replaceIron, RandomSource random) {
         if (!playerKill && WOODEN_TOOLS.contains(stack.getItem())) return new ItemStack(Items.STICK);
         if (!playerKill && STONE_TOOLS.contains(stack.getItem())) return new ItemStack(Items.STICK, 2);
-        if (stack.is(Items.ARROW) && random.nextInt(looting * 2 + 4) < 3) {
+        if (Server.MOBS_DROP_JUNK.get() && stack.is(Items.ARROW) && random.nextInt(looting * 2 + 4) < 3) {
             ItemStack headless = material("arrowGtWood", "Empty").copyWithCount(stack.getCount());
             if (!headless.isEmpty()) return headless;
         }
-        if (replaceIron) {
+        if (Server.MOBS_DROP_LEAD.get() && replaceIron) {
             for (String form : LEADEN_FORMS) {
                 if (stack.is(ironOrSteel(form))) {
                     ItemStack lead = material(form, "Lead");

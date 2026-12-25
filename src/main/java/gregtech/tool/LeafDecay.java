@@ -1,6 +1,7 @@
 package gregtech.tool;
 
 import gregtech.GregTech;
+import gregtech.config.GTConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -25,8 +26,6 @@ import java.util.WeakHashMap;
  */
 @EventBusSubscriber(modid = GregTech.MOD_ID)
 public final class LeafDecay {
-    /** Setting: FastLeafDecay */
-    static final boolean FAST_LEAF_DECAY = true;
     private static final int REACH = 7;
     private static final int LATEST = 100;
     /** How far a felled tree takes the caps of huge mushrooms along. */
@@ -48,7 +47,7 @@ public final class LeafDecay {
      *               the trunk fall with it
      */
     public static void hurry(ServerLevel level, BlockPos center, boolean felled) {
-        if (!FAST_LEAF_DECAY) return;
+        if (!GTConfig.Server.FAST_LEAF_DECAY.get()) return;
         PriorityQueue<Pending> pending = PENDING.computeIfAbsent(level, key -> new PriorityQueue<>((a, b) -> Long.compare(a.time, b.time)));
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-REACH, felled ? 0 : -REACH, -REACH), center.offset(REACH, REACH, REACH))) {
             BlockState state = level.getBlockState(pos);

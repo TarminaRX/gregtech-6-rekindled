@@ -2,6 +2,7 @@ package gregtech;
 
 import com.mojang.logging.LogUtils;
 import gregtech.block.OreExperience;
+import gregtech.config.GTConfig;
 import gregtech.integration.Integrations;
 import gregtech.projectile.Projectiles;
 import gregtech.recipe.HammerRecipes;
@@ -90,6 +91,7 @@ public final class GregTech {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public GregTech(IEventBus modBus) {
+        GTConfig.register();
         GTMaterialItems.register(modBus);
         GTOreBlocks.register(modBus);
         GTCasings.register(modBus);

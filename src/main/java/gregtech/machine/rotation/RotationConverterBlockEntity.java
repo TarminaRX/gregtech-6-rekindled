@@ -3,6 +3,7 @@ package gregtech.machine.rotation;
 import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.energy.MachineHazards;
 import gregtech.machine.SwitchableSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,11 +14,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /** Connects a {@link ConverterProcess} that runs on rotation to the world. */
 public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
         implements ConverterProcess.Surroundings, EnergyReceiver, Switchable, SwitchableSource {
     private final ConverterProcess process;
     private final RecentActivity activity = new RecentActivity();
+    private final MachineHazards hazards = new MachineHazards();
     private boolean switchedOff;
 
     protected RotationConverterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -53,6 +57,7 @@ public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
         process.tick(this);
         activity.remember(process.isActive());
         show(currentLook());
+        if (process.isActive()) hazards.check(this, level.getGameTime(), List.of(EnergyType.ROTATION, output()), MachineHazards.Proofing.NONE);
     }
 
     public final @Nullable EnergyReceiver energyReceiver(@Nullable Direction side) {
@@ -99,6 +104,8 @@ public abstract class RotationConverterBlockEntity extends RotatingBlockEntity
     @Override
     public final void overcharge() {
         playSound(SoundEvents.ITEM_BREAK);
+        // Only how much it stands is known here, which is less than what came.
+        MachineHazards.overcharge(level, worldPosition, process.input().maximum() + 1, EnergyType.ROTATION);
     }
 
     @Override

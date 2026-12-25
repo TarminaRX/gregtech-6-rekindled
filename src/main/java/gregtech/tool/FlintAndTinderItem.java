@@ -1,5 +1,6 @@
 package gregtech.tool;
 
+import gregtech.config.GTConfig;
 import gregtech.material.Material;
 import gregtech.material.MaterialTags;
 import gregtech.registry.GTDataComponents;
@@ -20,9 +21,6 @@ import java.util.List;
 public final class FlintAndTinderItem extends MaterialToolItem {
     private static final String BURNING = "PROPERTIES.BURNING";
     private static final int ALWAYS = 100;
-    /** That of flint and steel. */
-    private static final int USUAL_CHANCE = 30;
-    private static final int CHANCE_IF_FLAMMABLE = USUAL_CHANCE + (ALWAYS - USUAL_CHANCE) / 2;
 
     public FlintAndTinderItem() {
         super(ToolTypes.FLINT_AND_TINDER);
@@ -33,7 +31,8 @@ public final class FlintAndTinderItem extends MaterialToolItem {
         ToolMaterials materials = tool.get(GTDataComponents.TOOL_MATERIALS);
         if (materials == null || materials.head().toolDurability() <= 1) return ALWAYS;
         Material head = materials.head();
-        return head.hasTag(MaterialTags.FLAMMABLE) || head.hasTag(BURNING) ? CHANCE_IF_FLAMMABLE : USUAL_CHANCE;
+        int usual = GTConfig.Server.FLINT_AND_STEEL_CHANCE.get();
+        return head.hasTag(MaterialTags.FLAMMABLE) || head.hasTag(BURNING) ? usual + (ALWAYS - usual) / 2 : usual;
     }
 
     @Override

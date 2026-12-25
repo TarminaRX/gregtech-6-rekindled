@@ -2,6 +2,7 @@ package gregtech.recipe.viewer;
 
 import com.google.gson.reflect.TypeToken;
 import gregtech.bee.BumblebeeItem;
+import gregtech.config.GTConfig;
 import gregtech.item.FluidDisplayItem;
 import gregtech.material.ReferenceDataLoader;
 import gregtech.registry.OldItems;
@@ -15,11 +16,6 @@ import java.util.Set;
 
 /** What the original kept out of NEI's list of items. */
 public final class HiddenItems {
-    /** Setting: Bumblebees (visibility). Off in the original, which only shows the bumblebees of a hive. */
-    static final boolean SHOW_BUMBLEBEES = false;
-    /** Setting: HiddenGTItems (visibility). Machines that the original registers but hides. */
-    static final boolean SHOW_HIDDEN_ITEMS = false;
-
     private record Machine(int id, boolean hidden) {}
 
     private HiddenItems() {}
@@ -31,9 +27,9 @@ public final class HiddenItems {
     public static List<ItemStack> all() {
         Set<Item> hidden = new LinkedHashSet<>();
         for (Item item : BuiltInRegistries.ITEM) {
-            if (item instanceof FluidDisplayItem || !SHOW_BUMBLEBEES && item instanceof BumblebeeItem) hidden.add(item);
+            if (item instanceof FluidDisplayItem || !GTConfig.Client.BUMBLEBEES.get() && item instanceof BumblebeeItem) hidden.add(item);
         }
-        if (!SHOW_HIDDEN_ITEMS) {
+        if (!GTConfig.Client.HIDDEN_ITEMS.get()) {
             for (Machine machine : ReferenceDataLoader.read("machines.json", new TypeToken<List<Machine>>() {})) {
                 if (machine.hidden) hidden.addAll(OldItems.find(OldItems.MACHINES, machine.id));
             }

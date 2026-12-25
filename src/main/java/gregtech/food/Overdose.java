@@ -1,6 +1,7 @@
 package gregtech.food;
 
 import gregtech.GregTech;
+import gregtech.config.GTConfig;
 import gregtech.registry.GTFood;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -63,11 +64,23 @@ public final class Overdose {
         Body body = player.getData(GTFood.BODY);
         for (Habit habit : HABITS) {
             int stage = Math.min(DEADLY_STAGE, habit.level.applyAsInt(body) / STEP);
-            if (stage == 0) continue;
-            if (stage == DEADLY_STAGE) player.hurt(player.damageSources().source(habit.death), DAMAGE);
+            if (stage == 0 || isNutrition(habit) && !GTConfig.Server.NUTRITION_SYSTEM.get()) continue;
+            float harm = harm(player.getHealth());
+            if (stage == DEADLY_STAGE && harm > 0) player.hurt(player.damageSources().source(habit.death), harm);
             if (stage >= habit.firstBad) player.addEffect(new MobEffectInstance(habit.badEffect, BAD_TICKS, stage - habit.firstBad));
             for (Holder<MobEffect> effect : habit.goodEffects) player.addEffect(new MobEffectInstance(effect, GOOD_TICKS, stage - 1));
         }
+    }
+
+    /** Without the setting DeathByOverdosingCertainFoods it hurts less, and only as long as that leaves a heart. */
+    static float harm(float health) {
+        if (GTConfig.Server.FOOD_OVERDOSE_DEATH.get()) return DAMAGE;
+        return health >= 2 ? 1 : 0;
+    }
+
+    /** Fat and sugar, which the setting NutritionSystem turns off. */
+    private static boolean isNutrition(Habit habit) {
+        return habit == HABITS.get(2) || habit == HABITS.get(3);
     }
 
     static void recover(Player player) {

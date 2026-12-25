@@ -2,6 +2,8 @@ package gregtech.machine.multiblock.special;
 
 import gregtech.block.RockShape;
 import gregtech.block.RockTypes;
+import gregtech.config.GTConfig;
+import gregtech.config.Setting;
 import gregtech.energy.EnergyType;
 import gregtech.machine.multiblock.MultiblockSite;
 import gregtech.registry.GTRocks;
@@ -47,7 +49,10 @@ class VonDaGraaggTest {
         Mob creature = EntityType.ZOMBIE.create(site.level());
         creature.moveTo(Vec3.atBottomCenterOf(pos));
         var event = new MobSpawnEvent.PositionCheck(creature, site.level(), reason, null);
-        return NeoForge.EVENT_BUS.post(event).getResult() != MobSpawnEvent.PositionCheck.Result.FAIL;
+        // The site lies close to the world spawn, where nothing spawns by itself with the original's settings.
+        try (Setting.Restore everywhere = GTConfig.Server.SPAWN_ZONE_PROTECTION.set(false)) {
+            return NeoForge.EVENT_BUS.post(event).getResult() != MobSpawnEvent.PositionCheck.Result.FAIL;
+        }
     }
 
     private static boolean canSpawn(MultiblockSite site, BlockPos pos) {

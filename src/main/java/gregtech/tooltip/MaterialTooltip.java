@@ -1,5 +1,6 @@
 package gregtech.tooltip;
 
+import gregtech.config.GTConfig;
 import gregtech.item.CauldronWashing;
 import gregtech.material.FurnaceFuel;
 import gregtech.material.Material;
@@ -63,7 +64,7 @@ public final class MaterialTooltip {
         boolean unburnable = weights.stream().anyMatch(part -> catalog.material(part.material()).hasTag(MaterialTags.UNBURNABLE));
         if (material.toolTypes() > 0) lines.add(Component.literal("Q: " + material.toolQuality() + " - S: " + material.toolSpeed()
                 + " - D: " + material.toolDurability()).withStyle(ChatFormatting.BLUE));
-        if (material.formula() != null && !material.formula().isEmpty() && form.hasTag(SHOWS_MATERIAL)) {
+        if (GTConfig.Client.CHEMICAL_FORMULAS.get() && material.formula() != null && !material.formula().isEmpty() && form.hasTag(SHOWS_MATERIAL)) {
             lines.add(Component.literal(material.formula()).withStyle(ChatFormatting.YELLOW));
         }
         if (form.hasTag(NEEDS_SHARPENING)) lines.add(text("needs_sharpening", "Needs to be sharpened before use").withStyle(ChatFormatting.AQUA));

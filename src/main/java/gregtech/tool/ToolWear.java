@@ -1,5 +1,6 @@
 package gregtech.tool;
 
+import gregtech.config.GTConfig;
 import gregtech.registry.GTDataComponents;
 import gregtech.tool.ToolProperties.Effect;
 import net.minecraft.sounds.SoundEvent;
@@ -76,7 +77,7 @@ public final class ToolWear {
         } else {
             user.spawnAtLocation(scrap);
         }
-        if (isHarmless) return;
+        if (isHarmless || !GTConfig.Server.TOOL_BREAK_FATIGUE.get()) return;
         // "If you work so hard that your Tool breaks, you should probably take a break yourself."
         user.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, EFFECT_LEVEL));
         user.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, MINING_FATIGUE_TICKS, EFFECT_LEVEL));

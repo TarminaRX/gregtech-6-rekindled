@@ -1,4 +1,6 @@
 package gregtech.worldgen;
+
+import gregtech.config.WorldgenSettings;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 
@@ -8,8 +10,18 @@ import java.util.Set;
 
 /** The dimensions with ores, and what the original generates in them by default. */
 public enum OreDimension implements StringRepresentable {
-    /** With layers of rock, which is the default, the original has no large veins here. */
-    OVERWORLD("overworld", 0, "GEN_GT", null, Set.of()),
+    /** With layers of rock, which is the default, the original has no large veins here. Without, it has them instead. */
+    OVERWORLD("overworld", 0, "GEN_GT", null, Set.of()) {
+        @Override
+        String list() {
+            return WorldgenSettings.get().stoneLayers() ? super.list() : "GEN_OVERWORLD";
+        }
+
+        @Override
+        String veinList() {
+            return WorldgenSettings.get().stoneLayers() ? super.veinList() : "ORE_OVERWORLD";
+        }
+    },
     /** The original leaves out its own ancient debris if there is a real one. */
     NETHER("nether", -1, "GEN_NETHER", "ORE_NETHER", Set.of("ore.small.ancientdebris")),
     END("end", 1, "GEN_END", "ORE_END", Set.of());
@@ -26,6 +38,14 @@ public enum OreDimension implements StringRepresentable {
         this.list = list;
         this.veinList = veinList;
         this.skipped = skipped;
+    }
+
+    String list() {
+        return list;
+    }
+
+    String veinList() {
+        return veinList;
     }
 
     @Override
@@ -58,7 +78,7 @@ public enum OreDimension implements StringRepresentable {
             OreHosts hosts = new OreHosts();
             for (OreDimension dimension : values()) {
                 GENERATORS.put(dimension, new DimensionGenerator(
-                        data, hosts, dimension.number, dimension.list, dimension.veinList, dimension.skipped));
+                        data, hosts, dimension.number, dimension.list(), dimension.veinList(), dimension.skipped));
             }
         }
     }

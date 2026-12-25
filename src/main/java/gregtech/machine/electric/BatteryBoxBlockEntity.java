@@ -5,6 +5,7 @@ import gregtech.cover.Switchable;
 import gregtech.energy.EnergyItem;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.energy.MachineHazards;
 import gregtech.energy.OverchargeSounds;
 import gregtech.machine.CustomNames;
 import gregtech.machine.AutomationAccess;
@@ -79,6 +80,7 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
     private final IItemHandler automation;
     private boolean batteriesChanged = true;
     private long ticks;
+    private final MachineHazards hazards = new MachineHazards();
     private int setting;
     private boolean switchedOff;
 
@@ -115,6 +117,7 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
             BlockState shown = ((BatteryBoxBlock) getBlockState().getBlock()).show(getBlockState(), process.activity(), isEmpty());
             if (shown != getBlockState()) level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
+        hazards.check(this, ticks, List.of(input, output), MachineHazards.Proofing.NONE);
     }
 
     private void balance() {
@@ -172,6 +175,8 @@ public final class BatteryBoxBlockEntity extends MachineBlockEntity
     @Override
     public void overcharge() {
         level.playSound(null, worldPosition, OverchargeSounds.of(input), SoundSource.BLOCKS, 1, 1);
+        // Only how much it stands is known here, which is less than what came.
+        MachineHazards.overcharge(level, worldPosition, process.input().maximum() + 1, input);
     }
 
     @Override
