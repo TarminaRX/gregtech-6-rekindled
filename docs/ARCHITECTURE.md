@@ -27,9 +27,17 @@ src/main/java/gregtech/
     steam/                 Steam boilers and steam engines. Their two "Process" classes need no game
     rotation/              Steam turbines, axles, gearboxes, rotation engines, the crank. Three "Process" classes and AxleLoad need no game
     electric/              Dynamos, motors, heaters, transformers, batteries, battery boxes, solar panels. The "Process" classes and BatteryCell need no game
-  worldgen/                Layers of rock, ores and veins in new chunks
+    storage/               Chests, safes, drawers, lockers and crafting tables; mass storage and shelves
+    hopper/, pipeline/     What moves items and fluids: hoppers, long distance pipelines, pumps
+    extender/              Blocks that stand for another one: extenders, bridges and filters
+  logistics/               The network of a logistics core: what it finds, plans and moves. `LogisticsPlan` needs no game
+  cover/                   What hangs on the sides of machines and pipes
+  worldgen/                Layers of rock, ores, veins and trees in new chunks
+    bedrock/               Ores in the bedrock, with the trails that lead to them
+    fluid/, ground/        Springs, the original's waters, clay, black sand and other ground
+    surface/               Flowers, rocks and sticks
   fluid/                   Fluids and which material they are a state of
-  pipe/                    Blocks that connect to each other, and fluid pipes
+  pipe/                    Blocks that connect to each other, fluid pipes and item pipes
     flow/                  How much flows where. No Minecraft classes either
   wire/                    Electric wires and cables
     flow/                  The way of current through a network, and what each wire carries. No Minecraft classes either
@@ -120,6 +128,10 @@ New systems get their own package next to these. Add a package when its first re
 **Pipes, axles and gearboxes draw themselves.** `BoxModel` puts faces together at runtime. `PipeModel` uses it for the arms of a pipe or a wire, so the files only contain one model for each size and texture set.
 
 **Fluids are looked up by their old names.** `GTFluids.get("ic2distilledwater")` returns a fluid, `GTFluids.is(fluid, "ACID")` asks for the original's groups, and `MaterialFluids` converts between fluids and materials. Tanks and pipes use NeoForge's fluid capability. `FluidContainers` fills and empties whatever a hand can hold, also milk and potions, which are not fluids in vanilla.
+
+## Something new in the world
+
+Ores and layers draw their random numbers from one `Random`, one after the other, and 36 chunks of the original prove that they are right. Anything new must not draw from it, or everything after it moves. `SeededGenerator` gives each generator numbers of its own. A feature may only write to its own chunk and the eight around it.
 
 ## Names
 
