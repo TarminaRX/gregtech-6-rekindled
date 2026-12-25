@@ -51,6 +51,7 @@ final class ElectricAssets {
                 Util.makeDescriptionId("block", block.getId()), block.get().definition().displayName()));
         GTElectric.batteries().forEach(battery -> englishNames.addProperty(
                 Util.makeDescriptionId("block", battery.getId()), battery.get().type().definition().displayName()));
+        englishNames.addProperty("itemGroup.gregtech.quantum_energizers", "Quantum Energizers");
         GeneratedPack.addEnglishNames(files, englishNames);
 
         for (ConverterKind kind : ConverterKind.values()) addConverters(files, kind);
@@ -63,10 +64,10 @@ final class ElectricAssets {
     }
 
     private static void addConverters(Map<ResourceLocation, String> files, ConverterKind kind) {
-        String folder = kind.path() + "_electric";
+        String folder = kind == ConverterKind.QUANTUM_ENERGIZER ? kind.path() : kind.path() + "_electric";
         // The others only show something where the energy comes out.
         Predicate<Integer> hasPicture = switch (kind) {
-            case DYNAMO, TRANSFORMER -> place -> true;
+            case DYNAMO, TRANSFORMER, QUANTUM_ENERGIZER -> place -> true;
             case MOTOR, HEATER, LASER -> place -> place == 0;
             case COOLER, MAGNET -> place -> place < 2;
         };

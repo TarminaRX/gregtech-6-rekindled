@@ -2,7 +2,9 @@ package gregtech.resource;
 
 import com.google.gson.JsonObject;
 import gregtech.machine.MachineBlock;
+import gregtech.machine.electric.ConverterKind;
 import gregtech.material.MaterialCatalog;
+import gregtech.registry.GTElectric;
 import gregtech.registry.GTMachines;
 import gregtech.registry.GTTechnology;
 import net.minecraft.resources.ResourceLocation;
@@ -18,10 +20,15 @@ final class FabricatorCrafting {
     private static final int KRYPTON = 11004;
     private static final int XENON = 11005;
     /** The numbers of components are these plus a tier from 1. */
+    private static final int FIELD_GENERATOR = 12100;
     private static final int EMITTER = 12120;
     private static final int SENSOR = 12140;
     /** Crystal processors. */
+    private static final int DIAMOND = 30501;
+    private static final int RUBY = 30502;
+    private static final int EMERALD = 30503;
     private static final int SAPPHIRE = 30504;
+    private static final int SCANNER_TIER = 3;
 
     private FabricatorCrafting() {}
 
@@ -30,6 +37,16 @@ final class FabricatorCrafting {
                 .with('K', item(KRYPTON)).with('A', item(ARGON)).with('X', item(XENON))
                 .with('S', item(SENSOR + tier)).with('E', item(EMITTER + tier))
                 .with('C', ShapedRecipe.tag(CircuitTags.atLeast(CircuitTags.BEST_TIER))).with('P', item(SAPPHIRE)));
+        addTiers(files, GTElectric.converters(ConverterKind.QUANTUM_ENERGIZER), tier -> new ShapedRecipe("CFC", "SME", "CFC")
+                .with('C', item(SAPPHIRE)).with('F', item(FIELD_GENERATOR + tier)).with('S', item(SENSOR + tier)).with('E', item(EMITTER + tier)));
+        addTiers(files, GTMachines.basicMachines("matter_fabricator"), tier -> new ShapedRecipe("RFS", "FMF", "RFS")
+                .with('R', item(RUBY)).with('F', item(FIELD_GENERATOR + tier)).with('S', item(SAPPHIRE)));
+        addTiers(files, GTMachines.basicMachines("matter_replicator"), tier -> new ShapedRecipe("EXE", "FMF", "SXS")
+                .with('E', item(EMERALD)).with('X', item(EMITTER + tier)).with('F', item(FIELD_GENERATOR + tier)).with('S', item(SAPPHIRE)));
+        // There is only one, and it is of the third tier.
+        add(files, GTMachines.basicMachines("molecular_scanner").getFirst(), new ShapedRecipe("DXE", "FMF", "RYS")
+                .with('D', item(DIAMOND)).with('X', item(EMITTER + SCANNER_TIER)).with('E', item(EMERALD))
+                .with('F', item(FIELD_GENERATOR + SCANNER_TIER)).with('R', item(RUBY)).with('Y', item(SENSOR + SCANNER_TIER)).with('S', item(SAPPHIRE)));
     }
 
     private interface TierRecipe {

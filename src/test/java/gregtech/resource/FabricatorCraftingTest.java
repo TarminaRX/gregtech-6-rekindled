@@ -32,8 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Crafts every machine of {@link FabricatorCrafting} as the original does. */
 @ExtendWith(EphemeralTestServerProvider.class)
 class FabricatorCraftingTest {
-    /** Nanoscale fabricators. */
-    private static final Set<Integer> MACHINES = IntStream.rangeClosed(20441, 20445).boxed().collect(Collectors.toSet());
+    /** Quantum energizers, matter fabricators, the molecular scanner, matter replicators and nanoscale fabricators. */
+    private static final Set<Integer> MACHINES = IntStream.concat(IntStream.concat(IntStream.rangeClosed(10121, 10125), IntStream.rangeClosed(20411, 20415)),
+            IntStream.concat(IntStream.concat(IntStream.of(20423), IntStream.rangeClosed(20431, 20435)), IntStream.rangeClosed(20441, 20445))).boxed().collect(Collectors.toSet());
 
     @Test
     void craftingMatchesTheOriginal(MinecraftServer server) {
@@ -47,7 +48,7 @@ class FabricatorCraftingTest {
             }
             assertTrue(made.add(expected));
         }
-        assertEquals(5, made.size());
+        assertEquals(5 + 5 + 1 + 5 + 5, made.size());
 
         Map<ResourceLocation, String> files = new HashMap<>();
         FabricatorCrafting.addTo(files);
