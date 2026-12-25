@@ -49,12 +49,14 @@ public final class RecipeIndex {
     /** By {@link Item} or {@link Fluid}, sorted. */
     private final Reference2ObjectMap<Object, int[]> producing;
     private final Reference2ObjectMap<Object, int[]> using;
+    /** How many recipes each map really has, with every choice counted. */
+    private final int[] realCounts;
     /** Maps whose recipes could not all be listed, with what went wrong. */
     private final Map<String, String> failures;
 
     private RecipeIndex(List<ViewedMap> maps, RegistryAccess registries, byte[] data, int[] offsets, int[] mapStarts,
                         Reference2ObjectMap<Object, int[]> producing, Reference2ObjectMap<Object, int[]> using,
-                        Map<String, String> failures) {
+                        int[] realCounts, Map<String, String> failures) {
         this.maps = maps;
         this.registries = registries;
         this.data = data;
@@ -62,6 +64,7 @@ public final class RecipeIndex {
         this.mapStarts = mapStarts;
         this.producing = producing;
         this.using = using;
+        this.realCounts = realCounts;
         this.failures = failures;
     }
 
@@ -71,10 +74,12 @@ public final class RecipeIndex {
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(raw, level.registryAccess());
         IntArrayList offsets = new IntArrayList();
         int[] mapStarts = new int[maps.size() + 1];
+        int[] realCounts = new int[maps.size()];
         Reference2ObjectOpenHashMap<Object, IntArrayList> producing = new Reference2ObjectOpenHashMap<>();
         Reference2ObjectOpenHashMap<Object, IntArrayList> using = new Reference2ObjectOpenHashMap<>();
         Map<String, String> failures = new LinkedHashMap<>();
         for (int mapNumber = 0; mapNumber < maps.size(); mapNumber++) {
+            int number = mapNumber;
             ViewedMap map = maps.get(mapNumber);
             mapStarts[mapNumber] = offsets.size();
             int rollback = offsets.size();
@@ -82,15 +87,16 @@ public final class RecipeIndex {
             try {
                 Group group = new Group();
                 map.examples().apply(level).forEach(recipe -> {
-                    if (group.takes(recipe)) return;
-                    group.flush(raw, buffer, offsets, producing, using, map);
+                    if (changesNothing(recipe) || group.takes(recipe)) return;
+                    realCounts[number] += group.flush(raw, buffer, offsets, producing, using, map);
                     group.start(recipe);
                 });
-                group.flush(raw, buffer, offsets, producing, using, map);
+                realCounts[number] += group.flush(raw, buffer, offsets, producing, using, map);
             } catch (RuntimeException e) {
                 // One broken rule must not take every other page with it. Tests look at the failures.
                 GregTech.LOGGER.error("The recipe viewer cannot list the recipes of {}", map.name(), e);
                 failures.put(map.name(), e.toString());
+                realCounts[number] = 0;
                 offsets.size(rollback);
                 raw.writerIndex(rollbackBytes);
                 producing.values().forEach(list -> trimFrom(list, rollback));
@@ -102,7 +108,7 @@ public final class RecipeIndex {
         byte[] data = new byte[raw.writerIndex()];
         raw.getBytes(0, data);
         return new RecipeIndex(maps, level.registryAccess(), data, offsets.toIntArray(), mapStarts,
-                finish(producing), finish(using), Map.copyOf(failures));
+                finish(producing), finish(using), realCounts, Map.copyOf(failures));
     }
 
     /**
@@ -140,9 +146,10 @@ public final class RecipeIndex {
             return true;
         }
 
-        void flush(ByteBuf raw, RegistryFriendlyByteBuf buffer, IntArrayList offsets, Reference2ObjectOpenHashMap<Object, IntArrayList> producing,
-                   Reference2ObjectOpenHashMap<Object, IntArrayList> using, ViewedMap map) {
-            if (first == null) return;
+        /** @return how many recipes it held */
+        int flush(ByteBuf raw, RegistryFriendlyByteBuf buffer, IntArrayList offsets, Reference2ObjectOpenHashMap<Object, IntArrayList> producing,
+                  Reference2ObjectOpenHashMap<Object, IntArrayList> using, ViewedMap map) {
+            if (first == null) return 0;
             int number = offsets.size();
             offsets.add(raw.writerIndex());
             write(buffer, first, slot, choices, map.special().applyAsLong(first));
@@ -152,6 +159,7 @@ public final class RecipeIndex {
             for (RecipeOutput output : first.outputs()) file(producing, output.item().getItem(), number);
             for (FluidStack output : first.fluidOutputs()) file(producing, output.getFluid(), number);
             first = null;
+            return Math.max(1, choices.size());
         }
 
         private static boolean sameApartFromInputs(MachineRecipe one, MachineRecipe other) {
@@ -171,6 +179,15 @@ public final class RecipeIndex {
             for (int i = 0; i < one.size(); i++) if (!FluidStack.matches(one.get(i), other.get(i))) return false;
             return true;
         }
+    }
+
+    /** Such as a bee that has been looked at already and goes through the bumblelyzer as it is. */
+    private static boolean changesNothing(MachineRecipe recipe) {
+        if (recipe.inputs().size() != recipe.outputs().size() || !recipe.fluidInputs().isEmpty() || !recipe.fluidOutputs().isEmpty()) return false;
+        for (int i = 0; i < recipe.inputs().size(); i++) {
+            if (!ItemStack.matches(recipe.inputs().get(i).item(), recipe.outputs().get(i).item())) return false;
+        }
+        return true;
     }
 
     private static void file(Reference2ObjectOpenHashMap<Object, IntArrayList> index, Object key, int number) {
@@ -280,6 +297,12 @@ public final class RecipeIndex {
 
     public int count() {
         return offsets.length - 1;
+    }
+
+    /** Every recipe that one of a page stands for, with each choice of an ingredient counted. */
+    public int realCount(ViewedMap map) {
+        int index = maps.indexOf(map);
+        return index == NONE ? 0 : realCounts[index];
     }
 
     /** Bytes of the recipes and of both lists, without the overhead of the maps of lists. */

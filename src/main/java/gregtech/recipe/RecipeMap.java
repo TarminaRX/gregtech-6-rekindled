@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -107,8 +108,27 @@ public record RecipeMap(RecipeMapSettings settings, List<RecipeSource> sources) 
         return sources.stream().anyMatch(source -> source.accepts(level, input));
     }
 
-    /** What a recipe viewer shows, source by source. See {@link RecipeSource#examples}. */
+    /**
+     * What a recipe viewer shows, source by source. See {@link RecipeSource#examples}.
+     *
+     * <p>A recipe that an earlier source would answer for with the same ingredients never happens, and is left out.
+     */
     public Stream<MachineRecipe> examples(Level level) {
-        return sources.stream().flatMap(source -> source.examples(level));
+        return IntStream.range(0, sources.size()).boxed().flatMap(number -> {
+            Stream<MachineRecipe> own = sources.get(number).examples(level);
+            List<RecipeSource> earlier = sources.subList(0, number);
+            return earlier.isEmpty() ? own : own.filter(recipe -> isFirst(level, earlier, RecipeExamples.inputsOf(recipe)));
+        });
+    }
+
+    private static boolean isFirst(Level level, List<RecipeSource> earlier, MachineInputs inputs) {
+        for (RecipeSource source : earlier) {
+            try {
+                if (source.find(level, inputs).isPresent()) return false;
+            } catch (RuntimeException e) {
+                // A source that cannot handle these inputs has no answer for them either.
+            }
+        }
+        return true;
     }
 }
