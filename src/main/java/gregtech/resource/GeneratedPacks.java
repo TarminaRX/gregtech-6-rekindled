@@ -72,6 +72,7 @@ public final class GeneratedPacks {
                 LitterAssets.addTo(files);
                 WoodAssets.addTo(files);
                 BuildingAssets.addTo(files);
+                PaintAssets.addTo(files);
                 PaperAssets.addTo(files);
             }
             case SERVER_DATA -> {

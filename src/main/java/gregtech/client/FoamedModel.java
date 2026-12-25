@@ -2,6 +2,7 @@ package gregtech.client;
 
 import gregtech.GregTech;
 import gregtech.block.building.BuildingKind;
+import gregtech.paint.Painting;
 import gregtech.pipe.ConnectorBlock;
 import gregtech.pipe.ConnectorFoam;
 import gregtech.registry.GTBuildingBlocks;
@@ -21,7 +22,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,9 +53,10 @@ final class FoamedModel extends BakedModelWrapper<BakedModel> {
     private static final float BLOCK = 16;
     private static final int OPAQUE = 0xFF000000;
 
-    private record Look(DyeColor color, boolean isDry, boolean isOwned, boolean glows) {
-        static Look of(ConnectorFoam foam) {
-            return new Look(foam.color(), foam.isDry(), foam.isOwned(), false);
+    private record Look(int color, boolean isDry, boolean isOwned, boolean glows) {
+        /** @param color of the foam, or of the paint on it */
+        static Look of(ConnectorFoam foam, @Nullable Integer color) {
+            return new Look(color == null ? BuildingKind.rgb(foam.color()) : color, foam.isDry(), foam.isOwned(), false);
         }
 
         String texture() {
@@ -74,7 +75,7 @@ final class FoamedModel extends BakedModelWrapper<BakedModel> {
             BakedQuad[] faces = new BakedQuad[Direction.values().length];
             for (Direction side : Direction.values()) {
                 faces[side.ordinal()] = CoveredModel.colored(BoxModel.face(new Vector3f(0), new Vector3f(BLOCK), side, sprite, NOT_TINTED, look.glows),
-                        OPAQUE | BuildingKind.rgb(look.color));
+                        OPAQUE | look.color);
             }
             return faces;
         }
@@ -92,10 +93,10 @@ final class FoamedModel extends BakedModelWrapper<BakedModel> {
         ModelData original = super.getModelData(level, pos, state, data);
         ConnectorFoam foam = ConnectorFoam.at(level, pos);
         if (foam == null) return original;
-        Look look = Look.of(foam);
+        Look look = Look.of(foam, Painting.colorAt(level, pos, state));
         // Bare redstone wires do not show whose foam it is, but lumium shines through it.
         if (state.getBlock() instanceof BareRedstoneWireBlock wire) {
-            look = new Look(foam.color(), foam.isDry(), false, wire.type().glows() && state.getValue(BareRedstoneWireBlock.POWER) > 0);
+            look = new Look(look.color, foam.isDry(), false, wire.type().glows() && state.getValue(BareRedstoneWireBlock.POWER) > 0);
         }
         return original.derive().with(LOOK, look).build();
     }
@@ -122,7 +123,7 @@ final class FoamedModel extends BakedModelWrapper<BakedModel> {
     public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
         ConnectorFoam foam = stack.get(GTBuildingBlocks.FOAM_ON_ITEM);
         if (foam == null) return super.getRenderPasses(stack, fabulous);
-        BakedModel cube = new Cube(originalModel, faces, Look.of(foam));
+        BakedModel cube = new Cube(originalModel, faces, Look.of(foam, Painting.colorOf(stack)));
         if (foam.isDry()) return List.of(cube);
         List<BakedModel> passes = new ArrayList<>(super.getRenderPasses(stack, fabulous));
         passes.add(cube);

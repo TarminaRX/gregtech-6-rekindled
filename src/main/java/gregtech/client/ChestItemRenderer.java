@@ -37,6 +37,6 @@ final class ChestItemRenderer extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (!(stack.getItem() instanceof BlockItem item && item.getBlock() instanceof ChestBlock block)) return;
         if (chests == null) chests = new ChestRenderer(minecraft.getEntityModels());
-        chests.draw(block, Direction.SOUTH, 0, pose, buffers, light, overlay);
+        chests.draw(block, PaintRendering.colorOf(stack, block.color()), Direction.SOUTH, 0, pose, buffers, light, overlay);
     }
 }

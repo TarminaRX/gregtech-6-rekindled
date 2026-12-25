@@ -104,6 +104,7 @@ public final class OldItems {
         GTStoneGenerators.byId().forEach((id, module) -> add(smallThings, id, module));
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
         GTBuildingBlocks.cans().forEach((id, can) -> add(smallThings, id, can));
+        GTPaint.cans().forEach((id, can) -> add(smallThings, id, can));
         for (GTStorage.Key key : GTStorage.Key.values()) add(smallThings, key.originalId(), key.item());
         items.put(SMALL_THINGS, smallThings);
 
