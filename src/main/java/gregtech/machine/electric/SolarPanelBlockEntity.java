@@ -1,10 +1,13 @@
 package gregtech.machine.electric;
 
 import gregtech.energy.EnergyType;
+import gregtech.energy.MachineHazards;
 import gregtech.machine.rotation.RotatingBlockEntity;
 import gregtech.registry.GTElectric;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
 
 /** Looks at the sky and the weather, and gives away what that is worth. Nothing is kept. */
 public final class SolarPanelBlockEntity extends RotatingBlockEntity {
@@ -19,6 +22,7 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity {
     private int looksLeft = LOOKS_AFTER_A_CHANGE;
     private boolean seesTheSky;
     private long ticks;
+    private final MachineHazards hazards = new MachineHazards();
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
         super(GTElectric.SOLAR_PANEL_ENTITY.get(), pos, state);
@@ -37,6 +41,9 @@ public final class SolarPanelBlockEntity extends RotatingBlockEntity {
         long energy = seesTheSky ? energyFromTheSky() : 0;
         show(getBlockState().setValue(SolarPanelBlock.ACTIVE, energy > 0));
         if (energy > 0) neighbours().insert(getBlockState().getValue(SolarPanelBlock.FACING), EnergyType.ELECTRICITY, energy, 1);
+        // Made for the open sky, so rain and thunder do it no harm.
+        hazards.check(this, level.getGameTime(), List.of(EnergyType.ELECTRICITY), (hazard, side) -> hazard == MachineHazards.Hazard.RAIN
+                || hazard == MachineHazards.Hazard.THUNDER);
     }
 
     private long energyFromTheSky() {

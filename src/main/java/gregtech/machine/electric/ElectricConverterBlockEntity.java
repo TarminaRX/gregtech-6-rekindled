@@ -4,6 +4,7 @@ import gregtech.cover.Adjustable;
 import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.energy.MachineHazards;
 import gregtech.energy.OverchargeSounds;
 import gregtech.machine.SwitchableSource;
 import gregtech.machine.electric.ElectricConverterBlock.Outlet;
@@ -23,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.stream.Stream;
+
 /** Connects a {@link ConverterProcess} that takes or gives electricity or flux to the world. */
 public final class ElectricConverterBlockEntity extends RotatingBlockEntity implements ConverterProcess.Surroundings, EnergyReceiver, Switchable, SwitchableSource, Adjustable {
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -31,6 +34,7 @@ public final class ElectricConverterBlockEntity extends RotatingBlockEntity impl
     private final ElectricConverterBlock block;
     private final ConverterProcess process;
     private final RecentActivity activity = new RecentActivity();
+    private final MachineHazards hazards = new MachineHazards();
     /** Only motors can be told in which direction to turn. */
     private boolean counterclockwise;
     private boolean switchedOff;
@@ -61,6 +65,8 @@ public final class ElectricConverterBlockEntity extends RotatingBlockEntity impl
         activity.remember(process.isActive());
         // One that is switched off looks like it at once.
         show(block.show(getBlockState(), switchedOff ? NO_ACTIVITY : activity, this));
+        if (process.isActive()) hazards.check(this, level.getGameTime(), Stream.concat(Stream.of(block.input()),
+                block.outlets().stream().map(ElectricConverterBlock.Outlet::type)).toList(), MachineHazards.Proofing.NONE);
     }
 
     /** As in the original, a transformer that is reversed swaps its sides and stays one. */
@@ -175,6 +181,8 @@ public final class ElectricConverterBlockEntity extends RotatingBlockEntity impl
     @Override
     public void overcharge() {
         playSound(OverchargeSounds.of(block.input()));
+        // Only how much it stands is known here, which is less than what came.
+        MachineHazards.overcharge(level, worldPosition, process.input().maximum() + 1, block.input());
     }
 
     /** What is inside is lost, as in all machines that change their direction. */

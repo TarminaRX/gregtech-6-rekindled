@@ -5,6 +5,7 @@ import gregtech.cover.MachineStatus;
 import gregtech.cover.Switchable;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
+import gregtech.energy.MachineHazards;
 import gregtech.energy.OverchargeSounds;
 import gregtech.machine.AutomationAccess;
 import gregtech.machine.ItemMover;
@@ -82,6 +83,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
     private final List<ItemStack> pendingOutputs = new ArrayList<>();
     private final List<FluidStack> pendingFluids = new ArrayList<>();
     private long ticksSinceLoading;
+    private final MachineHazards hazards = new MachineHazards();
     private int attentiveTicks;
     private int blockedOutputs;
     private boolean inventoryChanged = true;
@@ -172,6 +174,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         if (attentiveTicks > 0) attentiveTicks--;
         inventoryChanged = false;
         setChanged();
+        if (isRunning()) hazards.check(this, ticksSinceLoading, List.of(block.processSettings().energyType()), MachineHazards.Proofing.NONE);
     }
 
     /**
@@ -549,7 +552,10 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         if (switchedOff) return 0;
         if (type != block.processSettings().energyType()) return 0;
         if (process.isPacketTooBig(packetSize)) {
-            if (!simulate) playSound(OverchargeSounds.of(type));
+            if (!simulate) {
+                playSound(OverchargeSounds.of(type));
+                MachineHazards.overcharge(level, worldPosition, packetSize, type);
+            }
             return packets;
         }
         return process.insert(packetSize, packets, simulate);
