@@ -19,6 +19,7 @@ import java.util.Map;
  */
 final class ReactorCrafting {
     private static final int STRONG_PISTON = 12064;
+    private static final int ALUMINIUM_CELL = 32610;
 
     private ReactorCrafting() {}
 
@@ -26,8 +27,10 @@ final class ReactorCrafting {
         OldItems.find(OldItems.TECHNOLOGICAL, STRONG_PISTON).stream().findFirst().ifPresent(piston -> add(files, GTReactors.LARGE_CORE.getId(),
                 new ShapedRecipe("PCP", "CMC", "PCP").with('M', part("casingMachineDense", "Lead")).with('C', ShapedRecipe.tag(CircuitTags.atLeast(5)))
                         .with('P', ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(piston)))));
-        add(files, GTReactors.EMPTY_GEIGER_COUNTER.getId(), new ShapedRecipe("TXT", "PCP", "TdT").with('X', part("capcellcon", "Aluminium"))
-                .with('P', part("plate", "Aluminium")).with('T', part("screw", "Aluminium")).with('C', ShapedRecipe.tag(CircuitTags.atLeast(1))));
+        // Nobody has made capsule cells yet. Until then there is no recipe for the counter.
+        OldItems.find(OldItems.MACHINES, ALUMINIUM_CELL).stream().findFirst().ifPresent(cell -> add(files, GTReactors.EMPTY_GEIGER_COUNTER.getId(),
+                new ShapedRecipe("TXT", "PCP", "TdT").with('X', ShapedRecipe.item(BuiltInRegistries.ITEM.getKey(cell))).with('P', part("plate", "Aluminium"))
+                        .with('T', part("screw", "Aluminium")).with('C', ShapedRecipe.tag(CircuitTags.atLeast(1)))));
         ResourceLocation sensor = GTReactors.GEIGER_SENSOR.getId();
         add(files, sensor, new ShapedRecipe("WGW", "YXY", "WPW").with('W', part("wireFine", "RedAlloy")).with('G', ShapedRecipe.tag(Tags.Items.GLASS_BLOCKS_COLORLESS.location()))
                 .with('Y', part("plateDouble", "Lead")).with('X', ShapedRecipe.item(GTReactors.GEIGER_COUNTER.getId())).with('P', part("plateDouble", "TinAlloy")));
