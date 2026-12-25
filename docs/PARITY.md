@@ -273,8 +273,7 @@ These recipes wait for their items. `FormingMachineRecipesTest` counts them:
 | Machine | Recipes | What is missing |
 |---|---:|---|
 | Lathe | 100 | Logs, beams and planks |
-| | 710 | Logs, beams, planks, saplings, and the plank that wooden things of vanilla are cut into |
-| | 20 | The modules, and bagged saplings |
+| Buzzsaw | 710 | Logs, beams, planks, saplings, and the plank that wooden things of vanilla are cut into |
 | | 5 | The double slab of vanilla, which has no item any more |
 | Rolling mill | 7 | Balls of clay in other colours, and dough |
 | Roll bender | 1 | Empty food cans |

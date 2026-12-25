@@ -14,11 +14,12 @@ An unofficial port of GregTech 6 to modern Minecraft. Same materials, recipes an
 [[mixins]]
 config = "${mod_id}.mixins.json"
 
+# Some of our recipes replace those of vanilla that NeoForge replaces as well. The last one wins.
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
 versionRange = "[${neo_version},)"
-ordering = "NONE"
+ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
