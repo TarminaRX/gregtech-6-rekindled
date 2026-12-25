@@ -100,6 +100,7 @@ public final class OldItems {
         Map<Integer, Item> smallThings = new HashMap<>(GTCrucibles.clayPartsById());
         GTTanks.clayPartsById().forEach((id, item) -> smallThings.put(id, item.get()));
         GTPaper.byId().forEach((id, paper) -> add(smallThings, id, paper));
+        GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
         items.put(SMALL_THINGS, smallThings);
 
         Map<Integer, Item> technological = new HashMap<>();
@@ -134,6 +135,7 @@ public final class OldItems {
         GTSteamMachines.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTCrucibles.all().forEach(block -> add(machines, block.get().definition().id(), block));
         GTTanks.byId().forEach((id, block) -> add(machines, id, block));
+        GTMassStorage.byId().forEach((id, block) -> add(machines, id, block));
         GTRotation.all().forEach((definition, block) -> add(machines, definition.id(), block));
         GTWires.wires().forEach(wire -> add(machines, wire.get().type().definition().id(), wire));
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
