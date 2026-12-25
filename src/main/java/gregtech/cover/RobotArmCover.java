@@ -17,6 +17,7 @@ import java.util.function.Consumer;
  */
 public final class RobotArmCover extends ConveyorCover {
     private static final long SETTING_EFFORT = 200;
+    private static final int FIRST_SLOT_TO_TAKE_FROM = -1;
 
     public RobotArmCover(int tier) {
         super(tier, "robotarm");
@@ -27,10 +28,18 @@ public final class RobotArmCover extends ConveyorCover {
         return ToolTypes.MONKEY_WRENCH;
     }
 
+    /** The slots of an item pipe are all the same, so it is always about one of the block in front. */
+    @Override
+    protected void onPlaced(CoverSide side) {
+        super.onPlaced(side);
+        if (onlyPullsIn(side)) side.setValue(FIRST_SLOT_TO_TAKE_FROM);
+    }
+
     @Override
     protected long useTool(CoverSide side, ToolProperties tool, UseOnContext context) {
         if (tool == ToolTypes.SCREWDRIVER) {
-            side.setValue(Math.clamp(side.value() + (context.isSecondaryUseActive() ? -1L : 1L), Short.MIN_VALUE, Short.MAX_VALUE));
+            int highest = onlyPullsIn(side) ? FIRST_SLOT_TO_TAKE_FROM : Short.MAX_VALUE;
+            side.setValue(Math.clamp(side.value() + (context.isSecondaryUseActive() ? -1L : 1L), Short.MIN_VALUE, highest));
             tellSlot(side, context);
             return SETTING_EFFORT;
         }
