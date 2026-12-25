@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.List;
 import java.util.Map;
@@ -61,7 +62,8 @@ final class StoneCrafting {
         crafting.addGear("Stone", stone, "button", item(Items.STONE_BUTTON));
         crafting.addShaped("cobblestone_stairs_from_rock/stone", new ShapedRecipe(" X", "XX").with('X', part("rockGt", "Stone")), Items.COBBLESTONE_STAIRS, 1);
 
-        crafting.addFurnace();
+        crafting.addRedstoneParts(stone);
+        crafting.addFurnaces();
         crafting.addAnvils();
         crafting.addGenerators();
     }
@@ -169,13 +171,21 @@ final class StoneCrafting {
         return MaterialItemLookup.find(catalog.form(form), catalog.material(material));
     }
 
-    /** Basalt is what lava leaves behind, so the original lets it burn. */
-    private void addFurnace() {
+    /** Other ways to make what vanilla makes of plain stone, see also {@code data/minecraft/recipe}. */
+    private void addRedstoneParts(JsonElement stone) {
+        addShaped("stone_button_from_two", new ShapedRecipe("X", "X").with('X', stone), Items.STONE_BUTTON, 2);
+        addShaped("repeater_from_sticks", new ShapedRecipe("R R", "SRS", "XXX").with('X', stone)
+                .with('R', redstone()).with('S', ShapedRecipe.tag(Tags.Items.RODS_WOODEN.location())), Items.REPEATER, 1);
+    }
+
+    /** With a fire inside. The original takes any shape of basalt for this, but only cobblestone of other rocks. */
+    private void addFurnaces() {
         JsonArray lighters = new JsonArray();
         lighters.add(item(Items.FLINT_AND_STEEL));
         lighters.add(item(Items.FIRE_CHARGE));
-        addShaped("furnace_from_basalt", new ShapedRecipe("SSS", "SFS", "SSS")
-                .with('S', ShapedRecipe.tag(StoneGroups.ofRock("Basalt"))).with('F', lighters), Items.FURNACE, 1);
+        Map.of("basalt", StoneGroups.ofRock("Basalt"), "cobblestone", StoneGroups.COBBLE.tag()).forEach((name, stone) ->
+                addShaped("furnace_from_" + name + "_and_fire", new ShapedRecipe("SSS", "SFS", "SSS")
+                        .with('S', ShapedRecipe.tag(stone)).with('F', lighters), Items.FURNACE, 1));
     }
 
     private void addAnvils() {
