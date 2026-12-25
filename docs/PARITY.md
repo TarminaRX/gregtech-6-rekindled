@@ -106,7 +106,7 @@
 | Paint | Done | 16 colours and the remover on 3,292 kinds of blocks and their items. Seen in the game |
 | Hand-worked blocks | Done | Juicer, bowl, grindstone, sifting table, dust funnel, bathing pots and the mold for coins. Seen in the game |
 | Suits, spikes, bars, coins, small portals | Done | Six suits against heat, frost, gas, insects, radiation and everything. Seen in the game, except for active portals |
-| Guns, armour with batteries | Missing | |
+| Guns | Missing | |
 
 ## Recipes that still wait for something
 
@@ -312,7 +312,6 @@ As in the original, **a turbine gives nothing at all if it gets more than about 
 
 `CoalToElectricityTest` builds this and lets it run: a dense bronze burning box, a strong bronze boiler on it, a pipe on top that leads into the back of an invar turbine, an axle from its front into the back of a dynamo, a cable from the front of that into any side but the front of a battery box, and cables from the front of the box to a heater under an oven.
 
-- Armour that runs on batteries
 - Settings for machines that break or explode from too much energy (off by default in the original), and all damage by rain, water, fire and thunder
 - Charging batteries that belong to other mods
 - An arm of a wire does not reach further when the neighbour is smaller than a block
@@ -418,3 +417,4 @@ Only internals may differ. Anything a player could notice belongs in this list.
 - Without IndustrialCraft the original's electric shocks count as heat, with the same message. Here they are a damage type of their own, `gregtech:electricity`.
 - Energium crystals glow in nine steps instead of 128.
 - The full energy buffer of a machine never accepts a negative number of packets, which the original does in rare cases.
+- Armour that runs on batteries does not exist here, and never did in the original: its class was never registered, and everything it should do is commented out.
