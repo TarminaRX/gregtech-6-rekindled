@@ -166,7 +166,7 @@ public final class GTElectric {
     private static Map<ConverterKind, List<DeferredBlock<ElectricConverterBlock>>> registerConverters() {
         Map<ConverterKind, List<DeferredBlock<ElectricConverterBlock>>> converters = new EnumMap<>(ConverterKind.class);
         for (ConverterKind kind : ConverterKind.values()) {
-            converters.put(kind, registerAll(kind.originalClass(), kind.path() + "/electric/", machine -> switch (kind) {
+            converters.put(kind, registerAll(kind.originalClass(), kind.folder(), machine -> switch (kind) {
                 case MOTOR -> new ElectricMotorBlock(kind, machine);
                 case TRANSFORMER -> new ElectricTransformerBlock(kind, machine);
                 default -> new PlainConverterBlock(kind, machine);

@@ -24,6 +24,7 @@ FOLDERS = {
     "blocks/machines/cooler/cryo_electric": "block/machine/cooler_electric",
     "blocks/machines/magnets/magnet_electric": "block/machine/magnet_electric",
     "blocks/machines/lasers/laser_electric": "block/machine/laser_electric",
+    "blocks/machines/quantumenergizer/quantum_laser": "block/machine/quantum_energizer",
     "blocks/machines/transformers/transformer_electric": "block/machine/transformer_electric",
     "blocks/machines/energystorages/battery_electric": "block/machine/battery_box",
     "blocks/machines/energystorages/battery_electric_large": "block/machine/battery_box_large",
