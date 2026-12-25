@@ -2,6 +2,7 @@ package gregtech.worldgen.dungeon;
 
 import gregtech.GregTech;
 import gregtech.material.MaterialCatalog;
+import gregtech.registry.GTBooks;
 import gregtech.registry.GTStorage;
 import gregtech.registry.GTTools;
 import gregtech.registry.MaterialItemLookup;
@@ -41,7 +42,13 @@ final class DungeonStacks {
         return stack;
     }
 
+    /** What dungeons lack because it does not exist. */
+    static Set<String> missing() {
+        return Set.copyOf(MISSING);
+    }
+
     private static ItemStack find(OldStack old) {
+        if (old.book() != null) return GTBooks.manual(old.book(), old.damage()).copyWithCount(old.count());
         if (old.item().equals(DungeonItems.TOOLS) && old.damage() == DungeonItems.HARD_HAMMER) {
             return GTTools.HARD_HAMMER.get().create(ToolMaterials.of("VanadiumSteel", "Spruce"));
         }

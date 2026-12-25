@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -130,7 +131,8 @@ class DungeonPiecesInWorldTest {
         Map<String, TreeSet<String>> unique = new TreeMap<>();
         missing.forEach((kind, list) -> unique.put(kind, new TreeSet<>(list)));
         GregTech.LOGGER.info("Microseconds per chunk: {}", times);
-        GregTech.LOGGER.info("Not there yet: {}", unique);
+        assertEquals(Map.of(), unique, "Blocks that do not exist");
+        assertEquals(Set.of(), DungeonStacks.missing(), "Items that do not exist");
         // Into a world that is running, with light and neighbours to update. In new chunks it is much cheaper, see DungeonGenerationTest.
         for (Map.Entry<String, Long> time : times.entrySet()) assertTrue(time.getValue() < 1_000_000, time.toString());
     }
