@@ -29,8 +29,9 @@ public final class BookLibrary {
      * @param meta  damage value in {@code gt.multiitem.books}
      * @param look  how a bookshelf shows it, by the original's number
      * @param ores  the original's OreDictionary names for it
+     * @param contents what it is made of, for smelters and mortars
      */
-    public record Item(int meta, String name, String tooltip, int look, List<String> ores) {
+    public record Item(int meta, String name, String tooltip, int look, List<String> ores, List<MaterialAmount> contents) {
         public boolean isWritten() {
             return ores.stream().anyMatch(ore -> ore.startsWith("bookWritten"));
         }

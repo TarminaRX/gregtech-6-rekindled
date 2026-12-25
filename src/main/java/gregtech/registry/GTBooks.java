@@ -7,6 +7,7 @@ import gregtech.book.BookLibrary;
 import gregtech.book.LootBookItem;
 import gregtech.book.TextKeepingRecipe;
 import gregtech.item.DescribedItem;
+import gregtech.material.MaterialAmount;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -111,6 +112,13 @@ public final class GTBooks {
         DeferredItem<Item> item = BY_ID.get(id);
         if (item == null) throw new IllegalArgumentException("No book " + id);
         return item.get();
+    }
+
+    /** What each is made of: paper, and a little bronze or technetium in the emblems. */
+    public static Map<Item, List<MaterialAmount>> contents() {
+        Map<Item, List<MaterialAmount>> contents = new LinkedHashMap<>();
+        BY_ID.forEach((id, item) -> contents.put(item.get(), BookLibrary.get().items().get(id).contents()));
+        return contents;
     }
 
     public static boolean isBook(ItemStack stack) {

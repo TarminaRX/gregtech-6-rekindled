@@ -66,9 +66,21 @@ public final class BookExporter {
 				.with("name", LanguageHandler.translate("gt.multiitem.books." + meta + ".name", ""))
 				.with("tooltip", LanguageHandler.translate("gt.multiitem.books." + meta + ".tooltip", ""))
 				.with("look", look == null ? 0 : look & 255)
-				.with("ores", oreNames(stack)));
+				.with("ores", oreNames(stack))
+				.with("contents", contents(stack)));
 		}
 		return items;
+	}
+
+	/** What the original says it is made of, which smelters and mortars go by. */
+	private static List<Json.Fields> contents(ItemStack stack) {
+		List<Json.Fields> contents = new ArrayList<>();
+		gregapi.oredict.OreDictItemData data = gregapi.util.OM.data(stack);
+		if (data == null) return contents;
+		for (gregapi.oredict.OreDictMaterialStack part : data.getAllMaterialStacks()) {
+			contents.add(Json.fields().with("material", part.mMaterial.mNameInternal).with("amount", part.mAmount));
+		}
+		return contents;
 	}
 
 	private static List<String> oreNames(ItemStack stack) {
