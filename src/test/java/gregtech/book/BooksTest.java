@@ -150,6 +150,25 @@ class BooksTest {
         assertFalse(BookText.coverOf(new ItemStack(Items.BOOK)).isPresent());
     }
 
+    @Test
+    void dustyBooksWaitForTheirTreasure(MinecraftServer server) {
+        TestSite.on(server, site -> {
+            site.level.setBlockAndUpdate(site.center(), Blocks.STONE.defaultBlockState());
+            var player = gregtech.TestPlayers.holding(site.level, new ItemStack(GTBooks.get(GTBooks.DUSTY_GUIDE_BOOK)));
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(site.center()), net.minecraft.core.Direction.UP,
+                    site.center(), false);
+            player.gameMode.useItemOn(player, site.level, player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            // Without the loot table of guide books, nothing comes out and the book stays.
+            if (site.level.getServer().reloadableRegistries().getLootTable(GTBooks.BOOK_LOOT) == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+                assertEquals(1, player.getMainHandItem().getCount());
+            } else {
+                assertTrue(player.getMainHandItem().isEmpty());
+            }
+        });
+        assertEquals(List.of(GTBooks.get(32002), GTBooks.get(32003)), ((LootBookItem) GTBooks.get(GTBooks.DUSTY_MATERIAL_DICTIONARY)).examples().stream()
+                .map(ItemStack::getItem).toList());
+    }
+
     private static String key(Item item) {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
     }
