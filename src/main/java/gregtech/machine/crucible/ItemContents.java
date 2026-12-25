@@ -17,6 +17,7 @@ import gregtech.registry.GTPlants;
 import gregtech.registry.GTBuildingBlocks;
 import gregtech.registry.GTGround;
 import gregtech.registry.GTRocks;
+import gregtech.registry.GTSlabs;
 import gregtech.registry.GTSelectorTags;
 import gregtech.registry.GTTrees;
 import gregtech.registry.GTWoods;
@@ -76,8 +77,10 @@ public final class ItemContents {
             }
         }
         // These are missing in the export.
-        GTRocks.rocks().forEach((rock, shapes) ->
-                shapes.values().forEach(block -> add(block.asItem(), rock.material(), UNITS_PER_BLOCK * MaterialUnits.UNIT)));
+        GTRocks.rocks().forEach((rock, shapes) -> shapes.forEach((shape, block) ->
+                BY_ITEM.put(block.asItem(), new Entry(null, null, false, shape.contents(rock.material(), UNITS_PER_BLOCK * MaterialUnits.UNIT)))));
+        GTSlabs.rocks().forEach((rock, shapes) -> shapes.forEach((shape, slab) ->
+                BY_ITEM.put(slab.asItem(), new Entry(null, null, false, shape.contents(rock.material(), UNITS_PER_BLOCK * MaterialUnits.UNIT / 2)))));
         for (DyeColor color : DyeColor.values()) {
             add(BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(color.getName() + "_stained_glass")),
                     "Glass", UNITS_PER_BLOCK * MaterialUnits.UNIT);

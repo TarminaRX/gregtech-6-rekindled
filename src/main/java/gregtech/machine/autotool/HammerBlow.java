@@ -2,6 +2,7 @@ package gregtech.machine.autotool;
 
 import com.mojang.authlib.GameProfile;
 import gregtech.GregTech;
+import gregtech.block.RockBlock;
 import gregtech.block.ToolLevels;
 import gregtech.block.anvil.AnvilBlock;
 import gregtech.recipe.HammerRecipes;
@@ -96,8 +97,8 @@ record HammerBlow(ServerLevel level, BlockPos pos, Direction side) {
     private void smash(BlockState state) {
         List<ItemStack> drops = new ArrayList<>();
         // Those of vanilla and of other mods are crushed whole, see HardHammerItem.
-        boolean dropsFirst = state.hasBlockEntity()
-                || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(GregTech.MOD_ID);
+        boolean dropsFirst = state.hasBlockEntity() || !(state.getBlock() instanceof RockBlock)
+                && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(GregTech.MOD_ID);
         Optional<MachineRecipe> whole = dropsFirst ? Optional.empty() : recipeFor(HammerRecipes.itemFor(state));
         if (whole.isPresent()) {
             crush(whole.get(), drops);

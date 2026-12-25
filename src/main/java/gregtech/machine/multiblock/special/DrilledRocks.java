@@ -27,7 +27,7 @@ import java.util.stream.Stream;
  */
 final class DrilledRocks {
     private static final List<String> OWN = List.of("GraniteBlack", "GraniteRed", "Basalt", "Marble", "Limestone", "Granite", "Diorite",
-            "Andesite", "Komatiite", "Greenschist", "Blueschist", "Kimberlite", "Quartzite", "PrismarineLight", "PrismarineDark", "Slate", "Shale");
+            "Andesite", "Komatiite", "Greenschist", "Blueschist", "Kimberlite", "Quartzite", "Prismarine", "PrismarineDark", "Slate", "Shale");
     static final int COUNT = OWN.size() + 2;
 
     private static final String NETHERRACK = "netherrack";
@@ -38,7 +38,7 @@ final class DrilledRocks {
 
     private static Optional<RockType> own(int number) {
         return number >= OWN.size() ? Optional.empty()
-                : RockTypes.all().stream().filter(rock -> rock.material().equals(OWN.get(number))).findFirst();
+                : RockTypes.withPrismarine().stream().filter(rock -> rock.material().equals(OWN.get(number))).findFirst();
     }
 
     private static boolean isDeepslate(int number) {

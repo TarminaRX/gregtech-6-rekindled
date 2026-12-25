@@ -53,7 +53,7 @@ public final class Plates {
         if (content.form().name().equals("plate")) {
             List<String> vanilla = LIKE_VANILLA.get(material.name());
             if (vanilla != null) return ofBlocks(vanilla.stream().map(name -> ResourceLocation.withDefaultNamespace("block/" + name)));
-            for (RockType rock : RockTypes.all()) {
+            for (RockType rock : RockTypes.withPrismarine()) {
                 if (rock.material().equals(material.name())) {
                     return ofBlocks(Arrays.stream(RockShape.values())
                             .map(shape -> GregTech.id("block/" + shape.path() + "/" + ResourceNames.toSnakeCase(rock.material()))));

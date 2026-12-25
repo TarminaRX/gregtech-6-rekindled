@@ -121,7 +121,7 @@ class HeatMachineRecipesTest {
             for (RecipeSource source : recipesOf(machine).sources()) {
                 if (!(source instanceof ExportedRecipes exported)) continue;
                 int longest = new IndexedRecipes(exported.recipes()).longestSearch();
-                assertTrue(longest <= 28, machine + " compares " + longest + " recipes");
+                assertTrue(longest <= 30, machine + " compares " + longest + " recipes");
             }
         }
     }

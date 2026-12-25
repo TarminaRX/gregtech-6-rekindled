@@ -62,11 +62,10 @@ class LaserMachineRecipesTest {
         for (LaserLens lens : LaserLens.values()) comparison.assertNothingElse(new ItemStack(lens.items().findFirst().orElseThrow()));
     }
 
-    /** The shapes do not exist yet, but the rule for them can be compared by its numbers. */
+    /** Also compares the rule by its numbers. */
     @Test
     void stoneIsEngravedByTheSameRule(MinecraftServer server) {
         record Engraved(String rock, String lens, int smooth, int shape, long energyPerTick, long duration) {}
-        // Both kinds of prismarine are missing as well.
         Set<String> rocks = GTRocks.rocks().keySet().stream().map(RockType::originalId).collect(Collectors.toSet());
         Set<Engraved> original = new HashSet<>();
         for (JsonObject recipe : ReferenceRecipes.fixed("laserengraver")) {
@@ -86,7 +85,7 @@ class LaserMachineRecipesTest {
                         LaserEngraving.SMOOTH, pattern.shape(), 16, pattern.duration())));
             }
         }
-        assertEquals(15 * 75, original.size());
+        assertEquals(17 * 75, original.size());
         assertEquals(original, ours);
     }
 

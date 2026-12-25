@@ -109,6 +109,7 @@ final class CrucibleData {
 
         JsonArray stones = new JsonArray();
         for (RockShape shape : RockShape.values()) {
+            if (!shape.isPure()) continue;
             ResourceLocation stone = GregTech.id(shape.path() + "/" + ResourceNames.toSnakeCase(material.name()));
             if (BuiltInRegistries.ITEM.containsKey(stone)) stones.add(ShapedRecipe.item(stone));
         }

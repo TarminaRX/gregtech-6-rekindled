@@ -137,7 +137,7 @@ class CrucibleResourcesTest {
         // Tools and arrows that do not exist yet.
         missingItems.forEach(line -> assertTrue(line.contains("gt.metatool") || line.contains("itemMudBrick"), line));
         assertEquals(8, missingItems.size());
-        assertEquals(3_694 + 173, same);
+        assertEquals(3_694 + 323, same);
     }
 
     @Test

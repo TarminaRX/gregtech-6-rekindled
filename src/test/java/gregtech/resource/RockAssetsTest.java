@@ -27,7 +27,7 @@ class RockAssetsTest {
         List<ResourceLocation> ids = Stream.concat(
                 GTRocks.rocks().values().stream().flatMap(shapes -> shapes.values().stream()),
                 GTRocks.rockOres().values().stream()).map(DeferredBlock::getId).toList();
-        assertEquals(15 * 3 + 9, ids.size());
+        assertEquals(17 * 16 + 9, ids.size());
         for (ResourceLocation id : ids) {
             for (String folder : List.of("blockstates/", "models/block/", "models/item/")) {
                 assertNotNull(files.get(id.withPrefix(folder).withSuffix(".json")), folder + id);

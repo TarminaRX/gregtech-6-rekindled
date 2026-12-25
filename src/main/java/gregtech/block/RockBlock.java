@@ -6,7 +6,6 @@ import gregtech.material.MaterialGroup;
 import gregtech.registry.GTRocks;
 import gregtech.resource.MaterialItemTags;
 import gregtech.tool.ChiselItem;
-import gregtech.tool.HardHammerItem;
 import gregtech.tool.Hammerable;
 import gregtech.tool.ToolProperties;
 import gregtech.tool.ToolTarget;
@@ -136,12 +135,11 @@ public class RockBlock extends Block implements ToolTarget, Hammerable, Bonemeal
         return reshape(context.getLevel(), context.getClickedPos(), shape.hammered(), HITTING);
     }
 
-    /** A chisel works on the block while it takes it out, and a hammer smashes it instead of what it drops. */
+    /** A chisel works on the block while it takes it out. */
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         ItemStack tool = params.getOptionalParameter(LootContextParams.TOOL);
         if (tool != null && tool.getItem() instanceof ChiselItem) return List.of(new ItemStack(reshaped(state, shape.chiseled()).getBlock()));
-        if (tool != null && tool.getItem() instanceof HardHammerItem) return List.of(new ItemStack(this));
         return super.getDrops(state, params);
     }
 

@@ -1,6 +1,7 @@
 package gregtech.tool;
 
 import gregtech.GregTech;
+import gregtech.block.RockBlock;
 import gregtech.recipe.HammerRecipes;
 import gregtech.recipe.MachineRecipe;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,7 +24,7 @@ public final class OreCrushing {
         BlockState state = event.getState();
         // A foreign block is crushed whole, whatever it would have dropped. In the original this does not apply to
         // blocks with a block entity, which included all of its own ores. Those crush what they drop.
-        boolean dropsFirst = state.hasBlockEntity() || isOwnBlock(state);
+        boolean dropsFirst = state.hasBlockEntity() || isOwnBlock(state) && !(state.getBlock() instanceof RockBlock);
         Optional<MachineRecipe> blockRecipe =
                 dropsFirst ? Optional.empty() : findRecipe(level, HammerRecipes.itemFor(state));
         if (blockRecipe.isPresent()) {
