@@ -1,4 +1,4 @@
-package gregtech.machine.reactor;
+package gregtech.machine.sensor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,16 +50,16 @@ public final class SensorProcess {
     public boolean measure(long newValue, long newMaximum) {
         index = (index + 1) % values.length;
         displayed = setNumber;
-        values[index] = ReactorProcess.clamp(newValue);
+        values[index] = clamp(newValue);
         int value = average();
-        int maximum = ReactorProcess.clamp(newMaximum);
+        int maximum = clamp(newMaximum);
         int newSignal = switch (mode) {
             case DISPLAY -> {
                 displayed = value;
                 yield signal;
             }
             case PERCENT -> {
-                displayed = maximum > 0 ? ReactorProcess.clamp((long) value * PERCENT / maximum) : 0;
+                displayed = maximum > 0 ? clamp((long) value * PERCENT / maximum) : 0;
                 yield scale(displayed, PERCENT);
             }
             case GREATER -> signalIf(value > setNumber);
@@ -74,6 +74,10 @@ public final class SensorProcess {
         if (newSignal == signal) return false;
         signal = newSignal;
         return true;
+    }
+
+    private static int clamp(long value) {
+        return Math.clamp(value, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
     private int average() {
@@ -164,7 +168,11 @@ public final class SensorProcess {
         return displayed;
     }
 
-    /** What the display shows, from left to right: digits such as {@code 7} or {@code 0xf}, or names of symbols. */
+    /**
+     * What the display shows, from left to right: digits such as {@code 7} or {@code 0xf}, or names of symbols.
+     *
+     * @param symbol of what it measures, or an empty text if it has none
+     */
     public List<String> characters(String symbol) {
         List<String> characters = new ArrayList<>();
         characters.add(switch (mode) {

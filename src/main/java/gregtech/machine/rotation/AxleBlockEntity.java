@@ -1,5 +1,7 @@
 package gregtech.machine.rotation;
 
+import gregtech.cover.Gauge;
+import gregtech.cover.ProgressSource;
 import gregtech.energy.EnergyReceiver;
 import gregtech.energy.EnergyType;
 import gregtech.pipe.ConnectorBlock;
@@ -21,7 +23,7 @@ import java.util.Map;
  * <p>Rotation goes through a whole line of them at once, and only counts as used if something at the other end takes it.
  * How it turns is part of the block state, so clients and saved worlds know it without anything else.
  */
-public final class AxleBlockEntity extends RotatingBlockEntity {
+public final class AxleBlockEntity extends RotatingBlockEntity implements ProgressSource {
     /** One end of an axle. */
     private record End(AxleBlockEntity axle, Direction side) implements EnergyReceiver {
         @Override
@@ -51,6 +53,12 @@ public final class AxleBlockEntity extends RotatingBlockEntity {
     /** What went through in the last tick, in RU. */
     public long energyLastTick() {
         return load.energyLastTick();
+    }
+
+    /** In packets, of all that it can carry. */
+    @Override
+    public Gauge progress() {
+        return new Gauge(load.powerLastTick(), ((AxleBlock) getBlockState().getBlock()).type().maximumPower());
     }
 
     private boolean isConnected(Direction side) {

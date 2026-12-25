@@ -104,6 +104,7 @@ public final class OldItems {
         GTMassStorage.tapesById().forEach((id, tape) -> add(smallThings, id, tape));
         GTStoneGenerators.byId().forEach((id, module) -> add(smallThings, id, module));
         GTReactors.countersById().forEach((id, counter) -> add(smallThings, id, counter));
+        GTSensors.instrumentsById().forEach((id, instrument) -> add(smallThings, id, instrument));
         GTBuildingBlocks.cans().forEach((id, can) -> add(smallThings, id, can));
         GTPaint.cans().forEach((id, can) -> add(smallThings, id, can));
         GTWoodenBuckets.byId().forEach((id, bucket) -> add(smallThings, id, bucket));
@@ -173,6 +174,8 @@ public final class OldItems {
         GTElectric.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTElectric.batteries().forEach(battery -> add(machines, battery.get().type().definition().id(), battery));
         GTReactors.byId().forEach((id, block) -> add(machines, id, block));
+        GTSensors.byId().forEach((id, block) -> add(machines, id, block));
+        GTComputers.switches().forEach(block -> add(machines, block.get().definition().id(), block));
         GTFluxMachines.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTPowerItems.machines().forEach(block -> add(machines, block.get().definition().id(), block));
         GTPowerItems.cells().forEach(cell -> add(machines, cell.get().type().definition().id(), cell));

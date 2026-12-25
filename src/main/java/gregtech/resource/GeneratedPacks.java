@@ -64,6 +64,8 @@ public final class GeneratedPacks {
                 RotationAssets.addTo(files);
                 ElectricAssets.addTo(files);
                 ReactorAssets.addTo(files);
+                SensorAssets.addTo(files);
+                ComputerResources.addAssetsTo(files);
                 PowerAssets.addTo(files);
                 ContainerAssets.addTo(files);
                 MultiblockAssets.addTo(files);
@@ -108,6 +110,8 @@ public final class GeneratedPacks {
                 RotationData.addTo(files);
                 ElectricData.addTo(files);
                 ReactorData.addTo(files);
+                SensorData.addTo(files);
+                ComputerResources.addDataTo(files);
                 PowerData.addTo(files);
                 ContainerData.addTo(files);
                 MultiblockData.addTo(files);

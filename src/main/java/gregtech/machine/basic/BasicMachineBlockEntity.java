@@ -11,6 +11,7 @@ import gregtech.machine.ItemMover;
 import gregtech.machine.MachineBlockEntity;
 import gregtech.machine.RelativeSide;
 import gregtech.machine.SwitchableSource;
+import gregtech.machine.computer.UsbCables;
 import gregtech.machine.extender.Neighbour;
 import gregtech.machine.processing.MachineProcess;
 import gregtech.machine.tank.FittingAccess;
@@ -245,9 +246,14 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
 
     private MachineInputs inputsWith(List<FluidStack> fluids) {
         List<ItemStack> items = new ArrayList<>();
-        for (int slot = 0; slot < inventory().inputSlots(); slot++) items.add(inventory().getStackInSlot(slot));
-        if (inventory().hasPlanSlot()) items.add(inventory().getStackInSlot(inventory().planSlot()));
+        for (int slot = 0; slot < inventory().inputSlots(); slot++) items.add(contentOf(slot));
+        if (inventory().hasPlanSlot()) items.add(contentOf(inventory().planSlot()));
         return new MachineInputs(items, fluids);
+    }
+
+    /** What lies in a slot. A USB cable has the data of a block next to the machine on it. */
+    private ItemStack contentOf(int slot) {
+        return UsbCables.read(level, worldPosition, recipes(), inventory().getStackInSlot(slot), inventory().hasPlanSlot() && slot == inventory().planSlot());
     }
 
     /** A recipe, and whether its fluids are in the output tanks. */
@@ -303,7 +309,7 @@ public class BasicMachineBlockEntity extends MachineBlockEntity implements MenuP
         couldStart = runs > 0;
         if (switchedOff) return false;
         if (block.needsIgnition() && attentiveTicks == 0 && activity() != MachineActivity.ACTIVE) return false;
-        runs = new RecipeInputs(inventory(), tanks, recipe, found.get().fromOutputs).consume(runs);
+        runs = new RecipeInputs(inventory(), this::contentOf, tanks, recipe, found.get().fromOutputs).consume(runs);
         if (runs == 0) return false;
 
         // Luck is decided now and not at the end, so waiting or reloading cannot change it.

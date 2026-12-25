@@ -18,6 +18,7 @@ final class AxleLoad {
     private long power;
     private long energy;
     private long energyLastTick;
+    private long powerLastTick;
     private long ticks;
 
     AxleLoad(long maximumSpeed, long maximumPower) {
@@ -42,6 +43,11 @@ final class AxleLoad {
     /** The energy that went through in the last tick, in RU. */
     long energyLastTick() {
         return energyLastTick;
+    }
+
+    /** How many packets went through in the last tick. */
+    long powerLastTick() {
+        return powerLastTick;
     }
 
     /** Whether it has been there for at least one tick. */
@@ -77,6 +83,7 @@ final class AxleLoad {
         ticks++;
         if (speed == 0 && ticks > TICKS_AFTER_LOADING) turning = false;
         energyLastTick = energy;
+        powerLastTick = power;
         energy = 0;
         speed = 0;
         power = 0;
