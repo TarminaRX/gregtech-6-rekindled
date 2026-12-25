@@ -1,6 +1,10 @@
 package gregtech.machine.storage;
 
+import gregtech.GregTech;
+import gregtech.loot.OldChests;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -14,11 +18,18 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Treasure that only appears when somebody opens a chest. It comes from the loot tables of vanilla. */
+/**
+ * Treasure that only appears when somebody opens a chest. Vanilla's ten kinds of chests are those of 1.7.10 as the original
+ * left them, and the original has eight kinds of its own, see {@link OldChests}.
+ */
 public final class DungeonLoot {
     private static final int TRIES = 32;
+    private static final String OWN_PREFIX = "gt.";
 
     /**
      * A kind of treasure.
@@ -46,6 +57,14 @@ public final class DungeonLoot {
             new Kind("pyramidJungleDispenser", "-Dispenser-", BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER),
             new Kind("bonusChest", "-Bonus Chest-", BuiltInLootTables.SPAWN_BONUS_CHEST));
 
+    /** The original's own kinds, in its order, such as {@code gt.gems} as {@code gregtech:chests/gems}. */
+    public static final List<Kind> OWN = OldChests.order().stream().map(OldChests::named).flatMap(Optional::stream).filter(OldChests.Kind::isOwn)
+            .map(kind -> new Kind(kind.name(), kind.englishName(), ResourceKey.create(Registries.LOOT_TABLE,
+                    GregTech.id("chests/" + kind.name().substring(OWN_PREFIX.length()))))).toList();
+    public static final List<Kind> ALL = Stream.concat(VANILLA.stream(), OWN.stream()).toList();
+    private static final Map<String, Kind> BY_OLD_NAME = ALL.stream().collect(Collectors.toUnmodifiableMap(Kind::oldName, kind -> kind));
+    private static final Set<ResourceKey<LootTable>> TABLES = ALL.stream().map(Kind::table).collect(Collectors.toUnmodifiableSet());
+
     private DungeonLoot() {}
 
     public static String nameOf(ResourceKey<LootTable> table) {
@@ -53,7 +72,7 @@ public final class DungeonLoot {
     }
 
     /** What one chest contains. */
-    static List<ItemStack> roll(ServerLevel level, BlockPos pos, ResourceKey<LootTable> table, long seed) {
+    public static List<ItemStack> roll(ServerLevel level, BlockPos pos, ResourceKey<LootTable> table, long seed) {
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .create(LootContextParamSets.CHEST);
         LootTable found = level.getServer().reloadableRegistries().getLootTable(table);
@@ -62,8 +81,11 @@ public final class DungeonLoot {
         return items;
     }
 
-    /** A single stack out of a chest. Some tables have nothing every now and then, so this tries again. */
-    static ItemStack rollOne(ServerLevel level, BlockPos pos, ResourceKey<LootTable> table) {
+    /**
+     * A single stack out of a chest, as safes, bags and crates have. Each stack of a chest was picked by itself, so any of
+     * them is as good as picking one. Some tables have nothing every now and then, so this tries again.
+     */
+    public static ItemStack rollOne(ServerLevel level, BlockPos pos, ResourceKey<LootTable> table) {
         for (int i = 0; i < TRIES; i++) {
             List<ItemStack> items = roll(level, pos, table, 0);
             if (!items.isEmpty()) return items.get(level.random.nextInt(items.size()));
@@ -76,8 +98,13 @@ public final class DungeonLoot {
         return rollOne(level, pos, VANILLA.get(level.random.nextInt(VANILLA.size())).table());
     }
 
-    /** By what 1.7.10 called them. */
+    /** By what 1.7.10 called them, vanilla's and the original's own. */
     public static Map<String, Kind> byOldName() {
-        return VANILLA.stream().collect(Collectors.toMap(Kind::oldName, kind -> kind));
+        return BY_OLD_NAME;
+    }
+
+    /** Whether a table rolls like a chest of 1.7.10. */
+    public static boolean isOld(ResourceLocation table) {
+        return TABLES.contains(ResourceKey.create(Registries.LOOT_TABLE, table));
     }
 }

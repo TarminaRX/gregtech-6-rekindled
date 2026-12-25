@@ -9,6 +9,7 @@ import gregexport.data.OreDictionaryExporter;
 import gregexport.data.PrefixExporter;
 import gregexport.drinks.DrinkExporter;
 import gregexport.fluids.FluidExporter;
+import gregexport.loot.LootExporter;
 import gregexport.reactor.ReactorSamples;
 import gregexport.worldgen.TreeSamples;
 import gregexport.worldgen.WorldgenExporter;
@@ -40,6 +41,7 @@ public final class ExportMain {
 			CrucibleExporter.export(output);
 			FluidExporter.export(output);
 			DrinkExporter.export(output);
+			LootExporter.export(output);
 			RecipeMapExporter.exportSettings(output);
 			ReactorSamples.export(output);
 			BeeSamples.export(output);
