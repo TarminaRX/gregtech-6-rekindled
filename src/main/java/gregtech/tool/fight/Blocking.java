@@ -3,6 +3,7 @@ package gregtech.tool.fight;
 import gregtech.GregTech;
 import gregtech.tool.MaterialToolItem;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,8 +20,11 @@ public final class Blocking {
 
     @SubscribeEvent
     static void halve(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player) || !isBlocking(player) || event.getSource().is(DamageTypeTags.BYPASSES_ARMOR)) return;
-        if (event.getAmount() > 0) event.setAmount((1 + event.getAmount()) / 2);
+        if (event.getEntity() instanceof Player player) event.setAmount(afterBlocking(player, event.getSource(), event.getAmount()));
+    }
+
+    public static float afterBlocking(Player player, DamageSource source, float amount) {
+        return isBlocking(player) && !source.is(DamageTypeTags.BYPASSES_ARMOR) && amount > 0 ? (1 + amount) / 2 : amount;
     }
 
     public static boolean isBlocking(Player player) {
