@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -22,7 +23,8 @@ import java.util.function.Supplier;
 
 /**
  * In 1.7.10 every stack of a chest went into a random slot, over whatever was there already. This does the same to the
- * kinds of chests that come from the original, with as many slots as the chest that is being filled.
+ * kinds of chests that come from the original, with as many slots as the chest that is being filled. Only the dispensers
+ * of jungle temples filled their free slots one after another.
  */
 public final class OldChestSlots extends LootModifier {
     public static final MapCodec<OldChestSlots> CODEC = RecordCodecBuilder.mapCodec(instance -> codecStart(instance).apply(instance, OldChestSlots::new));
@@ -37,7 +39,12 @@ public final class OldChestSlots extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         if (!DungeonLoot.isOld(context.getQueriedLootTableId())) return loot;
-        return land(loot, slotsAt(context), context.getRandom()::nextInt);
+        int slots = slotsAt(context);
+        // Dispensers took one stack after another into their free slots.
+        if (context.getQueriedLootTableId().equals(BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER.location())) {
+            return loot.size() <= slots ? loot : new ObjectArrayList<>(loot.subList(0, slots));
+        }
+        return land(loot, slots, context.getRandom()::nextInt);
     }
 
     /** What is left after every stack has landed in one of so many slots. */

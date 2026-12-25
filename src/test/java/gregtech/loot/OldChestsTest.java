@@ -135,6 +135,8 @@ class OldChestsTest {
                 stacks.add(stack(item, found.components(), count));
             }
         }
+        // Dispensers put each stack into the next free slot.
+        if (kind.name().equals("pyramidJungleDispenser")) return stacks.subList(0, Math.min(stacks.size(), OldChestSlots.USUAL_SLOTS));
         return OldChestSlots.land(stacks, OldChestSlots.USUAL_SLOTS, random::nextInt);
     }
 
