@@ -1,5 +1,6 @@
 package gregtech.loot;
 
+import gregtech.config.GTConfig;
 import gregtech.material.ReferenceDataLoader;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +51,11 @@ public final class OldChests {
 
     private record Name(String name) {}
 
+    /** What IncreaseDungeonLoot adds to the fewest and the most stacks of each chest. */
+    private static final Map<String, int[]> INCREASES = Map.of("bonusChest", new int[] {4, 8}, "dungeonChest", new int[] {6, 12},
+            "pyramidDesertyChest", new int[] {4, 8}, "pyramidJungleChest", new int[] {8, 16}, "pyramidJungleDispenser", new int[] {1, 2},
+            "mineshaftCorridor", new int[] {2, 4}, "villageBlacksmith", new int[] {6, 12}, "strongholdCrossing", new int[] {4, 8},
+            "strongholdCorridor", new int[] {3, 6}, "strongholdLibrary", new int[] {8, 16});
     private static final Map<String, Kind> KINDS = load();
     private static final List<String> ORDER = loadOrder();
 
@@ -71,8 +77,15 @@ public final class OldChests {
 
     private static Map<String, Kind> load() {
         Map<String, Kind> kinds = new LinkedHashMap<>();
-        ReferenceDataLoader.readEach(FILE, "kinds", Kind.class, kind -> kinds.put(kind.name(), kind));
+        ReferenceDataLoader.readEach(FILE, "kinds", Kind.class, kind -> kinds.put(kind.name(), withSettings(kind)));
         return Collections.unmodifiableMap(kinds);
+    }
+
+    /** The export has the larger chests of the setting IncreaseDungeonLoot. Without it they get as many stacks as in vanilla. */
+    static Kind withSettings(Kind kind) {
+        int[] increase = INCREASES.get(kind.name());
+        if (increase == null || GTConfig.Startup.INCREASE_DUNGEON_LOOT.get()) return kind;
+        return new Kind(kind.name(), kind.englishName(), kind.min() - increase[0], kind.max() - increase[1], kind.replacedByChest(), kind.entries());
     }
 
     private static List<String> loadOrder() {

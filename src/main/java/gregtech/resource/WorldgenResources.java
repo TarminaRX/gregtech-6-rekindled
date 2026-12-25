@@ -3,8 +3,10 @@ package gregtech.resource;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import gregtech.GregTech;
+import gregtech.config.GTConfig;
 import gregtech.registry.GTFeatures;
 import gregtech.worldgen.OreDimension;
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.data.worldgen.placement.OrePlacements;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -43,14 +45,19 @@ final class WorldgenResources {
             OrePlacements.ORE_DIORITE_UPPER, OrePlacements.ORE_DIORITE_LOWER,
             OrePlacements.ORE_ANDESITE_UPPER, OrePlacements.ORE_ANDESITE_LOWER);
 
+    /** The original stops vanilla's lakes in the overworld. Of those, only the lava lakes are left today. */
+    private static final List<ResourceKey<PlacedFeature>> VANILLA_LAKES = List.of(
+            MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND, MiscOverworldPlacements.LAKE_LAVA_SURFACE);
+
     private WorldgenResources() {}
 
     static void addTo(Map<ResourceLocation, String> files) {
         for (OreDimension dimension : OreDimension.values()) addOres(files, dimension);
 
         JsonArray removed = new JsonArray();
-        VANILLA_ORES.forEach(feature -> removed.add(feature.location().toString()));
+        if (GTConfig.Startup.DISABLE_VANILLA_ORES.get()) VANILLA_ORES.forEach(feature -> removed.add(feature.location().toString()));
         VANILLA_ROCKS.forEach(feature -> removed.add(feature.location().toString()));
+        if (GTConfig.Startup.DISABLE_VANILLA_LAKES.get()) VANILLA_LAKES.forEach(feature -> removed.add(feature.location().toString()));
         TagFiles.add(files, "tags/worldgen/placed_feature/", REMOVED_FEATURES, removed);
         for (OreDimension dimension : List.of(OreDimension.OVERWORLD, OreDimension.NETHER)) {
             addJson(files, "neoforge/biome_modifier/remove_vanilla_features_" + dimension.getSerializedName(), """

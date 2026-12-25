@@ -34,11 +34,38 @@ public final class GTConfig {
     public static final class Startup {
         static final SettingsFile FILE = new SettingsFile();
 
-        private Startup() {}
+        public static final Setting<Boolean> DISABLE_VANILLA_ORES = FILE.bool("general", "DisableVanillaOres", true,
+                "Vanilla's ores do not generate, as this mod brings its own. Off: they generate as well.");
+        public static final Setting<Boolean> DISABLE_VANILLA_LAKES = FILE.bool("general", "DisableVanillaLakes", true,
+                "Vanilla's lakes of lava do not generate in the overworld. Off: they do.");
+        public static final Setting<Boolean> INCREASE_DUNGEON_LOOT = FILE.bool("general", "IncreaseDungeonLoot", true,
+                "Chests in dungeons, temples, mineshafts, villages, strongholds and the bonus chest hold more stacks than in vanilla.");
+
+        // Recipes.cfg
+
+        public static final Setting<Boolean> NO_ENCHANTING_TABLE = FILE.bool("disabledrecipes", "enchantmenttable", false,
+                "The enchanting table cannot be crafted, so books from dungeons and an anvil are the way to enchant.");
+        public static final Setting<Boolean> NO_ENDER_CHEST = FILE.bool("disabledrecipes", "enderchest", false,
+                "The ender chest cannot be crafted.");
+        public static final Setting<Boolean> NO_TORCHES_FROM_COAL = FILE.bool("disabledrecipes", "torchesFromCoal", false,
+                "Torches cannot be crafted from coal or charcoal and a stick.");
+        public static final Setting<Boolean> NO_CHARCOAL_FROM_LOGS = FILE.bool("disabledrecipes", "wood2charcoalsmelting", true,
+                "Logs do not turn into charcoal in a furnace. A coke oven or a charcoal pit does that instead.");
+
+        private static final java.util.List<Setting<Boolean>> FLAGS = java.util.List.of(DISABLE_VANILLA_ORES, DISABLE_VANILLA_LAKES,
+                INCREASE_DUNGEON_LOOT, NO_ENCHANTING_TABLE, NO_ENDER_CHEST, NO_TORCHES_FROM_COAL, NO_CHARCOAL_FROM_LOGS);
+
+        /** A switch of this file by its original name, as data pack files name it. */
+        static Setting<Boolean> flag(String name) {
+            return FLAGS.stream().filter(flag -> flag.name().equals(name)).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("There is no startup setting " + name));
+        }
 
         static {
             FILE.spec();
         }
+
+        private Startup() {}
     }
 
     /** Settings of {@code GregTech.cfg} that decide how a world plays. */
